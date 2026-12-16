@@ -1,0 +1,25 @@
+if GetLocale() ~= "zhCN" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "刷新列表"
+L.junk = "检查灰色物品"
+L.conflict = "已加载 %s。如功能重复，可在这里关闭“%s”。"
+L.review = "检查出售列表"
+L.merchant = "EkoMerchant   /   商人"
+L.keep = "保留"
+L.remove = "移除"
+L.kept = "保留列表"
+L.sale = "灰色物品"
+L.none = "没有可出售的灰色物品。"
+L.noKeeps = "保留列表为空。"
+L.total = "%d 组   ·   %s"
+L.sell = "出售本页 · %s"
+L.scope = "保留会保护所有角色的同种物品，仅对 EkoMerchant 生效。"
+L.away = "请前往商人处。只会出售当前页的物品。"
+L.stale = "背包已更改。出售前请检查更新后的列表。"
+L.check = "请在商人处确认结果。此处显示剩余物品。"
+L.click = "只会向商人出售本页显示的物品。"
+L.disabled = "请先在 /eko 中启用出售检查。"
+L.partial = "正在加载价格。未标价的物品不会出售。"
+L.merchantUnavailable = "商人功能不可用，已禁用出售。"

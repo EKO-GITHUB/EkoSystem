@@ -1,0 +1,36 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoMerchant|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga
+## Author: EKO
+## Version: 0.1.0-alpha.3
+## Notes: Review and sell gray items. Open /ekomerchant.
+## Notes-deDE: Graue Gegenstände prüfen und verkaufen. Öffnen mit /ekomerchant.
+## Notes-esES: Revisa y vende objetos grises con /ekomerchant.
+## Notes-esMX: Revisa y vende objetos grises con /ekomerchant.
+## Notes-frFR: Vérifiez et vendez les objets gris avec /ekomerchant.
+## Notes-itIT: Controlla e vendi oggetti grigi con /ekomerchant.
+## Notes-koKR: /ekomerchant로 회색 아이템을 검토하고 판매하세요.
+## Notes-ptBR: Revise e venda itens cinza com /ekomerchant.
+## Notes-ptPT: Revise e venda itens cinzentos com /ekomerchant.
+## Notes-ruRU: Проверка и продажа серых предметов — /ekomerchant.
+## Notes-zhCN: 使用 /ekomerchant 检查并出售灰色物品。
+## Notes-zhTW: 使用 /ekomerchant 檢查並出售灰色物品。
+## Notes-enGB: Review and sell gray items. Open /ekomerchant.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Inventory.lua
+Merchant.lua

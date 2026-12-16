@@ -1,0 +1,25 @@
+if GetLocale() ~= "koKR" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "목록 새로 고침"
+L.junk = "회색 아이템 확인"
+L.conflict = "%s 사용 중입니다. 기능이 겹치면 여기서 %s 설정을 끄세요."
+L.review = "판매 확인"
+L.merchant = "EkoMerchant   /   상인"
+L.keep = "보관"
+L.remove = "제외"
+L.kept = "보관 목록"
+L.sale = "회색 아이템"
+L.none = "판매할 회색 아이템이 없습니다."
+L.noKeeps = "보관 목록이 비어 있습니다."
+L.total = "%d묶음   ·   %s"
+L.sell = "현재 페이지 판매 · %s"
+L.scope = "보관은 EkoMerchant에서만 모든 캐릭터가 가진 같은 아이템에 적용됩니다."
+L.away = "상인에게 가세요. 현재 페이지만 판매합니다."
+L.stale = "가방이 변경되었습니다. 판매 전 목록을 확인하세요."
+L.check = "상인에게 판매 결과를 확인하세요. 남은 아이템이 표시됩니다."
+L.click = "현재 페이지의 묶음만 판매를 요청합니다."
+L.disabled = "먼저 /eko에서 판매 확인을 켜세요."
+L.partial = "가격을 불러오는 중입니다. 가격이 없는 아이템은 제외됩니다."
+L.merchantUnavailable = "상인 기능을 사용할 수 없어 판매가 중지되었습니다."

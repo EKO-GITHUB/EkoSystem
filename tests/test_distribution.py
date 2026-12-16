@@ -41,7 +41,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(self.verify(strict=False), 0)
 
     def test_texture_and_legacy_install(self):
-        icon = self.addons / "EkoBags" / "Media" / "Merchant.tga"
+        icon = self.addons / "EkoSystem" / "EkoUI" / "Media" / "EkoMerchant.tga"
         data = icon.read_bytes()
         icon.write_bytes(data[:-1])
         self.assertEqual(self.verify(), 1)

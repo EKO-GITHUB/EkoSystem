@@ -1,0 +1,25 @@
+if GetLocale() ~= "ptBR" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "Atualizar lista"
+L.junk = "Revisar itens cinza"
+L.conflict = "%s está ativo. Considere desativar “%s” aqui para evitar duplicação."
+L.review = "Revisar venda"
+L.merchant = "EkoMerchant   /   Comerciante"
+L.keep = "Manter"
+L.remove = "Remover"
+L.kept = "Protegidos"
+L.sale = "Itens cinza"
+L.none = "Nenhum item cinza para vender."
+L.noKeeps = "Nenhum item protegido."
+L.total = "%d pilhas   ·   %s"
+L.sell = "Vender página · %s"
+L.scope = "Manter protege todas as cópias em todos os personagens só no EkoMerchant."
+L.away = "Visite um comerciante. Só a página visível será vendida."
+L.stale = "Inventário alterado. Confira a lista antes de vender."
+L.check = "Confira a venda com o comerciante. Os itens restantes aparecem aqui."
+L.click = "Só as pilhas desta página serão oferecidas ao comerciante."
+L.disabled = "Ative a revisão de vendas em /eko."
+L.partial = "Carregando preços. Itens sem preço são excluídos."
+L.merchantUnavailable = "Funções do comerciante indisponíveis. Venda desativada."

@@ -33,6 +33,7 @@ EkoUI\Locales\zhCN.lua
 EkoUI\Locales\zhTW.lua
 EkoUI\Profiles.lua
 EkoUI\Core.lua
+EkoUI\Inventory.lua
 EkoUI\Widgets.lua
 EkoUI\Settings.lua
 EkoUI\Minimap.lua

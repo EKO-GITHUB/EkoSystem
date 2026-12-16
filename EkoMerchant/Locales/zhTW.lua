@@ -1,0 +1,25 @@
+if GetLocale() ~= "zhTW" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "重新整理清單"
+L.junk = "檢查灰色物品"
+L.conflict = "已載入 %s。若功能重複，可在此關閉「%s」。"
+L.review = "檢查販售清單"
+L.merchant = "EkoMerchant   /   商人"
+L.keep = "保留"
+L.remove = "移除"
+L.kept = "保留清單"
+L.sale = "灰色物品"
+L.none = "沒有可販售的灰色物品。"
+L.noKeeps = "保留清單是空的。"
+L.total = "%d 組   ·   %s"
+L.sell = "販售本頁 · %s"
+L.scope = "保留會保護所有角色的相同物品，僅在 EkoMerchant 生效。"
+L.away = "請前往商人處。只會販售目前頁面的物品。"
+L.stale = "背包已變更。販售前請檢查更新後的清單。"
+L.check = "請向商人確認結果。此處顯示剩餘物品。"
+L.click = "只會向商人販售本頁顯示的物品。"
+L.disabled = "請先在 /eko 啟用販售檢查。"
+L.partial = "正在載入價格。未標價的物品不會販售。"
+L.merchantUnavailable = "商人功能無法使用，已停用販售。"

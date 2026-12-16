@@ -17,6 +17,7 @@ W.warning = rgb("FFD18A")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
+W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.compass = [[Interface\AddOns\EkoSystem\EkoUI\Media\Minimap.tga]]
 local sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Modules.tga]]
 

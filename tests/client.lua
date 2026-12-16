@@ -116,10 +116,13 @@ local function newClient(forever, locale)
         s.fire("ADDON_LOADED", name)
         return ns
     end
-    function s.load(coreOnly)
+    function s.load(coreOnly, omit)
         local core = loadAddon("EkoSystem")
         if coreOnly then return core end
-        return core, loadAddon("EkoBags")
+        local bags, merchant
+        if omit ~= "EkoBags" then bags = loadAddon("EkoBags") end
+        if omit ~= "EkoMerchant" then merchant = loadAddon("EkoMerchant") end
+        return core, bags, merchant
     end
 
     env.UISpecialFrames, env.SlashCmdList = {}, {}
@@ -150,7 +153,7 @@ local function newClient(forever, locale)
     env.geterrorhandler = function() return function(err) s.errors[#s.errors+1] = err end end
     env.C_Timer = { After = function(_, fn) s.timers[#s.timers+1] = fn end }
     env.C_AddOns = {
-        DoesAddOnExist = function(name) return name == "EkoBags" end,
+        DoesAddOnExist = function(name) return name == "EkoBags" or name == "EkoMerchant" end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
         GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
     }
@@ -178,13 +181,14 @@ local function newClient(forever, locale)
         ItemClass = { Questitem = 12 } }
     env.Constants = { InventoryConstants = { NumBagSlots = 4, NumReagentBagSlots = forever and 0 or 1 } }
     env.C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function() return s.merchant end }
+    s.contents, s.sizes, s.gear = { [0] = s.slots }, { [0] = 24 }, {}
     env.C_Container = {
-        GetContainerNumSlots = function(bag) return bag == 0 and 24 or 0 end,
+        GetContainerNumSlots = function(bag) return s.sizes[bag] or 0 end,
         GetContainerNumFreeSlots = function() return 0 end,
         GetBackpackSellJunkDisabled = function() return s.excluded[0] end,
         GetBagSlotFlag = function(bag) return s.excluded[bag] end,
-        GetContainerItemInfo = function(bag, slot) assert(bag == 0) return s.slots[slot] end,
-        GetContainerItemQuestInfo = function(_, slot) return { isQuestItem = s.slots[slot].quest } end,
+        GetContainerItemInfo = function(bag, slot) return s.contents[bag] and s.contents[bag][slot] end,
+        GetContainerItemQuestInfo = function(bag, slot) return { isQuestItem = s.contents[bag][slot].quest } end,
         SortBags = function() s.sorts = s.sorts+1 end,
         UseContainerItem = function(_, slot)
             assert(s.merchant and env.MerchantFrame:IsShown() and not s.combat)
@@ -194,13 +198,54 @@ local function newClient(forever, locale)
         end,
     }
     env.C_Item = { GetItemIconByID = function(id) return id + 1000 end, GetItemInfo = function(link)
-        if s.prices[link] then return link, link, 0, nil, nil, nil, nil, nil, nil, nil, s.prices[link], 15 end
+        if s.prices[link] then return link, link, 0, nil, nil, nil, nil, nil, s.gear[link] and "INVTYPE_HEAD" or "", nil, s.prices[link], 15 end
     end }
     function s.item(slot, id, count, value)
         local link = "item:" .. id
         s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0, iconFileID = id + 1000 }
         s.prices[link] = value
         return s.slots[slot]
+    end
+    local function container(frame, id)
+        frame.buttons = {}
+        frame.Bg = env.CreateFrame("Frame", nil, frame)
+        frame.CloseButton = env.CreateFrame("Button", nil, frame)
+        frame:EnableMouse(true)
+        function frame:GetBagID() return id end
+        function frame:EnumerateValidItems() return ipairs(self.buttons) end
+        function frame:CalculateExtraHeight() return 28 end
+        function frame:UpdateFrameSize() self:SetSize(430, 200) end
+        function frame:UpdateItemLayout()
+            for _, button in ipairs(self.buttons) do button:SetPoint("BOTTOMRIGHT", 0, 0) end
+        end
+        function frame:UpdateAddSlots()
+            if self.AddSlotsButton then self.AddSlotsButton:Show() end
+        end
+        return frame
+    end
+    local host = container(env.ContainerFrameCombinedBags, 0)
+    if not forever then
+        container(env.CreateFrame("Frame", "ContainerFrame6", env.UIParent), 5):Hide()
+    end
+    env.BagItemAutoSortButton = env.CreateFrame("Button", nil, host)
+    env.BagItemAutoSortButton:EnableMouse(true)
+    env.OpenBag = function(id) assert(id == 5) env.ContainerFrame6:Show() end
+    env.CloseBag = function(id) assert(id == 5) env.ContainerFrame6:Hide() end
+    env.CloseAllBags = function() host:Hide() if env.ContainerFrame6 then env.ContainerFrame6:Hide() end end
+    function s.addBag(id, size, locked)
+        local frame = id == 5 and env.ContainerFrame6 or host
+        s.contents[id] = s.contents[id] or {}
+        s.sizes[id] = size
+        local buttons = {}
+        for slot = 1, size+(locked or 0) do
+            local b = env.CreateFrame("ItemButton", nil, frame)
+            function b:GetID() return slot end
+            function b:GetBagID() return id end
+            buttons[slot] = b
+            frame.buttons[#frame.buttons+1] = b
+        end
+        if locked then frame.AddSlotsButton = env.CreateFrame("Button", nil, frame) end
+        return buttons
     end
     return s
 end

@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = "EkoSystem"
-MODULES = ("EkoUI", "EkoBags")
+MODULES = ("EkoUI", "EkoBags", "EkoMerchant")
 LANGUAGES = "enUS deDE esES esMX frFR itIT koKR ptBR ptPT ruRU zhCN zhTW".split()
 
 
@@ -91,7 +91,8 @@ def manifest(module):
         validate_texture(texture)
     paths = {"Interface/AddOns/" + installed_name(texture) for texture in media}
     icon = meta["IconTexture"].replace("\\", "/")
-    require(icon in paths and icon.endswith("/" + name + ".tga"), f"{name}: missing AddOns icon")
+    core_icons = {"Interface/AddOns/" + installed_name(p) for p in (ROOT / "EkoUI/Media").glob("*.tga")}
+    require(icon in paths | core_icons and icon.endswith("/" + name + ".tga"), f"{name}: missing AddOns icon")
     references = {asset.replace("\\", "/") for path in files for asset in
                   re.findall(r"\[\[(Interface\\AddOns\\[^]]+\.tga)\]\]", path.read_text(encoding="utf-8"))}
     require(paths == references, f"{name}: missing or unused media {paths ^ references}")

@@ -4,7 +4,7 @@ local window, selected, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
-    { "EkoBags", { cell = 5 }, true },
+    { "EkoBags", { cell = 5 }, true }, { "EkoMerchant", W.merchant, true },
     { "EkoFrames", { cell = 1 } }, { "EkoPlates", { cell = 2 } }, { "EkoBars", { cell = 3 } },
     { "EkoAuras", { cell = 4 } }, { "EkoCooldowns", { cell = 6 } },
     { "EkoChat", { cell = 7 } }, { "EkoTools", { cell = 8 } },

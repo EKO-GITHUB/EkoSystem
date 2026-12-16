@@ -95,19 +95,16 @@ B.options = {
     { key = "combined", label = L.combined, default = false },
     { key = "sort", label = L.sort, default = true },
     { key = "count", label = L.count, default = true },
-    { key = "junk", label = L.junk, default = false },
 }
 
 function B:Apply(settings)
     self.settings = settings
-    I.watch(settings.combined or settings.junk)
+    I.watch(settings.combined)
     if settings.combined then enableBags() else disableBags() end
-    if settings.junk then self.Merchant.Enable() else self.Merchant.Disable() end
 end
 
 function B:Disable()
     I.watch(false)
-    self.Merchant.Disable()
     disableBags()
 end
 
@@ -116,8 +113,6 @@ function B:Status()
     return table.concat({
         L.combined .. " " .. state(self.active),
         L.sort .. " " .. state(self.active and self.settings.sort and C_Container.SortBags and not I.sortBlocked),
-        L.junk .. " " .. state(self.Merchant.active),
-        L.merchant .. " " .. state(self.Merchant.active and I.saleAvailable()),
     }, "  /  ")
 end
 
@@ -125,9 +120,6 @@ function B:Hint()
     if self.settings and self.settings.combined and not self.active then return L.unsupported end
     if self.active and (not C_Container.SortBags or I.sortBlocked) then
         return L.sortNow .. "  /  " .. E.L.unavailable
-    end
-    if self.settings and self.settings.junk and (not self.Merchant.active or not I.saleAvailable()) then
-        return L.merchantUnavailable
     end
     local conflicts = {}
     if C_AddOns and C_AddOns.IsAddOnLoaded then
@@ -137,16 +129,8 @@ function B:Hint()
                 break
             end
         end
-        for _, other in ipairs({ "Scrap", "Dejunk" }) do
-            if C_AddOns.IsAddOnLoaded(other) then
-                conflicts[#conflicts+1] = L.conflict:format(other, L.junk)
-                break
-            end
-        end
     end
-    return #conflicts > 0 and table.concat(conflicts, " ") or L.hint
+    return conflicts[1] or L.hint
 end
 
-SLASH_EKOBAGS1 = "/ekobags"
-SlashCmdList.EKOBAGS = B.Merchant.Toggle
 E.Register(B)

@@ -1,0 +1,25 @@
+if GetLocale() ~= "esMX" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "Actualizar lista"
+L.junk = "Revisar objetos grises"
+L.conflict = "%s está activo. Puedes desactivar «%s» aquí para evitar duplicados."
+L.review = "Revisar venta"
+L.merchant = "EkoMerchant   /   Vendedor"
+L.keep = "Guardar"
+L.remove = "Quitar"
+L.kept = "Protegidos"
+L.sale = "Objetos grises"
+L.none = "No hay objetos grises para vender."
+L.noKeeps = "No hay objetos protegidos."
+L.total = "%d pilas   ·   %s"
+L.sell = "Vender esta página · %s"
+L.scope = "Guardar protege todas las copias de todos tus personajes solo en EkoMerchant."
+L.away = "Visita a un vendedor. Solo se vende la página visible."
+L.stale = "Inventario modificado. Revisa la lista antes de vender."
+L.check = "Comprueba la venta con el vendedor. Aquí verás los objetos restantes."
+L.click = "Solo se ofrecerán los pilas de esta página."
+L.disabled = "Activa la revisión de ventas en /eko."
+L.partial = "Cargando precios. Se excluyen los objetos sin precio."
+L.merchantUnavailable = "Funciones del vendedor no disponibles. Venta desactivada."

@@ -128,7 +128,7 @@ local function makeRow(parent, i)
 end
 
 local function build()
-    local f = W.Panel("EkoBagsReview", 560, 482, L.merchant, B.merchantIcon)
+    local f = W.Panel("EkoMerchantReview", 560, 482, L.merchant, B.icon)
     f.sale = W.Button(f, 18, 54, 152, 30, L.sale, function() switch(false) end)
     f.kept = W.Button(f, 175, 54, 118, 30, L.kept, function() switch(true) end)
     f.total = W.Label(f, 297, 54, 245, 30, nil, W.accent, "RIGHT")
@@ -155,7 +155,7 @@ end
 local function merchantOpened()
     if not MerchantFrame then return end
     if not launcher then
-        launcher = W.Button(MerchantFrame, 0, 0, 184, 32, L.review, M.Toggle, B.merchantIcon)
+        launcher = W.Button(MerchantFrame, 0, 0, 184, 32, L.review, M.Toggle, B.icon)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
     end
@@ -205,3 +205,52 @@ function M.Disable()
     if panel then panel:Hide() end
     visible, keep = {}, nil
 end
+
+B.scopes = { "account", "character" }
+B.options = {
+    { key = "junk", label = L.junk, default = false },
+}
+
+function B:Apply(settings)
+    self.settings = settings
+    I.watch(settings.junk)
+    if settings.junk then M.Enable() else M.Disable() end
+end
+
+function B:Disable()
+    I.watch(false)
+    M.Disable()
+end
+
+function B:Status()
+    return L.junk .. " " .. (M.active and E.L.yes or E.L.no)
+end
+
+function B:Hint()
+    if self.settings and self.settings.junk and (not M.active or not I.saleAvailable()) then
+        return L.merchantUnavailable
+    end
+    if C_AddOns and C_AddOns.IsAddOnLoaded then
+        for _, name in ipairs({ "Scrap", "Dejunk" }) do
+            if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.junk) end
+        end
+    end
+    return L.scope
+end
+
+-- Alpha.3 stored review under EkoBags. Keep the parent-owned keep list in place.
+-- Import only once, including explicit Off values, so Inherit stays cleared on later logins.
+if E.db and not E.db.merchantImported then
+    for _, scope in ipairs(B.scopes) do
+        for _, row in pairs(E.db.values[scope] or {}) do
+            if row.EkoBags and row.EkoBags.junk ~= nil and not row.EkoMerchant then
+                row.EkoMerchant = { junk = row.EkoBags.junk }
+            end
+        end
+    end
+    E.db.merchantImported = true
+end
+SLASH_EKOMERCHANT1 = "/ekomerchant"
+SLASH_EKOMERCHANT2 = "/ekobags"
+SlashCmdList.EKOMERCHANT = M.Toggle
+E.Register(B)

@@ -1,0 +1,25 @@
+if GetLocale() ~= "deDE" then return end
+local _, B = ...
+local L = B.L
+
+L.refresh = "Liste aktualisieren"
+L.junk = "Graue Gegenstände prüfen"
+L.conflict = "%s ist geladen. Schalte hier ggf. %s aus, um Überschneidungen zu vermeiden."
+L.review = "Verkauf prüfen"
+L.merchant = "EkoMerchant   /   Händler"
+L.keep = "Behalten"
+L.remove = "Entfernen"
+L.kept = "Schutzliste"
+L.sale = "Graue Gegenstände"
+L.none = "Keine verkäuflichen grauen Gegenstände."
+L.noKeeps = "Deine Schutzliste ist leer."
+L.total = "%d Stapel   ·   %s"
+L.sell = "Angezeigte verkaufen · %s"
+L.scope = "Behalten schützt alle Exemplare auf allen Charakteren nur in EkoMerchant."
+L.away = "Verkauf nur beim Händler. Verkauft wird nur die sichtbare Seite."
+L.stale = "Inventar geändert. Prüfe die aktualisierte Liste vor dem Verkauf."
+L.check = "Prüfe den Verkauf beim Händler. Übrige Gegenstände werden hier angezeigt."
+L.click = "Nur die Stapel auf dieser Seite werden zum Verkauf angeboten."
+L.disabled = "Aktiviere zuerst die Verkaufsübersicht unter /eko."
+L.partial = "Einige Preise werden geladen. Gegenstände ohne Preis sind ausgeschlossen."
+L.merchantUnavailable = "Händlerfunktionen nicht verfügbar. Der Verkauf ist deaktiviert."

@@ -4,19 +4,19 @@
 ## IconTexture: Interface\AddOns\EkoBags\Media\EkoBags.tga
 ## Author: EKO
 ## Version: 0.1.0-alpha.3
-## Notes: Combined bags, sorting and merchant review. Open /eko.
-## Notes-deDE: Gemeinsame Tasche, Sortierung und Verkaufsübersicht. Öffnen mit /eko.
-## Notes-esES: Bolsa única, ordenación y revisión de ventas. Abre con /eko.
-## Notes-esMX: Bolsa única, ordenación y revisión de ventas. Abre con /eko.
-## Notes-frFR: Sac unique, tri et vérification des ventes. Ouvrir avec /eko.
-## Notes-itIT: Borsa unica, riordino e verifica delle vendite. Apri con /eko.
-## Notes-koKR: 가방 통합, 정리 및 판매 확인. /eko로 여세요.
-## Notes-ptBR: Bolsa única, ordenação e revisão de vendas. Abra com /eko.
-## Notes-ptPT: Bolsa única, ordenação e revisão de vendas. Abre com /eko.
-## Notes-ruRU: Общая сумка, сортировка и проверка продаж. Введите /eko.
-## Notes-zhCN: 整合背包、整理与出售检查。输入 /eko 打开。
-## Notes-zhTW: 整合背包、整理與販售檢查。輸入 /eko 開啟。
-## Notes-enGB: Combined bags, sorting and merchant review. Open /eko.
+## Notes: Inventory layout, search and sorting. Open /eko.
+## Notes-deDE: Inventar, Suche und Sortierung. Öffnen mit /eko.
+## Notes-esES: Inventario, búsqueda y orden. Abre con /eko.
+## Notes-esMX: Inventario, búsqueda y orden. Abre con /eko.
+## Notes-frFR: Inventaire, recherche et tri avec /eko.
+## Notes-itIT: Inventario, ricerca e riordino con /eko.
+## Notes-koKR: /eko로 가방, 검색 및 정리를 설정하세요.
+## Notes-ptBR: Inventário, pesquisa e organização com /eko.
+## Notes-ptPT: Inventário, pesquisa e organização com /eko.
+## Notes-ruRU: Инвентарь, поиск и сортировка — /eko.
+## Notes-zhCN: 使用 /eko 设置背包、搜索与整理。
+## Notes-zhTW: 使用 /eko 設定背包、搜尋與整理。
+## Notes-enGB: Inventory layout, search and sorting. Open /eko.
 ## Dependencies: EkoSystem
 
 Init.lua
@@ -33,5 +33,4 @@ Locales\ruRU.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Inventory.lua
-Merchant.lua
 Bags.lua
