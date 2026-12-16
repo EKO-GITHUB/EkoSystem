@@ -584,6 +584,94 @@ function W.Nav(parent, y, label, symbol, status, click)
     return b
 end
 
+-- Order only visible suite windows. Blizzard owns the bag trees at MEDIUM.
+-- Move our dialogs around them without changing native levels, scripts or parents.
+local windows, mouse = {}, CreateFrame("Frame")
+local function secret(value)
+    return issecretvalue and issecretvalue(value)
+end
+
+local function layer(panel, strata, level)
+    local forbidden = panel:IsForbidden()
+    if secret(forbidden) or forbidden then return end
+    if InCombatLockdown() then
+        local protected = panel:IsProtected()
+        if secret(protected) or protected then
+            E.Listen(mouse, "PLAYER_REGEN_ENABLED")
+            return
+        end
+    end
+    local current, depth = panel:GetFrameStrata(), panel:GetFrameLevel()
+    if secret(current) or secret(depth) then return end
+    if current ~= strata then panel:SetFrameStrata(strata) end
+    if depth ~= level then panel:SetFrameLevel(level) end
+end
+
+local function arrange()
+    local strata = "DIALOG"
+    for i = #windows, 1, -1 do
+        local panel = windows[i]
+        if panel.ownsNative then
+            strata = "LOW"
+        else
+            -- Leave room for the dropdown and its buttons (up to 13 levels).
+            layer(panel, strata, 2 + (i-1)*16)
+        end
+    end
+end
+
+local function removeWindow(panel)
+    for i, current in ipairs(windows) do
+        if current == panel then table.remove(windows, i) return true end
+    end
+end
+
+function W.FocusWindow(panel)
+    if windows[#windows] == panel or not removeWindow(panel) then return end
+    windows[#windows+1] = panel
+    arrange()
+end
+
+mouse:SetScript("OnEvent", function(self, event)
+    if event == "PLAYER_REGEN_ENABLED" then
+        self:UnregisterEvent(event)
+        arrange()
+        return
+    end
+    local foci = GetMouseFoci()
+    if secret(foci) or not foci then return end
+    local frame = foci[1]
+    while not secret(frame) and frame and frame ~= UIParent do
+        if not frame.IsForbidden then return end
+        local forbidden = frame:IsForbidden()
+        if secret(forbidden) or forbidden then return end
+        for _, panel in ipairs(windows) do
+            if frame == panel or (panel.ownsNative and panel.ownsNative(frame)) then
+                W.FocusWindow(panel)
+                return
+            end
+        end
+        if not frame.GetParent then return end
+        frame = frame:GetParent()
+    end
+end)
+
+function W.TrackWindow(panel, ownsNative)
+    if not GetMouseFoci then return end
+    panel.ownsNative = ownsNative
+    panel:HookScript("OnShow", function(self)
+        if #windows == 1 and not E.Listen(mouse, "GLOBAL_MOUSE_DOWN") then return end
+        windows[#windows+1] = self
+        arrange()
+    end)
+    panel:HookScript("OnHide", function(self)
+        if not removeWindow(self) then return end
+        if #windows < 2 then mouse:UnregisterEvent("GLOBAL_MOUSE_DOWN") end
+        if #windows == 0 then mouse:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+        arrange()
+    end)
+end
+
 function W.Panel(name, width, height, title, icon, maxScale)
     local panel = CreateFrame("Frame", name, UIParent)
     panel:Hide()
@@ -609,6 +697,7 @@ function W.Panel(name, width, height, title, icon, maxScale)
         self:UnregisterAllEvents()
         if self.onClose then self.onClose() end
     end)
+    W.TrackWindow(panel)
     W.Fill(panel, W.ink)
     W.Block(panel, 0, 0, width, 2, W.accent)
     panel.icon = W.Icon(panel, 16, 12, 32, icon or W.logo)

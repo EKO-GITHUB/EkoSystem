@@ -700,6 +700,7 @@ end
 function E.OpenModule(module)
     if not E.context then return end
     if not window or not window:IsShown() then E.Toggle() end
+    W.FocusWindow(window)
     selectTab(module)
 end
 

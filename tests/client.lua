@@ -95,11 +95,26 @@ local function newClient(forever, locale)
     end
     function Frame:SetShadowOffset(x,y) self.shadow = x+y end
     function Frame:GetFrameLevel() return self.level or (self.parent and self.parent:GetFrameLevel()+1 or 1) end
-    function Frame:SetFrameLevel(level) self.level = level end
+    function Frame:SetFrameLevel(level)
+        local delta = level - self:GetFrameLevel()
+        local function shift(frame)
+            for _, child in ipairs(frame.children) do
+                if child.level then child.level = child.level + delta end
+                shift(child)
+            end
+        end
+        if delta ~= 0 then shift(self) end
+        self.level = level
+    end
+    function Frame:GetFrameStrata() return self.strata or (self.parent and self.parent:GetFrameStrata()) or "MEDIUM" end
+    function Frame:SetFrameStrata(value) self.strata = value end
+    env.GetMouseFoci = function() return { s.mouseFocus } end
     function Frame:IsToplevel() return self.topLevel == true end
     function Frame:SetToplevel(value) self.topLevel = value end
     -- Mouse down raises the nearest toplevel, including clicks on its children.
-    function s.mouseDown(frame)
+    function s.mouseDown(frame, button)
+        s.mouseFocus = frame
+        s.fire("GLOBAL_MOUSE_DOWN", button or "LeftButton")
         local root = frame
         while root and not root:IsToplevel() do root = root:GetParent() end
         if root then
@@ -111,7 +126,7 @@ local function newClient(forever, locale)
             end
             root:SetFrameLevel(level+1)
         end
-        if frame.handlers.OnMouseDown then frame.handlers.OnMouseDown(frame, "LeftButton") end
+        if frame.handlers.OnMouseDown then frame.handlers.OnMouseDown(frame, button or "LeftButton") end
     end
     function Frame:GetParent() return self.parent end
     function Frame:GetChildren() return unpack(self.children) end
@@ -127,7 +142,7 @@ local function newClient(forever, locale)
     function Frame:IsMouseEnabled() return self.mouse end
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
-    for _, key in ipairs({ "SetFrameStrata", "SetTextColor", "SetFontObject",
+    for _, key in ipairs({ "SetTextColor", "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints", "SetColorTexture",

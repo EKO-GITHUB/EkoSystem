@@ -37,8 +37,10 @@ SYSTEMS = {
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition",
-    "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren IsToplevel SetToplevel CreateLine",
+    "Input": "GetCursorPosition GetMouseFoci",
+    "SimpleObjectAPI": "GetParent",
+    "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
+                      "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
@@ -70,6 +72,7 @@ FRAME_FILES = [
     "Blizzard_UIPanelTemplates/Mainline/UIPanelTemplates.xml",
     "Blizzard_UIPanelTemplates/Shared/UIPanelTemplatesShared.lua",
     "Blizzard_Menu/DropdownButton.lua",
+    "Blizzard_Menu/Menu.lua",
     "Blizzard_AddOnList/AddonList.lua",
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_Minimap/Mainline/Minimap.xml",

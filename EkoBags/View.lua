@@ -530,6 +530,9 @@ local function makeCover()
     f.settings:HookScript("OnLeave", W.HideTooltip)
     f.settings:HookScript("OnHide", W.HideTooltip)
     P.attach(host, f, place)
+    W.TrackWindow(f, function(frame)
+        return frame == host or (original and original.extras[frame] ~= nil)
+    end)
     f.summaries = {}
     f.labels = {}
     return f

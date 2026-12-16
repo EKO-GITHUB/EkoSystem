@@ -45,6 +45,8 @@ The [Forever AddOns list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411e
 
 EKO can use these checks on Forever and Retail when reviewing changes or investigating bugs. Publishing runs independently.
 
+- [ ] Overlap settings, bag and merchant review windows. Alternate clicks on title bars, search fields, regular slots, special slots, coins and review tabs. Check the entire clicked window comes forward, the bag gear raises settings, the open font list stays with settings and a bag refresh leaves the order intact. Check closing, reopening, disabling and combat with and without the feature modules.
+
 - [ ] With two versions of the core, verify that fresh installs stay silent. Enable Update notifications on both. Join a party, convert to raid and test guild login in both orders. Check one local notice outside combat, the arrow and tooltip after the settings title across tabs and fonts, and no public chat. Check reload, disabling, Undo and upgrading to the reported version.
 
 - [ ] Visit two characters on different realms with EkoBags enabled. Hover the gold, silver and copper buttons. Verify the total, character names, zero balance, changes with the bags closed, native pickup and dismissal.

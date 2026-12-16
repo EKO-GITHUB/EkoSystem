@@ -19,6 +19,8 @@ EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.
 
 ## Find and change settings
 
+When settings, EkoBags and the EkoMerchant review window overlap, click any visible part of a window to bring it to the front. The bag settings gear also brings an already open settings window forward.
+
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
 
 Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only for an override in the selected tab and clears just that override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
