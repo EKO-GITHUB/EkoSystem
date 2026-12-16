@@ -251,8 +251,22 @@ local function newClient(forever, locale)
     env.OpenBag = function(id) assert(id == 5) env.ContainerFrame6:Show() end
     env.CloseBag = function(id) assert(id == 5) env.ContainerFrame6:Hide() end
     env.CloseAllBags = function() host:Hide() if env.ContainerFrame6 then env.ContainerFrame6:Hide() end end
+    function s.keyring()
+        local ring = container(env.CreateFrame("Frame", "ContainerFrame2", env.UIParent), -1)
+        ring:Hide()
+        env.ContainerFrameContainer = { ContainerFrames = { ring, env.ContainerFrame6 } }
+        env.Enum.BagIndex = { Keyring = -1 }
+        env.C_ActionBar = { ShouldShowKeyring = function() return s.keysEnabled end }
+        env.GetKeyRingSize = function() return #ring.buttons end
+        env.C_CVar.GetCVarBool = function(key) return key == "showKeyring" and s.showKeys end
+        env.OpenBackpack = function() host:Show() end
+        env.CloseBackpack = function() host:Hide() end
+        env.OpenBag = function(id) (id == -1 and ring or env.ContainerFrame6):Show() end
+        env.CloseBag = function(id) (id == -1 and ring or env.ContainerFrame6):Hide() end
+        return ring
+    end
     function s.addBag(id, size, locked)
-        local frame = id == 5 and env.ContainerFrame6 or host
+        local frame = id == -1 and env.ContainerFrame2 or id == 5 and env.ContainerFrame6 or host
         s.contents[id] = s.contents[id] or {}
         s.sizes[id] = size
         local buttons = {}

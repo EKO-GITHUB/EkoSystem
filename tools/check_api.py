@@ -15,6 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
+    "ActionBarFrame": "ShouldShowKeyring",
     "Container": "GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
@@ -40,6 +41,7 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_AddOnList/AddonList.lua",
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_Minimap/Mainline/Minimap.xml",

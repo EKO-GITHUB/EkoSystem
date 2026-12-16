@@ -8,7 +8,9 @@ local inventory = Constants and Constants.InventoryConstants
 local regular = inventory and inventory.NumBagSlots or NUM_BAG_SLOTS or 4
 local last = regular + (inventory and inventory.NumReagentBagSlots or 0)
 local reagent = last > regular and last
-local host, companion, cover, observer
+local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
+local host, cover, observer
+local extras = {}
 local original, pending, opening, joining, dragging
 local function gamepad()
     return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
@@ -45,15 +47,34 @@ function V.available()
         and C_CVar and C_CVar.GetCVarBool and not gamepad()
 end
 
+-- Individual container frames come from a pool. A frame number does not identify a keyring.
+local function hasKeysBag()
+    return keyring and C_ActionBar and C_ActionBar.ShouldShowKeyring and C_ActionBar.ShouldShowKeyring()
+        and GetKeyRingSize and C_CVar.GetCVarBool("showKeyring")
+end
+
+local function extraID(frame)
+    local id = frame:GetBagID()
+    if (reagent and id == reagent) or (id == keyring and hasKeysBag()) then return id end
+end
+
+local function shownExtra(id)
+    for _, frame in ipairs(extras) do
+        if frame:IsShown() and frame:GetBagID() == id then return frame end
+    end
+end
+
 local function indexButtons(frame, bags)
     for _, button in frame:EnumerateValidItems() do
         local id, slot = button:GetBagID(), button:GetID()
-        if id >= 0 and id <= last then
+        if (id >= 0 and id <= last) or id == keyring then
             local bag = bags[id]
             if not bag then
-                bag = { size = C.GetContainerNumSlots(id), locked = {} }
+                bag = { size = id == keyring and 0 or C.GetContainerNumSlots(id), locked = {} }
                 bags[id] = bag
             end
+            -- The native keyring grows in groups of four. Only use its live buttons.
+            if id == keyring then bag.size = math.max(bag.size, slot) end
             if slot > bag.size then
                 bag.locked[#bag.locked+1] = button
             else
@@ -67,13 +88,27 @@ end
 local function collect(settings)
     local bags, groups = {}, {}
     indexButtons(host, bags)
-    if companion and companion:IsShown() and companion:GetBagID() == reagent then
-        indexButtons(companion, bags)
-    end
+    for frame in pairs(original.extras) do indexButtons(frame, bags) end
     dragging = GetCursorInfo() == "item"
     local showEmpty = settings.empty == "slots" or dragging
     local total, free = 0, 0
     local main, reagents
+    local function append(group, bag, id)
+        for n = 1, bag.size do
+            local slot = settings.reverse and bag.size - n + 1 or n
+            local button = bag[slot]
+            if button then
+                local empty = not C.GetContainerItemInfo(id, slot)
+                if id ~= keyring then
+                    total = total + 1
+                    if empty then free = free + 1 end
+                end
+                local visible = showEmpty or not empty
+                button:SetShown(visible)
+                if visible then group[#group+1] = button end
+            end
+        end
+    end
     for _, entry in ipairs(V.sequence(settings.order)) do
         local id = entry.id
         local bag = bags[id]
@@ -92,18 +127,7 @@ local function collect(settings)
                 end
                 group = main
             end
-            for n = 1, bag.size do
-                local slot = settings.reverse and bag.size - n + 1 or n
-                local button = bag[slot]
-                if button then
-                    local empty = not C.GetContainerItemInfo(id, slot)
-                    total = total + 1
-                    if empty then free = free + 1 end
-                    local visible = showEmpty or not empty
-                    button:SetShown(visible)
-                    if visible then group[#group+1] = button end
-                end
-            end
+            append(group, bag, id)
             for _, button in ipairs(bag.locked) do
                 button:SetShown(not settings.hideUpgrade)
                 if not settings.hideUpgrade then group[#group+1] = button end
@@ -111,25 +135,36 @@ local function collect(settings)
         end
     end
     if reagents then groups[#groups+1] = reagents end
+    if bags[keyring] then
+        local keys = { title = KEYRING or L.keyring }
+        append(keys, bags[keyring], keyring)
+        groups[#groups+1] = keys
+    end
     return groups, total, free
 end
 
-local function conceal(frame, part)
+local function conceal(frame, part, state)
+    state = state or original
     local child = frame and frame[part]
     if child then
-        if original.hidden[child] == nil then original.hidden[child] = child:IsShown() end
+        if state.hidden[child] == nil then state.hidden[child] = child:IsShown() end
         child:Hide()
     end
 end
 
-local function skin(frame, extra)
-    for _, key in ipairs({ "NineSlice", "PortraitContainer", "Bg", "TitleContainer", "CloseButton" }) do
-        conceal(frame, key)
+local function skin(frame, id)
+    local state = original
+    if id then
+        state = original.extras[frame] or { id = id, mouse = frame:IsMouseEnabled(), hidden = {} }
+        original.extras[frame] = state
     end
-    if extra then
-        conceal(frame, "FilterIcon")
-        conceal(frame, "PortraitButton")
-        if original.mouse == nil then original.mouse = frame:IsMouseEnabled() end
+    for _, key in ipairs({ "NineSlice", "PortraitContainer", "Bg", "TitleContainer", "CloseButton" }) do
+        conceal(frame, key, state)
+    end
+    if id then
+        conceal(frame, "FilterIcon", state)
+        conceal(frame, "PortraitButton", state)
+        conceal(frame, "Background1Slot", state)
         frame:EnableMouse(false)
         frame:SetSize(1, 1)
     else
@@ -144,6 +179,21 @@ local function skin(frame, extra)
     end
 end
 
+local function reset(frame)
+    if not frame:IsShown() then return end
+    for _, button in frame:EnumerateValidItems() do button:Show() end
+    if frame.UpdateAddSlots then frame:UpdateAddSlots() end
+    frame:UpdateFrameSize()
+    frame:UpdateItemLayout()
+end
+
+local function releaseExtra(frame, state)
+    for part, shown in pairs(state.hidden) do part:SetShown(shown) end
+    frame:EnableMouse(state.mouse)
+    original.extras[frame] = nil
+    reset(frame)
+end
+
 local function restore()
     if not original then return end
     cover:Hide()
@@ -153,17 +203,9 @@ local function restore()
         BagItemAutoSortButton:SetAlpha(original.sort.alpha)
         BagItemAutoSortButton:EnableMouse(original.sort.mouse)
     end
-    if companion and original.mouse ~= nil then companion:EnableMouse(original.mouse) end
-    local function reset(frame)
-        if not frame or not frame:IsShown() then return end
-        for _, button in frame:EnumerateValidItems() do button:Show() end
-        if frame.UpdateAddSlots then frame:UpdateAddSlots() end
-        frame:UpdateFrameSize()
-        frame:UpdateItemLayout()
-    end
+    for frame, state in pairs(original.extras) do releaseExtra(frame, state) end
     original = nil
     reset(host)
-    reset(companion)
     if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end
 end
 
@@ -201,14 +243,21 @@ local function draw()
     if InCombatLockdown() then return end
     if gamepad() then restore() V.unavailable = true return end
     V.unavailable = nil
-    if companion and C.GetContainerNumSlots(reagent) > 0 and not companion:IsShown() then
+    original = original or { hidden = {}, extras = {} }
+    for frame, state in pairs(original.extras) do
+        if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
+    end
+    if #extras > 0 then
         joining = true
-        OpenBag(reagent)
+        if reagent and C.GetContainerNumSlots(reagent) > 0 and not shownExtra(reagent) then OpenBag(reagent) end
+        if hasKeysBag() and not shownExtra(keyring) and GetKeyRingSize() > 0 then OpenBag(keyring) end
         joining = nil
     end
-    original = original or { hidden = {} }
     skin(host)
-    if companion and companion:IsShown() and companion:GetBagID() == reagent then skin(companion, true) end
+    for _, frame in ipairs(extras) do
+        local id = frame:IsShown() and extraID(frame)
+        if id then skin(frame, id) end
+    end
     local settings = B.settings
     local groups, total, free = collect(settings)
     local columns = math.max(10, math.ceil(total/12))
@@ -298,16 +347,52 @@ end
 local function closed()
     opening, pending = nil, nil
     if not B.active then return end
-    local paired = original and original.mouse ~= nil
+    local paired = original and original.extras
+    local ids = {}
+    if paired then
+        for frame, state in pairs(paired) do ids[frame] = state.id end
+    end
     if not InCombatLockdown() then restore() end
     -- ToggleAllBags counts open bags while closing them. Let that pass finish first.
-    if paired then
+    if next(ids) then
         C_Timer.After(0, function()
-            if B.active and not host:IsShown() and companion:IsShown() and not InCombatLockdown() then
-                CloseBag(reagent)
+            if not B.active or host:IsShown() or InCombatLockdown() then return end
+            for frame, id in pairs(ids) do
+                if frame:IsShown() and frame:GetBagID() == id then CloseBag(id) end
             end
         end)
     end
+end
+
+local function watchExtra(frame)
+    if not frame.GetBagID or not frame.EnumerateValidItems then return end
+    extras[#extras+1] = frame
+    local watcher = CreateFrame("Frame", nil, frame)
+    observer.watchers[#observer.watchers+1] = watcher
+    watcher:Hide()
+    watcher:SetScript("OnShow", function()
+        if not B.active or joining or not extraID(frame) or gamepad() then return end
+        if host:IsShown() then schedule() return end
+        if not OpenBackpack or InCombatLockdown() then return end
+        C_Timer.After(0, function()
+            if B.active and frame:IsShown() and extraID(frame) and not host:IsShown()
+                and not InCombatLockdown() and not gamepad() then OpenBackpack() end
+        end)
+    end)
+    watcher:SetScript("OnHide", function()
+        if not B.active or joining or not host:IsShown() then return end
+        local state = original and original.extras[frame]
+        if not state then return end
+        C_Timer.After(0, function()
+            if not B.active or not host:IsShown() or InCombatLockdown() then return end
+            if not shownExtra(state.id) and CloseBackpack and
+                ((state.id == keyring and hasKeysBag()) or C.GetContainerNumSlots(state.id) > 0) then
+                CloseBackpack()
+            else
+                schedule()
+            end
+        end)
+    end)
 end
 
 local function setup()
@@ -324,35 +409,13 @@ local function setup()
     end)
     cover:SetScript("OnSizeChanged", schedule)
     V.panel = cover
-    if reagent and OpenBag and CloseBag then
-        companion = _G["ContainerFrame" .. (reagent + 1)]
-        if companion then
-            local watcher = CreateFrame("Frame", nil, companion)
-            watcher:Hide()
-            watcher:SetScript("OnShow", function()
-                if not B.active or joining then return end
-                if host:IsShown() then
-                    schedule()
-                elseif OpenBackpack and companion:GetBagID() == reagent then
-                    C_Timer.After(0, function()
-                        if B.active and companion:IsShown() and not host:IsShown() and not InCombatLockdown() then
-                            OpenBackpack()
-                        end
-                    end)
-                end
-            end)
-            watcher:SetScript("OnHide", function()
-                if not B.active or joining or not host:IsShown() then return end
-                C_Timer.After(0, function()
-                    if not B.active or not host:IsShown() or InCombatLockdown() then return end
-                    if not companion:IsShown() and C.GetContainerNumSlots(reagent) > 0 and CloseBackpack then
-                        CloseBackpack()
-                    else
-                        schedule()
-                    end
-                end)
-            end)
-            observer.watcher = watcher
+    observer.watchers = {}
+    if OpenBag and CloseBag then
+        local frames = ContainerFrameContainer and ContainerFrameContainer.ContainerFrames
+        if frames then
+            for _, frame in ipairs(frames) do watchExtra(frame) end
+        elseif reagent and _G["ContainerFrame" .. (reagent+1)] then
+            watchExtra(_G["ContainerFrame" .. (reagent+1)])
         end
     end
 end
@@ -364,7 +427,7 @@ function V.enable()
             "BAG_CONTAINER_UPDATE", "DISPLAY_SIZE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
-        if observer.watcher then observer.watcher:Show() end
+        for _, watcher in ipairs(observer.watchers) do watcher:Show() end
         B.active = true
     end
     schedule()
@@ -375,6 +438,6 @@ function V.disable()
     if not observer then return end
     observer:UnregisterAllEvents()
     observer:Hide()
-    if observer.watcher then observer.watcher:Hide() end
+    for _, watcher in ipairs(observer.watchers) do watcher:Hide() end
     restore()
 end

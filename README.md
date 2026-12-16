@@ -30,6 +30,7 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 Enable **Styled inventory**. The midnight-blue window keeps Blizzard’s search, item buttons, tooltips, money and bag controls. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Reagent controls only affect clients with a reagent slot.
+- **Keyring** appears in a labeled section at the bottom when the client makes it available. Its button opens the full inventory. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
 - **Sort on opening** defaults to On for a styled inventory. Blizzard’s sort physically moves items once per safe opening. Switch it off for manual sorting only. Unsafe openings are skipped. The **Sort** button remains available.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.

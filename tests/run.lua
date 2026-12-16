@@ -431,6 +431,67 @@ local function exerciseLayout(forever, locale)
     eq(#s.errors, 0)
 end
 
+local function exerciseKeys(forever, locale)
+    local s = newClient(forever, locale)
+    local g, ring = s.env, s.keyring()
+    local host = g.ContainerFrameCombinedBags
+    s.addBag(0, 3)
+    if not forever then s.addBag(5, 2) end
+    local keys = s.addBag(-1, 4)
+    s.contents[-1][2] = { itemID = 200 }
+    s.sizes[-1] = 32 -- Only the live buttons should be used.
+    local core, bags = s.load()
+    s.fire("PLAYER_LOGIN")
+    core.Edit(bags, "account", "combined", true)
+    host:Show()
+    s.tick()
+    eq(ring:IsShown(), false)
+    s.keysEnabled = true
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(ring:IsShown(), false)
+    s.showKeys = true
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    local view = bags.View.panel
+    eq(view.labels[1].text, bags.L.keyring)
+    eq(view.count.text, bags.L.free:format(forever and 3 or 5, forever and 3 or 5))
+    eq(keys[2].point[2], host)
+    eq(keys[2]:GetBagID(), -1)
+    eq(ring.Bg:IsShown(), false)
+    eq(ring:IsMouseEnabled(), false)
+    core.Edit(bags, "account", "mode", "regular")
+    s.tick()
+    eq(view.labels[forever and 1 or 2].text, bags.L.keyring)
+    core.Edit(bags, "account", "empty", "summary")
+    s.tick()
+    eq(keys[1]:IsShown(), false)
+    eq(keys[2]:IsShown(), true)
+    eq(view.summary.text, bags.L.openSlots:format(forever and 3 or 5))
+    host:Hide()
+    s.tick()
+    eq(ring:IsShown(), false)
+    eq(s.sorts, 1)
+    ring:Show()
+    s.tick()
+    s.tick()
+    eq(host:IsShown(), true)
+    eq(s.sorts, 2)
+    eq(view.labels[1].text, bags.L.keyring)
+    ring:Hide()
+    s.tick()
+    s.tick()
+    eq(host:IsShown(), false)
+    host:Show()
+    s.tick()
+    core.Edit(bags, "account", "combined", false)
+    eq(ring.Bg:IsShown(), true)
+    eq(ring:IsMouseEnabled(), true)
+    eq(keys[1]:IsShown(), true)
+    eq(keys[2].point[1], "BOTTOMRIGHT")
+    eq(#s.errors, 0)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -507,6 +568,7 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
     exercise(true, locale)
     for _, forever in ipairs({ true, false }) do
         exerciseLayout(forever, locale)
+        exerciseKeys(forever, locale)
         exerciseVendor(forever, locale)
     end
 end

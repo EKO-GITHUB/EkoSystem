@@ -1,9 +1,11 @@
 {
   "forever": {
+    "ActionBarFrame.ShouldShowKeyring": "cc5acf1f03fb6b7ea2bb",
     "AddOns.DoesAddOnExist": "94a0a683f01fc2ded103",
     "AddOns.GetAddOnMetadata": "ad868942e89d96b7d46e",
     "AddOns.IsAddOnLoaded": "df59c7cca38195f78128",
     "Blizzard_AddOnList/AddonList.lua": "7aa339ee899f42325f70",
+    "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua": "8591b429866f4f38727e",
     "Blizzard_Minimap/Camelot/Minimap.lua": "d39271ca321dcb8102c2",
     "Blizzard_Minimap/Mainline/Minimap.xml": "e9eb053e60aeffe7d1ca",
     "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua": "c782ed5fcea437a8ce14",
@@ -95,10 +97,12 @@
     "event.UI_SCALE_CHANGED": "8d348d16973aa5000a7b"
   },
   "live": {
+    "ActionBarFrame.ShouldShowKeyring": "cc5acf1f03fb6b7ea2bb",
     "AddOns.DoesAddOnExist": "94a0a683f01fc2ded103",
     "AddOns.GetAddOnMetadata": "ad868942e89d96b7d46e",
     "AddOns.IsAddOnLoaded": "df59c7cca38195f78128",
     "Blizzard_AddOnList/AddonList.lua": "72fe5d6ee87b1ce62646",
+    "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua": "8591b429866f4f38727e",
     "Blizzard_Minimap/Camelot/Minimap.lua": "398e43103d2011c16f29",
     "Blizzard_Minimap/Mainline/Minimap.xml": "e9eb053e60aeffe7d1ca",
     "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua": "c782ed5fcea437a8ce14",
