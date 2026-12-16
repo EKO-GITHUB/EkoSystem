@@ -1,46 +1,51 @@
 # EkoSystem
 
-<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="Merchant review">
+<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant"> <img src="art/Minimap.png" width="64" alt="Minimap">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. One EkoSystem download works for both clients. Local alpha 0.1.0-alpha.3 includes the EkoUI core and EkoBags. In-game verification is outstanding.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-alpha.4** ships EkoUI, EkoBags and EkoMerchant in one ZIP. Live client verification is outstanding.
 
-## Install the local alpha
+## Install or upgrade
 
-1. Close WoW. Back up the current Interface and WTF folders before testing.
-2. Extract `EkoSystem-0.1.0-alpha.3.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. Keep both top-level folders side by side. The ZIP installs `EkoSystem/EkoSystem.toc` and `EkoBags/EkoBags.toc`. To play on both clients, extract the same ZIP into each.
-3. Enable **EkoSystem** in WoW’s AddOns panel. Expand its group and enable **EkoBags** for inventory features. Reload if prompted. Click the **silver E** on the minimap or open **/eko** or Settings → AddOns → EkoSystem. Drag the icon around the rim or toggle **Minimap icon** at the bottom of **/eko**. Position and visibility are account-wide per client. A fresh profile leaves bags and selling untouched.
-4. Choose the scope on the left. Set **One bag + search** to On to use Blizzard’s combined inventory, search field and slot controls with the EKO toolbar. The game will physically sort eligible items once on normal opening. Switch **Sort on opening** off first if you prefer manual sorting. Use **Sort** on the toolbar at any time the inventory is safe to sort. The addon skips unsafe automatic sorts.
-5. Turn on **Review gray items** independently. Use **/ekobags** or **Review junk** at a merchant. Review each page of up to eight stacks. **Keep** protects every copy of that item ID across the account in this client. Remove exceptions under **Keep list**. EkoBags never deletes items. A sale requires a click, an active merchant and unchanged slots. Confirm actual sales in game and refresh before selling another page.
+1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
+2. Extract `EkoSystem-0.1.0-alpha.4.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. New profiles leave inventory and selling unchanged.
+4. Left- or right-click the small silver E on the minimap to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
-**Important** — Blizzard’s sell-all button and other addons have their own rules. They cannot see EkoBags’ keep list. Disable any other automatic seller before testing. With Bagnon or another inventory replacement you can use merchant review alone. Overlap warnings are suggestions. EkoSystem never disables another addon.
+**From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchant imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
 
-### Upgrading from alpha.2
+## Find and change settings
 
-Close WoW and back up your installation. Move the old EkoSystem folder out of AddOns to avoid leaving behind its nested EkoBags. Extract the single new ZIP as described above. Restart the client so it discovers the new top-level folder. Leave WTF untouched. EkoSystem still owns both saved tables, including the keep list. Check the list before selling. To roll back, close the game, move both new folders out of AddOns and restore the old folder and matching settings backup.
+Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded.
 
-### Upgrading from alpha.1
+Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. The source appears under each label. **Inherit** removes that scope’s override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
 
-With WoW closed, move the old top-level `EkoUI` and `EkoBags` folders out of AddOns before installing. Extract both new top-level folders together. WoW now stores both settings tables in one file. Old profiles and keep lists do not migrate automatically. If you tested alpha.1, restore your preferences and check your keep list before selling.
+### Fonts
 
-## Profiles
+Open **General** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.
 
-Choose an editing scope to change individual values. Read the source beside each active value. **Inherit** removes only the selected override. The last applicable setting wins, in this order.
+Select a face and use **−** and **+** to adjust body size from 12 to 20. Check the sample in your language, then choose **Apply**. Some fonts lack glyphs for certain scripts even when WoW accepts the file. **Default** or **/eko font reset** restores the client’s default faces and EKO sizes. The account-wide choice affects EKO controls, leaving Blizzard’s native text alone.
 
-1. Account, shared by characters in the same client
-2. Role
-3. Class
-4. Specialization
-5. Character
-6. Active Forever talent group or Retail saved loadout
-7. Exact talent build, if an export is available
+## EkoBags
 
-To set up a dual-spec Priest, select the first group, cycle **Preview** to Healer and choose **Apply**. Repeat with Damage in the second group. Set the desired options in each role or slot. Changing talent points preserves slot settings. Only an explicit exact-build override follows the talent export. Unavailable scopes are disabled. The role applies to the selected module, using the character when no slot or loadout is identifiable. **Undo** reverts the most recent settings edit or role assignment in the current session. It cannot reverse a sale or a physical sort.
+Enable **Styled inventory**. The midnight-blue window keeps Blizzard’s search, item buttons, tooltips, money and bag controls. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
-Role previews show resolved options and an accent color. No role turns on gameplay features or changes keybindings by itself. A more specific override can hide a role change. English, German, French, Italian, Spanish for Spain and Latin America, Brazilian Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese load automatically. British English uses the English fallback. A European Portuguese table is included as well. Translation and layout review by native speakers is welcome.
+- **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Reagent controls only affect clients with a reagent slot.
+- **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
+- **Sort on opening** defaults to On for a styled inventory. Blizzard’s sort physically moves items once per safe opening. Switch it off for manual sorting only. Unsafe openings are skipped. The **Sort** button remains available.
+- **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
+- **Empty slots** can show every slot, hide them entirely or display a compact count such as **+7 open slots**. Dragging an item temporarily reveals drop targets. The free-space counter applies when all slots are shown.
 
-## Status and scope
+## EkoMerchant
 
-**/eko status** prints the loaded addon versions, client, build, interface and enabled features. If Blizzard blocks a sale or sort, stop using that action and capture the message. EkoBags stops requesting the affected action for the session. To unload EkoBags completely, uncheck **EkoBags** in AddOns and reload. The EkoSystem launcher and settings remain available. For finer control, change **One bag + search** and **Review gray items** independently in **/eko**. EkoFrames, EkoPlates, EkoBars, EkoAuras, EkoCooldowns, EkoChat and EkoTools are planned modules and are excluded from the alpha.
+This module works with Blizzard’s bags, EkoBags or another inventory addon. Both sale workflows start off. Opening a merchant never sells items.
+
+- **Review gray items** opens a review workflow via **Review junk**, **/ekomerchant** or the legacy **/ekobags** shortcut. Inspect up to eight stacks per page. **Keep** protects every copy of the item ID across the account in this client. Remove exceptions under **Keep list**. Sell only the displayed page, then refresh.
+- **Quick sell grays** adds a separate merchant button showing the stack count and total. Click to offer the displayed batch. Review and Keep remain accessible with quick sell enabled. **Include gray equipment** defaults to Off. Set **Stacks per visit** from 1 to 12, initially 8. This cap covers quick-sale requests across clicks, including interrupted requests. Closing the merchant resets it. Equipment and limit preferences apply to quick sell only.
+- Both paths respect the same keep list, quest flags, bag exclusions and item checks. They skip unknown prices and recheck items and merchant state on click. Check actual inventory and money changes with the merchant. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see this keep list. Disable other automatic sellers before testing.
+
+## Diagnostics and development
+
+**/eko status** prints loaded versions, client, build, interface and active features. Capture any blocked-action message. The affected module stops requesting that action for the session. The seven planned modules have sidebar placeholders only.
 
 - [CurseForge findings and catalog](docs/research/README.md)
 - [Design language for every module](docs/DESIGN_LANGUAGE.md) and [original icons](art/README.md)
