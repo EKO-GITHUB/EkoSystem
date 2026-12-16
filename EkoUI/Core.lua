@@ -1,0 +1,113 @@
+local addon, E = ...
+local P, L = E.Profiles, E.L
+local events = CreateFrame("Frame")
+local queued, deferred
+E.modules = {}
+
+local function apply(module)
+    local settings = {}
+    for _, opt in ipairs(module.options) do
+        settings[opt.key] = P.resolve(E.db, E.context, module.name, opt.key, opt.default)
+    end
+    settings.role = P.role(E.db, E.context, module.name)
+    module:Apply(settings)
+end
+
+function E.Refresh()
+    if not E.context then return end
+    if InCombatLockdown() then
+        deferred = true
+        E.Redraw()
+        return
+    end
+    for _, module in ipairs(E.modules) do
+        if not module.failed then
+            local ok, err = pcall(apply, module)
+            if not ok then
+                module.failed = true
+                pcall(module.Disable, module)
+                geterrorhandler()(module.name .. " · " .. tostring(err))
+            end
+        end
+    end
+    E.Redraw()
+end
+
+function E.Register(module)
+    assert(type(module.name) == "string" and module.Apply and module.Disable and module.options)
+    for _, current in ipairs(E.modules) do assert(current.name ~= module.name) end
+    table.insert(E.modules, module)
+    if E.context then E.Refresh() end
+end
+
+function E.Edit(module, scope, key, value)
+    if InCombatLockdown() or not E.context or module.failed then return end
+    local undo = P.set(E.db, E.context, module.name, scope, key, value)
+    if undo then
+        E.undo = undo
+        E.Refresh()
+    end
+end
+
+function E.Bind(module, role)
+    if InCombatLockdown() or not E.context or module.failed then return end
+    local undo = P.bind(E.db, E.context, module.name, role)
+    if undo then
+        E.undo = undo
+        E.Refresh()
+    end
+end
+
+function E.Undo()
+    if E.undo and not InCombatLockdown() then
+        E.undo()
+        E.undo = nil
+        E.Refresh()
+    end
+end
+
+local function updateContext()
+    queued = nil
+    if InCombatLockdown() then deferred = true return end
+    deferred = nil
+    E.context = P.capture()
+    E.CancelPreview()
+    E.Refresh()
+end
+
+local function schedule()
+    if queued then return end
+    queued = true
+    C_Timer.After(0, updateContext)
+end
+
+events:RegisterEvent("ADDON_LOADED")
+events:SetScript("OnEvent", function(self, event, unit)
+    if event == "ADDON_LOADED" then
+        if unit ~= addon then return end
+        self:UnregisterEvent(event)
+        E.db = P.new(EkoUIDB)
+        if not E.db then print("|cff58e4c4EkoUI|r  " .. L.versionError) return end
+        EkoUIDB = E.db
+        for _, name in ipairs({
+            "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
+            "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_TALENT_UPDATE",
+            "SELECTED_LOADOUT_CHANGED", "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED",
+        }) do
+            self:RegisterEvent(name)
+        end
+        SLASH_EKOSYSTEM1 = "/eko"
+        SLASH_EKOSYSTEM2 = "/ekoui"
+        SlashCmdList.EKOSYSTEM = E.Toggle
+    elseif event == "PLAYER_LOGIN" then
+        updateContext()
+        E.AddSettingsEntry()
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        E.CancelPreview()
+        E.Redraw()
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        if deferred then updateContext() else E.Redraw() end
+    elseif event ~= "PLAYER_SPECIALIZATION_CHANGED" or unit == "player" then
+        if E.context then schedule() end
+    end
+end)

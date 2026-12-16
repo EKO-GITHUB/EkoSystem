@@ -1,0 +1,8 @@
+## Interface: 120107, 16001
+## Title: |cff58e4c4Eko|rTools
+## Author: EKO
+## Version: 0.1.0-alpha.1
+## Notes: Reserved EkoSystem module. No features yet.
+## Notes-deDE: Geplantes EkoSystem-Modul. Noch ohne Funktionen.
+## Dependencies: EkoUI
+## DefaultState: disabled

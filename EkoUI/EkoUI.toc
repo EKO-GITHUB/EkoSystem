@@ -1,0 +1,13 @@
+## Interface: 120107, 16001
+## Title: |cff58e4c4Eko|rUI
+## Author: EKO
+## Version: 0.1.0-alpha.1
+## Notes: EkoSystem profiles and module controls. Type /eko.
+## Notes-deDE: Profile und Module von EkoSystem. Öffnen mit /eko.
+## SavedVariables: EkoUIDB
+
+Locale.lua
+Profiles.lua
+Core.lua
+Widgets.lua
+Settings.lua
