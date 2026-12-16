@@ -55,7 +55,7 @@ class CurseForge(unittest.TestCase):
         version, metadata = curseforge.prepare(before)
         self.assertEqual(version, "0.1.0-alpha.10")
         self.assertEqual(metadata["displayName"], f"EkoSystem {version}")
-        self.assertEqual(metadata["releaseType"], "alpha")
+        self.assertEqual(metadata["releaseType"], "release")
         self.assertEqual(metadata["gameVersionNames"], ["12.1.7", "1.60.1"])
         self.assertEqual(metadata["changelog"].splitlines(), [
             "- Update the bag icon", "- Prepare 0.1.0-alpha.10", '- Translate "Größe"',
@@ -68,7 +68,7 @@ class CurseForge(unittest.TestCase):
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "beta", "-m", "Merge beta")
         _, beta = curseforge.prepare(self.before)
-        self.assertEqual(beta["releaseType"], "beta")
+        self.assertEqual(beta["releaseType"], "release")
         self.assertIn("Fix totals", beta["changelog"])
         self.assertNotIn("Merge beta", beta["changelog"])
         before = self.git("rev-parse", "HEAD")

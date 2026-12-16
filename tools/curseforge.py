@@ -7,15 +7,15 @@ import subprocess
 from package import ADDON, MODULES, ROOT
 
 TOC = f"{ADDON}.toc"
-CHANNELS = ("alpha", "beta", "release")
+SUFFIX_ORDER = {"alpha": 0, "beta": 1, None: 2}
 
 
 def version_key(version):
     match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-(alpha|beta)\.([0-9]+))?", version)
     if not match:
         raise ValueError(f"Expected X.Y.Z, X.Y.Z-alpha.N or X.Y.Z-beta.N, got {version!r}")
-    major, minor, patch, channel, number = match.groups()
-    return int(major), int(minor), int(patch), CHANNELS.index(channel or "release"), int(number or 0)
+    major, minor, patch, suffix, number = match.groups()
+    return int(major), int(minor), int(patch), SUFFIX_ORDER[suffix], int(number or 0)
 
 
 def game_version(interface):
@@ -36,8 +36,7 @@ def prepare(before):
     version, = re.findall(r"^## Version: (.+)$", current, re.M)
     if version == old:
         return None
-    key = version_key(version)
-    if key <= version_key(old):
+    if version_key(version) <= version_key(old):
         raise ValueError(f"Refusing to publish {version} after {old}. Increase the addon version.")
 
     # Include changes from earlier pushes at the old version, even across PR merges.
@@ -51,7 +50,7 @@ def prepare(before):
     interfaces, = re.findall(r"^## Interface: (.+)$", current, re.M)
     metadata = {
         "displayName": f"{ADDON} {version}",
-        "releaseType": CHANNELS[key[3]],
+        "releaseType": "release",
         "gameVersionNames": [game_version(value) for value in interfaces.split(",")],
         "changelog": notes,
         "changelogType": "text",
