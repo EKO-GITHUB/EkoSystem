@@ -108,8 +108,15 @@ end
 
 local function applyFont(region, style, face, size)
     local height = size and math.max(12, size + style.offset) or style.defaultSize
+    if style.maxSize then height = math.min(height, style.maxSize) end
     local valid = not face or setFace(region, face, height)
     if not face or not valid then setFace(region, style.path, height) end
+    if style.fitWidth and region.GetUnboundedStringWidth then
+        local width = region:GetUnboundedStringWidth()
+        if not (issecretvalue and issecretvalue(width)) and width > style.fitWidth then
+            setFace(region, valid and face or style.path, math.max(8, math.floor(height * style.fitWidth / width)))
+        end
+    end
     region:SetShadowOffset(0, 0)
     return valid
 end
@@ -185,6 +192,35 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     s:SetJustifyH(justify or "LEFT")
     s:SetTextColor(unpack(color or W.white))
     return s
+end
+
+-- Match the native 37-unit grid without creating an item or a drop target.
+function W.CountSlot(parent, caption)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(37, 37)
+    W.Slot(f)
+    local function line(y, size, color)
+        local label = W.Label(f, 1, y, 35, 17, W.font.small, color, "CENTER")
+        local style = textStyles[label]
+        style.maxSize, style.fitWidth = size, 35
+        return label
+    end
+    f.number = line(2, 15, W.white)
+    f.caption = line(18, 12, W.accent)
+    f.caption:SetText(caption)
+    W.PreviewFont(f.caption, E.db.typeface, E.db.fontSize)
+    function f:SetCount(count, description)
+        if self.description == description then return end
+        self.description = description
+        self.number:SetText("+" .. count)
+        W.PreviewFont(self.number, E.db.typeface, E.db.fontSize)
+        if GameTooltip and GameTooltip:IsOwned(self) then W.ShowTooltip(self, description) end
+    end
+    f:EnableMouse(true)
+    f:SetScript("OnEnter", function(self) W.ShowTooltip(self, self.description) end)
+    f:SetScript("OnLeave", W.HideTooltip)
+    f:SetScript("OnHide", W.HideTooltip)
+    return f
 end
 
 -- Anchor the chevron to the localized label so it follows font and scale changes.

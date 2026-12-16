@@ -25,7 +25,7 @@ SYSTEMS = {
     "SimpleRegionAPI": "SetVertexColor",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
-    "SimpleFontStringAPI": "GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
+    "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset",
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",

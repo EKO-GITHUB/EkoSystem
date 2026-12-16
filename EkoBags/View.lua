@@ -132,7 +132,10 @@ local function collect(settings)
                 local empty = not C.GetContainerItemInfo(id, slot)
                 if id ~= keyring then
                     total = total + 1
-                    if empty then free = free + 1 end
+                    if empty then
+                        free = free + 1
+                        group.free = (group.free or 0) + 1
+                    end
                 end
                 local visible = showEmpty or not empty
                 if visible and empty then styled[button] = true end
@@ -341,7 +344,7 @@ local function makeCover()
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -16, -6)
-    f.summary = W.Label(f, 16, 0, 360, 28, nil, W.accent)
+    f.summaries = {}
     f.labels = {}
     return f
 end
@@ -370,7 +373,7 @@ local function draw()
     local groups, total, free = collect(settings)
     local columns = math.max(10, math.ceil(total/12))
     local width = columns * 42 + 32
-    local y, labels = 90, 0
+    local y, labels, summaries = 90, 0, 0
     cover.rule:SetSize(width, 2)
     cover.count:SetText(L.free:format(free, total))
     cover.count:SetShown(settings.count and settings.empty == "slots")
@@ -384,6 +387,14 @@ local function draw()
     end
     fitSearch(width)
     for _, group in ipairs(groups) do
+        if settings.empty == "summary" and not dragging and group.free then
+            summaries = summaries + 1
+            local tile = cover.summaries[summaries] or W.CountSlot(cover, L.slotLabel)
+            cover.summaries[summaries] = tile
+            tile:SetCount(group.free, L.openSlots:format(group.free))
+            tile:Show()
+            group[#group+1] = tile
+        end
         if group.title and (#group > 0 or settings.empty == "slots") then
             labels = labels + 1
             local label = cover.labels[labels] or W.Label(cover, 16, 0, 410, 28, nil, W.accent)
@@ -401,14 +412,7 @@ local function draw()
         y = y + math.ceil(#group/columns)*42
     end
     for i = labels+1, #cover.labels do cover.labels[i]:Hide() end
-    local summary = settings.empty == "summary" and free > 0 and GetCursorInfo() ~= "item"
-    cover.summary:SetShown(summary)
-    if summary then
-        cover.summary:ClearAllPoints()
-        cover.summary:SetPoint("TOPLEFT", 16, -y)
-        cover.summary:SetText(L.openSlots:format(free))
-        y = y + 28
-    end
+    for i = summaries+1, #cover.summaries do cover.summaries[i]:Hide() end
     cover.footerRule:ClearAllPoints()
     cover.footerRule:SetPoint("TOPLEFT", 16, -y-4)
     cover.footerRule:SetSize(width-32, 1)

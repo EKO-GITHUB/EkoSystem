@@ -577,7 +577,43 @@ local function exerciseLayout(forever, locale)
     end
     s.click(bags.L.summary)
     s.tick()
-    eq(view.summary.text, bags.L.openSlots:format(forever and 3 or 4))
+    local tiles = view.summaries
+    local tile = tiles[1]
+    eq(tile.kind, "Frame")
+    eq(tile:GetWidth(), 37)
+    eq(tile:GetHeight(), 37)
+    eq(tile.handlers.OnClick, nil)
+    eq(tile.handlers.OnReceiveDrag, nil)
+    eq(tile.point[4], 102)
+    eq(tile.point[5], a[1].point[5])
+    eq(tile.number.text, "+3")
+    eq(tile.caption.text, bags.L.slotLabel)
+    tile.handlers.OnEnter(tile)
+    eq(g.GameTooltip.text, bags.L.openSlots:format(3))
+    tile.handlers.OnLeave(tile)
+    if reagents then
+        eq(tiles[2].number.text, "+1")
+        eq(tiles[2].point[5], reagents[1].point[5])
+    end
+    s.click(bags.L.all)
+    s.tick()
+    eq(tiles[1], tile)
+    eq(tile.number.text, reagents and "+4" or "+3")
+    if reagents then eq(tiles[2]:IsShown(), false) end
+    s.click(bags.L.separate)
+    s.tick()
+    eq(tile.number.text, "+1")
+    eq(tiles[2].number.text, "+2")
+    eq(tile.point[5], b[2].point[5])
+    eq(tiles[2].point[5], a[1].point[5])
+    if reagents then eq(tiles[3].number.text, "+1") end
+    core.Widgets.ApplyFont("test.ttf", 20)
+    eq(tile.caption:GetUnboundedStringWidth() <= 35, true)
+    eq(tile.number.fontPath, "test.ttf")
+    core.Undo()
+    s.click(bags.L.regular)
+    s.tick()
+    eq(tile.number.text, "+3")
     eq(a[2]:IsShown(), false)
     eq(a[1]:IsShown(), true)
     eq(b[2]:IsShown(), true)
@@ -586,14 +622,14 @@ local function exerciseLayout(forever, locale)
     s.fire("CURSOR_CHANGED")
     s.tick()
     eq(a[2]:IsShown(), true)
-    eq(view.summary:IsShown(), false)
+    for _, t in ipairs(tiles) do eq(t:IsShown(), false) end
     s.cursor = nil
     s.fire("CURSOR_CHANGED")
     s.tick()
     s.click(bags.L.nothing)
     s.tick()
     eq(a[2]:IsShown(), false)
-    eq(view.summary:IsShown(), false)
+    for _, t in ipairs(tiles) do eq(t:IsShown(), false) end
     s.item(2, 401, 1, 15)
     s.fire("BAG_UPDATE_DELAYED")
     s.tick()
@@ -631,6 +667,29 @@ local function exerciseLayout(forever, locale)
     if reagents then eq(g.ContainerFrame6:IsMouseEnabled(), true) end
     window.close.handlers.OnClick(window.close)
     eq(window:IsVisible(), false)
+    eq(#s.errors, 0)
+end
+
+local function exerciseFullRow(forever)
+    local s = newClient(forever, "enUS")
+    local host = s.env.ContainerFrameCombinedBags
+    local items = s.addBag(0, 11)
+    for i = 1, 10 do s.item(i, i, 1, 10) end
+    local core, bags = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    core.Edit(bags, "account", "empty", "summary")
+    host:Show()
+    s.tick()
+    local tile = bags.View.panel.summaries[1]
+    eq(tile.point[4], 18)
+    eq(tile.point[5], items[1].point[5]-42)
+    eq(tile.number.text, "+1")
+    tile.handlers.OnEnter(tile)
+    s.item(11, 11, 1, 10)
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(tile:IsVisible(), false)
+    eq(s.env.GameTooltip:IsShown(), false)
     eq(#s.errors, 0)
 end
 
@@ -682,7 +741,11 @@ local function exerciseKeys(forever, locale)
     s.tick()
     eq(keys[1]:IsShown(), false)
     eq(keys[2]:IsShown(), true)
-    eq(view.summary.text, bags.L.openSlots:format(4))
+    eq(#view.summaries, 2)
+    eq(view.summaries[1].number.text, "+3")
+    eq(view.summaries[1].point[4], 18)
+    eq(view.summaries[2].number.text, "+1")
+    eq(view.labels[2].text, bags.L.keyring)
     host:Hide()
     s.tick()
     eq(host:IsToplevel(), true)
@@ -812,6 +875,8 @@ for _, forever in ipairs({ true, false }) do
     eq(core.Profiles.capture().labels.character, nil)
 end
 
+exerciseFullRow(true)
+exerciseFullRow(false)
 local core = newClient(true, "enUS")
 core.env.Minimap = nil
 local E = core.load(true)

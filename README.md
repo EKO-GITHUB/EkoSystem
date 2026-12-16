@@ -38,7 +38,7 @@ Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to ret
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
 - **Sort on opening** defaults to On when EkoBags is enabled. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. The header icon and title are decorative.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
-- **Empty slots** can show every slot, hide them entirely or display a compact count such as **+7 open slots**. Dragging an item temporarily reveals drop targets. The free-space counter applies when all slots are shown.
+- **Empty slots** can show every slot, hide them entirely or use **+ Count** to show a tile such as **+7 Slots** at the end of each group with free space. All bags share one tile in combined mode. Regular mode counts reagents separately. By bag gives each bag its own tile. Dragging an item temporarily replaces the tiles with real drop targets. The free-space counter applies when all slots are shown.
 
 ## EkoMerchant
 

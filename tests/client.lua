@@ -53,6 +53,10 @@ local function newClient(forever, locale)
     end
     function Frame:CreateLine() return env.CreateFrame("Line", nil, self) end
     function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
+    function Frame:GetUnboundedStringWidth()
+        local _, chars = self:GetText():gsub("[^\128-\191]", "")
+        return chars * self.fontSize * 0.6
+    end
     function Frame:GetShadowOffset() return 1, -1 end
     function Frame:GetTextColor() return 1, 1, 1, 1 end
     function Frame:SetFont(path, size)
