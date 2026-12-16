@@ -81,6 +81,8 @@ local function newClient(forever, locale)
         if frame.handlers.OnMouseDown then frame.handlers.OnMouseDown(frame, "LeftButton") end
     end
     function Frame:GetParent() return self.parent end
+    function Frame:GetChildren() return unpack(self.children) end
+    function Frame:IsForbidden() return self.forbidden == true end
     function Frame:SetDesaturated(state) self.gray = state end
     function Frame:SetScale(scale) self.scale = scale end
     function Frame:GetAlpha() return self.alpha or 1 end
@@ -266,6 +268,13 @@ local function newClient(forever, locale)
         return frame
     end
     local host = container(env.ContainerFrameCombinedBags, 0)
+    host.PortraitButton = env.CreateFrame("DropdownButton", nil, host)
+    s.forbidden = env.CreateFrame("Button", nil, host)
+    s.forbidden.routeToSibling, s.forbidden.forbidden = "PortraitButton", true
+    s.titleProxy = env.CreateFrame("Button", nil, host)
+    s.titleProxy.routeToSibling = "PortraitButton"
+    s.unrelated = env.CreateFrame("Button", nil, host)
+    s.unrelated.routeToSibling = "OtherButton"
     host:SetToplevel(true)
     local stack = env.CreateFrame("Frame", "ContainerFrameContainer", env.UIParent)
     stack:SetToplevel(true)

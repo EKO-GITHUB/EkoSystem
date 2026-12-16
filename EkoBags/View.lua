@@ -189,6 +189,20 @@ local function conceal(frame, part, state)
     end
 end
 
+-- The title routes clicks through an anonymous sibling even when the portrait is hidden.
+local function portraitProxy(frame)
+    if not frame.GetChildren then return end
+    for _, child in ipairs({ frame:GetChildren() }) do
+        if not (issecretvalue and issecretvalue(child)) then
+            local forbidden = child.IsForbidden and child:IsForbidden()
+            if not (issecretvalue and issecretvalue(forbidden)) and not forbidden then
+                local route = child.routeToSibling
+                if not (issecretvalue and issecretvalue(route)) and route == "PortraitButton" then return child end
+            end
+        end
+    end
+end
+
 local function skin(frame, id)
     local state = original
     if id then
@@ -198,9 +212,11 @@ local function skin(frame, id)
     for _, key in ipairs({ "NineSlice", "PortraitContainer", "Bg", "TitleContainer", "CloseButton" }) do
         conceal(frame, key, state)
     end
+    conceal(frame, "PortraitButton", state)
+    if state.proxy == nil then state.proxy = portraitProxy(frame) or false end
+    conceal(state, "proxy", state)
     if id then
         conceal(frame, "FilterIcon", state)
-        conceal(frame, "PortraitButton", state)
         conceal(frame, "Background1Slot", state)
         frame:EnableMouse(false)
         frame:SetSize(1, 1)
