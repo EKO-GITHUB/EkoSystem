@@ -174,11 +174,27 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+function W.Section(parent, x, y, width, symbol, text)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetPoint("TOPLEFT", x, -y)
+    f:SetSize(width, 36)
+    f.icon = W.Glyph(f, 2, 7, 22, symbol)
+    f.label = W.Label(f, 34, 0, width-40, 36, W.font.title, W.accent)
+    f.label:SetText(text)
+    return f
+end
+
 local function paint(button)
     local active, enabled = button.selected, button:IsEnabled()
     local bg = active and (button.tint or W.accent) or (button.hover and W.raised or button.rest or W.surface)
     local fg = active and W.ink or W.white
     if button.nav and active then bg, fg = W.surface, W.white end
+    if button.thumb then
+        bg, fg = W.panel, active and W.white or W.muted
+        button.track:SetColorTexture(unpack(active and W.accent or W.raised))
+        button.thumb:SetColorTexture(unpack(active and W.ink or W.accent))
+        button.track:SetAlpha(button.hover and 1 or 0.9)
+    end
     button.bg:SetColorTexture(unpack(bg))
     button.label:SetTextColor(unpack(fg))
     if button.glyph then button.glyph:SetVertexColor(unpack(active and fg or button.color or W.accent)) end
@@ -273,13 +289,19 @@ end
 
 function W.Switch(parent, x, y, change)
     local b = W.Button(parent, x, y, 124, 32, "", function(self) change(not self.value) end)
-    b.thumb = W.Block(b, 0, 0, 24, 24, W.white)
+    b.track = W.Block(b, 68, 3, 56, 26, W.raised)
+    b.thumb = b:CreateTexture(nil, "OVERLAY")
+    b.thumb:SetSize(18, 18)
+    b.label:ClearAllPoints()
+    b.label:SetPoint("TOPLEFT", 0, 0)
+    b.label:SetSize(58, 32)
+    b.label:SetJustifyH("RIGHT")
     b:SetScript("OnDragStart", function() end)
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStop", function(self)
         if self:IsEnabled() then
             local cx = self:GetCenter()
-            if cx then change(GetCursorPosition()/self:GetEffectiveScale() >= cx) end
+            if cx then change(GetCursorPosition()/self:GetEffectiveScale() >= cx+34) end
         end
     end)
     b.SetValue = function(self, value, enabled)
@@ -287,11 +309,7 @@ function W.Switch(parent, x, y, change)
         self:SetState(self.value, enabled)
         self.marker:Hide()
         self.thumb:ClearAllPoints()
-        self.thumb:SetPoint("TOPLEFT", self.value and 96 or 4, -4)
-        self.thumb:SetColorTexture(unpack(self.value and W.ink or W.muted))
-        self.label:ClearAllPoints()
-        self.label:SetPoint("TOPLEFT", self.value and 4 or 32, 0)
-        self.label:SetSize(88, 32)
+        self.thumb:SetPoint("TOPLEFT", self.value and 102 or 72, -7)
         self.label:SetText(self.value and E.L.yes or E.L.no)
     end
     return b

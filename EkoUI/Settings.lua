@@ -36,29 +36,59 @@ local function previewRole()
     E.Redraw()
 end
 
-local function makeRow(parent, index, opt)
+-- Keep help in the footer. Hovering a row must never obscure adjacent controls.
+local function footer()
+    local f = window
+    if not f or not f.content:IsVisible() then return end
+    local text = f.notice or f.hoverHint or f.guidance
+    f.hint:SetText(text or "")
+    f.hintIcon:SetShown(text ~= nil and text ~= "")
+    W.SetGlyph(f.hintIcon, f.notice and "warning" or "info", f.notice and W.warning or W.muted)
+end
+
+local function inspect(button, hint)
+    local function clear(self)
+        if window.hoverOwner == self then
+            window.hoverOwner, window.hoverHint = nil, nil
+            footer()
+        end
+    end
+    button:HookScript("OnEnter", function(self)
+        window.hoverOwner, window.hoverHint = self, hint(self)
+        footer()
+    end)
+    button:HookScript("OnLeave", clear)
+    button:HookScript("OnHide", clear)
+end
+
+local function makeRow(parent, y, height, opt)
     local row = CreateFrame("Frame", nil, parent)
-    row:SetPoint("TOPLEFT", left, -126-(index-1)*58)
-    row:SetSize(780, 56)
-    W.Fill(row, index % 2 == 1 and W.surface or W.ink)
-    row.focus = W.Block(row, 0, 0, 3, 56, W.accent)
-    row.mark = W.Block(row, 0, 8, 3, 40, W.override)
-    row.title = W.Label(row, 16, 0, 366, 56)
+    local top = (height-32)/2
+    row:SetPoint("TOPLEFT", left, -y)
+    row:SetSize(780, height)
+    W.Fill(row, W.panel)
+    if not opt.section then W.Block(row, 16, 0, 748, 1, W.raised) end
+    row.focus = W.Block(row, 0, 0, 3, height, W.accent)
+    row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
+    row.title = W.Label(row, 16, 0, 366, height)
     row.title:SetText(opt.label)
-    row.path = W.Label(row, 16, 28, 366, 24, W.font.small, W.override)
+    row.path = W.Label(row, 16, height-23, 366, 22, W.font.small, W.override)
     local function edit(value)
         if preview or InCombatLockdown() then return end
         highlight, moveFrom = opt.key, nil
         E.Edit(selected, scope, opt.key, value)
     end
-    row.reset = W.Action(row, 738, 12, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
-    row.reset:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.removeOverride, row.clearPath) end)
-    row.reset:HookScript("OnLeave", W.HideTooltip)
-    row.reset:HookScript("OnHide", W.HideTooltip)
+    row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
+    inspect(row.reset, function() return L.removeOverride .. "   ·   " .. row.clearPath end)
+    local function details()
+        return opt.help or (opt.label .. "   /   " .. row.detail)
+    end
     row.controls = {}
     local function choice(i, count, label, action)
         local span = math.floor(342 / count)
-        local b = W.Button(row, 386 + (i-1)*span, 12, span-4, 32, label, action)
+        local b = W.Button(row, 386 + (i-1)*span, top, span-3, 32, label, action)
+        b.rest = W.ink
+        if not opt.sequence then inspect(b, details) end
         row.controls[i] = b
         return b
     end
@@ -80,9 +110,7 @@ local function makeRow(parent, index, opt)
                 table.insert(keys, indexInRow, table.remove(keys, from))
                 edit(table.concat(keys))
             end)
-            button:HookScript("OnEnter", function(self) W.ShowTooltip(self, self.description, opt.help) end)
-            button:HookScript("OnLeave", W.HideTooltip)
-            button:HookScript("OnHide", W.HideTooltip)
+            inspect(button, function(self) return self.description .. "    /    " .. opt.help end)
         end
     elseif opt.choices then
         for i, item in ipairs(opt.choices) do
@@ -91,15 +119,14 @@ local function makeRow(parent, index, opt)
         end
     elseif opt.min then
         choice(1, 3, "−", function() edit(math.max(opt.min, row.value-1)) end)
-        row.amount = W.Label(row, 500, 12, 110, 32, nil, W.white, "CENTER")
+        row.amount = W.Label(row, 500, top, 110, 32, nil, W.white, "CENTER")
         choice(3, 3, "+", function() edit(math.min(opt.max, row.value+1)) end)
     else
-        row.toggle = W.Switch(row, 600, 12, edit)
+        row.toggle = W.Switch(row, 601, top, edit)
+        inspect(row.toggle, details)
     end
     row:EnableMouse(true)
-    row:SetScript("OnEnter", function(self) W.ShowTooltip(self, opt.label, opt.help or self.detail) end)
-    row:SetScript("OnLeave", W.HideTooltip)
-    row:SetScript("OnHide", W.HideTooltip)
+    inspect(row, details)
     return row
 end
 
@@ -132,7 +159,7 @@ local function updateRow(row, opt, editable)
     row.value = value
     row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
     row.mark:SetShown(overridden or shadowed)
-    row.title:SetSize(366, (overridden or shadowed) and 30 or 56)
+    row.title:SetSize(366, (overridden or shadowed) and row:GetHeight()-20 or row:GetHeight())
     row.path:SetText((overridden or shadowed) and trail or "")
     row.path:SetShown(overridden or shadowed)
     row.reset:SetShown(overridden)
@@ -209,8 +236,10 @@ local function searchResults(f)
                 end
             end
             local shared = table.concat(info, " ")
+            local section = ""
             for _, opt in ipairs(m.options) do
-                local parts = { shared, opt.help or "" }
+                section = opt.section or section
+                local parts = { shared, section, opt.keywords or "", opt.help or "" }
                 if opt.choices then
                     for _, item in ipairs(opt.choices) do parts[#parts+1] = item[2] end
                 elseif opt.sequence then
@@ -399,10 +428,10 @@ local function build()
     f.empty = W.Label(f.general, left+12, 636, 744, 64, W.font.small, W.muted)
     f.empty:SetText(L.empty)
     f.undo = W.Action(f, 882, 76, 134, 34, "undo", L.undo, E.Undo)
-    f.scopeLabel = W.Label(f.content, left+10, 68, 274, 50)
+    f.scopeLabel = W.Label(f.content, left+2, 70, 260, 46, W.font.title)
     for i = 1, 2 do
         local index = i
-        f.scopes[i] = W.Button(f.content, 528+(i-1)*172, 76, 166, 34, "", function()
+        f.scopes[i] = W.Action(f.content, 502+(i-1)*182, 76, 180, 34, i == 1 and "account" or "character", "", function()
             local order = selected.scopes or P.order
             if #order > 2 then
                 local indexOf = 1
@@ -415,7 +444,10 @@ local function build()
             E.Redraw()
         end)
     end
-    f.hint = W.Label(f.content, left+10, 598, 758, 82, nil, W.muted)
+    f.hintBar = pane()
+    W.Block(f.hintBar, left, 634, 780, 1, W.raised)
+    f.hintIcon = W.Glyph(f.hintBar, left+2, 653, 20, "info")
+    f.hint = W.Label(f.hintBar, left+34, 636, 744, 58, W.font.small, W.muted)
     f.roles = pane()
     f.role = W.Button(f.roles, left, 602, 360, 34, "", previewRole)
     f.apply = W.Button(f.roles, 606, 602, 170, 34, L.apply, function()
@@ -462,6 +494,7 @@ function E.Redraw()
     f.general:SetShown(not searching and not selected)
     f.content:SetShown(not searching and selected ~= nil)
     f.roles:SetShown(not searching and roles)
+    f.hintBar:SetShown(not searching and selected ~= nil and not roles)
     f.matches:SetShown(searching)
     f.generalTab:SetState(not searching and not selected)
     for _, m in ipairs(E.modules) do
@@ -479,32 +512,53 @@ function E.Redraw()
     local role = P.role(db, ctx, name, preview)
     local caption = scope == "role" and L[role] or ctx.labels[scope]
     local available = P.key(db, ctx, name, scope, preview) ~= nil
-    f.scopeLabel:SetText(L.edit .. "  ·  " .. (caption or title(ctx, scope)))
+    f.scopeLabel:SetText(#order > 2 and (caption or title(ctx, scope)) or name)
     for i, button in ipairs(f.scopes) do
         local key = order[i]
         button:SetShown(key ~= nil)
         if #order > 2 then
+            button.glyph:Hide()
             button.label:SetText(i == 1 and "<" or ">")
             button:SetState(false)
         elseif key then
+            button.glyph:Show()
             button.label:SetText(title(ctx, key))
             button:SetState(scope == key, P.key(db, ctx, name, key, preview) ~= nil)
         end
     end
     local editable = not locked and not selected.failed
-    for _, set in pairs(f.rows) do for _, row in ipairs(set) do row:Hide() end end
+    for module, set in pairs(f.rows) do
+        if module ~= name then
+            for _, row in ipairs(set) do
+                row:Hide()
+                if row.section then row.section:Hide() end
+            end
+        end
+    end
     local rows = f.rows[name] or {}
     f.rows[name] = rows
-    local hint = (selected.Hint and selected:Hint()) or ""
+    local hint = selected.Hint and selected:Hint()
+    local warning = hint ~= selected.guidance and hint or nil
+    f.notice = locked and L.locked or selected.failed and L.failed or not available and L.unavailable or warning
+    f.guidance = hint
+    local y, height = 116, roles and 44 or 48
     for i, opt in ipairs(selected.options) do
-        local row = rows[i] or makeRow(f.content, i, opt)
-        rows[i] = row
+        local row = rows[i]
+        if opt.section then y = y + 36 + (i > 1 and 8 or 0) end
+        if not row then
+            row = makeRow(f.content, y, height, opt)
+            rows[i] = row
+            if opt.section then row.section = W.Section(f.content, left, y-36, 780, opt.symbol, opt.section) end
+        end
+        y = y + height
         row:Show()
+        if row.section then row.section:Show() end
         updateRow(row, opt, editable and available and not preview)
-        if (moveFrom and opt.sequence) or (not moveFrom and highlight == opt.key and opt.help) then hint = opt.help end
+        if (moveFrom and opt.sequence) or (not moveFrom and highlight == opt.key and opt.help) then
+            f.guidance = opt.help
+        end
     end
-    f.hint:SetShown(not roles)
-    f.hint:SetText(locked and L.locked or selected.failed and L.failed or not available and L.unavailable or hint)
+    footer()
     if not roles then return end
     local binding = preview or P.binding(db, ctx, name)
     f.role.label:SetText(L.preview .. "   /   " .. L[binding] .. "   >")

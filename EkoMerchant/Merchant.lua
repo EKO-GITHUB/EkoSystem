@@ -294,8 +294,8 @@ end
 
 B.scopes = { "account", "character" }
 B.options = {
-    { key = "junk", label = L.junk, default = false },
-    { key = "quick", label = L.quick, default = false, help = L.quickHint },
+    { key = "junk", section = L.manual, symbol = "review", label = L.junk, default = false },
+    { key = "quick", section = L.selling, symbol = "bolt", label = L.quick, default = false, help = L.quickHint },
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
 }
@@ -317,6 +317,7 @@ function B:Status()
         .. "  /  " .. L.quick .. " " .. (M.active and self.settings.quick and I.saleAvailable() and E.L.yes or E.L.no)
 end
 
+B.guidance = L.quickHint
 function B:Hint()
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable

@@ -136,6 +136,31 @@ local function exercise(forever, locale)
     window.search:SetText("a_nonexistent_string[")
     eq(window.resultTitle.text, E.L.noResults)
     window.search.handlers.OnEscapePressed(window.search)
+    window.search:SetText("EkoBags " .. B.L.organization)
+    eq(window.results[1].result.module, B)
+    window.search:SetText(B.L.upgradeOffer)
+    eq(window.results[1].result.key, "hideUpgrade")
+    window.search:SetText("")
+    local rows = window.rows.EkoBags
+    local bottom = 110
+    for i, setting in ipairs(rows) do
+        if setting.section then
+            eq(-setting.section.point[3] >= bottom, true)
+            bottom = -setting.section.point[3]+setting.section:GetHeight()
+        end
+        eq(-setting.point[3] >= bottom, true)
+        bottom = -setting.point[3]+setting:GetHeight()
+    end
+    eq(bottom <= 634, true)
+    eq(rows[3].section.label.text, B.L.organization)
+    rows[3].handlers.OnEnter(rows[3])
+    eq(window.hint.text, B.L.orderHint)
+    eq(g.GameTooltip:IsShown(), false)
+    rows[3].handlers.OnLeave(rows[3])
+    s.click(M.name)
+    eq(rows[1].section:IsVisible(), false)
+    eq(window.rows.EkoMerchant[2].section.label.text, M.L.selling)
+    s.click(B.name)
     local row = window.rows.EkoBags[1]
     eq(row.path:IsShown(), false)
     eq(row.reset:IsShown(), false)
