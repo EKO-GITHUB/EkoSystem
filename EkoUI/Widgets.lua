@@ -108,9 +108,9 @@ end
 
 function W.IconButton(parent, asset, click, title, hint)
     local b = CreateFrame("Button", nil, parent)
-    b:SetSize(32, 32)
+    b:SetSize(24, 24)
     b.rim = W.Fill(b, W.accent)
-    b.icon = W.Icon(b, 2, 2, 28, asset)
+    b.icon = W.Icon(b, 1, 1, 22, asset)
     b:SetScript("OnClick", click)
     b:SetScript("OnEnter", function(self)
         self.rim:SetColorTexture(unpack(W.white))

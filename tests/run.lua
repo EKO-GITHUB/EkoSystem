@@ -52,6 +52,8 @@ local function exercise(forever, locale)
 
     local map = E.mapButton
     eq(map:IsVisible(), true)
+    eq(map:GetWidth(), 24)
+    eq(map.icon:GetHeight(), 22)
     eq(map.icon.texture, E.Widgets.logo)
     eq(map.handlers.OnUpdate, nil)
     map.handlers.OnEnter(map)
