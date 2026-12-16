@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "未加载任何模块。请在插件列表中启用 EkoBags 并重新加载界面。"
+L.general = "常规"
+L.sourceShort = "来源"
+L.empty = "请在插件列表中启用模块并重新加载界面。"
 L.minimap = "小地图图标"
 L.mapHint = "左键或右键点击可打开或关闭设置。拖动图标可沿小地图边缘移动。"
 L.edit = "编辑设置"

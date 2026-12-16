@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Nessun modulo caricato. Attiva EkoBags in AddOn e ricarica l’interfaccia."
+L.general = "Generale"
+L.sourceShort = "Origine"
+L.empty = "Attiva un modulo in AddOn e ricarica l’interfaccia."
 L.minimap = "Icona minimappa"
 L.mapHint = "Clic sinistro o destro per aprire o chiudere le impostazioni. Trascina l’icona per spostarla."
 L.edit = "Modifica per"

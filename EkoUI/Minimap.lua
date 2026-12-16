@@ -49,9 +49,16 @@ function E.SetupMinimap()
     E.mapButton = button
 end
 
-function E.ToggleMinimap()
+function E.ToggleMinimap(visible)
     if not button or InCombatLockdown() then return end
-    E.db.mapHidden = not E.db.mapHidden
+    if type(visible) ~= "boolean" then visible = E.db.mapHidden == true end
+    if visible == (not E.db.mapHidden) then return end
+    local old = E.db.mapHidden
+    E.undo = function()
+        E.db.mapHidden = old
+        button:SetShown(not old)
+    end
+    E.db.mapHidden = not visible
     button:SetShown(not E.db.mapHidden)
     E.Redraw()
 end

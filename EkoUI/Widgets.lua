@@ -17,6 +17,7 @@ W.warning = rgb("FFD18A")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
+W.compass = [[Interface\AddOns\EkoSystem\EkoUI\Media\Minimap.tga]]
 
 function W.Message(source, message)
     print("|cff" .. silver .. source .. "|r  " .. message)
@@ -76,7 +77,7 @@ local function paint(button)
     local bg = active and (button.tint or W.accent) or (button.hover and W.raised or W.surface)
     button.bg:SetColorTexture(unpack(bg))
     button.label:SetTextColor(unpack(active and W.ink or W.white))
-    button.marker:SetShown(active == true)
+    button.marker:SetShown(active == true and not button.thumb)
     button:SetAlpha(enabled and 1 or 0.72)
 end
 
@@ -151,7 +152,49 @@ function W.Close(parent, x, y, click, hint)
     return b
 end
 
-function W.Panel(name, width, height, title, icon)
+function W.Switch(parent, x, y, change)
+    local b = W.Button(parent, x, y, 124, 32, "", function(self) change(not self.value) end)
+    b.thumb = W.Block(b, 0, 0, 24, 24, W.white)
+    b:SetScript("OnDragStart", function() end)
+    b:RegisterForDrag("LeftButton")
+    b:SetScript("OnDragStop", function(self)
+        if self:IsEnabled() then
+            local cx = self:GetCenter()
+            if cx then change(GetCursorPosition()/self:GetEffectiveScale() >= cx) end
+        end
+    end)
+    b.SetValue = function(self, value, enabled)
+        self.value = not not value
+        self:SetState(self.value, enabled)
+        self.marker:Hide()
+        self.thumb:ClearAllPoints()
+        self.thumb:SetPoint("TOPLEFT", self.value and 96 or 4, -4)
+        self.thumb:SetColorTexture(unpack(self.value and W.ink or W.muted))
+        self.label:ClearAllPoints()
+        self.label:SetPoint("TOPLEFT", self.value and 4 or 32, 0)
+        self.label:SetSize(88, 32)
+        self.label:SetText(self.value and E.L.yes or E.L.no)
+    end
+    return b
+end
+
+function W.Nav(parent, y, label, asset, status, click)
+    local b = W.Button(parent, 16, y, 200, 54, label, click)
+    b.icon = W.Icon(b, 10, 11, 32, asset)
+    b.label:ClearAllPoints()
+    b.label:SetPoint("TOPLEFT", 52, status and -4 or 0)
+    b.label:SetSize(144, status and 24 or 54)
+    b.label:SetJustifyH("LEFT")
+    if status then
+        b.icon:SetDesaturated(true)
+        b.icon:SetAlpha(0.65)
+        W.Label(b, 52, 26, 144, 24, W.font.small, W.muted):SetText(status)
+        b:SetState(false, false)
+    end
+    return b
+end
+
+function W.Panel(name, width, height, title, icon, maxScale)
     local panel = CreateFrame("Frame", name, UIParent)
     panel:Hide()
     panel:SetSize(width, height)
@@ -163,8 +206,18 @@ function W.Panel(name, width, height, title, icon)
     panel:RegisterForDrag("LeftButton")
     panel:SetScript("OnDragStart", panel.StartMoving)
     panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
+    local function fit(self)
+        self:SetScale(math.min(maxScale or 1, (UIParent:GetWidth()-32)/width, (UIParent:GetHeight()-32)/height))
+    end
     panel:SetScript("OnShow", function(self)
-        self:SetScale(math.min(1, (UIParent:GetWidth()-20)/width, (UIParent:GetHeight()-20)/height))
+        fit(self)
+        E.Listen(self, "UI_SCALE_CHANGED")
+        E.Listen(self, "DISPLAY_SIZE_CHANGED")
+    end)
+    panel:SetScript("OnEvent", fit)
+    panel:SetScript("OnHide", function(self)
+        self:UnregisterAllEvents()
+        if self.onClose then self.onClose() end
     end)
     W.Fill(panel, W.ink)
     W.Block(panel, 0, 0, width, 2, W.accent)

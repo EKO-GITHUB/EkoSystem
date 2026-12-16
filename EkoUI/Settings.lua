@@ -1,12 +1,22 @@
 local _, E = ...
 local W, L, P = E.Widgets, E.L, E.Profiles
-local window, selected, preview
-local scope = "account"
-local width, height = 750, 592
+local window, selected, preview, moveFrom, highlight
+local scope, query, page = "account", "", 1
+local width, height, left = 1032, 704, 236
 
-local function title(ctx, layer)
-    if layer == "slot" then return ctx.slotTitle end
-    return L[layer]
+local function title(ctx, key)
+    return key == "slot" and ctx.slotTitle or L[key]
+end
+
+local function selectTab(module, key)
+    selected, highlight = module, key
+    if not key or not module or not P.allows(module.name, scope) then scope = "account" end
+    preview, moveFrom, page = nil, nil, 1
+    E.Redraw()
+end
+
+function E.CancelPreview()
+    preview, moveFrom = nil, nil
 end
 
 local function previewRole()
@@ -17,65 +27,160 @@ local function previewRole()
     E.Redraw()
 end
 
-function E.CancelPreview()
-    preview = nil
-end
-
-local function makeRow(parent, y)
+local function makeRow(parent, index, opt)
     local row = CreateFrame("Frame", nil, parent)
-    row:SetPoint("TOPLEFT", 190, -y)
-    row:SetSize(544, 44)
-    row.title = W.Label(row, 0, 0, 166, 42)
-    row.value = W.Label(row, 375, 0, 169, 42, W.font.small, W.muted)
+    row:SetPoint("TOPLEFT", left, -126-(index-1)*58)
+    row:SetSize(780, 56)
+    W.Fill(row, index % 2 == 1 and W.surface or W.ink)
+    row.focus = W.Block(row, 0, 0, 3, 56, W.accent)
+    row.title = W.Label(row, 12, 0, 310, 34)
+    row.title:SetText(opt.label)
+    row.source = W.Label(row, 12, 33, 310, 21, W.font.small, W.muted)
     local function edit(value)
-        if not preview then E.Edit(selected, scope, row.key, value) end
+        if preview or InCombatLockdown() then return end
+        highlight, moveFrom = opt.key, nil
+        E.Edit(selected, scope, opt.key, value)
     end
-    row.on = W.Button(row, 168, 7, 48, 30, L.yes, function() edit(true) end)
-    row.off = W.Button(row, 218, 7, 48, 30, L.no, function() edit(false) end)
-    row.reset = W.Button(row, 268, 7, 94, 30, L.inherit, function() edit(nil) end)
+    row.reset = W.Button(row, 650, 12, 120, 32, L.inherit, function() edit(nil) end)
+    row.controls = {}
+    local function choice(i, count, label, action)
+        local span = math.floor(318 / count)
+        local b = W.Button(row, 326 + (i-1)*span, 12, span-4, 32, label, action)
+        row.controls[i] = b
+        return b
+    end
+    if opt.sequence then
+        local slots = opt.sequence(opt.default)
+        for i = 1, #slots do
+            local indexInRow = i
+            local button = choice(i, #slots, "", function()
+                if not moveFrom then
+                    moveFrom = indexInRow
+                    E.Redraw()
+                    return
+                end
+                local keys = {}
+                for _, entry in ipairs(opt.sequence(row.value)) do keys[#keys+1] = entry.key end
+                local from = moveFrom
+                moveFrom = nil
+                if from == indexInRow then E.Redraw() return end
+                table.insert(keys, indexInRow, table.remove(keys, from))
+                edit(table.concat(keys))
+            end)
+            button:HookScript("OnEnter", function(self) W.ShowTooltip(self, self.description, opt.help) end)
+            button:HookScript("OnLeave", W.HideTooltip)
+            button:HookScript("OnHide", W.HideTooltip)
+        end
+    elseif opt.choices then
+        for i, item in ipairs(opt.choices) do
+            local value = item[1]
+            choice(i, #opt.choices, item[2], function() edit(value) end)
+        end
+    elseif opt.min then
+        choice(1, 3, "−", function() edit(math.max(opt.min, row.value-1)) end)
+        row.amount = W.Label(row, 432, 12, 102, 32, nil, W.white, "CENTER")
+        choice(3, 3, "+", function() edit(math.min(opt.max, row.value+1)) end)
+    else
+        row.toggle = W.Switch(row, 420, 12, edit)
+    end
+    row:EnableMouse(true)
+    row:SetScript("OnEnter", function(self) W.ShowTooltip(self, opt.label, opt.help or self.source:GetText()) end)
+    row:SetScript("OnLeave", W.HideTooltip)
+    row:SetScript("OnHide", W.HideTooltip)
     return row
 end
 
+local function updateRow(row, opt, editable)
+    local name, ctx, db = selected.name, E.context, E.db
+    local current = P.get(db, ctx, name, scope, opt.key, preview)
+    local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview)
+    row.value = value
+    row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
+    row.source:SetText(L.sourceShort .. "  ·  " .. title(ctx, source))
+    row.reset:SetState(false, editable and current ~= nil)
+    if opt.sequence then
+        for i, entry in ipairs(opt.sequence(value)) do
+            local button = row.controls[i]
+            button.label:SetText(entry.key)
+            button.description = entry.key .. "  ·  " .. entry.name
+            button:SetState(moveFrom == i, editable)
+        end
+    elseif opt.choices then
+        for i, item in ipairs(opt.choices) do row.controls[i]:SetState(item[1] == value, editable) end
+    elseif opt.min then
+        row.controls[1]:SetState(false, editable and value > opt.min)
+        row.controls[3]:SetState(false, editable and value < opt.max)
+        row.amount:SetText(tostring(value))
+    else
+        row.toggle:SetValue(value, editable)
+    end
+end
+
 local function build()
-    local f = W.Panel("EkoSystemOptions", width, height, L.title)
-    f:SetScript("OnHide", E.CancelPreview)
-    f.client = W.Label(f, 342, 12, 280, 32, nil, W.muted, "RIGHT")
-    f.tabs, f.scopes, f.rows = {}, {}, {}
-    f.empty = W.Label(f, 18, 68, 710, 72, nil, W.muted)
+    local f = W.Panel("EkoSystemOptions", width, height, L.title, nil, 1.15)
+    f.onClose = function()
+        E.CancelPreview()
+    end
+    f.client = W.Label(f, 224, 10, 300, 36, nil, W.muted)
+    W.Block(f, 16, 58, 1000, 1, W.raised)
+    W.Block(f, 225, 72, 1, 612, W.raised)
+    f.generalTab = W.Nav(f, 72, L.general, W.logo, nil, function() selectTab(nil) end)
+    f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
+    local known = {}
+    local function add(name, icon, module, status)
+        local entry = { name = name, status = status, module = module }
+        f.entries[#f.entries+1] = entry
+        local b = W.Nav(f, 72+#f.entries*61, name, icon, status, function() selectTab(module) end)
+        f.tabs[name] = b
+    end
+    for _, m in ipairs(E.modules) do
+        known[m.name] = true
+        add(m.name, m.icon or W.logo, m)
+    end
+
+    local function pane()
+        local panel = CreateFrame("Frame", nil, f)
+        panel:SetAllPoints()
+        return panel
+    end
+    f.general, f.content, f.matches = pane(), pane(), pane()
+    f.heading = W.Label(f.general, left+12, 72, 520, 40, W.font.title)
+    f.heading:SetText(L.general .. "   /   " .. L.account)
+    W.Block(f.general, left, 126, 780, 112, W.surface)
+    f.mapIcon = W.Icon(f.general, left+16, 144, 44, W.compass)
+    W.Label(f.general, left+76, 136, 520, 36, W.font.title):SetText(L.minimap)
+    f.mapHint = W.Label(f.general, left+76, 172, 532, 58, nil, W.muted)
+    f.mapToggle = W.Switch(f.general, 874, 166, E.ToggleMinimap)
+    f.empty = W.Label(f.general, left+12, 256, 736, 72, nil, W.muted)
     f.empty:SetText(L.empty)
-    W.Block(f, 18, 532, 714, 1, W.raised)
-    f.mapHint = W.Label(f, 18, 536, 450, 48, W.font.small, W.muted)
-    f.mapToggle = W.Button(f, 480, 544, 252, 32, "", E.ToggleMinimap, W.logo)
-    f.content = CreateFrame("Frame", nil, f)
-    local c = f.content
-    c:SetAllPoints()
-    W.Label(c, 18, 99, 155, 22, nil, W.muted):SetText(L.edit)
-    f.editing = W.Label(c, 190, 99, 355, 22, nil, W.accent)
-    W.Label(c, 565, 99, 169, 22, W.font.small, W.muted):SetText(L.source)
-    for i, layer in ipairs(P.order) do
-        local key = layer
-        f.scopes[key] = W.Button(c, 18, 130 + (i-1)*35, 155, 31, "", function()
-            scope = key
+    f.undo = W.Button(f, 882, 76, 134, 34, L.undo, E.Undo)
+    f.scopeLabel = W.Label(f.content, left+10, 68, 274, 50)
+    for i = 1, 2 do
+        local index = i
+        f.scopes[i] = W.Button(f.content, 528+(i-1)*172, 76, 166, 34, "", function()
+            local order = selected.scopes or P.order
+            if #order > 2 then
+                local indexOf = 1
+                for n, key in ipairs(order) do if key == scope then indexOf = n end end
+                scope = order[(indexOf+(index == 1 and -2 or 0)) % #order + 1]
+            else
+                scope = order[index]
+            end
+            highlight, moveFrom = nil, nil
             E.Redraw()
         end)
     end
-    f.hint = W.Label(c, 190, 313, 540, 56, nil, W.warning)
-    W.Block(c, 18, 383, 714, 1, W.raised)
-    f.preset = W.Label(c, 18, 390, 168, 35, nil, W.muted)
-    f.preset:SetText(L.preset)
-    f.role = W.Button(c, 190, 395, 230, 29, "", previewRole)
-    f.apply = W.Button(c, 427, 395, 106, 29, L.apply, function()
+    f.hint = W.Label(f.content, left+10, 598, 758, 82, nil, W.muted)
+    f.roles = pane()
+    f.role = W.Button(f.roles, left, 602, 360, 34, "", previewRole)
+    f.apply = W.Button(f.roles, 606, 602, 170, 34, L.apply, function()
         local role = preview
         preview = nil
         if role then E.Bind(selected, role) end
     end)
-    f.cancel = W.Button(c, 538, 395, 90, 29, L.back, function()
-        preview = nil
-        E.Redraw()
-    end)
-    f.undo = W.Button(c, 633, 395, 99, 29, L.undo, E.Undo)
-    f.note = W.Label(c, 18, 433, 712, 43)
-    f.footer = W.Label(c, 18, 480, 712, 44, nil, W.muted)
+    f.cancel = W.Button(f.roles, 786, 602, 170, 34, L.back, function() preview = nil E.Redraw() end)
+    f.note = W.Label(f.roles, left, 640, 760, 48, nil, W.muted)
+
     return f
 end
 
@@ -83,68 +188,63 @@ function E.Redraw()
     local f, ctx, db = window, E.context, E.db
     if not f or not f:IsShown() or not ctx then return end
     local locked = InCombatLockdown()
+    local searching = false
+    local roles = selected and P.allows(selected.name, "role")
     f.client:SetText(ctx.client .. "   /   " .. (ctx.labels.character or ""))
-    local shown = E.mapButton and not db.mapHidden
-    f.mapToggle.label:SetText(L.minimap .. "  /  " .. (shown and L.yes or L.no))
-    f.mapToggle:SetState(shown, E.mapButton ~= nil and not locked)
-    f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.account .. "  ·  " .. L.mapHint)
-    selected = selected or E.modules[1]
-    f.empty:SetShown(not selected)
-    f.content:SetShown(selected ~= nil)
+    f.empty:SetShown(#E.modules == 0)
+    f.general:SetShown(not searching and not selected)
+    f.content:SetShown(not searching and selected ~= nil)
+    f.roles:SetShown(not searching and roles)
+    f.matches:SetShown(searching)
+    f.generalTab:SetState(not searching and not selected)
+    for _, m in ipairs(E.modules) do
+        if f.tabs[m.name] then f.tabs[m.name]:SetState(not searching and selected == m) end
+    end
+    f.undo:SetShown(not searching)
+    f.undo:SetState(false, not locked and not preview and E.undo ~= nil)
+    f.mapToggle:SetValue(E.mapButton and not db.mapHidden, E.mapButton ~= nil and not locked)
+    f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.mapHint)
     if not selected then return end
 
-    for i, module in ipairs(E.modules) do
-        if not f.tabs[i] then
-            local tab = module
-            f.tabs[i] = W.Button(f.content, 18+(i-1)*144, 56, 138, 32, module.name, function()
-                selected, preview, scope = tab, nil, "account"
-                E.Redraw()
-            end, module.icon)
-        end
-        f.tabs[i]:SetState(module == selected)
-    end
-
     local name = selected.name
+    local order = selected.scopes or P.order
     local role = P.role(db, ctx, name, preview)
     local caption = scope == "role" and L[role] or ctx.labels[scope]
     local available = P.key(db, ctx, name, scope, preview) ~= nil
-    f.editing:SetText(available and caption or L.unavailable)
-    for _, key in ipairs(P.order) do
-        local b = f.scopes[key]
-        b:SetShown(P.allows(name, key))
-        b.label:SetText(title(ctx, key))
-        b:SetState(scope == key, P.key(db, ctx, name, key, preview) ~= nil)
+    f.scopeLabel:SetText(L.edit .. "  ·  " .. (caption or title(ctx, scope)))
+    for i, button in ipairs(f.scopes) do
+        local key = order[i]
+        button:SetShown(key ~= nil)
+        if #order > 2 then
+            button.label:SetText(i == 1 and "<" or ">")
+            button:SetState(false)
+        elseif key then
+            button.label:SetText(title(ctx, key))
+            button:SetState(scope == key, P.key(db, ctx, name, key, preview) ~= nil)
+        end
     end
-
     local editable = not locked and not selected.failed
+    for _, set in pairs(f.rows) do for _, row in ipairs(set) do row:Hide() end end
+    local rows = f.rows[name] or {}
+    f.rows[name] = rows
+    local hint = (selected.Hint and selected:Hint()) or ""
     for i, opt in ipairs(selected.options) do
-        local row = f.rows[i] or makeRow(f.content, 125+(i-1)*45)
-        f.rows[i] = row
+        local row = rows[i] or makeRow(f.content, i, opt)
+        rows[i] = row
         row:Show()
-        row.key = opt.key
-        row.title:SetText(opt.label)
-        local current = P.get(db, ctx, name, scope, opt.key, preview)
-        local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview)
-        local enabled = editable and available and not preview
-        row.on:SetState(current == true, enabled)
-        row.off:SetState(current == false, enabled)
-        row.reset:SetState(current == nil, enabled and current ~= nil)
-        row.value:SetText((value and L.yes or L.no) .. "  /  " .. title(ctx, source))
+        updateRow(row, opt, editable and available and not preview)
+        if (moveFrom and opt.sequence) or (not moveFrom and highlight == opt.key and opt.help) then hint = opt.help end
     end
-    for i = #selected.options+1, #f.rows do f.rows[i]:Hide() end
-
-    f.hint:SetText(selected.failed and L.failed or (selected.Hint and selected:Hint()) or "")
-    local hasRole = P.allows(name, "role")
-    for _, control in ipairs({ f.role, f.preset, f.apply, f.cancel, f.note }) do control:SetShown(hasRole) end
+    f.hint:SetShown(not roles)
+    f.hint:SetText(locked and L.locked or selected.failed and L.failed or not available and L.unavailable or hint)
+    if not roles then return end
     local binding = preview or P.binding(db, ctx, name)
     f.role.label:SetText(L.preview .. "   /   " .. L[binding] .. "   >")
     f.role:SetState(preview ~= nil, editable and ctx.binding ~= nil, W.roles[role])
     f.apply:SetState(preview ~= nil, editable and preview ~= nil, W.roles[role])
     f.cancel:SetState(false, preview ~= nil)
-    f.undo:SetState(false, editable and not preview and E.undo ~= nil)
     local location = ctx.bindingName or L.unavailable
     f.note:SetText(preview and L.previewNote:format(name, location) or L.binding:format(location))
-    f.footer:SetText(locked and L.locked or L.priority .. (hasRole and ("   " .. L.active .. " · " .. (L[role] or L.auto)) or ""))
 end
 
 function E.Toggle()
@@ -156,8 +256,8 @@ end
 
 function E.AddSettingsEntry()
     if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
-    local page = CreateFrame("Frame")
-    W.Button(page, 16, 18, 235, 36, L.open, E.Toggle, W.logo)
-    local category = Settings.RegisterCanvasLayoutCategory(page, L.title)
+    local entry = CreateFrame("Frame")
+    W.Button(entry, 16, 18, 235, 36, L.open, E.Toggle, W.logo)
+    local category = Settings.RegisterCanvasLayoutCategory(entry, L.title)
     Settings.RegisterAddOnCategory(category)
 end

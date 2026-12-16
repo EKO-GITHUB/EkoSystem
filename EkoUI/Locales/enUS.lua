@@ -3,7 +3,9 @@ M.L = {}
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "No modules loaded. Enable EkoBags in AddOns and reload the UI."
+L.general = "General"
+L.sourceShort = "Source"
+L.empty = "Enable a module in AddOns and reload to see its settings."
 L.minimap = "Minimap icon"
 L.mapHint = "Left- or right-click to toggle settings. Drag to move around the minimap."
 L.edit = "Edit settings for"
