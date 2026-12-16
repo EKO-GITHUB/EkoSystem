@@ -25,9 +25,10 @@ Run the applicable checks from the repository root with Python 3.10+ and Lua 5.1
 lua5.1 tests/run.lua
 python3 tools/package.py
 python3 tests/test_distribution.py
+python3 tests/test_curseforge.py
 python3 tools/check_api.py
 ```
 
 The API comparison downloads the public UI mirrors. Use `--snapshots PATH` for reviewed offline archives. On Windows, `py tools/check_client.py` compares the installed Forever build and files read-only. Point `EKOSYSTEM_ADDONS_DIR` at the directory containing the extracted addon folders to repeat the Lua tests against the ZIP.
 
-For behavior changes, cover both clients, feature isolation and relevant failure paths. Report commands run, results and any real-client testing still outstanding. Follow the in-game checklist before release. Keep archives, account files, client snapshots and credentials out of Git. No release license has been selected.
+For behavior changes, cover both clients, feature isolation and relevant failure paths. Report commands run and results. EKO handles in-game testing separately. Use automated checks for releases and do not request manual test results as part of publishing. Keep archives, account files, client snapshots and credentials out of Git. No release license has been selected.

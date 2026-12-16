@@ -83,7 +83,7 @@ Prefer event-driven updates. Pool repeating rows. Clear stale state when recycli
 
 ## 5. Rules by module
 
-These requirements apply as each module ships. EkoUI, EkoBags and EkoMerchant are playable in this alpha.
+These requirements apply as each module ships. EkoUI, EkoBags and EkoMerchant ship together.
 
 | Owner | Required treatment |
 | --- | --- |
@@ -104,5 +104,5 @@ A new module must add its row here, define ownership and independent opt-outs, s
 
 1. Run `python3 tools/package.py --check` and the [Lua harness](../tests/run.lua). Packaging rejects direct font, texture and color calls outside Widgets, missing locale keys, inconsistent AddOns metadata and invalid exports. It cannot judge clipping, usable contrast or behavior in a real client.
 2. Provide the affected screen in its normal, selected, disabled, empty, long-text and error states where applicable. Record client, locale, resolution and UI scale. Check 1280 × 720 and 1920 × 1080 at normal and increased UI scale. Inspect icon readability at 20 units and selection without color.
-3. Exercise keyboard dismissal, hover, drag, combat, reload, missing APIs, a competing addon and the module disabled. Check for invisible mouse targets, retained timers and altered native preferences. Follow the [release checklist](VERIFY.md) on Forever and Retail.
-4. Record any unmet check before review. Resolve exceptions with EKO in this standard and the shared widget implementation before release.
+3. Exercise keyboard dismissal, hover, drag, combat, reload, missing APIs, a competing addon and the module disabled. Check for invisible mouse targets, retained timers and altered native preferences. See the [optional in-game checks](VERIFY.md#optional-in-game-checks) for Forever and Retail.
+4. Record any unmet design check before review. Resolve design exceptions with EKO in this standard and the shared widget implementation.
