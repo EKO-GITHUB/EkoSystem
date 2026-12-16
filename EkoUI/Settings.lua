@@ -139,16 +139,21 @@ end
 
 local function updateRow(row, opt, editable)
     local name, ctx, db = selected.name, E.context, E.db
-    local current = P.get(db, ctx, name, scope, opt.key, preview)
     local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview, scope)
     local active, winner = P.resolve(db, ctx, name, opt.key, opt.default, preview)
-    local overridden = current ~= nil
+    local overridden = source == scope
     local shadowed = winner ~= source
     local parent = "default"
     for _, key in ipairs(selected.scopes or P.order) do
         if key == scope then break end
         if P.key(db, ctx, name, key, preview) then parent = key end
     end
+    -- Matching an inherited value hides the action without forgetting a saved choice.
+    local baseline = opt.default
+    if overridden and parent ~= "default" then
+        baseline = P.resolve(db, ctx, name, opt.key, opt.default, preview, parent)
+    end
+    local canReset = overridden and value ~= baseline
     local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
         if opt.slider then return W.SliderText(opt.slider, v) end
@@ -173,8 +178,8 @@ local function updateRow(row, opt, editable)
     row.mark:SetShown(showPath)
     row.title:SetSize(366, showPath and row:GetHeight()-20 or row:GetHeight())
     row.path:SetShown(showPath)
-    row.reset:SetShown(overridden)
-    row.reset:SetState(false, editable and overridden)
+    row.reset:SetShown(canReset)
+    row.reset:SetState(false, editable and canReset)
     if opt.slider then
         row.slider:Refresh(value, editable)
     elseif opt.sequence then
@@ -353,7 +358,9 @@ local function redrawFonts(f)
     f.sample:SetText(valid and (L.sample .. "   ·   0123456789") or L.unavailable)
     f.fontApply:SetState(f.draft ~= nil and valid, not locked and valid and f.draft ~= nil)
     f.fontCancel:SetState(false, f.draft ~= nil)
-    f.fontReset:SetState(false, not locked)
+    local custom = draft.typeface ~= nil or size ~= 15
+    f.fontReset:SetShown(custom)
+    f.fontReset:SetState(false, custom and not locked)
     f.undo:SetState(false, not locked and not f.draft and E.undo ~= nil)
 end
 

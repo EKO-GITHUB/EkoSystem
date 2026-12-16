@@ -23,7 +23,7 @@ When settings, EkoBags and the EkoMerchant review window overlap, click any visi
 
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
 
-Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only for an override in the selected tab and clears just that override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
+Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only when resetting would change the selected tab’s value. Account resets to the addon default. Character resets to the account value. A saved character choice keeps its breadcrumb even when it matches the account. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
 
 ### Update notifications
 
@@ -35,7 +35,7 @@ When a higher version is reported, a download arrow appears immediately after **
 
 Open **General → Typography → Font** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Each name uses its own font. Use the mouse wheel or page arrows for longer lists. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.
 
-Select a face and use **−** and **+** to adjust body size from 12 to 20. Check the sample in your language, then choose **Apply**. Some fonts lack glyphs for certain scripts even when WoW accepts the file. **Default** or **/eko font reset** restores the client’s default faces and EKO sizes. The account-wide choice affects EKO controls, leaving Blizzard’s native text alone.
+Select a face and use **−** and **+** to adjust body size from 12 to 20. Check the sample in your language, then choose **Apply**. Some fonts lack glyphs for certain scripts even when WoW accepts the file. The **Default** button appears when the selected face or size differs from the defaults. It and **/eko font reset** restore the client’s default faces and EKO sizes. The account-wide choice affects EKO controls, leaving Blizzard’s native text alone.
 
 ## EkoBags
 
