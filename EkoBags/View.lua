@@ -71,6 +71,7 @@ local function collect(settings)
         indexButtons(companion, bags)
     end
     dragging = GetCursorInfo() == "item"
+    local showEmpty = settings.empty == "slots" or dragging
     local total, free = 0, 0
     local main, reagents
     for _, entry in ipairs(V.sequence(settings.order)) do
@@ -98,7 +99,9 @@ local function collect(settings)
                     local empty = not C.GetContainerItemInfo(id, slot)
                     total = total + 1
                     if empty then free = free + 1 end
-                    group[#group+1] = button
+                    local visible = showEmpty or not empty
+                    button:SetShown(visible)
+                    if visible then group[#group+1] = button end
                 end
             end
             for _, button in ipairs(bag.locked) do
@@ -188,6 +191,7 @@ local function makeCover()
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -10, -4)
+    f.summary = W.Label(f, 16, 0, 360, 28, nil, W.accent)
     f.labels = {}
     return f
 end
@@ -238,6 +242,14 @@ local function draw()
         y = y + math.ceil(#group/columns)*42
     end
     for i = labels+1, #cover.labels do cover.labels[i]:Hide() end
+    local summary = settings.empty == "summary" and free > 0 and GetCursorInfo() ~= "item"
+    cover.summary:SetShown(summary)
+    if summary then
+        cover.summary:ClearAllPoints()
+        cover.summary:SetPoint("TOPLEFT", 16, -y)
+        cover.summary:SetText(L.openSlots:format(free))
+        y = y + 28
+    end
     local height = y + 12 + host:CalculateExtraHeight()
     if host:GetHeight() ~= height or host:GetWidth() ~= width then
         host:SetSize(width, height)

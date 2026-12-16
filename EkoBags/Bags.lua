@@ -37,11 +37,13 @@ B.options = {
     } },
     { key = "sort", label = L.sort, default = true },
     { key = "hideUpgrade", label = L.upgrade, default = false, help = L.upgradeHint },
+    { key = "empty", label = L.empty, default = "slots", choices = {
+        { "slots", L.slots }, { "none", L.nothing }, { "summary", L.summary },
+    }, help = L.emptyHint },
     { key = "count", label = L.count, default = true },
 }
 
 function B:Apply(settings)
-    settings.empty = "slots"
     self.settings = settings
     I.watch(settings.combined)
     if settings.combined then enableBags() else disableBags() end
