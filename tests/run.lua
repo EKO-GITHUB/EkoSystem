@@ -875,12 +875,10 @@ local function exerciseCombatBags(forever)
     g.OpenBag = function(id) assert(not s.combat) open(id) end
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    host:Show()
-    host:UpdateFrameSize()
-    host:UpdateItemLayout()
-    s.tick()
+    g.ContainerFrame_GenerateFrame(host)
     eq(view:IsVisible(), true)
     eq(host:GetWidth(), 284)
+    s.tick()
     eq(slots[1].point[1], "TOPLEFT")
     eq(slots[2].icon:IsShown(), false)
     eq(s.sorts, 0)
@@ -899,6 +897,26 @@ local function exerciseCombatBags(forever)
     eq(slots[2].point[4], 60)
     eq(slots[2].icon:IsShown(), true)
     eq(view.count.text, bags.L.free:format(reagents and 3 or 1, reagents and 5 or 3))
+    if reagents then
+        -- ToggleBackpack_Combined only hides the combined parent. Extra slots
+        -- live on another render tree and must not float over the world.
+        host:Hide()
+        eq(reagents[1]:IsVisible(), false)
+        g.ContainerFrame_GenerateFrame(host)
+        eq(reagents[1]:IsVisible(), true)
+        eq(reagents[1].point[2], host)
+        s.tick()
+        eq(g.ContainerFrame6:IsVisible(), true)
+        host:Hide()
+        s.tick()
+        eq(reagents[1]:IsVisible(), false)
+        s.combat = false
+        s.fire("PLAYER_REGEN_ENABLED")
+        eq(g.ContainerFrame6:IsShown(), false)
+        eq(s.sorts, 0)
+        s.combat = true
+        s.fire("PLAYER_REGEN_DISABLED")
+    end
     g.CloseAllBags()
     host:Show()
     host:UpdateItemLayout()

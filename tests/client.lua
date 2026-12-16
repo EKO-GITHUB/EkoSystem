@@ -346,6 +346,14 @@ local function newClient(forever, locale)
     function host:UpdateItems()
         for _, button in self:EnumerateValidItems() do button.icon:Show() end
     end
+    function env.ContainerFrame_GenerateFrame(frame)
+        frame:Show()
+        frame:UpdateFrameSize()
+        frame:UpdateItemLayout()
+        frame:UpdateSearchBox()
+        frame:UpdateItems()
+        frame:SetPoint("BOTTOMRIGHT", env.UIParent, "BOTTOMRIGHT", -10, 85)
+    end
     box:SetSize(330, 18)
     host:SetSearchBoxPoint(box)
     box.Instructions = box:CreateFontString()

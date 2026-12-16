@@ -12,7 +12,7 @@ local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer
 local extras = {}
-local original, pending, opening, joining, dragging, deferredDisable, drawing
+local original, pending, opening, closing, joining, dragging, deferredDisable, drawing
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -44,9 +44,10 @@ end
 -- Protection can propagate from a child or an anchor, including other addons.
 local function unrestricted(frame)
     if not frame then return true end
-    if not frame.IsForbidden or not frame.IsProtected or not frame.IsAnchoringRestricted then return false end
+    if not frame.IsForbidden then return false end
     local forbidden = frame:IsForbidden()
     if secret(forbidden) or forbidden then return false end
+    if not frame.IsProtected or not frame.IsAnchoringRestricted then return false end
     local protected = frame:IsProtected()
     if secret(protected) or protected then return false end
     local restricted = frame:IsAnchoringRestricted()
@@ -498,7 +499,7 @@ local function fitGrid(width, height, position)
     end
 end
 
-local function draw(fromAnchors)
+local function draw(fromNative)
     if not B.active or not host:IsShown() then return end
     local combat = InCombatLockdown()
     if combat and (gamepad() or not combatReady()) then return end
@@ -508,7 +509,7 @@ local function draw(fromAnchors)
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
-    if not combat and not fromAnchors and #extras > 0 then
+    if not combat and not fromNative and #extras > 0 then
         joining = true
         if reagent and C.GetContainerNumSlots(reagent) > 0 and not shownExtra(reagent) then OpenBag(reagent) end
         if hasKeysBag() and not shownExtra(keyring) and GetKeyRingSize() > 0 then OpenBag(keyring) end
@@ -584,7 +585,9 @@ local function draw(fromAnchors)
         P.moved = nil
         original.refit = true
     end
-    if original.refit or host:GetHeight() ~= height or host:GetWidth() ~= width then
+    local oldWidth, oldHeight = host:GetWidth(), host:GetHeight()
+    if secret(oldWidth) or secret(oldHeight) then return end
+    if original.refit or oldHeight ~= height or oldWidth ~= width then
         original.refit = nil
         restoreScale(host, original)
         for frame, state in pairs(original.extras) do restoreScale(frame, state) end
@@ -592,7 +595,7 @@ local function draw(fromAnchors)
         -- Blizzard's global pass also moves containers outside this view.
         if combat then
             original.refitAfterCombat = true
-        elseif not fromAnchors and UpdateContainerFrameAnchors then
+        elseif not fromNative and UpdateContainerFrameAnchors then
             UpdateContainerFrameAnchors()
         end
     end
@@ -638,6 +641,7 @@ local function schedule(artOnly)
 end
 
 local function opened()
+    closing = nil
     -- Native cooldown and asynchronous item refreshes can paint the empty atlas again.
     E.Listen(observer, "BAG_UPDATE_COOLDOWN")
     E.Listen(observer, "ITEM_DATA_LOAD_RESULT")
@@ -654,6 +658,16 @@ local function opened()
     end)
 end
 
+local function closePaired()
+    if not closing or InCombatLockdown() then return end
+    local ids = closing
+    closing = nil
+    if not B.active or host:IsShown() then return end
+    for frame, id in pairs(ids) do
+        if frame:IsShown() and frame:GetBagID() == id then CloseBag(id) end
+    end
+end
+
 local function closed()
     observer:UnregisterEvent("BAG_UPDATE_COOLDOWN")
     observer:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
@@ -662,17 +676,20 @@ local function closed()
     local paired = original and original.extras
     local ids = {}
     if paired then
-        for frame, state in pairs(paired) do ids[frame] = state.id end
+        for frame, state in pairs(paired) do
+            ids[frame] = state.id
+            -- ToggleBackpack hides only the combined parent. Slots on the
+            -- separate container stack otherwise keep rendering on their own.
+            if InCombatLockdown() and canLayout(frame) and frame:IsShown() and frame:GetBagID() == state.id then
+                for _, button in frame:EnumerateValidItems() do shown(button, false) end
+            end
+        end
     end
     if not InCombatLockdown() then restore() end
     -- ToggleAllBags counts open bags while closing them. Let that pass finish first.
     if next(ids) then
-        C_Timer.After(0, function()
-            if not B.active or host:IsShown() or InCombatLockdown() then return end
-            for frame, id in pairs(ids) do
-                if frame:IsShown() and frame:GetBagID() == id then CloseBag(id) end
-            end
-        end)
+        closing = ids
+        C_Timer.After(0, closePaired)
     end
 end
 
@@ -683,6 +700,7 @@ local function watchExtra(frame)
     observer.watchers[#observer.watchers+1] = watcher
     watcher:Hide()
     watcher:SetScript("OnShow", function()
+        if closing then closing[frame] = nil end
         if not B.active or joining or not extraID(frame) or gamepad() then return end
         if host:IsShown() then schedule() return end
         if not OpenBackpack or InCombatLockdown() then return end
@@ -715,6 +733,13 @@ end
 
 local function watchNative()
     if not hooksecurefunc then return end
+    -- OnShow runs in the middle of generation. Apply the finished grid now,
+    -- leaving any additional bag opens and sorting to the normal opening pass.
+    if ContainerFrame_GenerateFrame then
+        hooksecurefunc("ContainerFrame_GenerateFrame", function(frame)
+            if frame == host and B.active and not gamepad() then safeDraw(draw, true) end
+        end)
+    end
     if host.UpdateSearchBox then
         hooksecurefunc(host, "UpdateSearchBox", function()
             if watching() and original.search and (not InCombatLockdown()
@@ -754,7 +779,11 @@ local function setup()
         end
         if event == "PLAYER_REGEN_ENABLED" then
             if deferredDisable then V.disable() return end
-            if not host:IsShown() then restore() return end
+            if not host:IsShown() then
+                restore()
+                closePaired()
+                return
+            end
             if original and original.refitAfterCombat then
                 original.refit, original.refitAfterCombat = true, nil
             end
@@ -802,7 +831,7 @@ end
 
 function V.disable()
     deferredDisable = nil
-    B.active, pending, opening = false, nil, nil
+    B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()
     observer:Hide()
