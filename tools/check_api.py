@@ -15,25 +15,31 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Container": "GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
+    "Container": "GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "Item": "GetItemInfo GetItemIconByID",
-    "SimpleTextureBaseAPI": "SetTexture",
+    "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
+    "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus",
+    "SimpleFontStringAPI": "GetFont SetFont SetShadowOffset",
+    "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints",
     "Input": "GetCursorPosition",
-    "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag",
-    "SimpleScriptRegionAPI": "GetCenter",
+    "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel CreateLine",
+    "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
+    "SimpleButtonAPI": "RegisterForClicks",
+    "SimpleScriptRegionAPI": "GetCenter IsMouseEnabled",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
     "SharedTraits": "GetConfigInfo GenerateImportString",
     "CVar": "GetCVarBool",
     "EventUtils": "IsEventValid",
-    "AddOns": "IsAddOnLoaded GetAddOnMetadata",
+    "AddOns": "DoesAddOnExist IsAddOnLoaded GetAddOnMetadata",
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
     "Blizzard_AddOnList/AddonList.lua",
+    "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_Minimap/Mainline/Minimap.xml",
     "Blizzard_Minimap/Camelot/Minimap.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
