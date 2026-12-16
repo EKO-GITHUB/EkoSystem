@@ -428,7 +428,7 @@ local function build()
         f.search:ClearFocus()
         f.search:SetText("")
     end
-    f.client = W.Label(f, 224, 10, 300, 36, nil, W.muted)
+    f.client = W.Label(f, 204, 6, 336, 46, W.font.small, W.muted)
     f.search = W.Search(f, 548, 9, 414, function(text)
         query, page = text, 1
         if text ~= "" then E.CancelPreview() end
@@ -477,8 +477,8 @@ local function build()
     f.general, f.content, f.matches = pane(), pane(), pane()
     f.heading = W.Label(f.general, left+2, 70, 350, 46, W.font.title)
     f.heading:SetText(L.general)
-    W.Glyph(f.general, 654, 83, 20, "account")
-    W.Label(f.general, 682, 76, 182, 34, nil, W.muted):SetText(L.account)
+    W.Glyph(f.general, 612, 83, 20, "account")
+    W.Label(f.general, 640, 76, 182, 34, nil, W.muted):SetText(L.account)
     W.Section(f.general, left, 116, 780, "sliders", L.interface)
     W.Block(f.general, left, 152, 780, 88, W.panel)
     f.mapIcon = W.Glyph(f.general, left+16, 182, 28, "compass")
@@ -488,11 +488,11 @@ local function build()
     buildFonts(f)
     f.empty = W.Label(f.general, left+12, 636, 744, 64, W.font.small, W.muted)
     f.empty:SetText(L.empty)
-    f.undo = W.Action(f, 882, 76, 134, 34, "undo", L.undo, E.Undo)
-    f.scopeLabel = W.Label(f.content, left+2, 70, 260, 46, W.font.title)
+    f.undo = W.Action(f, 846, 76, 170, 34, "undo", L.undo, E.Undo)
+    f.scopeLabel = W.Label(f.content, left+2, 70, 206, 46, W.font.title)
     for i = 1, 2 do
         local index = i
-        f.scopes[i] = W.Action(f.content, 502+(i-1)*182, 76, 180, 34, i == 1 and "account" or "character", "", function()
+        f.scopes[i] = W.Action(f.content, 450+(i-1)*192, 76, 190, 34, i == 1 and "account" or "character", "", function()
             local order = selected.scopes or P.order
             if #order > 2 then
                 local indexOf = 1
@@ -550,7 +550,7 @@ function E.Redraw()
     local locked = InCombatLockdown()
     local searching = query:find("%S") ~= nil
     local roles = selected and P.allows(selected.name, "role")
-    f.client:SetText(ctx.client .. "   /   " .. (ctx.labels.character or ""))
+    f.client:SetText(ctx.client .. "  /  " .. (ctx.labels.character or ""))
     f.empty:SetShown(#E.modules == 0)
     if searching or selected then closeFonts(f) end
     f.general:SetShown(not searching and not selected)
