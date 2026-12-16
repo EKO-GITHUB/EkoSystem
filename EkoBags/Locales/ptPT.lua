@@ -1,6 +1,10 @@
 if GetLocale() ~= "ptPT" then return end
 local _, B = ...
 local L = B.L
+L.assign = "Atribuição de bolsas"
+L.assignHint = "Em «Por bolsa», clica nos controlos junto ao nome da bolsa para atribuir tipos de itens."
+L.assignNote = "Escolhe os tipos de itens para esta bolsa. A seleção será usada na organização sem mover itens agora."
+L.assignFailed = "O WoW ainda não confirmou a alteração."
 L.slotSize = "Tamanho dos espaços"
 L.sizeHint = "Redimensiona os espaços sem alterar o texto ou os controlos. O espaço no ecrã limita a ampliação."
 L.helpReset = "Repõe a posição da janela das bolsas de todas as personagens."

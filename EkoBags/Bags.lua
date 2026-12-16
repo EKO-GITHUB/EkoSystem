@@ -31,8 +31,8 @@ end
 B.scopes = { "account", "character" }
 B.commands = { { "/eko bags reset", L.helpReset, run = B.Placement.reset } }
 B.options = {
-    { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", choices = {
-        { "all", L.all }, { "regular", L.regular }, { "separate", L.separate },
+    { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", keywords = L.assign, choices = {
+        { "all", L.all }, { "regular", L.regular }, { "separate", L.separate, help = L.assignHint },
     }, help = L.regularHint },
     { key = "columns", label = L.columns, default = "auto", slider = V.columns, help = L.columnHint },
     { key = "slotSize", label = L.slotSize, default = 100, slider = V.slotSize, help = L.sizeHint },

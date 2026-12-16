@@ -26,8 +26,9 @@ SYSTEMS = {
     "FrameScript": "issecretvalue",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
-                 "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
+                 "GetContainerItemQuestInfo GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
+    "BagConstants": "BagSlotFlags",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID",
     "ItemConstants": "ItemClass ItemQuiverSubclass",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale",

@@ -1,6 +1,10 @@
 if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
+L.assign = "背包分配"
+L.assignHint = "在「分開顯示」模式下，點選背包名稱旁的滑桿圖示來指定物品類型。"
+L.assignNote = "可以為此背包選擇多種物品類型。分配會在整理時生效，現在不會移動物品。"
+L.assignFailed = "魔獸世界尚未確認這項變更。"
 L.slotSize = "格子大小"
 L.sizeHint = "調整格子大小，文字和控制項大小維持不變。放大幅度受螢幕空間限制。"
 L.helpReset = "重設所有角色的背包視窗位置。"

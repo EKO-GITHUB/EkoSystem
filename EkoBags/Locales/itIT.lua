@@ -1,6 +1,10 @@
 if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
+L.assign = "Assegnazione borse"
+L.assignHint = "In «Separate», clicca sui cursori accanto al nome della borsa per assegnare i tipi di oggetti."
+L.assignNote = "Scegli i tipi di oggetti per questa borsa. Verranno usati al prossimo riordino senza spostare nulla ora."
+L.assignFailed = "WoW non ha ancora confermato la modifica."
 L.slotSize = "Dimensione degli scomparti"
 L.sizeHint = "Ridimensiona gli scomparti senza modificare testo o comandi. Lo spazio sullo schermo limita l'ingrandimento."
 L.helpReset = "Ripristina la posizione della finestra delle borse per tutti i personaggi."

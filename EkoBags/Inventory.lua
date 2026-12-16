@@ -8,7 +8,12 @@ local lastLayout, pending
 -- A blocked action may return normally. A successful pcall alone proves nothing.
 local guard = CreateFrame("Frame")
 guard:SetScript("OnEvent", function(_, _, source, action)
+    if issecretvalue and (issecretvalue(source) or issecretvalue(action)) then return end
     if source ~= addon then return end
+    if type(action) == "string" and action:find("SetBagSlotFlag", 1, true) then
+        B.Assignments.block()
+        return
+    end
     if type(action) ~= "string" or not action:find("SortBags", 1, true) then return end
     I.sortBlocked = true
     pending = nil

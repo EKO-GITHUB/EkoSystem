@@ -1,6 +1,10 @@
 if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
+L.assign = "Taschenzuweisung"
+L.assignHint = "Unter „Getrennt“ kannst du über die Regler neben dem Taschennamen Gegenstandstypen zuweisen."
+L.assignNote = "Wähle die Gegenstandstypen für diese Tasche. Die Zuweisung gilt beim Sortieren und verschiebt jetzt nichts."
+L.assignFailed = "WoW hat die Änderung noch nicht bestätigt."
 L.slotSize = "Platzgröße"
 L.sizeHint = "Ändert die Größe der Plätze. Text und Bedienelemente bleiben gleich groß. Der Bildschirm begrenzt die Vergrößerung."
 L.helpReset = "Setzt die Position des Taschenfensters für alle Charaktere zurück."

@@ -1,6 +1,10 @@
 if GetLocale() ~= "esMX" then return end
 local _, B = ...
 local L = B.L
+L.assign = "Asignación de bolsas"
+L.assignHint = "En «Por bolsa», haz clic en los controles junto al nombre de la bolsa para asignar tipos de objetos."
+L.assignNote = "Elige uno o varios tipos de objetos para esta bolsa. Se usarán al ordenar. Ahora no se moverá nada."
+L.assignFailed = "WoW aún no ha confirmado el cambio."
 L.slotSize = "Tamaño de las casillas"
 L.sizeHint = "Cambia el tamaño de las casillas sin modificar el texto ni los controles. El espacio en pantalla limita el aumento."
 L.helpReset = "Restablece la posición de la ventana de bolsas para todos los personajes."

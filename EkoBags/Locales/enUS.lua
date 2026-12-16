@@ -1,5 +1,9 @@
 local _, B = ...
 local L = B.L
+L.assign = "Bag assignments"
+L.assignHint = "Choose By bag, then click the sliders beside a bag name to assign item types."
+L.assignNote = "Choose any combination of item types for this bag. Assignments guide sorting without moving items now."
+L.assignFailed = "WoW has not confirmed the change."
 L.slotSize = "Slot size"
 L.sizeHint = "Resize the grid without changing text or controls. Larger slots are limited by screen space."
 L.helpReset = "Reset the bag window position for all characters."

@@ -225,8 +225,14 @@ local function exercise(forever, locale)
     eq(window.results[1].result.module, B)
     window.search:SetText(B.L.upgradeOffer)
     eq(window.results[1].result.key, "hideUpgrade")
+    window.search:SetText(B.L.assign)
+    eq(window.results[1].result.key, "mode")
     window.search:SetText("")
     local rows = window.rows.EkoBags
+    local byBag = rows[1].controls[3]
+    byBag.handlers.OnEnter(byBag)
+    eq(window.hint.text, B.L.assignHint)
+    byBag.handlers.OnLeave(byBag)
     local bottom = 110
     for i, setting in ipairs(rows) do
         if setting.section then
@@ -804,6 +810,7 @@ end
 
 local function exerciseAmmoBags(forever)
     local s = newClient(forever, "enUS")
+    s.bagFilters()
     local g = s.env
     local host = g.ContainerFrameCombinedBags
     local pack, quiver, pouch, plain = s.addBag(0, 2), s.addBag(1, 2), s.addBag(2, 2), s.addBag(3, 1)
@@ -874,6 +881,9 @@ local function exerciseAmmoBags(forever)
     s.tick()
     eq(view.labels[1].label.text, forever and "Ammo Pouch" or bags.L.reagents)
     eq(view.labels[forever and 4 or 5].label.text, "Satchel")
+    for _, label in ipairs(view.labels) do
+        eq(label.assign ~= nil, label.label.text == "Satchel")
+    end
     g.GetInventoryItemID = nil
     core.Edit(bags, "account", "mode", "regular")
     s.tick()
@@ -2283,6 +2293,214 @@ local function exerciseFocus(forever)
     eq(#missing.errors, 0)
 end
 
+local function exerciseAssignments(forever)
+    local s = newClient(forever, "enUS")
+    s.bagFilters()
+    local g, host = s.env, s.env.ContainerFrameCombinedBags
+    s.addBag(0, 3)
+    s.addBag(1, 2)
+    s.addBag(2, 2)
+    s.addBag(3, 2)
+    s.specialty[3] = true
+    if not forever then s.addBag(5, 2) end
+    s.bagNames[1], s.bagNames[2] = "Silk Pack", "Silk Pack"
+    s.bagFlags[2] = { [2] = true, [32] = true, [1] = true, [256] = true }
+    s.excluded[2] = true
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    E.Edit(B, "account", "order", "2103")
+    host:Show()
+    s.tick()
+    local view = B.View.panel
+    eq(#view.labels, 0)
+    E.Edit(B, "account", "mode", "separate")
+    s.tick()
+    local second, first = view.labels[1].assign, view.labels[2].assign
+    eq(second:IsVisible(), true)
+    eq(second.selected, true)
+    eq(first.selected, false)
+    for i = 3, #view.labels do eq(view.labels[i].assign, nil) end
+    eq(view.labels[1].label:GetWidth() < view.labels[1]:GetWidth()-32, true)
+    second.handlers.OnEnter(second)
+    eq(g.GameTooltip.hint:find("Equipment", 1, true) ~= nil, true)
+    eq(g.GameTooltip.hint:find("Quest Items", 1, true) ~= nil, true)
+    eq(#s.assignments, 0)
+    second.handlers.OnClick(second)
+    local panel = g.EkoBagsAssignments
+    eq(panel:IsVisible(), true)
+    eq(g.GameTooltip:IsShown(), false)
+    eq(panel.bag.label.text:find("Bag 2", 1, true) ~= nil, true)
+    eq(#panel.rows, 6)
+    local function toggle(i)
+        local b = panel.rows[i].toggle
+        b.handlers.OnClick(b)
+    end
+    eq(panel.rows[1].toggle.value, true)
+    eq(panel.rows[5].toggle.value, true)
+    toggle(2)
+    eq(s.assignments[1][1], 2)
+    eq(s.assignments[1][2], 4)
+    eq(s.assignments[1][3], true)
+    eq(s.lastFilter[3], true)
+    eq(panel.rows[2].toggle.value, true)
+    toggle(1)
+    eq(s.bagFlags[2][2], false)
+    eq(s.bagFlags[2][4], true)
+    eq(s.bagFlags[2][32], true)
+    eq(s.bagFlags[2][1], true)
+    eq(s.bagFlags[2][256], true)
+    eq(s.excluded[2], true)
+    eq(#s.sold, 0)
+    eq(s.sorts, 1)
+    s.bagFlags[2] = {}
+    s.fire("BAG_SLOT_FLAGS_UPDATED", 2)
+    s.tick()
+    eq(second.selected, false)
+    eq(panel.rows[2].toggle.value, false)
+    E.Edit(B, "character", "mode", "regular")
+    toggle(1)
+    second.handlers.OnClick(second)
+    eq(panel:IsShown(), false)
+    s.tick()
+    eq(second:IsVisible(), false)
+    eq(first:IsVisible(), false)
+    eq(#s.assignments, 2)
+    E.Edit(B, "character", "mode", nil)
+    E.Edit(B, "account", "empty", "none")
+    s.tick()
+    eq(second:IsVisible(), true)
+    second.handlers.OnClick(second)
+    s.bagGUIDs[2] = "replacement"
+    toggle(4)
+    eq(panel:IsShown(), false)
+    eq(#s.assignments, 2)
+    s.fire("BAG_CONTAINER_UPDATE")
+    s.tick()
+    second.handlers.OnClick(second)
+    eq(panel:IsVisible(), true)
+    E.Edit(B, "account", "order", "1203")
+    s.tick()
+    eq(panel:IsShown(), false)
+    second.handlers.OnClick(second)
+    toggle(6)
+    eq(s.assignments[3][1], 1)
+    eq(s.assignments[3][2], 128)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(second:IsEnabled(), false)
+    toggle(3)
+    eq(panel:IsShown(), false)
+    eq(#s.assignments, 3)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    s.tick()
+    eq(second:IsEnabled(), true)
+    second.handlers.OnClick(second)
+    E.Edit(B, "account", "mode", "all")
+    toggle(2)
+    s.tick()
+    eq(second:IsVisible(), false)
+    eq(panel:IsShown(), false)
+    eq(s.bagFlags[1][128], true)
+    eq(#s.assignments, 3)
+    E.Edit(B, "account", "mode", "separate")
+    s.tick()
+    second.handlers.OnClick(second)
+    host:Hide()
+    eq(panel:IsShown(), false)
+    host:Show()
+    s.tick()
+    second.handlers.OnClick(second)
+    eq(panel:IsShown(), true)
+    B:Disable()
+    eq(panel:IsShown(), false)
+    toggle(4)
+    eq(#s.assignments, 3)
+    eq(#s.errors, 0)
+end
+
+local function exerciseAssignmentFailures(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    s.bagFilters()
+    s.addBag(1, 2)
+    local setter = g.C_Container.SetBagSlotFlag
+    g.C_Container.SetBagSlotFlag = nil
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    E.Edit(B, "account", "mode", "separate")
+    g.ContainerFrameCombinedBags:Show()
+    s.tick()
+    local label = B.View.panel.labels[1]
+    eq(label:IsVisible(), true)
+    eq(label.assign, nil)
+    g.C_Container.SetBagSlotFlag = setter
+    local function refresh()
+        s.fire("BAG_SLOT_FLAGS_UPDATED", 1)
+        s.tick()
+    end
+    local restricted = {}
+    g.issecretvalue = function(value) return value == restricted end
+    s.bagFlags[1] = { [2] = restricted }
+    refresh()
+    eq(label.assign, nil)
+    s.bagFlags[1] = {}
+    refresh()
+    local button = label.assign
+    button.handlers.OnClick(button)
+    local panel = g.EkoBagsAssignments
+    local toggle = panel.rows[1].toggle
+    local function click() toggle.handlers.OnClick(toggle) end
+    s.bagGUIDs[1] = restricted
+    click()
+    eq(panel:IsShown(), false)
+    s.bagGUIDs[1] = nil
+    button.handlers.OnClick(button)
+    s.specialty[1] = true
+    click()
+    eq(panel:IsShown(), false)
+    s.specialty[1] = false
+    s.cursor = "item"
+    button.handlers.OnClick(button)
+    eq(panel:IsShown(), false)
+    s.cursor = nil
+    button.handlers.OnClick(button)
+    -- An external edit between drawing and clicking must win.
+    s.bagFlags[1][2] = true
+    click()
+    eq(toggle.value, true)
+    eq(#s.assignments, 0)
+    -- A setter returning normally does not mean the requested state was accepted.
+    s.onAssign = function() end
+    click()
+    eq(#s.assignments, 1)
+    eq(toggle.value, true)
+    eq(panel.note.text, B.L.assignFailed)
+    eq(s.lastFilter, nil)
+    s.bagFlags[1][2] = false
+    refresh()
+    eq(toggle.value, false)
+    eq(panel.note.text, B.L.assignNote)
+    s.onAssign = function()
+        s.fire("ADDON_ACTION_BLOCKED", "EkoBags", "C_Container.SetBagSlotFlag()")
+    end
+    click()
+    refresh()
+    eq(panel:IsShown(), false)
+    eq(button:IsEnabled(), false)
+    button.handlers.OnClick(button)
+    click()
+    eq(#s.assignments, 2)
+    eq(s.lastFilter, nil)
+    eq(B.active, true)
+    eq(B.Inventory.sortBlocked, nil)
+    eq(#s.errors, 0)
+end
+
+exerciseAssignments(true)
+exerciseAssignments(false)
+exerciseAssignmentFailures(true)
+exerciseAssignmentFailures(false)
 exerciseFocus(true)
 exerciseFocus(false)
 exerciseUpdates(true)

@@ -88,11 +88,11 @@ local function makeRow(parent, y, height, opt)
         return opt.help or (row.detail and (opt.label .. "   /   " .. row.detail)) or opt.label
     end
     row.controls = {}
-    local function choice(i, count, label, action)
+    local function choice(i, count, label, action, help)
         local span = math.floor(342 / count)
         local b = W.Button(row, 386 + (i-1)*span, top, span-3, 32, label, action)
         b.rest = W.ink
-        if not opt.sequence then inspect(b, details) end
+        if not opt.sequence then inspect(b, help and function() return help end or details) end
         row.controls[i] = b
         return b
     end
@@ -122,7 +122,7 @@ local function makeRow(parent, y, height, opt)
     elseif opt.choices then
         for i, item in ipairs(opt.choices) do
             local value = item[1]
-            choice(i, #opt.choices, item[2], function() edit(value) end)
+            choice(i, #opt.choices, item[2], function() edit(value) end, item.help)
         end
     elseif opt.min then
         choice(1, 3, "−", function() edit(math.max(opt.min, row.value-1)) end)
@@ -263,7 +263,10 @@ local function searchResults(f)
                         parts[#parts+1] = W.SliderText(opt.slider, n)
                     end
                 elseif opt.choices then
-                    for _, item in ipairs(opt.choices) do parts[#parts+1] = item[2] end
+                    for _, item in ipairs(opt.choices) do
+                        parts[#parts+1] = item[2]
+                        if item.help then parts[#parts+1] = item.help end
+                    end
                 elseif opt.sequence then
                     for _, item in ipairs(opt.sequence(opt.default)) do parts[#parts+1] = item.key .. " " .. item.name end
                 elseif opt.min then

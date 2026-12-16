@@ -1,6 +1,10 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.assign = "가방 분류 설정"
+L.assignHint = "가방별 보기에서 가방 이름 옆의 조절 아이콘을 클릭하여 아이템 유형을 지정하세요."
+L.assignNote = "이 가방에 넣을 아이템 유형을 여러 개 선택할 수 있습니다. 정리할 때 적용되며 지금은 아이템이 이동하지 않습니다."
+L.assignFailed = "아직 WoW에서 변경 사항을 확인하지 못했습니다."
 L.slotSize = "칸 크기"
 L.sizeHint = "글자와 조작 버튼 크기는 그대로 두고 가방 칸 크기만 조절합니다. 화면 공간에 따라 확대가 제한됩니다."
 L.helpReset = "모든 캐릭터의 가방 창 위치를 초기화합니다."

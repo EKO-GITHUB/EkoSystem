@@ -9,6 +9,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 ## EkoBags
 
 - Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
+- In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
 - Replace empty slots with a single free-space count. Drag an item to reveal the available slots.
 - Hover over your coins to see your total gold and each character’s last recorded balance.
 - EkoBags uses Blizzard’s sort when you open your bags. This moves items. Turn off **Sort on opening** if you prefer to sort manually.

@@ -36,5 +36,6 @@ Locales\zhTW.lua
 Inventory.lua
 Money.lua
 Placement.lua
+Assignments.lua
 View.lua
 Bags.lua

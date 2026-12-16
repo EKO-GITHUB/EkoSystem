@@ -2,6 +2,7 @@ local _, B = ...
 local E = EkoSystem
 local W, L, I = E.Widgets, B.L, B.Inventory
 local P = B.Placement
+local A = B.Assignments
 local V = {}
 B.View = V
 local C = C_Container
@@ -274,6 +275,9 @@ local function collect(settings)
             local group
             if settings.mode == "separate" or (settings.mode == "regular" and ammunitionBag(id)) then
                 group = { title = entry.name }
+                if settings.mode == "separate" and id > 0 and id <= regular and not ammunitionBag(id) then
+                    group.assignment = A.read(id)
+                end
                 groups[#groups+1] = group
             elseif settings.mode == "regular" and id > regular then
                 reagents = reagents or { title = L.reagents }
@@ -630,7 +634,7 @@ local function draw(fromNative)
     for _, group in ipairs(groups) do
         group.summary = settings.empty == "summary" and not dragging and group.free
         local slots = #group + (group.summary and 1 or 0)
-        group.heading = group.title and (slots > 0 or settings.empty == "slots")
+        group.heading = group.title and (slots > 0 or settings.empty == "slots" or group.assignment ~= nil)
         if group.heading then headings = headings+1 end
         rows = rows + math.ceil(slots/columns)
     end
@@ -675,7 +679,8 @@ local function draw(fromNative)
             local label = cover.labels[labels] or W.InventoryHeading(cover)
             cover.labels[labels] = label
             place(label, "TOPLEFT", nil, 16, -y)
-            label:SetBag(width-32, group.title, group.icon)
+            label:SetBag(width-32, group.title, group.icon, group.assignment and 40)
+            A.bind(label, group.assignment)
             if not group.icon then original.missingIcon = true end
             shown(label, true)
             y = y + 30
@@ -896,11 +901,13 @@ local function setup()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
+        if event == "BAG_SLOT_FLAGS_UPDATED" and B.settings.mode ~= "separate" then return end
         I.observe(event)
         if event == "PLAYER_MONEY" then B.Money.update() return end
         if event == "PLAYER_REGEN_DISABLED" then
             opening = nil
             P.stop()
+            A.pause()
             return
         end
         if event == "PLAYER_REGEN_ENABLED" then
@@ -940,9 +947,10 @@ end
 
 function V.enable()
     if not observer then setup() end
+    if B.settings.mode ~= "separate" then A.close() end
     if not B.active then
         for _, event in ipairs({ "PLAYER_MONEY", "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
-            "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
+            "BAG_CONTAINER_UPDATE", "BAG_SLOT_FLAGS_UPDATED", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
         for _, watcher in ipairs(observer.watchers) do watcher:Show() end

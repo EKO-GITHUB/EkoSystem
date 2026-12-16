@@ -209,16 +209,17 @@ function W.InventoryHeading(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.icon = W.Icon(f, 2, 2, 24)
     f.label = W.Label(f, 0, 0, 1, 28, nil, W.accent)
-    function f:SetBag(width, title, icon)
-        if self.bagWidth == width and self.bagTitle == title and self.bagIcon == icon then return end
+    function f:SetBag(width, title, icon, reserve)
+        if self.bagWidth == width and self.bagTitle == title and self.bagIcon == icon and self.reserve == reserve then return end
         self.bagWidth, self.bagTitle, self.bagIcon = width, title, icon
+        self.reserve = reserve
         self:SetSize(width, 28)
         W.SetIcon(self.icon, icon)
         self.icon:SetShown(icon ~= nil)
         local inset = icon and 34 or 0
         self.label:ClearAllPoints()
         self.label:SetPoint("TOPLEFT", inset, 0)
-        self.label:SetSize(width-inset, 28)
+        self.label:SetSize(width-inset-(reserve or 0), 28)
         self.label:SetText(title)
     end
     return f

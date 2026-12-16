@@ -81,6 +81,8 @@ A module must declare its relevant scopes. For EkoBags and EkoMerchant show Acco
 
 No automatic sale, deletion, posting, visible chat transmission or other irreversible action. Native bag sorting is the documented opt-in exception for inventory movement. Skip unsafe openings without a delayed retry. Undo applies to settings, never physical inventory changes. Recheck context on click. Stop on blocked actions and respect combat restrictions. No bypasses.
 
+In By bag, keep eligible headings visible even when empty slots are hidden. Reserve 40 units at the right of each such `W.InventoryHeading` for a 32 × 28 sliders action. Use silver fill for active assignments and list them on hover. Open one movable `W.Panel` with the bag number, name, icon and a `W.Switch` per localized item type. Close it when the bag changes, the inventory closes, combat begins or the layout combines bags.
+
 General → Update notifications starts off. Only this opt-in permits automatic addon messages for version comparison in guild, party and raid. Use a single local chat line outside combat and a quiet 24-unit `W.UpdateIcon` six units after the measured settings title. Its tooltip names the available version. Reserve space before the client label and keep the icon visible across tabs and searches until the installed version catches up or the player opts out.
 
 Prefer event-driven updates. Pool repeating rows. Clear stale state when recycling, close owned tooltips and cancel outstanding work when hidden. Per-frame scripts are allowed only while actively dragging or rendering an approved time-sensitive display. Do not poll while idle. Keep changes instant by default. Motion must never carry essential information.
