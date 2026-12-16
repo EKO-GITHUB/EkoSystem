@@ -50,11 +50,12 @@ local function inspect(bag, slot, keep)
         or not item.itemID or keep[item.itemID] or not item.hyperlink or not item.stackCount then return end
     local quest = C.GetContainerItemQuestInfo(bag, slot)
     if not quest or quest.isQuestItem or (quest.questID and quest.questID > 0) or quest.isActive then return end
-    local name, _, quality, _, _, _, _, _, _, _, price, class = C_Item.GetItemInfo(item.hyperlink)
+    local name, _, quality, _, _, _, _, _, equip, _, price, class = C_Item.GetItemInfo(item.hyperlink)
     if not name or not price or not class then return nil, true end
     if quality ~= 0 or price <= 0 or class == Enum.ItemClass.Questitem then return end
     return {
         bag = bag, slot = slot, id = item.itemID, link = item.hyperlink, name = name,
+        gear = class == 2 or class == 4 or equip ~= "",
         count = item.stackCount, value = price * item.stackCount, icon = item.iconFileID,
     }
 end
@@ -82,7 +83,7 @@ local function matches(row, keep)
     if not I.canSell() or excluded(row.bag) then return false end
     local fresh = inspect(row.bag, row.slot, keep)
     return fresh and fresh.id == row.id and fresh.count == row.count
-        and fresh.value == row.value and fresh.link == row.link
+        and fresh.gear == row.gear and fresh.value == row.value and fresh.link == row.link
 end
 
 -- Never invoke the bulk vendor API. It cannot honor the player's per-item keep list.

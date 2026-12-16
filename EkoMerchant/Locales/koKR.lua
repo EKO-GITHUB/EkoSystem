@@ -2,6 +2,12 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.quick = "회색 아이템 빠른 판매"
+L.gear = "회색 장비 포함"
+L.limit = "방문당 묶음 수"
+L.quickSell = "%d묶음 판매 · %s"
+L.limitReached = "방문 한도 도달"
+L.quickHint = "빠른 판매는 클릭해야 합니다. 장비와 한도는 빠른 판매에만 적용됩니다. /ekomerchant로 아이템을 확인하고 보호하세요."
 L.refresh = "목록 새로 고침"
 L.junk = "회색 아이템 확인"
 L.conflict = "%s 사용 중입니다. 기능이 겹치면 여기서 %s 설정을 끄세요."

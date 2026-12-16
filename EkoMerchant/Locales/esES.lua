@@ -2,6 +2,12 @@ if GetLocale() ~= "esES" then return end
 local _, B = ...
 local L = B.L
 
+L.quick = "Venta rápida de grises"
+L.gear = "Incluir equipo gris"
+L.limit = "Montones por visita"
+L.quickSell = "Vender %d montones · %s"
+L.limitReached = "Límite alcanzado"
+L.quickHint = "La venta rápida requiere un clic. El equipo y el límite solo se aplican a esta venta. Revisa y protege objetos con /ekomerchant."
 L.refresh = "Actualizar lista"
 L.junk = "Revisar objetos grises"
 L.conflict = "%s está activo. Puedes desactivar «%s» aquí para evitar duplicados."

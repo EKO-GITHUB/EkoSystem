@@ -4,7 +4,8 @@ local I, L, W = B.Inventory, B.L, E.Widgets
 local M = CreateFrame("Frame")
 B.Merchant = M
 local PAGE_SIZE = 8
-local panel, launcher, keep
+local panel, launcher, keep, quick
+local offered, spent, cursor = {}, 0
 local showingKeep, page, visible, selling, stale
 local function price(copper)
     return GetMoneyString(copper, true)
@@ -123,6 +124,7 @@ local function makeRow(parent, i)
         if not M.active or not row.item or selling then return end
         if showingKeep then keep[row.item.id] = nil else keep[row.item.id] = row.item.name end
         render()
+        M.UpdateQuick()
     end)
     return row
 end
@@ -152,14 +154,71 @@ function M.Toggle()
     switch(false)
 end
 
+-- One click submits only the stacks and total already advertised on the button.
+-- Charge attempted stacks against the visit budget even on a partial or silent refusal.
+function M.UpdateQuick()
+    if not quick or not M.active or selling then return end
+    offered = {}
+    local settings = B.settings
+    cursor = GetCursorInfo()
+    quick:SetShown(settings.quick)
+    if not settings.quick then return end
+    local remaining = math.max(0, math.min(12, settings.limit) - spent)
+    local total = 0
+    if remaining > 0 and I.canSell() then
+        for _, item in ipairs(I.scan(keep)) do
+            if settings.gear or not item.gear then
+                offered[#offered+1] = item
+                total = total + item.value
+                if #offered == remaining then break end
+            end
+        end
+    end
+    local caption = remaining == 0 and L.limitReached or L.none
+    if not I.saleAvailable() then caption = E.L.unavailable end
+    if #offered > 0 then caption = L.quickSell:format(#offered, price(total)) end
+    quick.label:SetText(caption)
+    quick:SetState(#offered > 0, #offered > 0)
+end
+
+local function quickSell()
+    if selling or not M.active or not B.settings.quick or not I.canSell() or #offered == 0 then return end
+    local selection = offered
+    offered = {}
+    spent = spent + #selection
+    selling = true
+    quick:SetState(false, false)
+    local success, ok = pcall(I.offer, selection, keep)
+    selling = false
+    if not success then
+        I.saleBlocked = true
+        geterrorhandler()(ok)
+    end
+    local message = not I.saleAvailable() and L.merchantUnavailable or (ok and L.check or L.stale)
+    W.Message(B.name, message)
+    invalidate(message)
+    M.UpdateQuick()
+end
+
 local function merchantOpened()
     if not MerchantFrame then return end
     if not launcher then
         launcher = W.Button(MerchantFrame, 0, 0, 184, 32, L.review, M.Toggle, B.icon)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
+        quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", quickSell)
+        quick:ClearAllPoints()
+        quick:SetPoint("TOPLEFT", launcher, "BOTTOMLEFT", 0, -4)
+        M.quick = quick
     end
     launcher:Show()
+    M.UpdateQuick()
+    -- MERCHANT_SHOW may reach this frame before the native merchant has become visible.
+    if B.settings.quick and not I.canSell() then
+        C_Timer.After(0, function()
+            if M.active and MerchantFrame:IsShown() then M.UpdateQuick() end
+        end)
+    end
     render()
 end
 
@@ -167,10 +226,15 @@ M:SetScript("OnEvent", function(_, event)
     if event == "MERCHANT_CLOSED" then
         if panel then panel:Hide() end
         if launcher then launcher:Hide() end
-        visible = {}
+        if quick then quick:Hide() end
+        visible, offered, spent = {}, {}, 0
+        if not M.active then M:UnregisterAllEvents() end
     elseif event == "MERCHANT_SHOW" then
         merchantOpened()
-    elseif panel and panel:IsShown() and not selling then
+    else
+        if event == "CURSOR_CHANGED" and cursor == GetCursorInfo() then return end
+        if MerchantFrame and MerchantFrame:IsShown() and B.settings.quick then M.UpdateQuick() end
+        if not panel or not panel:IsShown() or selling then return end
         if event == "BAG_UPDATE_DELAYED" or event == "BAG_SLOT_FLAGS_UPDATED" then
             invalidate(L.stale)
         elseif event == "ITEM_DATA_LOAD_RESULT" and not stale and panel.pending then
@@ -182,7 +246,7 @@ M:SetScript("OnEvent", function(_, event)
 end)
 
 function M.Enable()
-    if M.active then return end
+    if M.active then M.UpdateQuick() return end
     if not I.canReview() then return end
     if EkoBagsDB and EkoBagsDB.version and EkoBagsDB.version > 1 then
         error(E.L.versionError)
@@ -192,7 +256,7 @@ function M.Enable()
     keep = EkoBagsDB.keep
     M.active = true
     for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "BAG_UPDATE_DELAYED",
-        "BAG_SLOT_FLAGS_UPDATED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_DISABLED" }) do
+        "BAG_SLOT_FLAGS_UPDATED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "CURSOR_CHANGED" }) do
         E.Listen(M, event)
     end
     if MerchantFrame and MerchantFrame:IsShown() then merchantOpened() end
@@ -203,18 +267,29 @@ function M.Disable()
     M:UnregisterAllEvents()
     if launcher then launcher:Hide() end
     if panel then panel:Hide() end
-    visible, keep = {}, nil
+    if quick then quick:Hide() end
+    visible, offered, keep = {}, {}, nil
+    if not MerchantFrame or not MerchantFrame:IsShown() or spent == 0 then
+        spent = 0
+    else
+        -- Preserve the cap if the feature is switched off and back on during this visit.
+        E.Listen(M, "MERCHANT_CLOSED")
+    end
 end
 
 B.scopes = { "account", "character" }
 B.options = {
     { key = "junk", label = L.junk, default = false },
+    { key = "quick", label = L.quick, default = false, help = L.quickHint },
+    { key = "gear", label = L.gear, default = false, help = L.quickHint },
+    { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
 }
 
 function B:Apply(settings)
     self.settings = settings
-    I.watch(settings.junk)
-    if settings.junk then M.Enable() else M.Disable() end
+    local active = settings.junk or settings.quick
+    I.watch(active)
+    if active then M.Enable() else M.Disable() end
 end
 
 function B:Disable()
@@ -224,18 +299,19 @@ end
 
 function B:Status()
     return L.junk .. " " .. (M.active and E.L.yes or E.L.no)
+        .. "  /  " .. L.quick .. " " .. (M.active and self.settings.quick and I.saleAvailable() and E.L.yes or E.L.no)
 end
 
 function B:Hint()
-    if self.settings and self.settings.junk and (not M.active or not I.saleAvailable()) then
+    if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable
     end
     if C_AddOns and C_AddOns.IsAddOnLoaded then
         for _, name in ipairs({ "Scrap", "Dejunk" }) do
-            if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.junk) end
+            if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.quick) end
         end
     end
-    return L.scope
+    return L.quickHint
 end
 
 -- Alpha.3 stored review under EkoBags. Keep the parent-owned keep list in place.

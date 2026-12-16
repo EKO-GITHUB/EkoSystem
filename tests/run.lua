@@ -99,8 +99,8 @@ local function exercise(forever, locale)
     eq(window.content:IsVisible(), true)
     eq(window.roles:IsVisible(), false)
     eq(window.rows.EkoBags[2].focus:IsVisible(), true)
-    window.search:SetText("EkoMerchant " .. M.L.junk)
-    eq(window.results[1].result.key, "junk")
+    window.search:SetText("EkoMerchant " .. M.L.limit)
+    eq(window.results[1].result.key, "limit")
     window.search:SetText("a_nonexistent_string[")
     eq(window.resultTitle.text, E.L.noResults)
     window.search.handlers.OnEscapePressed(window.search)
@@ -309,10 +309,74 @@ local function exercise(forever, locale)
     runs = runs+1
 end
 
+local function exerciseVendor(forever, locale)
+    local s = newClient(forever, locale)
+    local g = s.env
+    g.EkoUIDB = { values = { account = { account = { EkoBags = { junk = true } } } } }
+    g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
+    local core, absent, merchant = s.load(false, "EkoBags")
+    s.fire("PLAYER_LOGIN")
+    eq(absent, nil)
+    eq(merchant.settings.junk, true)
+    eq(merchant.settings.gear, false)
+    eq(merchant.settings.limit, 8)
+    eq(merchant.settings.quick, false)
+    s.item(1, 10, 2, 10)
+    s.gear["item:10"] = true
+    s.item(2, 20, 2, 50)
+    s.item(3, 30, 2, 50)
+    s.item(4, 40, 1, 80).quest = true
+    s.item(5, 50, 1, 80)
+    s.item(6, 60, 1, nil)
+    s.item(7, 70, 1, 20)
+    s.merchant = true
+    g.MerchantFrame:Show()
+    s.fire("MERCHANT_SHOW")
+    local button = merchant.Merchant.quick
+    eq(button:IsVisible(), false)
+    core.Edit(merchant, "character", "limit", 2)
+    core.Edit(merchant, "account", "quick", true)
+    eq(button.label.text, merchant.L.quickSell:format(2, "180"))
+    eq(#s.sold, 0)
+    button.handlers.OnClick(button)
+    eq(#s.sold, 2)
+    eq(s.sold[1], 20)
+    eq(s.sold[2], 50)
+    eq(button:IsEnabled(), false)
+    s.fire("MERCHANT_SHOW")
+    button.handlers.OnClick(button)
+    eq(#s.sold, 2)
+    eq(button.label.text, merchant.L.limitReached)
+    s.fire("MERCHANT_CLOSED")
+    s.fire("MERCHANT_SHOW")
+    eq(button.label.text, merchant.L.quickSell:format(1, "20"))
+    core.Edit(merchant, "character", "gear", true)
+    eq(button.label.text, merchant.L.quickSell:format(2, "40"))
+    s.slots[1].stackCount = 3
+    button.handlers.OnClick(button)
+    eq(#s.sold, 2)
+    s.fire("MERCHANT_CLOSED")
+    s.fire("MERCHANT_SHOW")
+    s.combat = true
+    button.handlers.OnClick(button)
+    eq(#s.sold, 2)
+    s.combat = false
+    button.handlers.OnClick(button)
+    eq(#s.sold, 4)
+    eq(s.sold[3], 10)
+    eq(s.slots[3].itemID, 30)
+    eq(s.slots[4].itemID, 40)
+    eq(s.slots[6].itemID, 60)
+    eq(#s.errors, 0)
+end
+
 for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT", "koKR",
     "ptBR", "ptPT", "ruRU", "zhCN", "zhTW", "unknown" }) do
     exercise(false, locale)
     exercise(true, locale)
+    for _, forever in ipairs({ true, false }) do
+        exerciseVendor(forever, locale)
+    end
 end
 
 local core = newClient(true, "enUS")

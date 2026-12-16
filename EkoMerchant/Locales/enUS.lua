@@ -1,6 +1,12 @@
 local _, B = ...
 local L = B.L
 
+L.quick = "Quick sell grays"
+L.gear = "Include gray equipment"
+L.limit = "Stacks per visit"
+L.quickSell = "Sell %d stacks · %s"
+L.limitReached = "Visit limit reached"
+L.quickHint = "Quick sell requires a click. Equipment and the visit limit apply only to quick sell. Use /ekomerchant to review and protect items."
 L.refresh = "Refresh list"
 L.junk = "Review gray items"
 L.conflict = "%s is loaded. Consider turning off %s here to avoid overlap."
