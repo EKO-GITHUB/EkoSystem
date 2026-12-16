@@ -37,11 +37,12 @@ The [verification workflow](.github/workflows/verify.yml) submits one tested ZIP
 ### One-time setup
 
 1. Choose the release license and [create the World of Warcraft addon project](https://authors.curseforge.com/#/projects/create/choose-game). Copy the numeric project ID. Use one listing for the whole suite.
-2. Generate an [author API token](https://authors.curseforge.com/#/settings/api-tokens) with access to that project. Keep it out of commits, issues and logs.
+2. Generate an [author API token](https://authors.curseforge.com/#/settings/api-tokens) from an account with upload permission. The workflow sends the token in the `X-Api-Token` header to identify the account. The project ID in the upload URL selects the listing. Double-check the ID if you manage several projects. Keep the token out of commits, issues and logs.
 3. In the GitHub repository, open **Settings → Environments → New environment** and name it `curseforge`. Under **Deployment branches and tags**, select **Selected branches and tags** and allow the branch `main` only. Leave required reviewers off for automatic uploads after merge. Protect `main` and review workflow changes. See [GitHub environment settings](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) for plan availability.
-4. In that environment, add **variable** `CURSEFORGE_PROJECT_ID` with the numeric ID and **secret** `CURSEFORGE_API_TOKEN` with the author token. Enable GitHub Actions for the repository. Use this workflow as the only uploader for the project.
+4. In `curseforge`, choose **Environment secrets → Add secret**. Name it `CURSEFORGE_API_TOKEN`, paste the token into the value field and save it. GitHub stores [environment secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#creating-secrets-for-an-environment) separately from the public files. The workflow contains only the secret name.
+5. Under **Environment variables → Add variable**, set `CURSEFORGE_PROJECT_ID` to the numeric project ID. Enable GitHub Actions for the repository. Use this workflow as the only uploader for the project.
 
-If your GitHub plan lacks environments, you can remove the `environment: curseforge` line from the publish job and set the same [repository variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) and [repository secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) under **Settings → Secrets and variables → Actions**. This gives other trusted workflows in the repository access to the token too.
+Only the upload step reads the token. Review changes to any workflow that can run on `main` and use the `curseforge` environment, since those jobs can request its secrets.
 
 ### Publish a version
 
