@@ -2,14 +2,16 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-alpha.4** ships EkoUI, EkoBags and EkoMerchant in one ZIP. Live client verification is outstanding.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-alpha.5** ships EkoUI, EkoBags and EkoMerchant in one ZIP. Live client verification is outstanding.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.0-alpha.4.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.0-alpha.5.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. New profiles leave inventory and selling unchanged.
 4. Left- or right-click the small silver E on the minimap to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
+
+**From alpha.4** your existing profiles and keep list carry over. Replace the three addon folders together so the shared symbol sheet is available.
 
 **From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchant imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
 
