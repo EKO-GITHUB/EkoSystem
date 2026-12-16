@@ -768,7 +768,7 @@ local function opened()
     opening = token
     C_Timer.After(0, function()
         if opening == token and B.active and B.settings.sort and host:IsVisible() then
-            I.sort()
+            I.sort(true)
             if I.sortBlocked then cover.sort:SetState(false, false) end
         end
     end)
@@ -893,6 +893,7 @@ local function setup()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
+        I.observe(event)
         if event == "PLAYER_MONEY" then B.Money.update() return end
         if event == "PLAYER_REGEN_DISABLED" then
             opening = nil

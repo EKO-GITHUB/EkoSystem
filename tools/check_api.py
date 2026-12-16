@@ -23,7 +23,7 @@ SYSTEMS = {
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
-    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant",
+    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID",
     "ItemConstants": "ItemClass ItemQuiverSubclass",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
@@ -71,6 +71,7 @@ FRAME_FILES = [
     "Blizzard_MoneyFrame/Mainline/MoneyFrame.lua",
     "Blizzard_MoneyFrame/Mainline/MoneyFrame.xml",
     "Blizzard_MoneyFrame/Shared/MoneyFrame.lua",
+    "Blizzard_ObjectAPI/Mainline/ItemLocation.lua",
     "Blizzard_SharedXML/FormattingUtil.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
