@@ -51,7 +51,11 @@ local function newClient(forever, locale)
     end
     function Frame:CreateLine() return env.CreateFrame("Line", nil, self) end
     function Frame:GetFont() return "mock", 12 end
-    function Frame:SetFont(_, size) self.fontSize = size end
+    function Frame:SetFont(path, size)
+        if path == "broken.ttf" then return false end
+        self.fontPath, self.fontSize = path, size
+        return true
+    end
     function Frame:SetShadowOffset(x,y) self.shadow = x+y end
     function Frame:GetFrameLevel() return 1 end
     function Frame:GetParent() return self.parent end
@@ -127,6 +131,21 @@ local function newClient(forever, locale)
 
     env.UISpecialFrames, env.SlashCmdList = {}, {}
     env.UIParent = env.CreateFrame("Frame")
+    env.GameFontHighlight = {}
+    env.GetFonts = function() return { "Heading", "Body", "Missing", "Bad" } end
+    env.GetFontInfo = function(name)
+        if name == "Missing" then return nil end
+        return { fontObject = { GetFont = function()
+            return name == "Bad" and "broken.ttf" or "Fonts/Native.ttf", 14
+        end } }
+    end
+    env.LibStub = { GetLibrary = function(_, name, silent)
+        assert(name == "LibSharedMedia-3.0" and silent)
+        return { HashTable = function(_, kind)
+            assert(kind == "font")
+            return { Aurora = "AddOns/Aurora.ttf" }
+        end }
+    end }
     env.GameTooltip = env.CreateFrame("GameTooltip")
     env.GameTooltip:Hide()
     function env.GameTooltip:SetOwner(owner) self.owner = owner end

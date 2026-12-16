@@ -112,7 +112,9 @@ events:SetScript("OnEvent", function(self, event, unit)
         SLASH_EKOSYSTEM1 = "/eko"
         SLASH_EKOSYSTEM2 = "/ekoui"
         SlashCmdList.EKOSYSTEM = function(command)
-            if command == "status" then
+            if command == "font reset" then
+                E.Widgets.ApplyFont(nil, nil)
+            elseif command == "status" then
                 local version, build, _, interface = GetBuildInfo()
                 E.Widgets.Message(statusName(addon), ("%s  ·  %s (%s)  ·  %s"):format(
                     E.context and E.context.client or "?", version, build, interface))

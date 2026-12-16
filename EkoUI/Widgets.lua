@@ -64,11 +64,83 @@ function W.Block(parent, x, y, width, height, color)
     return t
 end
 
+local textStyles = setmetatable({}, { __mode = "k" })
+
+local function setFace(region, path, height)
+    if not path then return false end
+    local ok, success = pcall(region.SetFont, region, path, height, "")
+    return ok and success
+end
+
+local function applyFont(region, style, face, size)
+    local height = size and math.max(12, size + style.offset) or style.defaultSize
+    local valid = not face or setFace(region, face, height)
+    if not face or not valid then setFace(region, style.path, height) end
+    region:SetShadowOffset(0, 0)
+    return valid
+end
+
 local function readable(s, font)
     local path, size = s:GetFont()
-    local minimum = font == W.font.title and 19 or font == W.font.small and 14 or 15
-    if path then s:SetFont(path, math.max(size, minimum), "") end
-    s:SetShadowOffset(0, 0)
+    local offset = font == W.font.title and 4 or font == W.font.small and -1 or 0
+    local style = { path = path, offset = offset, defaultSize = math.max(size or 0, 15 + offset) }
+    textStyles[s] = style
+    local db = E.db or {}
+    applyFont(s, style, db.typeface, db.fontSize)
+end
+
+function W.PreviewFont(region, face, size)
+    return applyFont(region, textStyles[region], face, size)
+end
+
+function W.ApplyFont(face, size)
+    if not E.db or InCombatLockdown() then return end
+    local db = E.db
+    local function commit(path, height)
+        db.typeface, db.fontSize = path, height
+        for region, style in pairs(textStyles) do applyFont(region, style, path, height) end
+    end
+    local oldFace, oldSize = db.typeface, db.fontSize
+    E.undo = function() commit(oldFace, oldSize) end
+    commit(face, size)
+    E.Redraw()
+end
+
+-- GetFonts returns style names. Resolve each to its font asset so a face appears
+-- once even if Blizzard registered many different sizes and heading styles.
+function W.FontList()
+    local list, seen = {}, {}
+    local function add(path, name)
+        if type(path) ~= "string" or path == "" then return end
+        local key = path:lower():gsub("/", "\\")
+        if seen[key] then return end
+        seen[key] = true
+        local basename = path:match("([^/\\]+)$") or path
+        list[#list+1] = { path = path, name = name or basename:gsub("%.%w+$", "") }
+    end
+    if LibStub and LibStub.GetLibrary then
+        local media = LibStub:GetLibrary("LibSharedMedia-3.0", true)
+        if media and media.HashTable then
+            for name, path in pairs(media:HashTable("font") or {}) do add(path, name) end
+        end
+    end
+    add(STANDARD_TEXT_FONT)
+    add(UNIT_NAME_FONT)
+    add(DAMAGE_TEXT_FONT)
+    for _, name in ipairs(GetFonts and GetFonts() or {}) do
+        local ok, info = pcall(GetFontInfo, name)
+        local font = (ok and info and info.fontObject) or _G[name]
+        if font and font.GetFont then
+            local success, path = pcall(font.GetFont, font)
+            if success then add(path) end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.name == b.name then return a.path < b.path end
+        return a.name:lower() < b.name:lower()
+    end)
+    table.insert(list, 1, { name = E.L.default })
+    return list
 end
 
 function W.Label(parent, x, y, width, height, font, color, justify)
