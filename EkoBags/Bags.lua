@@ -55,14 +55,6 @@ function B:Disable()
     disableBags()
 end
 
-function B:Status()
-    local function state(on) return on and E.L.yes or E.L.no end
-    return table.concat({
-        L.combined .. " " .. state(self.active),
-        L.sort .. " " .. state(self.active and self.settings.sort and C_Container.SortBags and not I.sortBlocked),
-    }, "  /  ")
-end
-
 B.guidance = L.hint
 function B:Hint()
     if self.settings and self.settings.combined and (not self.active or V.unavailable) then return L.unsupported end

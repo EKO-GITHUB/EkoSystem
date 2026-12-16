@@ -6,9 +6,9 @@ local events = CreateFrame("Frame")
 local queued, deferred
 E.modules = {}
 
-local function statusName(name)
+local function showVersion(name)
     local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(name, "Version")
-    return version and (name .. " " .. version) or name
+    E.Widgets.Message(name, version or "?")
 end
 
 function E.Listen(frame, event)
@@ -115,13 +115,8 @@ events:SetScript("OnEvent", function(self, event, unit)
             if command == "font reset" then
                 E.Widgets.ApplyFont(nil, nil)
             elseif command == "status" then
-                local version, build, _, interface = GetBuildInfo()
-                E.Widgets.Message(statusName(addon), ("%s  ·  %s (%s)  ·  %s"):format(
-                    E.context and E.context.client or "?", version, build, interface))
-                for _, module in ipairs(E.modules) do
-                    E.Widgets.Message(statusName(module.name), (module.failed and L.failed or
-                        (module.Status and module:Status()) or L.active))
-                end
+                showVersion(addon)
+                for _, module in ipairs(E.modules) do showVersion(module.name) end
             else
                 E.Toggle()
             end

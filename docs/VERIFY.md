@@ -12,7 +12,7 @@ The addon can only use interfaces exposed to third-party UI code. A function exi
 
 ## Before relying on an action
 
-1. Record the version and interface from **/eko status** or **/dump GetBuildInfo()**. Check **/api** in the relevant client and [its generated documentation](https://warcraft.wiki.gg/wiki/World_of_Warcraft_API). [Exported interface files](https://warcraft.wiki.gg/wiki/Viewing_Blizzard%27s_interface_code) from that build are preferable if a mirror lags.
+1. Record addon versions from **/eko status** and the client version, build and interface from **/dump GetBuildInfo()**. Check **/api** in the relevant client and [its generated documentation](https://warcraft.wiki.gg/wiki/World_of_Warcraft_API). [Exported interface files](https://warcraft.wiki.gg/wiki/Viewing_Blizzard%27s_interface_code) from that build are preferable if a mirror lags.
 2. Check function arguments, return types, optional fields, restrictions, corresponding events and Blizzard callers. Compare both clients. [Restrictions](https://warcraft.wiki.gg/wiki/Category%3AAPI_functions/restricted) include secure-only operations and actions requiring a real player input. [Combat data](https://worldofwarcraft.blizzard.com/en-us/news/24246290/combat-philosophy-and-addon-disarmament-in-midnight) may only be passed to allowed displays. A click and a successful protected Lua call using pcall are insufficient evidence of permission or success.
 3. Exercise the exact behavior in a real client with script errors visible. Watch ADDON_ACTION_BLOCKED, ADDON_ACTION_FORBIDDEN, errors and actual changes in state. Never try to bypass a restriction. Disable the affected action when unavailable. Retest on both clients after an API change.
 

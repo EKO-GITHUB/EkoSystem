@@ -312,11 +312,6 @@ function B:Disable()
     M.Disable()
 end
 
-function B:Status()
-    return L.junk .. " " .. (M.active and self.settings.junk and E.L.yes or E.L.no)
-        .. "  /  " .. L.quick .. " " .. (M.active and self.settings.quick and I.saleAvailable() and E.L.yes or E.L.no)
-end
-
 B.guidance = L.quickHint
 function B:Hint()
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then

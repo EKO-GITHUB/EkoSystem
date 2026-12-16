@@ -30,9 +30,10 @@ local function exercise(forever, locale)
     eq(g.EkoBagsDB, nil)
     g.SlashCmdList.EKOSYSTEM("status")
     eq(#s.messages, 3)
-    eq(s.messages[1]:find("EkoSystem " .. g.C_AddOns.GetAddOnMetadata("EkoSystem", "Version"), 1, true) ~= nil, true)
-    eq(s.messages[2]:find("EkoBags " .. g.C_AddOns.GetAddOnMetadata("EkoBags", "Version"), 1, true) ~= nil, true)
-    assert(s.messages[1]:find(forever and "16001" or "120107"))
+    for i, name in ipairs({ "EkoSystem", "EkoBags", "EkoMerchant" }) do
+        local plain = s.messages[i]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub(" +", " ")
+        eq(plain, name .. " " .. g.C_AddOns.GetAddOnMetadata(name, "Version"))
+    end
     eq(P.new({ version = 42 }), nil)
 
     local db, ctx = P.new(), E.context
@@ -440,6 +441,9 @@ local function exercise(forever, locale)
     local base = disabled.load(true)
     disabled.fire("PLAYER_LOGIN")
     eq(#base.modules, 0)
+    disabled.env.SlashCmdList.EKOSYSTEM("status")
+    eq(#disabled.messages, 1)
+    eq(disabled.messages[1]:find("EkoBags"), nil)
     eq(disabled.env.SlashCmdList.EKOBAGS, nil)
     eq(base.mapButton.point[4], 100)
     base.mapButton.handlers.OnClick(base.mapButton)

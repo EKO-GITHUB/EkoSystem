@@ -48,7 +48,7 @@ This module works with Blizzard’s bags, EkoBags or another inventory addon. Bo
 
 ## Diagnostics and development
 
-**/eko status** prints loaded versions, client, build, interface and active features. Capture any blocked-action message. The affected module stops requesting that action for the session. The seven planned modules have sidebar placeholders only.
+**/eko status** prints the versions of EkoSystem and loaded modules. Use **/dump GetBuildInfo()** for the game build and interface version. Capture any blocked-action message. The affected module stops requesting that action for the session. The seven planned modules have sidebar placeholders only.
 
 - [CurseForge findings and catalog](docs/research/README.md)
 - [Design language for every module](docs/DESIGN_LANGUAGE.md) and [original icons](art/README.md)
