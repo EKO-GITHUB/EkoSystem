@@ -314,7 +314,8 @@ local function restore()
 end
 
 local function manualSort()
-    if B.active and not I.sort() then
+    if not B.active or B.settings.sort or not cover.sort:IsVisible() then return end
+    if not I.sort() then
         W.Message(B.name, I.sortBlocked and E.L.unavailable or L.busy)
         cover.sort:SetState(false, C.SortBags ~= nil and not I.sortBlocked)
     end
@@ -332,9 +333,11 @@ local function makeCover()
     f.icon = W.Glyph(f, 16, 10, 24, "EkoBags")
     W.Label(f, 50, 6, 118, 32, W.font.title):SetText(B.name)
     f.count = W.Label(f, 16, 0, 208, 26, W.font.small, W.muted)
-    f.sort = W.Action(f, 0, 4, 138, 32, "order", L.sortNow, manualSort)
-    f.sort:ClearAllPoints()
-    f.sort:SetPoint("TOPRIGHT", -54, -6)
+    f.sort = W.Action(f, 16, 0, 32, 30, "order", nil, manualSort)
+    f.sort:Hide()
+    f.sort:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.sortNow, L.hint) end)
+    f.sort:HookScript("OnLeave", W.HideTooltip)
+    f.sort:HookScript("OnHide", W.HideTooltip)
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -16, -6)
@@ -371,6 +374,7 @@ local function draw()
     cover.rule:SetSize(width, 2)
     cover.count:SetText(L.free:format(free, total))
     cover.count:SetShown(settings.count and settings.empty == "slots")
+    cover.sort:SetShown(not settings.sort)
     cover.sort:SetState(false, C.SortBags ~= nil and not I.sortBlocked)
     if host.AddSlotsButton then
         if original.upgrade == nil then original.upgrade = host.AddSlotsButton:IsShown() end
@@ -409,8 +413,12 @@ local function draw()
     cover.footerRule:SetPoint("TOPLEFT", 16, -y-4)
     cover.footerRule:SetSize(width-32, 1)
     cover.count:ClearAllPoints()
-    cover.count:SetPoint("TOPLEFT", 16, -y-9)
-    local height = y + 12 + host:CalculateExtraHeight()
+    cover.count:SetPoint("TOPLEFT", settings.sort and 16 or 60, -y-10)
+    if not settings.sort then
+        cover.sort:ClearAllPoints()
+        cover.sort:SetPoint("TOPLEFT", 16, -y-8)
+    end
+    local height = y + (settings.sort and 12 or 16) + host:CalculateExtraHeight()
     if host:GetHeight() ~= height or host:GetWidth() ~= width then
         host:SetSize(width, height)
         if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end

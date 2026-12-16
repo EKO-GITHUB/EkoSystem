@@ -34,7 +34,7 @@ Enable **Styled inventory**. The midnight-blue window restyles Blizzard’s sear
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Reagent controls only affect clients with a reagent slot.
 - **Keyring** appears in a labeled section at the bottom when the client makes it available. Its button opens the full inventory. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
-- **Sort on opening** defaults to On for a styled inventory. Blizzard’s sort physically moves items once per safe opening. Switch it off for manual sorting only. Unsafe openings are skipped. The **Sort** button remains available.
+- **Sort on opening** defaults to On for a styled inventory. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. The header icon and title are decorative.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
 - **Empty slots** can show every slot, hide them entirely or display a compact count such as **+7 open slots**. Dragging an item temporarily reveals drop targets. The free-space counter applies when all slots are shown.
 
