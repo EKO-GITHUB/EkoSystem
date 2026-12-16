@@ -187,6 +187,22 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+-- Anchor the chevron to the localized label so it follows font and scale changes.
+function W.Breadcrumb(parent, x, y, width)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetPoint("TOPLEFT", x, -y)
+    f:SetSize(width, 22)
+    f.from = W.Label(f, 0, 0, 0, 22, W.font.small, W.override)
+    f.chevron = W.Glyph(f, 0, 0, 14, "next", W.override)
+    f.chevron:ClearAllPoints()
+    f.chevron:SetPoint("LEFT", f.from, "RIGHT", 3, 0)
+    f.to = W.Label(f, 0, 0, 0, 22, W.font.small, W.override)
+    f.to:ClearAllPoints()
+    f.to:SetPoint("LEFT", f.chevron, "RIGHT", 3, 0)
+    f.to:SetPoint("RIGHT", f, "RIGHT")
+    return f
+end
+
 function W.Section(parent, x, y, width, symbol, text)
     local f = CreateFrame("Frame", nil, parent)
     f:SetPoint("TOPLEFT", x, -y)

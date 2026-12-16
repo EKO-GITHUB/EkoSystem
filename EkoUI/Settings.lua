@@ -76,14 +76,14 @@ local function makeRow(parent, y, height, opt)
     row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
     row.title = W.Label(row, 16, 0, 366, height)
     row.title:SetText(opt.label)
-    row.path = W.Label(row, 16, height-23, 366, 22, W.font.small, W.override)
+    row.path = W.Breadcrumb(row, 16, height-23, 366)
     local function edit(value)
         if preview or InCombatLockdown() then return end
         highlight, moveFrom = opt.key, nil
         E.Edit(selected, scope, opt.key, value)
     end
     row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
-    inspect(row.reset, function() return L.removeOverride .. "   ·   " .. row.clearPath end)
+    inspect(row.reset, function() return row.resetHint end)
     local function details()
         return opt.help or (row.detail and (opt.label .. "   /   " .. row.detail)) or opt.label
     end
@@ -146,8 +146,7 @@ local function updateRow(row, opt, editable)
         if key == scope then break end
         if P.key(db, ctx, name, key, preview) then parent = key end
     end
-    local trail = title(ctx, parent) .. "  →  " .. title(ctx, scope)
-    row.clearPath = title(ctx, scope) .. "  →  " .. title(ctx, parent)
+    local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
         if opt.choices then
             for _, item in ipairs(opt.choices) do if item[1] == v then return item[2] end end
@@ -156,16 +155,20 @@ local function updateRow(row, opt, editable)
         return tostring(v)
     end
     row.detail = title(ctx, source) .. "  ·  " .. describe(value)
+    row.resetHint = scope == "account" and (L.default .. "   ·   " .. describe(opt.default))
+        or (L.removeOverride .. "   ·   " .. title(ctx, scope))
+    if showPath then
+        row.path.from:SetText(title(ctx, shadowed and scope or parent))
+        row.path.to:SetText(shadowed and (title(ctx, winner) .. "  ·  " .. describe(active)) or title(ctx, scope))
+    end
     if shadowed then
-        trail = title(ctx, scope) .. "  →  " .. title(ctx, winner) .. "  ·  " .. describe(active)
         row.detail = row.detail .. "   /   " .. title(ctx, winner) .. "  ·  " .. describe(active)
     end
     row.value = value
     row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
-    row.mark:SetShown(overridden or shadowed)
-    row.title:SetSize(366, (overridden or shadowed) and row:GetHeight()-20 or row:GetHeight())
-    row.path:SetText((overridden or shadowed) and trail or "")
-    row.path:SetShown(overridden or shadowed)
+    row.mark:SetShown(showPath)
+    row.title:SetSize(366, showPath and row:GetHeight()-20 or row:GetHeight())
+    row.path:SetShown(showPath)
     row.reset:SetShown(overridden)
     row.reset:SetState(false, editable and overridden)
     if opt.sequence then
