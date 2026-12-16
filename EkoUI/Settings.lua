@@ -159,6 +159,7 @@ local function searchResults(f)
         L.locked, L.unavailable, ctx.client, ctx.labels.character or "" }, " ")
     add(L.general .. "   /   " .. L.minimap,
         common .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""))
+    add(L.general .. "   /   " .. L.fontSize, common .. " " .. L.font .. " 12 13 14 15 16 17 18 19 20", nil, "fontSize")
     add(L.general .. "   /   " .. L.font, common .. " " .. L.apply .. " " .. L.back .. " " .. L.default, nil, "font")
     for _, item in ipairs(f.fonts) do
         if item.path then add(L.font .. "   /   " .. item.name, item.path, nil, item) end
@@ -245,6 +246,9 @@ local function redrawFonts(f)
     f.fontPages:SetText(f.fontPage .. " / " .. pages)
     f.fontPrev:SetState(false, f.fontPage > 1)
     f.fontNext:SetState(false, f.fontPage < pages)
+    f.fontSmaller:SetState(false, not locked and size > 12)
+    f.fontLarger:SetState(false, not locked and size < 20)
+    f.fontSize:SetText(L.fontSize .. "  ·  " .. size)
     local valid = W.PreviewFont(f.sample, draft.typeface, draft.fontSize)
     f.sample:SetText(valid and L.mapHint or L.unavailable)
     f.face:SetText(L.font .. "  /  " .. name)
@@ -256,7 +260,15 @@ end
 
 local function buildFonts(f)
     local parent = f.general
+    local function step(delta)
+        local d = f.draft or E.db
+        f.draft = { typeface = d.typeface, fontSize = math.min(20, math.max(12, (d.fontSize or 15) + delta)) }
+        redrawFonts(f)
+    end
     f.face = W.Label(parent, left+12, 248, 404, 40, W.font.title)
+    f.fontSmaller = W.Button(parent, 668, 252, 46, 34, "−", function() step(-1) end)
+    f.fontSize = W.Label(parent, 716, 252, 240, 34, nil, W.white, "CENTER")
+    f.fontLarger = W.Button(parent, 958, 252, 46, 34, "+", function() step(1) end)
     f.fontChoices = {}
     local function choose(button)
         f.draft = { typeface = button.item.path, fontSize = (f.draft or E.db).fontSize }
