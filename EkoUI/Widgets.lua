@@ -365,14 +365,21 @@ end
 function W.IconButton(parent, asset, click, title, hint)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(24, 24)
-    b.rim = W.Fill(b, W.accent)
+    -- Expand only the artwork so hovering never changes the mouse or drag target.
+    b.rim = b:CreateTexture(nil, "BACKGROUND")
+    b.rim:SetPoint("CENTER")
+    b.rim:SetSize(24, 24)
+    b.rim:SetColorTexture(unpack(W.accent))
     b.icon = W.Icon(b, 1, 1, 22, asset)
     b:SetScript("OnClick", click)
     b:SetScript("OnEnter", function(self)
+        if self.dragging then return end
+        self.rim:SetSize(28, 28)
         self.rim:SetColorTexture(unpack(W.white))
         W.ShowTooltip(self, title, hint)
     end)
     b.ClearHover = function(self)
+        self.rim:SetSize(24, 24)
         self.rim:SetColorTexture(unpack(W.accent))
         W.HideTooltip(self)
     end

@@ -15,7 +15,7 @@ Use **EkoSystem** for the suite and **EKO** for the creator. Use the exact stabl
 | Surface | Icon contract |
 | --- | --- |
 | AddOns | One 64 × 64 TGA per entry, inspected at 20 × 20. Use the exact parent group `EkoSystem` and a searchable, unbroken silver title. |
-| Minimap | One suite launcher. A 22-unit E within a 24-unit square target with a 1-unit rim. No extra minimap buttons per module. |
+| Minimap | One suite launcher. A 22-unit E within a 24-unit square target. On hover, the 1-unit silver rim expands outward to a 3-unit white rim. Keep the hit area fixed and clear the highlight on leave, drag or hide. No extra minimap buttons per module. |
 | Dialog | One 32-unit icon at (16, 12). Use the task symbol for a focused dialog. |
 | Navigation and launcher buttons | Sidebar uses 24-unit glyphs in 52-unit rows, or 44 units for inactive entries. Other text buttons use 20-unit icons and reserve 30 units before the label. |
 | Inventory strip and item rows | 24-unit icon. Keep the item name, count and price readable without the image. |

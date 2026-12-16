@@ -11,6 +11,7 @@ local function anchor()
 end
 
 local function stop(self)
+    self.dragging = nil
     self:SetScript("OnUpdate", nil)
     self:ClearHover()
 end
@@ -38,6 +39,7 @@ function E.SetupMinimap()
     button:RegisterForDrag("LeftButton")
     button:SetScript("OnDragStart", function(self)
         if InCombatLockdown() then return end
+        self.dragging = true
         self:ClearHover()
         self:SetScript("OnUpdate", drag)
     end)
