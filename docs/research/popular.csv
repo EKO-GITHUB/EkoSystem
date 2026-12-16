@@ -1,0 +1,1001 @@
+﻿position,project_id,project,purpose,study_area,primary_category,favorites,downloads,release_1.60.1,release_12.1.7,downloads_position,curseforge_url
+1,334372,Questie,Map quest objectives and available quests,Quests & guides,Quests & Leveling,7437,245063263,yes,,5,https://www.curseforge.com/wow/addons/questie
+2,1696795,QuestieDB,Supply quest records to Questie,Shared code & data,Quests & Leveling,1446,34482102,yes,,51,https://www.curseforge.com/wow/addons/questiedb
+3,1707971,DungeonJournal,"Find dungeon quests, starting NPCs and boss drops",Quests & guides,Boss Encounters,5666,41188898,yes,,36,https://www.curseforge.com/wow/addons/dungeonjournal
+4,6124,Auctionator,"Simplify auction listings, price checks and shopping",Economy & professions,Auction & Economy,19077,228500463,yes,yes,6,https://www.curseforge.com/wow/addons/auctionator
+5,84208,RareScanner,"Alert on nearby rares, events and treasure",Maps & travel,Map & Minimap,3976,156286883,yes,yes,9,https://www.curseforge.com/wow/addons/rarescanner
+6,61284,Details! Damage Meter,Break down damage and healing by player and ability,Encounters & groups,Combat,5428,382486999,yes,yes,3,https://www.curseforge.com/wow/addons/details
+7,3358,DBM - Deadly Boss Mods (DBM-Core),"Present encounter warnings, timers and raid tools",Encounters & groups,Boss Encounters,54898,650278262,yes,yes,1,https://www.curseforge.com/wow/addons/deadly-boss-mods
+8,1735937,OpenMap,Browse a continuous world map with classic artwork,Maps & travel,Map & Minimap,3898,13552939,yes,,126,https://www.curseforge.com/wow/addons/openmap
+9,94855,Leatrix Plus,Toggle small interface and convenience fixes independently,EkoTools,Miscellaneous,4217,85276379,yes,yes,20,https://www.curseforge.com/wow/addons/leatrix-plus
+10,1422985,AtlasLoot Classic Forever,Look up boss drops and class gear targets by phase,Loot & gear,Boss Encounters,1524,20994804,yes,,80,https://www.curseforge.com/wow/addons/atlasloot-forever
+11,298842,Leatrix Maps,Improve map readability and interaction,Maps & travel,Map & Minimap,2963,50277339,yes,yes,32,https://www.curseforge.com/wow/addons/leatrix-maps
+12,1592,Bagnon,Browse a unified inventory and cached bank or alt items,EkoBags,Bags & Inventory,23891,178449512,yes,yes,8,https://www.curseforge.com/wow/addons/bagnon
+13,1710286,Layer-Swap,Find a route to another world layer via group invites,Encounters & groups,Miscellaneous,1276,13642529,yes,,121,https://www.curseforge.com/wow/addons/layer
+14,1264217,BagBrother,Share inventory services between bag addons,Shared code & data,Bags & Inventory,629,22275823,yes,yes,76,https://www.curseforge.com/wow/addons/bagbrother
+15,324944,What's Training?,Preview the next abilities and recipes available at trainers,Quests & guides,Class,3159,18705061,yes,,93,https://www.curseforge.com/wow/addons/whats-training
+16,914482,Baganator,Switch between categorized bags and one continuous grid,EkoBags,Bags & Inventory,3394,49411011,yes,yes,33,https://www.curseforge.com/wow/addons/baganator
+17,988370,Syndicator,"Search cached inventories, mail and auctions across alts",EkoBags,Bags & Inventory,1737,34606753,yes,yes,47,https://www.curseforge.com/wow/addons/syndicator
+18,486246,RestedXP Guide,Follow step-by-step leveling routes,Quests & guides,Quests & Leveling,2378,34109880,yes,,49,https://www.curseforge.com/wow/addons/restedxp-guide
+19,18808,TomTom,Navigate to named coordinates with a direction arrow,Maps & travel,Map & Minimap,11006,94599369,yes,yes,17,https://www.curseforge.com/wow/addons/tomtom
+20,1700375,Spoken,Play character voices for dialogue and world text,Voice & sound,Audio & Video,3686,6896932,yes,,213,https://www.curseforge.com/wow/addons/spoken
+21,1698950,GearQuest Forever,Find leveling upgrades by equipment slot,Loot & gear,Quests & Leveling,2559,8975562,yes,,170,https://www.curseforge.com/wow/addons/gearquest-forever
+22,4646,Pawn,Compare equipment using stat weights,Loot & gear,Bags & Inventory,7148,135290376,yes,yes,10,https://www.curseforge.com/wow/addons/pawn
+23,1477613,EllesmereUI,Edit multiple UI systems in one integrated layout,EkoUI,Combat,3907,17144482,yes,yes,100,https://www.curseforge.com/wow/addons/ellesmereui
+24,1729017,Forever Loot Sparkles,Preserve quest-object highlights across graphics changes,EkoTools,Quests & Leveling,2362,3453041,yes,,416,https://www.curseforge.com/wow/addons/forever-loot-sparkles
+25,314994,"DBM - Dungeons, Delves, Challenges, & Events (Requires Deadly Boss Mods) - DBM","Add dungeon, delve and event encounter packs to DBM",Encounters & groups,Boss Encounters,1011,100352346,yes,yes,16,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-dungeons
+26,100547,Plater Nameplates,"Customize unit nameplates, styling and behaviors",EkoPlates,Unit Frames,1788,106163322,yes,yes,13,https://www.curseforge.com/wow/addons/plater-nameplates
+27,2382,BigWigs (Boss Timers & Tools),Load encounter timers and warnings by boss module,Encounters & groups,Boss Encounters,9505,212606771,yes,yes,7,https://www.curseforge.com/wow/addons/bigwigs
+28,414434,Attune,Track progress through access requirements,Quests & guides,Data Export,1904,17431384,yes,,101,https://www.curseforge.com/wow/addons/attune
+29,1714201,OneForAll - Forever,Combine profession references with convenience features,EkoTools,Companions,2678,7039312,yes,,200,https://www.curseforge.com/wow/addons/oneforall-forever
+30,279257,"Raider.IO Mythic Plus, Raid Progress, and Recruitment","Show Mythic+ scores, raid history and recruitment details",Encounters & groups,Chat & Communication,764,460222788,,yes,2,https://www.curseforge.com/wow/addons/raiderio
+31,1270310,AtlasLootClassic Continued (All Forever Loot),Browse dungeon and raid loot tables offline in game,Loot & gear,Boss Encounters,625,12963008,yes,,127,https://www.curseforge.com/wow/addons/atlasloot-continued
+32,446096,MinimapButtonButton,Collapse minimap icons behind one launcher,EkoTools,Map & Minimap,1476,19962656,yes,yes,86,https://www.curseforge.com/wow/addons/minimapbuttonbutton
+33,20697,GTFO,Sound an alert for avoidable ground damage,EkoAuras,Boss Encounters,6753,102371215,yes,yes,15,https://www.curseforge.com/wow/addons/gtfo
+34,14154,HandyNotes,Attach notes and content overlays to maps,Maps & travel,Map & Minimap,8454,62015186,yes,,26,https://www.curseforge.com/wow/addons/handynotes
+35,26120,GatherMate2,Record gathering locations as map markers,Maps & travel,Map & Minimap,7693,37202099,yes,yes,41,https://www.curseforge.com/wow/addons/gathermate2
+36,1707849,LFG Forever,Filter group listings and plan raids,Encounters & groups,Chat & Communication,673,3326834,yes,,358,https://www.curseforge.com/wow/addons/lfg-forever
+37,5422,Scrap (Junk Seller),Sell designated junk at merchants,EkoBags,Bags & Inventory,3146,34695742,yes,yes,48,https://www.curseforge.com/wow/addons/scrap
+38,4383,LittleWigs,Extend BigWigs to smaller instanced encounters,Encounters & groups,Boss Encounters,2746,134974800,yes,yes,11,https://www.curseforge.com/wow/addons/littlewigs
+39,1719370,Forever Leveling BiS,Compare leveling rewards against dungeon upgrades,Loot & gear,Quests & Leveling,803,4122343,yes,,305,https://www.curseforge.com/wow/addons/forever-leveling-bis
+40,989270,Dialogue UI,Restyle NPC dialogue with camera and controller options,Quests & guides,Quests & Leveling,3235,9538984,yes,yes,162,https://www.curseforge.com/wow/addons/dialogueui
+41,1660199,Spoken Audio: Quests - Shared,Supply quest audio shared by both factions,Voice & sound,Audio & Video,482,2305728,yes,,510,https://www.curseforge.com/wow/addons/spoken-audio-quests-shared
+42,1703325,ForeverAuras - A WeakAura Fork,Configure trigger-based visual indicators for Forever,EkoAuras,Buffs & Debuffs,717,4855573,yes,,266,https://www.curseforge.com/wow/addons/foreverauras
+43,1660197,Spoken Audio: Quests - Alliance,Supply Alliance quest dialogue for Spoken,Voice & sound,Audio & Video,433,2260113,yes,,520,https://www.curseforge.com/wow/addons/spoken-audio-quests-alliance
+44,1705762,SkillUp Forever,"Plan crafting routes, costs and material purchases",Economy & professions,Professions,1191,5455065,yes,,248,https://www.curseforge.com/wow/addons/skillup-forever
+45,13501,Bartender4,Arrange bars and assign shortcuts directly to buttons,EkoBars,Action Bars,23148,83862647,yes,yes,21,https://www.curseforge.com/wow/addons/bartender4
+46,1660198,Spoken Audio: Quests - Horde,Supply Horde quest dialogue for Spoken,Voice & sound,Audio & Video,409,2229522,yes,,524,https://www.curseforge.com/wow/addons/spoken-audio-quests-horde
+47,1660202,Spoken Audio: Gossip,Voice incidental NPC conversations,Voice & sound,Audio & Video,421,2203592,yes,,528,https://www.curseforge.com/wow/addons/spoken-audio-gossip
+48,1796337,ForeverCore,Share utilities among a family of Forever addons,Shared code & data,Libraries,145,3861967,yes,,312,https://www.curseforge.com/wow/addons/forevercore
+49,1361299,Platynator (Nameplates) - Nameplates for everyone,Build and customize nameplates in a visual editor,EkoPlates,Unit Frames,1169,20723225,yes,yes,82,https://www.curseforge.com/wow/addons/platynator
+50,82745,Simulationcraft,Export a character profile for external simulation,Loot & gear,Data Export,1186,53256516,yes,yes,31,https://www.curseforge.com/wow/addons/simulationcraft
+51,26886,TradeSkillMaster,"Manage crafting, auction operations and pricing",Economy & professions,Auction & Economy,4489,65822582,yes,yes,23,https://www.curseforge.com/wow/addons/tradeskill-master
+52,288981,Mythic Dungeon Tools - MDT,Plan dungeon routes and pulls for Mythic+,Encounters & groups,Map & Minimap,500,104770008,,yes,14,https://www.curseforge.com/wow/addons/mythic-dungeon-tools
+53,16442,DBM - Forever and Vanilla (Requires Deadly Boss Mods) - DBM,Extend DBM to Vanilla and Forever encounters,Encounters & groups,Boss Encounters,7885,62379809,yes,yes,25,https://www.curseforge.com/wow/addons/dbm-vanilla
+54,1708816,Forever Fishing,Bind fishing to one control and track catches,Economy & professions,Fishing,1055,2339133,yes,,462,https://www.curseforge.com/wow/addons/forever-fishing
+55,1636532,Spoken Audio: Places,Narrate zone and subzone names,Voice & sound,Roleplay,433,1540973,yes,,708,https://www.curseforge.com/wow/addons/spoken-audio-places
+56,1711528,Mastercraft Forever - Profession Leveling Guide 1-300,Select profession leveling recipes using market prices,Economy & professions,Professions,919,3131441,yes,,372,https://www.curseforge.com/wow/addons/mastercraft
+57,1708599,Shortest Path Forever,Plot routes from quests or map selections,Maps & travel,Map & Minimap,1312,4960681,yes,,263,https://www.curseforge.com/wow/addons/shortest-path-forever
+58,6273,BugSack,Browse and group Lua errors for troubleshooting,EkoTools,Development Tools,3085,19465464,yes,yes,90,https://www.curseforge.com/wow/addons/bugsack
+59,326516,AtlasLootClassic,Look up potential boss drops,Loot & gear,Boss Encounters,182,39322026,,,38,https://www.curseforge.com/wow/addons/atlaslootclassic
+60,21217,Threat Plates,Change nameplate emphasis with threat state,EkoPlates,Unit Frames,3798,40967605,yes,yes,35,https://www.curseforge.com/wow/addons/tidy-plates-threat-plates
+61,932956,HandyNotes: Midnight,Mark Midnight treasures and rares on the map,Maps & travel,Map & Minimap,172,5949326,,yes,229,https://www.curseforge.com/wow/addons/handynotes-midnight
+62,646134,"MoveAny (Edit Mode, Windows and Ui)",Reposition built-in UI elements and windows,EkoUI,HUDs,933,25275032,yes,yes,67,https://www.curseforge.com/wow/addons/moveany
+63,1754997,Glowing Bars,Highlight action buttons for missing enhancements,EkoAuras,Action Bars,1086,3335892,yes,,352,https://www.curseforge.com/wow/addons/glowing-bars
+64,13344,BugGrabber,Collect Lua errors for a separate viewer,Shared code & data,Development Tools,3324,20569139,yes,yes,83,https://www.curseforge.com/wow/addons/bug-grabber
+65,1701520,Spoken Audio: Readables,"Read books, letters and notes aloud",Voice & sound,Audio & Video,405,1105640,yes,,781,https://www.curseforge.com/wow/addons/spoken-audio-readables
+66,709520,Better Fishing,Assign a key or double click to fishing interactions,Economy & professions,Fishing,1624,6743398,yes,,219,https://www.curseforge.com/wow/addons/better-fishing
+67,350035,GatherMate2 Data Wowhead classic,Preload Classic resource nodes into GatherMate2,Shared code & data,Data Export,562,24867514,yes,,69,https://www.curseforge.com/wow/addons/gathermate2-data-wowhead-classic
+68,1744437,Polestar Guides,Follow free character leveling itineraries,Quests & guides,Quests & Leveling,1770,1974496,yes,,498,https://www.curseforge.com/wow/addons/polestar
+69,940950,BetterBlizzFrames,Add options to Blizzard unit frames,EkoFrames,Unit Frames,1168,10512267,yes,yes,153,https://www.curseforge.com/wow/addons/betterblizzframes
+70,2154,Decursive,Prioritize removable effects and offer dispel controls,EkoAuras,Buffs & Debuffs,17160,34752440,yes,yes,46,https://www.curseforge.com/wow/addons/decursive
+71,2743,HealBot Continued,Combine healing frames and click-based spells,EkoFrames,Unit Frames,16844,87813514,yes,,19,https://www.curseforge.com/wow/addons/heal-bot-continued
+72,334918,GatherLite,Save discovered gathering nodes,Maps & travel,Professions,1275,4268892,yes,,293,https://www.curseforge.com/wow/addons/gatherlite
+73,1463967,"MapUtils (Dungeon Maps with player/party position, Free-Zoom)",Make transport and dungeon markers navigable,Maps & travel,Map & Minimap,700,3852367,yes,,308,https://www.curseforge.com/wow/addons/maputils
+74,932955,HandyNotes: The War Within,Mark War Within collectibles and rare spawns,Maps & travel,Map & Minimap,256,19393973,,yes,89,https://www.curseforge.com/wow/addons/handynotes-the-war-within
+75,1457220,Myu's Knowledge Points Tracker,Track weekly and catch-up profession knowledge,Economy & professions,Professions,168,3403607,,,351,https://www.curseforge.com/wow/addons/myus-knowledge-points-tracker
+76,1076354,Enhance QoL,Bundle small conveniences for consumables and keystones,EkoTools,Unit Frames,1274,10533594,yes,yes,147,https://www.curseforge.com/wow/addons/eqol
+77,649417,SpellActivationOverlay,Display spell proc cues on Classic clients,EkoAuras,Combat,639,6458884,yes,,211,https://www.curseforge.com/wow/addons/spellactivationoverlay
+78,91970,MaxDps Rotation Helper,Provide a framework for rotation suggestions,Other specialists,Action Bars,700,27148313,yes,,62,https://www.curseforge.com/wow/addons/maxdps-rotation-helper
+79,605372,HandyNotes: Dragonflight,Mark Dragonflight collectibles and rare spawns,Maps & travel,Map & Minimap,199,31854822,,yes,57,https://www.curseforge.com/wow/addons/handynotes-dragonflight
+80,7473,Prat 3.0,Filter messages and customize the chat display,EkoChat,Chat & Communication,12146,35992964,yes,yes,43,https://www.curseforge.com/wow/addons/prat-3-0
+81,295182,Speedy AutoLoot,Shorten the delay when collecting loot,EkoTools,Bags & Inventory,948,12340312,yes,yes,134,https://www.curseforge.com/wow/addons/speedyautoloot
+82,888580,Plumber,"Refine loot, difficulty and expansion interfaces",EkoTools,Bags & Inventory,971,20980537,yes,yes,81,https://www.curseforge.com/wow/addons/plumber
+83,355497,ThreatClassic2 - Forever & Classic Threat Meter,Display relative threat across a group,Encounters & groups,Combat,563,14145500,yes,,116,https://www.curseforge.com/wow/addons/threatclassic2
+84,17809,BlizzMove,Drag built-in windows to new locations,EkoUI,Miscellaneous,1850,13144288,yes,yes,125,https://www.curseforge.com/wow/addons/blizzmove
+85,393085,Nova Instance Tracker,"Track instance limits, runs and trade statistics",Encounters & groups,Miscellaneous,278,19864367,yes,yes,85,https://www.curseforge.com/wow/addons/nova-instance-tracker
+86,1732324,Lueur,Increase the visibility of interactable objects,EkoTools,Professions,1410,1017201,yes,,822,https://www.curseforge.com/wow/addons/lueur
+87,489,Titan Panel,Host information widgets on a screen-edge bar,EkoUI,Titan Panel,28362,53674875,yes,,30,https://www.curseforge.com/wow/addons/titan-panel
+88,1796167,Cheap Upgrades,Find affordable equipment upgrades on the auction house,Loot & gear,Auction & Economy,282,1595843,yes,,570,https://www.curseforge.com/wow/addons/cheap-upgrades
+89,934070,HandyNotes: Midnight (Treasures and Rares),Show Midnight rare and treasure coordinates,Maps & travel,Achievements,135,8961216,,yes,172,https://www.curseforge.com/wow/addons/handynotes-midnight-treasures
+90,1700435,Talents Forever,Plan talent allocation before spending points,Quests & guides,Class,1029,2375878,yes,,439,https://www.curseforge.com/wow/addons/talents-forever
+91,1721569,Spoken: English,Install the English Spoken narration packs together,Voice & sound,Audio & Video,741,653268,yes,,,https://www.curseforge.com/wow/addons/spoken-english
+92,69254,Hekili [The War Within],Recommend a combat rotation using simulation priorities,Other specialists,Combat,728,61732392,,,27,https://www.curseforge.com/wow/addons/hekili
+93,7474,WIM (WoW Instant Messenger) v3,Organize private conversations into messenger windows,EkoChat,Chat & Communication,6488,24528928,yes,,70,https://www.curseforge.com/wow/addons/wim-3
+94,366310,Nova World Buffs,Track world buff schedules and upcoming drops,EkoAuras,Buffs & Debuffs,157,38483296,,,39,https://www.curseforge.com/wow/addons/nova-world-buffs
+95,913377,BetterBlizzPlates,Extend Blizzard nameplates with extra appearance controls,EkoPlates,Unit Frames,700,6594812,yes,yes,210,https://www.curseforge.com/wow/addons/betterblizzplates
+96,1701654,Spy Forever,Warn about nearby opposing players,Other specialists,PvP,363,1591297,yes,,591,https://www.curseforge.com/wow/addons/spy-forever
+97,1352479,Legion Remix Helper,Streamline scrapping and cache opening in Legion Remix,EkoTools,Quests & Leveling,71,1330273,,,657,https://www.curseforge.com/wow/addons/legion-remix-helper
+98,363739,HandyNotes: Shadowlands,Mark Shadowlands collectibles and rare spawns,Maps & travel,Map & Minimap,136,25475449,,yes,66,https://www.curseforge.com/wow/addons/handynotes-shadowlands
+99,1709161,Does It Die,Visualize estimated remaining periodic damage on health bars,EkoFrames,Unit Frames,914,1174410,yes,,745,https://www.curseforge.com/wow/addons/does-it-die
+100,65387,WeakAuras,Build custom indicators tied to conditions and events,EkoAuras,Buffs & Debuffs,5765,255871390,,,4,https://www.curseforge.com/wow/addons/weakauras-2
+101,1703732,Forever Quest Tint,Distinguish newly added Forever quests by color,Quests & guides,Quests & Leveling,1161,890884,yes,,842,https://www.curseforge.com/wow/addons/forever-quest-tint
+102,1721187,Naowh Forever,"Combine dungeon reference, gear targets and training plans",Quests & guides,Miscellaneous,880,2403806,yes,,437,https://www.curseforge.com/wow/addons/naowhforever
+103,1704637,Disenchantry,Preview disenchant yields and values before processing,Economy & professions,Professions,475,1429153,yes,,633,https://www.curseforge.com/wow/addons/disenchantry
+104,82697,BigDebuffs,Enlarge crowd-control indicators on raid frames,EkoAuras,Action Bars,460,23950218,,,71,https://www.curseforge.com/wow/addons/bigdebuffs
+105,1273281,Chattynator (Chat),Restyle chat with smoother scrolling and aligned timestamps,EkoChat,Chat & Communication,1025,3600541,yes,yes,321,https://www.curseforge.com/wow/addons/chattynator
+106,1788216,Forever Loot Sparkles : Herbs & Ores,"Restore glints on gatherables, loot and containers",EkoTools,Plugins,302,841822,yes,,906,https://www.curseforge.com/wow/addons/forever-loot-sparkles-herbs-ores
+107,14647,SilverDragon - Rare Scanner,Alert when rare enemies are detected,Maps & travel,Achievements,3844,32202075,yes,yes,56,https://www.curseforge.com/wow/addons/silver-dragon
+108,301,Atlas,Browse detailed maps delivered in separate content packs,Maps & travel,Map & Minimap,29868,23287892,yes,yes,73,https://www.curseforge.com/wow/addons/atlas
+109,1731463,Node Sight,Highlight gathering targets and required skill,Economy & professions,Professions,859,1656135,yes,,545,https://www.curseforge.com/wow/addons/node-sight
+110,39928,RCLootCouncil,Manage group loot decisions by council,Encounters & groups,Guild,981,34834503,yes,yes,45,https://www.curseforge.com/wow/addons/rclootcouncil
+111,1711748,"DungeonMaster - Dungeon & Raid Journal, Quests & Loot",Combine instance quest chains with boss loot information,Quests & guides,Quests & Leveling,293,1096523,yes,,735,https://www.curseforge.com/wow/addons/dungeonmaster
+112,1717808,Spoken German Audio: Quests - Shared,Narrate shared quest lines in German,Voice & sound,Audio & Video,66,969501,yes,,772,https://www.curseforge.com/wow/addons/spoken-german-audio-quests-shared
+113,1596644,TrainerSpells (Profession+Recipe/Class+Pet Spells),"List trainable class, pet and profession abilities",Quests & guides,Class,372,1767571,yes,,523,https://www.curseforge.com/wow/addons/trainerspells
+114,79879,Method Raid Tools,Organize raid notes and coordination utilities,Encounters & groups,Boss Encounters,1414,54827477,yes,yes,29,https://www.curseforge.com/wow/addons/method-raid-tools
+115,1740280,HealKit: Healer Raid Frames & Click Casting,Heal with click and mouseover bindings on group frames,EkoFrames,Raid Frames,1352,1563645,yes,,574,https://www.curseforge.com/wow/addons/healkit
+116,311718,Narcissus,Redesign character inspection and stage character portraits,EkoUI,Artwork,835,13605439,yes,,119,https://www.curseforge.com/wow/addons/narcissus
+117,1743701,Spoken German Audio: Gossip,Narrate NPC chatter in German,Voice & sound,Audio & Video,57,911347,yes,,797,https://www.curseforge.com/wow/addons/spoken-german-audio-gossip
+118,1602599,FishFry - Fishing Forever,Simplify casting and reeling in fish,Economy & professions,Fishing,336,1151488,yes,,730,https://www.curseforge.com/wow/addons/fishfry-forever
+119,50688,BigWigs_BurningCrusade - The Burning Crusade content pack for BigWigs,Add Burning Crusade encounters to BigWigs,Encounters & groups,Boss Encounters,238,8543103,,yes,178,https://www.curseforge.com/wow/addons/bigwigs_burningcrusade
+120,1644667,Deathlog Data,Supply historical statistics for Deathlog,Shared code & data,Libraries,8,1696890,yes,,532,https://www.curseforge.com/wow/addons/deathlog-data
+121,61882,DBM - PvP Mods (Requires Deadly Boss Mods) - DBM,Add battleground and arena alerts to DBM,Encounters & groups,PvP,1412,24983560,yes,yes,68,https://www.curseforge.com/wow/addons/dbm-pvp
+122,15564,Clique,Assign spells to mouse clicks on unit frames,EkoFrames,Buffs & Debuffs,5678,21131365,yes,yes,78,https://www.curseforge.com/wow/addons/clique
+123,7950,VuhDo,"Configure raid healing frames, effects and click actions",EkoFrames,Raid Frames,5792,30823960,yes,yes,58,https://www.curseforge.com/wow/addons/vuhdo
+124,418746,"Gargul | GDKP, SoftRes, Loot Council, TMB and Auto Looting made easy","Coordinate loot rolls, reservations and priority systems",Encounters & groups,Bags & Inventory,160,21480671,yes,yes,77,https://www.curseforge.com/wow/addons/gargul
+125,1732503,Forever Trinket Menu,Provide a dedicated bar for equipped trinkets,EkoBars,Action Bars,213,1522664,yes,,588,https://www.curseforge.com/wow/addons/forever-trinket-menu
+126,26737,GatherMate2_Data (Retail & Forever),Seed Retail and Forever gathering maps with known nodes,Shared code & data,Plugins,4560,29235807,yes,yes,60,https://www.curseforge.com/wow/addons/gathermate2_data
+127,1811732,LFG - How It Should Be,Search parties by distance and language,Encounters & groups,Chat & Communication,847,1021821,yes,,769,https://www.curseforge.com/wow/addons/lfg-how-it-should-be
+128,1743694,Spoken German Audio: Quests - Horde,Narrate Horde quests in German,Voice & sound,Audio & Video,55,888739,yes,,812,https://www.curseforge.com/wow/addons/spoken-german-audio-quests-horde
+129,1275146,Waypoint UI,Place navigation markers in the game world,Maps & travel,Artwork,866,2891857,yes,yes,396,https://www.curseforge.com/wow/addons/waypointui
+130,1723279,Spoken German Audio: Readables,Read books and letters aloud in German,Voice & sound,Audio & Video,67,851188,yes,,836,https://www.curseforge.com/wow/addons/spoken-german-audio-readables
+131,1439482,MiniAuras,Emphasize major defensive and crowd-control effects,EkoAuras,PvP,426,6879727,yes,yes,202,https://www.curseforge.com/wow/addons/minicc
+132,899951,FojjiCore,"Support Fojji indicators, instance guides and routing",Encounters & groups,Audio & Video,206,7926175,yes,,183,https://www.curseforge.com/wow/addons/fojjicore
+133,1752523,Crafter's Journal,Optimize profession training costs with auction prices,Economy & professions,Professions,309,974090,yes,,829,https://www.curseforge.com/wow/addons/crafters-journal
+134,1710228,Books on Map Forever,Hide book locations as each volume is collected,Maps & travel,Map & Minimap,535,1084513,yes,,742,https://www.curseforge.com/wow/addons/books-on-map-forever
+135,15936,SexyMap,"Customize the minimap frame, shape and effects",Maps & travel,Map & Minimap,12061,37732499,yes,yes,40,https://www.curseforge.com/wow/addons/sexymap
+136,413922,HandyNotes: Battle for Azeroth,Mark Battle for Azeroth collectibles and rares,Maps & travel,Map & Minimap,122,6828474,,yes,205,https://www.curseforge.com/wow/addons/handynotes-battle-for-azeroth
+137,20143,Capping: Battleground Timers and PvP features,Display battleground timers and arena information,Encounters & groups,PvP,1209,12226303,yes,yes,133,https://www.curseforge.com/wow/addons/capping-bg-timers
+138,1710300,Delete Cheapest Item: Forever,Identify low-value junk to discard when space runs out,EkoBags,Bags & Inventory,538,671929,yes,,958,https://www.curseforge.com/wow/addons/delete-cheapest-item-forever
+139,1644671,DeathNotificationLib Data,Supply death-density map data to other addons,Shared code & data,Libraries,5,1492287,yes,,594,https://www.curseforge.com/wow/addons/deathnotificationlib-data
+140,1743699,Spoken German Audio: Quests - Alliance,Narrate Alliance quests in German,Voice & sound,Audio & Video,51,801827,yes,,869,https://www.curseforge.com/wow/addons/spoken-german-audio-quests-alliance
+141,1364746,Home Bound [12.1.5 Player Housing completionism],Track housing collection rewards,Other specialists,Housing,219,6677877,,,207,https://www.curseforge.com/wow/addons/home-bound
+142,1833468,Dungeon Maps Navigation,Show dungeon positions alongside bosses and loot,Maps & travel,Map & Minimap,254,954887,yes,,780,https://www.curseforge.com/wow/addons/dungeon-maps-navigation
+143,280369,BtWQuests,Visualize progress and dependencies within quest chains,Quests & guides,Quests & Leveling,773,11817413,yes,yes,137,https://www.curseforge.com/wow/addons/btw-quests
+144,19406,OPie,Put bound actions in configurable ring menus,EkoBars,Action Bars,2497,12837081,yes,yes,128,https://www.curseforge.com/wow/addons/opie
+145,306489,OmniCD - Party Cooldown Tracker,Monitor group ability cooldowns,EkoCooldowns,Arena,265,34023776,,,50,https://www.curseforge.com/wow/addons/omnicd
+146,1715196,CatQuest,Provide Russian quest voiceovers,Voice & sound,Audio & Video,357,929733,yes,,785,https://www.curseforge.com/wow/addons/catquest
+147,2703,PallyPower,Coordinate paladin blessings across a group,EkoAuras,Buffs & Debuffs,6973,10139003,yes,,155,https://www.curseforge.com/wow/addons/pally-power
+148,13402,Altoholic,Inspect cached information about alternate characters,EkoTools,Guild,13259,26631980,yes,,63,https://www.curseforge.com/wow/addons/altoholic
+149,1735098,Forever Dungeon Routes,Navigate a sequence of dungeon bosses,Maps & travel,Map & Minimap,379,1067210,yes,,736,https://www.curseforge.com/wow/addons/forever-dungeon-routes
+150,1644657,Achievements,Add achievement tracking to older clients,Other specialists,Achievements,15,273224,yes,,,https://www.curseforge.com/wow/addons/achievements-addon
+151,879797,KeystoneLoot,Browse equipment from Mythic instances,Loot & gear,Boss Encounters,154,5796554,,yes,233,https://www.curseforge.com/wow/addons/keystoneloot
+152,925037,AlterEgo,Compare Mythic+ progress across characters,Encounters & groups,Miscellaneous,94,1446065,,,630,https://www.curseforge.com/wow/addons/alterego
+153,1494311,Whisper Messenger (WhisperMessenger),Present whispers in a dedicated messenger interface,EkoChat,Chat & Communication,913,815885,yes,yes,897,https://www.curseforge.com/wow/addons/whisper-messenger
+154,1644665,Achievements Data,Supply icons and definitions for an achievement system,Shared code & data,Libraries,5,272734,yes,,,https://www.curseforge.com/wow/addons/achievements-data
+155,4872,Recount,Chart damage and healing breakdowns,Encounters & groups,Combat,40577,121729571,,,12,https://www.curseforge.com/wow/addons/recount
+156,1393605,Cooldown Manager Centered -  Better CDM CMC,"Restyle Blizzard cooldown icons, buffs and bars",EkoCooldowns,Action Bars,406,7669222,yes,yes,187,https://www.curseforge.com/wow/addons/cooldown-manager-centered
+157,1863778,BigWigs_Forever - The Forever content pack for BigWigs,Add Forever encounter modules to BigWigs,Encounters & groups,Boss Encounters,11,802110,yes,,879,https://www.curseforge.com/wow/addons/bigwigs-forever
+158,1715100,Hunter's Field Guide,Catalog tameable creatures for hunters,Other specialists,Hunter,665,858637,yes,,849,https://www.curseforge.com/wow/addons/hunters-field-guide
+159,912524,HandyNotes: MapNotes,Add points of interest and information to maps,Maps & travel,Map & Minimap,220,5821362,yes,yes,228,https://www.curseforge.com/wow/addons/mapnotes
+160,327139,Guidelime,Advance through leveling guides as objectives complete,Quests & guides,Quests & Leveling,239,5928963,yes,,225,https://www.curseforge.com/wow/addons/guidelime
+161,1737994,Keep or Toss: Forever,Explain future item uses and flag unneeded items,EkoBags,Bags & Inventory,402,785988,yes,,889,https://www.curseforge.com/wow/addons/keep-or-toss-forever
+162,954018,Northern Sky Raid Tools,Provide raid preparation and coordination utilities,Encounters & groups,Boss Encounters,118,10645660,yes,,146,https://www.curseforge.com/wow/addons/northern-sky-raid-tools
+163,304659,Leatrix Sounds,Browse game audio and selectively mute sounds,Voice & sound,Audio & Video,171,7788760,yes,yes,186,https://www.curseforge.com/wow/addons/leatrix-sounds
+164,1527228,SKTools,"Bundle leveling, crafting, PvP and nameplate tweaks",EkoTools,Miscellaneous,344,1117540,yes,yes,718,https://www.curseforge.com/wow/addons/sktools
+165,1715207,CatQuest Voices,Supply Russian quest audio for CatQuest,Voice & sound,Audio & Video,138,673182,yes,,953,https://www.curseforge.com/wow/addons/catquest-voices
+166,48863,Myslot,Transfer bindings and action layouts between accounts,EkoUI,Data Export,316,5610925,yes,yes,237,https://www.curseforge.com/wow/addons/myslot
+167,50625,BigWigs_Classic - The Classic Era and Season of Discovery (SoD) content pack for BigWigs,Add original Classic encounters to BigWigs,Encounters & groups,Boss Encounters,252,25496054,,yes,65,https://www.curseforge.com/wow/addons/bigwigs_classic
+168,1644659,"Mount Route Planner: Mounts, Pets & Toys",Plan a route between collectible sources,Maps & travel,Companions,18,227208,yes,yes,,https://www.curseforge.com/wow/addons/mount-route-planner
+169,1711215,ItemTree,"Explore crafting inputs, uses and acquisition sources",Economy & professions,Professions,637,778686,yes,,900,https://www.curseforge.com/wow/addons/itemtree
+170,893895,Angleur - Fishing Extraordinaire - Now on Forever!,Simplify fishing inputs and equipment changes,Economy & professions,Fishing,503,2000881,yes,yes,496,https://www.curseforge.com/wow/addons/angleur
+171,19872,DataStore_Containers,Cache character bags and personal or guild banks,Shared code & data,Libraries,135,4266483,yes,,292,https://www.curseforge.com/wow/addons/datastore_containers
+172,1735893,CatQuest Codex,"Track stories, remaining quests and reading by zone",Quests & guides,Quests & Leveling,82,556265,yes,,,https://www.curseforge.com/wow/addons/catquest-codex
+173,20212,DataStore_Spells,Cache learned abilities for other addons,Shared code & data,Libraries,105,3569064,yes,,328,https://www.curseforge.com/wow/addons/datastore_spells
+174,1713131,Spoken German Audio: Places,Announce areas in German,Voice & sound,Audio & Video,72,489686,yes,,,https://www.curseforge.com/wow/addons/spoken-german-audio-places
+175,405809,GatherMate2 Classic,Log resource nodes in Classic zones,Maps & travel,Map & Minimap,238,10720701,,,145,https://www.curseforge.com/wow/addons/gathermate2-classic
+176,20205,DataStore_Auctions,Cache characters’ auction listings and bids,Shared code & data,Libraries,143,3565734,yes,,330,https://www.curseforge.com/wow/addons/datastore_auctions
+177,20207,DataStore_Currencies,Cache currency balances,Shared code & data,Libraries,117,3469365,yes,,341,https://www.curseforge.com/wow/addons/datastore_currencies
+178,413923,HandyNotes: Legion,Mark Legion collectibles and rare encounters,Maps & travel,Map & Minimap,91,2497464,,yes,426,https://www.curseforge.com/wow/addons/handynotes-legion
+179,1644675,FarstriderLib Data,Supply routing graphs and map adjustments,Shared code & data,Libraries,2,220073,yes,yes,,https://www.curseforge.com/wow/addons/farstriderlib-data
+180,103301,MaxDps Druid,Extend MaxDps with Druid priorities,Other specialists,Druid,158,6643478,yes,,208,https://www.curseforge.com/wow/addons/maxdps-druid
+181,1705364,Manners - Buff Nearby Players,Offer a shortcut to return a friendly buff,EkoAuras,Buffs & Debuffs,595,1342087,yes,yes,645,https://www.curseforge.com/wow/addons/manners
+182,19877,DataStore_Talents,Cache talent allocations,Shared code & data,Libraries,118,3523835,yes,,333,https://www.curseforge.com/wow/addons/datastore_talents
+183,1722215,Auctioneer (Forever),Scan the Forever auction market and analyze prices,Economy & professions,Auction & Economy,173,398133,yes,,,https://www.curseforge.com/wow/addons/auctioneer-forever
+184,29739,DataStore_Agenda,"Cache calendar, contact and reminder data",Shared code & data,Libraries,90,3352163,yes,,349,https://www.curseforge.com/wow/addons/datastore_agenda
+185,1716931,Loot Triage,Compare loot value when there is little free space,EkoBags,Bags & Inventory,427,559477,yes,,,https://www.curseforge.com/wow/addons/loot-triage
+186,1717562,ForeverLFG: Groups & Quests,"Match groups by role, language and quest",Encounters & groups,Chat & Communication,165,438208,yes,,,https://www.curseforge.com/wow/addons/foreverlfg
+187,1393904,Chonky Character Sheet,"Add gear, stats and profiles to the character panel",EkoUI,Unit Frames,227,2941880,yes,yes,383,https://www.curseforge.com/wow/addons/chonky-character-sheet
+188,1781613,Spoken German Audio: Bosses,Narrate boss background stories in German,Voice & sound,Audio & Video,36,324405,yes,,,https://www.curseforge.com/wow/addons/spoken-german-audio-bosses
+189,6650,Dominos,Replace and rearrange action bars,EkoBars,Action Bars,7472,23321546,yes,yes,72,https://www.curseforge.com/wow/addons/dominos
+190,91983,MaxDps Warlock,Extend MaxDps with Warlock priorities,Other specialists,Warlock,206,7388007,yes,,191,https://www.curseforge.com/wow/addons/maxdps-warlock
+191,1470893,Follow The Arrow,Follow a leveling path with directional guidance,Quests & guides,Quests & Leveling,368,1470050,yes,yes,606,https://www.curseforge.com/wow/addons/follow-the-arrow
+192,1706544,Panorama Forever - Hidden graphics panel,Expose advanced rendering preferences in one panel,EkoTools,Audio & Video,297,432123,yes,,,https://www.curseforge.com/wow/addons/panorama-forever
+193,272840,CursorTrail,Make the mouse pointer easier to follow,EkoUI,Artwork,324,5706864,yes,yes,236,https://www.curseforge.com/wow/addons/cursortrail
+194,20208,DataStore_Inventory,Cache character equipment details,Shared code & data,Libraries,127,3602358,yes,,326,https://www.curseforge.com/wow/addons/datastore_inventory
+195,1696140,Offhand - Dual-Screen and Multi-Monitor UI,Divide the viewport and UI across displays,EkoUI,Unit Frames,1119,510504,,,,https://www.curseforge.com/wow/addons/offhand
+196,20210,DataStore_Quests,Cache character quest states,Shared code & data,Libraries,118,3632570,yes,,324,https://www.curseforge.com/wow/addons/datastore_quests
+197,1162502,AtlasLootClassic for 20th anniversary fresh,Browse loot for Anniversary realms,Loot & gear,Boss Encounters,17,614064,,,,https://www.curseforge.com/wow/addons/atlaslootclassic-for-20th-anniversary-fresh
+198,1704969,ForeverThreat - Threat Meter for WoW Forever,Show live group threat on Forever,Encounters & groups,Combat,288,758865,yes,,907,https://www.curseforge.com/wow/addons/foreverthreat-threat-meter-for-wow-forever
+199,100610,World Quest Tracker,Make world quests easier to scan and select,Quests & guides,Map & Minimap,3657,91603075,,yes,18,https://www.curseforge.com/wow/addons/world-quest-tracker
+200,1644673,Mount Route Planner Data,Provide collectible locations and routing steps,Shared code & data,Libraries,4,203796,yes,yes,,https://www.curseforge.com/wow/addons/mount-route-planner-data
+201,15226,Grid2,Arrange party and raid units in a compact grid,EkoFrames,Unit Frames,1315,15798272,yes,yes,108,https://www.curseforge.com/wow/addons/grid2
+202,20213,DataStore_Stats,Cache character statistics,Shared code & data,Libraries,105,3132200,yes,,365,https://www.curseforge.com/wow/addons/datastore_stats
+203,102522,Angry Keystones,Add keystone and run information to dungeon displays,Encounters & groups,Boss Encounters,760,25443926,,,64,https://www.curseforge.com/wow/addons/angry-keystones
+204,1488089,MrGanksBattleText,Personalize scrolling combat numbers,EkoUI,Damage Dealer,230,845684,yes,yes,851,https://www.curseforge.com/wow/addons/mrganksbattletext
+205,287692,Simple Item Levels,Label gear slots with item levels,Loot & gear,Bags & Inventory,329,5655998,yes,yes,238,https://www.curseforge.com/wow/addons/simple-item-level
+206,98966,MaxDps Hunter,Extend MaxDps with Hunter priorities,Other specialists,Hunter,246,7176788,yes,,196,https://www.curseforge.com/wow/addons/maxdps-hunter
+207,1731901,NeedRoll - Modern/Expanded Atlasloot,Browse gear sources across dungeons and raids,Loot & gear,Boss Encounters,316,756024,yes,,911,https://www.curseforge.com/wow/addons/needroll
+208,1372414,Decor Vendor,Locate and organize housing decor vendors,Other specialists,Housing,144,5587619,,yes,239,https://www.curseforge.com/wow/addons/decor-vendor
+209,19873,DataStore_Achievements,Cache achievement progress,Shared code & data,Libraries,120,3508355,,,335,https://www.curseforge.com/wow/addons/datastore_achievements
+210,907901,AutoLayer,Coordinate layer transfers via invitations,Encounters & groups,Chat & Communication,111,1625682,yes,,563,https://www.curseforge.com/wow/addons/autolayer
+211,1726159,RareNet - Rare Scanner & Alerts,Locate rare enemies and issue alerts,Maps & travel,Map & Minimap,196,677595,yes,,949,https://www.curseforge.com/wow/addons/rarenet
+212,1718307,FlareUI,Restyle Blizzard’s Forever interface,EkoUI,HUDs,1776,790019,yes,,883,https://www.curseforge.com/wow/addons/flareui
+213,1731098,Profession Planner – Cheapest Profession Leveling,Find cheaper routes for training professions,Economy & professions,Professions,162,673488,yes,,989,https://www.curseforge.com/wow/addons/profplanner
+214,13592,Masque,Provide reusable visual skins for button addons,EkoUI,Libraries,4420,9636825,yes,,160,https://www.curseforge.com/wow/addons/masque
+215,1016966,DBM - The Burning Crusade (Requires Deadly Boss Mods) - DBM,Add Burning Crusade encounters to DBM,Encounters & groups,Boss Encounters,97,3540523,,yes,325,https://www.curseforge.com/wow/addons/deadly-boss-mods-tbc
+216,335816,TUGs Leveling Guidelime Guide for Horde and Alliance Forever+Classic+TBC+WotlK+Cataclysm+MoP+Professions,Supply TUG leveling steps for Guidelime,Quests & guides,Quests & Leveling,218,4696697,yes,,271,https://www.curseforge.com/wow/addons/guidelime_tugs
+217,75973,Total RP 3 (TRP3),Create and view roleplaying character profiles,Other specialists,Roleplay,940,7141849,yes,yes,197,https://www.curseforge.com/wow/addons/total-rp-3
+218,1792509,OpenXP: Free Leveling Guides for WoW Forever,"Follow free, sequential leveling instructions",Quests & guides,Quests & Leveling,247,452160,yes,,,https://www.curseforge.com/wow/addons/openxp-free-leveling-guides-for-wow-forever
+219,1715210,CatQuest Books & Lore,Voice written lore for CatQuest,Voice & sound,Audio & Video,105,423647,yes,,,https://www.curseforge.com/wow/addons/catquest-books
+220,1613242,Azta'rec Helper - Boss Mod,Present position guidance for a memory encounter,Encounters & groups,Boss Encounters,49,1801599,,yes,521,https://www.curseforge.com/wow/addons/aztarec-helper
+221,1780747,Spoken Audio: Bosses,Narrate dungeon and raid boss stories,Voice & sound,Audio & Video,127,260939,yes,,,https://www.curseforge.com/wow/addons/spoken-audio-bosses
+222,1644663,FarstriderLib,Provide pathfinding that accounts for travel options,Shared code & data,Libraries,3,200790,yes,yes,,https://www.curseforge.com/wow/addons/farstriderlib
+223,1441253,ItemRack Universal,Organize and equip sets of gear,Loot & gear,Bags & Inventory,193,1573327,yes,,572,https://www.curseforge.com/wow/addons/itemrack-universal
+224,1389690,Danders Frames,Replace party and raid frames,EkoFrames,Raid Frames,237,4879828,yes,yes,264,https://www.curseforge.com/wow/addons/danders-frames
+225,942432,BetterBags,Replace the inventory with organized bag views,EkoBags,Bags & Inventory,395,5182775,yes,,252,https://www.curseforge.com/wow/addons/better-bags
+226,1733454,Social Diary,Keep a record of interactions with other players,EkoChat,Chat & Communication,748,520353,yes,,,https://www.curseforge.com/wow/addons/social-diary
+227,1715510,Lore Forever,"Explain the lore of zones, quests and dungeons",Quests & guides,Quests & Leveling,854,911803,yes,,790,https://www.curseforge.com/wow/addons/lore-forever
+228,1709577,DungeonsForever 无限副本手册,Provide a Classic dungeon handbook,Quests & guides,Boss Encounters,73,639448,yes,yes,1000,https://www.curseforge.com/wow/addons/dungeonsforever
+229,1180455,AtlasLoot Classic (fork),Browse loot on earlier Classic clients,Loot & gear,Map & Minimap,30,1376416,,,631,https://www.curseforge.com/wow/addons/atlasloot-classic-fork
+230,1724766,DoesItDiePlus,Add periodic-damage estimates and companion tools,EkoFrames,Unit Frames,197,544348,yes,yes,,https://www.curseforge.com/wow/addons/doesitdieplus
+231,8025,TellMeWhen,"Configure visual, sound and text reminders",EkoAuras,Combat,4607,27800685,yes,yes,61,https://www.curseforge.com/wow/addons/tellmewhen
+232,1149594,Disenchant Buddy,Preview disenchant products on item tooltips,Economy & professions,Professions,347,654343,yes,,,https://www.curseforge.com/wow/addons/disenchantbuddy
+233,289311,Deadly Boss Mods (DBM) - Event Pack,Provide media for DBM event notifications,Voice & sound,Boss Encounters,97,4764563,yes,yes,267,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-event-sound-pack
+234,19875,DataStore_Pets,Cache pet records,Shared code & data,Libraries,114,3138372,,,364,https://www.curseforge.com/wow/addons/datastore_pets
+235,1710613,"Forever Guide - Dungeon Quests, Loot & Recipes (WoW Forever) by LFYZ",Review instance quests and prerequisite chains together,Quests & guides,Quests & Leveling,398,489912,yes,,,https://www.curseforge.com/wow/addons/forever-guide
+236,92062,MaxDps Warrior,Extend MaxDps with Warrior priorities,Other specialists,Warrior,177,6347471,yes,,215,https://www.curseforge.com/wow/addons/maxdps-warrior
+237,482332,Gladdy (Classic),Display modular enemy arena information,EkoFrames,PvP,14,2100785,,,474,https://www.curseforge.com/wow/addons/gladdy-classic
+238,98744,MaxDps Priest,Extend MaxDps with Priest priorities,Other specialists,Priest,143,4693954,yes,,275,https://www.curseforge.com/wow/addons/maxdps-priest
+239,949112,Library Books  and More!,Track library books with location pins and hints,Maps & travel,Map & Minimap,266,1222352,yes,,701,https://www.curseforge.com/wow/addons/library-books
+240,1739431,CraftProfit Forever,Display likely margins for crafted items,Economy & professions,Professions,377,511625,yes,,,https://www.curseforge.com/wow/addons/craftprofit-forever
+241,1203637,CauseseDB,Provide timed encounter data and spell identifiers,Shared code & data,Boss Encounters,13,2473593,,,428,https://www.curseforge.com/wow/addons/causesedb
+242,398735,WeaponSwingTimer SixxFix,Track the interval between weapon swings,EkoCooldowns,Combat,199,4299577,yes,,289,https://www.curseforge.com/wow/addons/weaponswingtimer-sixxfix
+243,648107,TacoTip ( GearScore & Talents & Item Level ) [ Classic / TBC / WOTLK ],Enrich tooltips with talents and class information,EkoTools,Tooltip,57,8527866,,,174,https://www.curseforge.com/wow/addons/tacotip-gearscore-talents
+244,1555962,TacoTip | GearScore & iLvL |,"Add character, equipment and guild tooltip details",EkoTools,Tooltip,80,652880,yes,yes,991,https://www.curseforge.com/wow/addons/tacotip-gearscore
+245,99327,MaxDps Mage,Extend MaxDps with Mage priorities,Other specialists,Mage,159,6528674,yes,,209,https://www.curseforge.com/wow/addons/maxdps-mage
+246,261459,Faster Loot,Speed up collecting drops from bodies and containers,EkoTools,Bags & Inventory,262,4685202,yes,yes,274,https://www.curseforge.com/wow/addons/faster-loot
+247,1756274,ForeverRecipes,Find unknown recipes and estimate crafting margins,Economy & professions,Professions,270,697951,yes,,938,https://www.curseforge.com/wow/addons/forever-recipes
+248,88051,DataStore_Garrisons,Cache garrison information,Shared code & data,Libraries,65,2399405,,,440,https://www.curseforge.com/wow/addons/datastore_garrisons
+249,33667,Atlas Kalimdor & Eastern Kingdoms,Add original continent instance maps to Atlas,Maps & travel,Map & Minimap,979,7566099,yes,yes,189,https://www.curseforge.com/wow/addons/atlas-classicwow
+250,827800,SpecBisTooltip Spec Bis List Tooltip,Mark preferred equipment for a specialization,Loot & gear,Tooltip,85,3656075,yes,yes,318,https://www.curseforge.com/wow/addons/specbistooltip
+251,1004227,ReforgeLite Classic,Optimize reforging against chosen stat targets,Loot & gear,Bags & Inventory,29,5523068,,,243,https://www.curseforge.com/wow/addons/reforgelite-classic
+252,1785363,ForeverMyBIS (FMB) - Forever My BIS,Suggest equipment sets and alternatives by current level,Loot & gear,Bags & Inventory,80,647852,yes,,978,https://www.curseforge.com/wow/addons/forevermybis-fmb
+253,1599206,LibAceGUIWidgets,Supply shared AceGUI controls and styles,Shared code & data,Libraries,14,554849,yes,,,https://www.curseforge.com/wow/addons/libaceguiwidgets
+254,1351104,sArena Reloaded,Customize enemy arena unit frames,EkoFrames,Arena,51,3040227,,yes,369,https://www.curseforge.com/wow/addons/sarena-reloaded
+255,1489532,EXBOSS,Present boss encounter timelines,Encounters & groups,Boss Encounters,59,3256815,,yes,355,https://www.curseforge.com/wow/addons/exboss
+256,812982,"DarkMode / Dark Mode (Color HUD, Ui & Windows)",Apply darker interface and window colors,EkoUI,HUDs,260,4407500,yes,yes,286,https://www.curseforge.com/wow/addons/darkmode
+257,14502,Postal,Streamline mailbox operations,EkoTools,Mail,16039,35743533,,,44,https://www.curseforge.com/wow/addons/postal
+258,258275,MaxDps Death Knight,Extend MaxDps with Death Knight priorities,Other specialists,Death Knight,96,6262898,,,218,https://www.curseforge.com/wow/addons/maxdps-death-knight
+259,1550433,LibGuildRoster,Manage cached guild member information,Shared code & data,Libraries,11,522756,yes,,,https://www.curseforge.com/wow/addons/libguildroster
+260,1790110,GoldScout,Suggest gold-making activities for a character,Economy & professions,Auction & Economy,140,650685,yes,,983,https://www.curseforge.com/wow/addons/goldscout
+261,1650514,EXCore,Provide shared services for Exwind addons,Shared code & data,Plugins,19,1140828,,yes,723,https://www.curseforge.com/wow/addons/excore
+262,1391636,Wildu_SharedMedia,Register a collection of shared UI media,EkoUI,Miscellaneous,30,212961,yes,yes,,https://www.curseforge.com/wow/addons/wildu-sharedmedia
+263,1498070,EXwindtools and EXBoss English/Spanish patch,Supply translations for the Exwind addon family,Shared code & data,Boss Encounters,7,182899,,,,https://www.curseforge.com/wow/addons/ex-englishpatch
+264,1710638,Blackthornes Tradeskills (BlackthornesTradeskills) Forever,Queue profitable crafts and manage production,Economy & professions,Auction & Economy,295,835941,yes,,835,https://www.curseforge.com/wow/addons/blackthornes-tradeskills
+265,1737640,ForeverGather,Record herb and mineral locations in Forever,Maps & travel,Professions,105,415280,yes,,,https://www.curseforge.com/wow/addons/forevergather
+266,413925,HandyNotes: Mists of Pandaria,Add Pandaria points of interest to HandyNotes,Maps & travel,Map & Minimap,84,1519876,,yes,598,https://www.curseforge.com/wow/addons/handynotes-mists-of-pandaria
+267,4558,Quartz,Customize cast bars using optional components,EkoFrames,Combat,16901,32961882,yes,,53,https://www.curseforge.com/wow/addons/quartz
+268,369265,HidingBar,Collapse launcher and minimap buttons into a panel,EkoTools,Plugins,330,7669682,yes,yes,188,https://www.curseforge.com/wow/addons/hidingbar
+269,1742603,CatQuest World,Give creatures and NPCs Russian voices,Voice & sound,Audio & Video,79,275191,yes,,,https://www.curseforge.com/wow/addons/catquest-world
+270,86782,BigWigs_MistsOfPandaria - The Mists of Pandaria content pack for BigWigs,Add Pandaria encounters to BigWigs,Encounters & groups,Boss Encounters,201,7122139,,yes,198,https://www.curseforge.com/wow/addons/bigwigs_mistsofpandaria
+271,590920,WoWSims Exporter,Export a character to WoWSims,Loot & gear,Data Export,55,2703639,yes,,406,https://www.curseforge.com/wow/addons/wowsims-exporter
+272,256432,MaxDps Rogue,Extend MaxDps with Rogue priorities,Other specialists,Rogue,132,5597875,yes,,240,https://www.curseforge.com/wow/addons/maxdps-rogue
+273,1727454,"MapWise – Quest Routing, World Maps, Terrain Maps, Dungeon Maps, Raid Maps, Quest Maps & Guide, BossLoot, Gathering, Coordinates",Combine a replacement map with quest routing,Maps & travel,Map & Minimap,291,252936,yes,,,https://www.curseforge.com/wow/addons/mapwise-world-map-terrain-maps-quest-guide-dungeon-loot
+274,1298825,Collector's Bounty Helper,Track mounts available from older instances,Other specialists,Boss Encounters,94,2334201,,,445,https://www.curseforge.com/wow/addons/collectors-bounty-helper
+275,1701204,Overlord Forever,Coordinate world PvP territory objectives,Other specialists,PvP,565,586525,yes,,,https://www.curseforge.com/wow/addons/overlord-forever
+276,413924,HandyNotes: Warlords of Draenor,Add Draenor points of interest to HandyNotes,Maps & travel,Map & Minimap,89,1532530,,yes,590,https://www.curseforge.com/wow/addons/handynotes-warlords-of-draenor
+277,574050,Profession Master - Guild Craft & Personal Trade Skills - Forever & Classic,"Find guild crafters, specializations and cooldowns",Economy & professions,Professions,212,1181185,yes,,691,https://www.curseforge.com/wow/addons/profession-master
+278,413927,HandyNotes: Wrath of the Lich King,Add Northrend locations to HandyNotes,Maps & travel,Map & Minimap,83,1591351,,yes,573,https://www.curseforge.com/wow/addons/handynotes-wrath-of-the-lich-king
+279,413926,HandyNotes: Cataclysm,Add Cataclysm locations to HandyNotes,Maps & travel,Map & Minimap,82,1577224,,yes,579,https://www.curseforge.com/wow/addons/handynotes-cataclysm
+280,20147,InFlight Taxi Timer,Show travel durations and remaining flight time,Maps & travel,Map & Minimap,1207,2122774,yes,yes,477,https://www.curseforge.com/wow/addons/inflight-taxi-timer
+281,92010,MaxDps Shaman,Extend MaxDps with Shaman priorities,Other specialists,Shaman,139,6257562,yes,,216,https://www.curseforge.com/wow/addons/maxdps-shaman
+282,1644661,DeathNotificationLib,Share Hardcore death reports and tracking services,Shared code & data,Libraries,3,402218,yes,,,https://www.curseforge.com/wow/addons/deathnotificationlib
+283,413932,HandyNotes: Kalimdor & Eastern Kingdoms,Mark original continent points of interest,Maps & travel,Map & Minimap,96,1505245,,yes,603,https://www.curseforge.com/wow/addons/handynotes-kalimdor-eastern-kingdoms
+284,1445436,GearScoreTBCClassic,Score equipment on Burning Crusade characters,Loot & gear,Bags & Inventory,7,345403,,,,https://www.curseforge.com/wow/addons/gearscoretbcclassic
+285,1741632,Formwise - Druid Form Bars,Preview Druid resources across shapeshift forms,EkoFrames,Druid,154,217679,yes,,,https://www.curseforge.com/wow/addons/formwise-druid-form-bars
+286,1712997,DaylightUI,Apply a coordinated minimal interface to Forever,EkoUI,HUDs,1089,556283,yes,,,https://www.curseforge.com/wow/addons/daylightui
+287,1709717,"Next! for Questie, RestedXP, RareScanner, EllesmereUI, Polestar, FlareUI, ItemTree, Quests and Guides",Offer a targeting shortcut for guide objectives,Quests & guides,Quests & Leveling,186,360384,yes,yes,,https://www.curseforge.com/wow/addons/next
+288,413928,HandyNotes: The Burning Crusade,Add Burning Crusade locations to HandyNotes,Maps & travel,Map & Minimap,84,1514602,,yes,600,https://www.curseforge.com/wow/addons/handynotes-the-burning-crusade
+289,45694,BigWigs_Cataclysm - The Cataclysm content pack for BigWigs,Add Cataclysm encounters to BigWigs,Encounters & groups,Boss Encounters,246,13327231,,yes,122,https://www.curseforge.com/wow/addons/bigwigs_cataclysm
+290,14911,X-Perl UnitFrames,"Replace player, target, pet and group displays",EkoFrames,Unit Frames,15435,16937986,yes,,102,https://www.curseforge.com/wow/addons/xperl
+291,1709766,WaylaidCost  — Crates & Writs,Weigh supply turn-in costs against rewards,Economy & professions,Auction & Economy,136,305746,yes,,,https://www.curseforge.com/wow/addons/waylaidcost
+292,1731245,Improved Forever - Controller & Gamepad,Improve controller shortcuts and radial controls,EkoBars,Action Bars,723,313108,yes,,,https://www.curseforge.com/wow/addons/improved-forever
+293,257550,Immersion,Present quest text in a dialogue-focused layout,Quests & guides,Quests & Leveling,1431,8510404,yes,,175,https://www.curseforge.com/wow/addons/immersion
+294,50417,BigWigs_WrathOfTheLichKing - The Wrath of the Lich King content pack for BigWigs,Add Wrath encounters to BigWigs,Encounters & groups,Boss Encounters,233,9912290,,yes,157,https://www.curseforge.com/wow/addons/bigwigs_wrathofthelichking
+295,907755,Ranker: your helper through the Classic Era PvP honor system,Estimate rank at the next PvP reset,Other specialists,PvP,36,4146770,,,299,https://www.curseforge.com/wow/addons/ranker-your-helper-through-the-classic-era-pvp-honor-system
+296,1646010,ProfanityLib Data,Supply word lists for text moderation,Shared code & data,Libraries,0,349525,yes,yes,,https://www.curseforge.com/wow/addons/profanitylib-data
+297,1382630,Ultimate Mouse Cursor,Customize mouse cursor visibility,EkoUI,HUDs,94,585268,yes,yes,,https://www.curseforge.com/wow/addons/ultimate-mouse-cursor
+298,1644664,ProfanityLib,Match profanity in player-supplied text,Shared code & data,Libraries,0,349545,yes,yes,,https://www.curseforge.com/wow/addons/profanitylib
+299,255102,MaxDps Demon Hunter,Extend MaxDps with Demon Hunter priorities,Other specialists,Demon Hunters,83,4193983,,,294,https://www.curseforge.com/wow/addons/maxdps-demon-hunter
+300,1707376,GodJohnson Integrated Addon,"Combine Korean interface, map and dungeon features",EkoUI,Unit Frames,770,720184,yes,,924,https://www.curseforge.com/wow/addons/godjohnson-portrait-border
+301,1702949,Forever Move,Remember custom window positions,EkoUI,Miscellaneous,376,275542,yes,,,https://www.curseforge.com/wow/addons/forever-move
+302,1782527,Node Sight Sparkles,Add glints to gathering targets and objects,EkoTools,Professions,166,374976,yes,yes,,https://www.curseforge.com/wow/addons/node-sight-sparkles
+303,1717154,ProcDoc,Show prominent alerts for spell activations,EkoAuras,Buffs & Debuffs,212,284440,yes,,,https://www.curseforge.com/wow/addons/procdoc
+304,98895,MaxDps Paladin,Extend MaxDps with Paladin priorities,Other specialists,Paladin,166,6283859,yes,,217,https://www.curseforge.com/wow/addons/maxdps-paladin
+305,255355,MaxDps Monk,Extend MaxDps with Monk priorities,Other specialists,Monk,69,3534168,,,329,https://www.curseforge.com/wow/addons/maxdps-monk
+306,1697216,HandyNotes: WoW Forever,Mark Forever points of interest on the map,Maps & travel,Map & Minimap,184,226827,yes,,,https://www.curseforge.com/wow/addons/handynotes-wow-forever
+307,1710618,Blackthornes Farmer (BlackthornesFarmer) Forever,Log kills and drops and locate farming spots,Economy & professions,Auction & Economy,193,644952,yes,,971,https://www.curseforge.com/wow/addons/blackthornes-farmer
+308,618667,Azeroth Pilot Reloaded - Guide,Guide players through leveling and quest routes,Quests & guides,Quests & Leveling,289,4023105,yes,,303,https://www.curseforge.com/wow/addons/azeroth-pilot-reloaded
+309,334877,Extended Character Stats,Expand the character statistics display,EkoUI,Tooltip,125,13970865,,,117,https://www.curseforge.com/wow/addons/extended-character-stats
+310,1479821,BliZzi Party Tools – Interrupt Tracker & Party Cooldowns,Track interrupt availability and group utilities,EkoCooldowns,Combat,53,1434257,,,623,https://www.curseforge.com/wow/addons/blizzi-party-tools-interrupt-tracker
+311,1723473,GnomeLevelUp,Show attributes and skills gained on leveling,Quests & guides,Quests & Leveling,302,374578,yes,yes,,https://www.curseforge.com/wow/addons/gnomelevelup
+312,1387290,Easy Experience Bar [ EasyExperienceBar ],Show normal and rested leveling progress,EkoUI,Quests & Leveling,129,609913,yes,yes,,https://www.curseforge.com/wow/addons/easy-experience-bar
+313,1369681,LibVersionCheck,Provide version comparison for Classic addons,Shared code & data,Libraries,11,401086,yes,,,https://www.curseforge.com/wow/addons/versioncheck
+314,27328,Quest Completist,Find finished and outstanding quests,Quests & guides,Quests & Leveling,2705,5745185,yes,yes,230,https://www.curseforge.com/wow/addons/quest-completist
+315,14376,Mapster,Adjust world map presentation and behavior,Maps & travel,Map & Minimap,5173,10942221,yes,,144,https://www.curseforge.com/wow/addons/mapster
+316,91376,ConsolePort,Adapt WoW controls and navigation for gamepads,EkoBars,Combat,973,4503816,yes,,281,https://www.curseforge.com/wow/addons/console-port
+317,1430442,Midnight Twilight Ascension Pre-Patch,Time rare spawns during Twilight Ascension,Maps & travel,Achievements,15,176782,,,,https://www.curseforge.com/wow/addons/midnight-twilight-ascension-pre-patch
+318,1426046,Account Played,Sum play time across characters,EkoTools,Class,90,1282295,yes,yes,676,https://www.curseforge.com/wow/addons/account-played
+319,100436,World Quests List,List available world quests,Quests & guides,Quests & Leveling,1355,17858890,,,99,https://www.curseforge.com/wow/addons/world-quests-list
+320,1700043,ClassicUI Forever (Classic UI for Forever AND Retail),Restore a Classic-style interface on Forever,EkoUI,HUDs,388,630431,yes,yes,997,https://www.curseforge.com/wow/addons/classicui-forever
+321,1707619,"Forever Companion (All in one : Dungeons, Professions, BiS List, Rotation, Guides and more!)","Combine character builds, gear and profession advice",Quests & guides,Miscellaneous,226,361918,yes,,,https://www.curseforge.com/wow/addons/forever-companion-bis-list-rotation-guides-and
+322,269544,Nameplate Scrolling Combat Text,Show scrolling combat numbers on nameplates,EkoPlates,Combat,208,3498825,,,336,https://www.curseforge.com/wow/addons/nameplate-scrolling-combat-text
+323,652343,BtWQuests: Dragonflight,Add Dragonflight quest chains to BtWQuests,Quests & guides,Libraries,107,2843886,,yes,390,https://www.curseforge.com/wow/addons/btwquests-dragonflight
+324,45502,PetTracker,Locate battle pets and identify potential upgrades,Other specialists,Battle Pets,3684,15484102,,yes,110,https://www.curseforge.com/wow/addons/pettracker
+325,1431980,NiceDamage (Reloaded),Change the typeface used for combat numbers,EkoUI,Combat,165,464043,yes,yes,,https://www.curseforge.com/wow/addons/nicedamage-reloaded
+326,1444858,BattleGroundEnemiesFixed,Display opposing battleground team members,EkoFrames,Battleground,80,1144638,yes,yes,709,https://www.curseforge.com/wow/addons/battlegroundenemiesfixed
+327,1746501,Spoken German,Bundle German narration for Spoken,Voice & sound,Audio & Video,171,129184,yes,,,https://www.curseforge.com/wow/addons/spoken-german
+328,1564425,Bonnies Utilities,Provide common helpers for Bonnie’s Dads addons,Shared code & data,Libraries,0,120614,,,,https://www.curseforge.com/wow/addons/bonnies-utilities
+329,86372,Mount Journal Enhanced,Add controls and information to the mount journal,Other specialists,Companions,298,4478585,yes,yes,284,https://www.curseforge.com/wow/addons/mount-journal-enhanced
+330,1800917,LayerSwapStealth,Make hosting optional for LayerSwap,Encounters & groups,Chat & Communication,37,200075,yes,,,https://www.curseforge.com/wow/addons/layerswapstealth
+331,352950,HandyNotes Pandaria,Mark Pandaria rare spawns and treasures,Maps & travel,Map & Minimap,40,4291321,,yes,290,https://www.curseforge.com/wow/addons/handynotes-pandaria
+332,274607,Bagnon ItemLevel,Add item levels to Bagnon slots,EkoBags,Bags & Inventory,150,6826591,yes,yes,204,https://www.curseforge.com/wow/addons/bagnon-itemlevel
+333,1441094,BuffReminders,Flag absent buffs,EkoAuras,Buffs & Debuffs,111,2108291,yes,yes,468,https://www.curseforge.com/wow/addons/buffreminders
+334,265199,Astral Keys,Manage keystones across characters and guildmates,Encounters & groups,Chat & Communication,136,18275764,,yes,97,https://www.curseforge.com/wow/addons/astral-keys
+335,1702832,The Fishing Log,Record fishing catches and personal records,Economy & professions,Fishing,465,279222,yes,,,https://www.curseforge.com/wow/addons/the-fishing-log
+336,17718,Skada Damage Meter,Break down combat statistics in optional views,Encounters & groups,Combat,9393,40019059,yes,,37,https://www.curseforge.com/wow/addons/skada
+337,2057,OmniCC,Overlay countdown numbers on cooldown indicators,EkoCooldowns,Combat,20590,65961038,,,22,https://www.curseforge.com/wow/addons/omni-cc
+338,1098587,DialogKey - Numy Edition,Use keyboard shortcuts for dialogue and prompts,EkoTools,Miscellaneous,546,301452,yes,yes,,https://www.curseforge.com/wow/addons/dialogkey-numy-edition
+339,100617,Can I Mog It?,Show whether a gear appearance is already learned,EkoBags,Transmogrification,1254,7161112,yes,yes,195,https://www.curseforge.com/wow/addons/can-i-mog-it
+340,1812321,OpenMap - MiniMap | The OpenMap Companion!,Match minimap styling to OpenMap,Maps & travel,Map & Minimap,156,184140,yes,,,https://www.curseforge.com/wow/addons/openmap-minimap-the-openmap-companion
+341,1576187,SoD Guild Found,Support a Season of Discovery guild-found challenge,Other specialists,Guild,1,103915,,,,https://www.curseforge.com/wow/addons/sod-guild-found
+342,101161,"GSE: Sequences, Variables, Macros",Author more complex sequences and macros,EkoBars,Action Bars,504,10420941,yes,yes,150,https://www.curseforge.com/wow/addons/gse-gnome-sequencer-enhanced-advanced-macros
+343,66866,NameplateCooldowns,Attach opponent cooldown indicators to nameplates,EkoPlates,PvP,312,9327093,,,163,https://www.curseforge.com/wow/addons/nameplatecooldowns
+344,1383623,SenseiClassResourceBar,Display class resources alongside health,EkoFrames,Class,204,2964790,,yes,375,https://www.curseforge.com/wow/addons/senseiclassresourcebar
+345,347753,Chat Copy Paste,Copy and paste messages from chat,EkoChat,Chat & Communication,149,3029453,yes,yes,368,https://www.curseforge.com/wow/addons/chat-copy-paste
+346,1472162,"Routine – To-Do List, Knowledge Points & Rares (Alt Tracking)","Track recurring tasks, profession knowledge and prey",Quests & guides,Professions,165,3713031,yes,yes,314,https://www.curseforge.com/wow/addons/midnight-routine
+347,298558,Enhanced Raid Frames,Extend Blizzard raid frames with configurable indicators,EkoFrames,Unit Frames,50,1796263,,,522,https://www.curseforge.com/wow/addons/enhanced-raid-frames
+348,85688,DBM - Mists of Pandaria (MoP) (Requires Deadly Boss Mods) - DBM,Add Pandaria encounters to DBM,Encounters & groups,Boss Encounters,2433,23168118,,,74,https://www.curseforge.com/wow/addons/deadly-boss-mods-mop
+349,917797,UnitScan Hardcore,Warn of nearby dangerous elite creatures,Maps & travel,Combat,89,2035319,yes,,480,https://www.curseforge.com/wow/addons/unitscan-hardcore
+350,102508,MythicPlusTimer,Customize the Mythic+ run timer,Encounters & groups,Boss Encounters,252,5046162,,,257,https://www.curseforge.com/wow/addons/mythicplustimer
+351,14570,RangeDisplay,Estimate distance to a unit,EkoFrames,Combat,1809,4112401,yes,,297,https://www.curseforge.com/wow/addons/range-display
+352,101120,DynamicCam,Adjust camera behavior to the situation,EkoTools,Miscellaneous,788,2882590,yes,yes,388,https://www.curseforge.com/wow/addons/dynamiccam
+353,1800741,ClassAct,Apply class colors to unit bars and text,EkoFrames,Unit Frames,348,312778,yes,,,https://www.curseforge.com/wow/addons/classact
+354,332955,RCLootCouncil Classic,Run loot council decisions in Classic,Encounters & groups,Guild,17,9515067,,,161,https://www.curseforge.com/wow/addons/rclootcouncil-classic
+355,1709249,GearScore Forever,Inspect equipment scores on Forever,Loot & gear,Bags & Inventory,35,213883,yes,,,https://www.curseforge.com/wow/addons/gearscore-forever
+356,401253,Better Wardrobe and Transmog,Improve outfit browsing and appearance collection,Other specialists,Transmogrification,257,8967809,,yes,169,https://www.curseforge.com/wow/addons/better-wardrobe-and-transmog
+357,1735131,FlowUp Forever,Follow optimized Forever leveling paths,Quests & guides,Quests & Leveling,206,237866,yes,,,https://www.curseforge.com/wow/addons/flowup-forever
+358,20204,DataStore,Coordinate shared persistent character data,Shared code & data,Libraries,420,4598047,yes,,276,https://www.curseforge.com/wow/addons/datastore
+359,1738264,Curator,Collect virtual cards and open packs in Forever,Other specialists,Minigames,209,239600,yes,,,https://www.curseforge.com/wow/addons/curator
+360,1657023,AtlasLootClassic (Forever & Era Fix),View potential boss rewards in Forever and Era,Loot & gear,Boss Encounters,50,280649,yes,,,https://www.curseforge.com/wow/addons/atlaslootclassic-forever-era-fix
+361,350500,Kiwi Farm,Track earnings per hour and acquired loot,Economy & professions,Miscellaneous,63,1698381,yes,yes,535,https://www.curseforge.com/wow/addons/kiwifarm
+362,29767,FarmHud,Project gathering information into the main viewport,Maps & travel,Map & Minimap,369,4967053,yes,,259,https://www.curseforge.com/wow/addons/farmhud
+363,86005,O Item Level (OiLvL),Compare equipment levels across the group,Loot & gear,Raid Frames,578,10535425,,yes,148,https://www.curseforge.com/wow/addons/o-item-level
+364,1287163,Floating Combat Text Fonts (FontMagic),Choose fonts and sizing for floating combat text,EkoUI,Combat,252,559654,yes,yes,,https://www.curseforge.com/wow/addons/fontmagic
+365,1466611,BigWigs_TheWarWithin - The War Within content pack for BigWigs,Add War Within encounters to BigWigs,Encounters & groups,Boss Encounters,17,751971,,yes,960,https://www.curseforge.com/wow/addons/bigwigs-thewarwithin
+366,43971,DBM - Cataclysm mods (Requires Deadly Boss Mods) - DBM,Add Cataclysm encounters to DBM,Encounters & groups,Boss Encounters,3845,32701545,,,54,https://www.curseforge.com/wow/addons/deadly-boss-mods-cataclysm-mods
+367,297435,HandyNotes: Battle for Azeroth Treasures and Rares,Pin Battle for Azeroth treasures,Maps & travel,Map & Minimap,332,10207136,,yes,154,https://www.curseforge.com/wow/addons/handynotes-battle-for-azeroth-treasures
+368,667897,HandyNotes Skyriding Glyphs & Dragon Glyphs,Track collected and missing flight glyphs,Maps & travel,Map & Minimap,65,6129085,,yes,220,https://www.curseforge.com/wow/addons/handynotes-dragon-glyphs
+369,1723093,EasyMarksForever,Assign target markers via mouse shortcuts,Encounters & groups,Miscellaneous,604,119010,yes,,,https://www.curseforge.com/wow/addons/easymarksforever
+370,498475,Profession Shopping List,"Organize materials, work orders and recipe cooldowns",Economy & professions,Professions,217,2614311,yes,yes,410,https://www.curseforge.com/wow/addons/profession-shopping-list
+371,102896,Premade Groups Filter,Narrow group finder results with custom conditions,Encounters & groups,Boss Encounters,381,18652858,,yes,94,https://www.curseforge.com/wow/addons/premade-groups-filter
+372,704538,MaxDps Evoker,Extend MaxDps with Evoker priorities,Other specialists,Class,21,1672387,,,547,https://www.curseforge.com/wow/addons/maxdps-evoker
+373,682398,HealthBarColor - Health Bar Color,"Recolor player, target, focus, pet and boss bars",EkoFrames,Unit Frames,144,2917835,yes,yes,382,https://www.curseforge.com/wow/addons/healthbarcolor
+374,1471942,DiGuaTimelineAudioHelper,Announce dungeon enemy abilities by voice,Voice & sound,Boss Encounters,14,354090,,,,https://www.curseforge.com/wow/addons/diguatimelineaudiohelper
+375,43970,DBM - Wrath of the Lich King (Requires Deadly Boss Mods) - DBM,Add Wrath encounters to DBM,Encounters & groups,Boss Encounters,3644,32512256,,,55,https://www.curseforge.com/wow/addons/deadly-boss-mods-wotlk
+376,1698451,AzerothCompendium (Dungeon map with player/party position) (Journal for Dungeon/Raids/PvP/Reputation...) (Forever),Combine instance maps with reward references,Loot & gear,Boss Encounters,118,393662,yes,,,https://www.curseforge.com/wow/addons/azerothcompendium
+377,492982,Spy TBC,Alert on nearby opponents in Burning Crusade,Other specialists,PvP,10,303316,,,,https://www.curseforge.com/wow/addons/spy-tbc
+378,99982,AdvancedInterfaceOptions,Expose advanced options removed from the settings UI,EkoTools,Miscellaneous,1361,12435630,yes,,132,https://www.curseforge.com/wow/addons/advancedinterfaceoptions
+379,371278,Gathering - Gold Farming & Loot Tracker,Measure farming rewards and experience per hour,Economy & professions,Professions,104,2637176,yes,yes,407,https://www.curseforge.com/wow/addons/gathering
+380,297378,BtWQuests: Cataclysm,Add Cataclysm quest chains to BtWQuests,Quests & guides,Libraries,89,1294449,,yes,669,https://www.curseforge.com/wow/addons/btw-quests-cataclysm
+381,1625876,SBF: One Button Fishing for Forever & Retail,Bind fishing and lure interactions to one control,Economy & professions,Fishing,57,153253,yes,yes,,https://www.curseforge.com/wow/addons/sbf-single-button-fishing
+382,1093858,HandyNotes: MapNotes Retail only Instances and Delves locations,Mark Retail instance entrances without other overlays,Maps & travel,Map & Minimap,38,580561,,yes,,https://www.curseforge.com/wow/addons/mapnotesinstances
+383,102911,Twitch Emotes v2,Render streaming emotes in conversation,EkoChat,Chat & Communication,82,5293581,yes,,250,https://www.curseforge.com/wow/addons/twitch-emotes-v2
+384,301324,DBM - Legion (Requires Deadly Boss Mods) - DBM,Add Legion encounters to DBM,Encounters & groups,Boss Encounters,189,8054472,,yes,181,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-legion
+385,911525,Max Camera Distance ( Auto Combat Zoom),Adjust camera zoom and combat distance,EkoTools,Miscellaneous,111,821199,yes,yes,860,https://www.curseforge.com/wow/addons/max-camera-distance
+386,1450635,ExwindTools,Toggle modular Exwind combat and interface utilities,EkoTools,Plugins,38,1898484,,yes,504,https://www.curseforge.com/wow/addons/exwindtools
+387,19625,NPCScan,Detect nearby rare and special NPCs,Maps & travel,Achievements,13658,59421674,,,28,https://www.curseforge.com/wow/addons/npcscan
+388,75162,Advanced Death Logs (Details! Plugin),Extend Details with death-event breakdowns,Encounters & groups,Combat,98,2742831,,,403,https://www.curseforge.com/wow/addons/details-advanced-death-logs-plug
+389,1759093,Sparkles,Highlight gatherables and quest objects,EkoTools,Professions,64,167863,yes,,,https://www.curseforge.com/wow/addons/sparkles
+390,1715921,Posty Forever,Add selective and bulk mail handling on Forever,EkoTools,Mail,112,273528,yes,,,https://www.curseforge.com/wow/addons/posty-forever
+391,484920,LFG Group Bulletin Board,Organize dungeon recruitment messages from chat,Encounters & groups,Chat & Communication,105,9685153,yes,,159,https://www.curseforge.com/wow/addons/lfg-group-finder-bulletin-board
+392,1024670,AtlasLootClassic - MoP,Browse Pandaria loot tables,Loot & gear,Map & Minimap,196,3423215,,,344,https://www.curseforge.com/wow/addons/atlaslootclassic-mists
+393,460155,WarpDeplete Mythic+ Timer,Show Mythic+ progress and time remaining,Encounters & groups,Boss Encounters,99,4100866,,yes,296,https://www.curseforge.com/wow/addons/warpdeplete
+394,334602,Titan Panel Classic,Host information widgets on Classic,EkoUI,Titan Panel,6,6417296,,,227,https://www.curseforge.com/wow/addons/titan-panel-classic
+395,615501,HandyNotes: Valdrakken,Pin services and landmarks in Valdrakken,Maps & travel,Map & Minimap,28,1566311,,,592,https://www.curseforge.com/wow/addons/handynotes-valdrakken
+396,1702821,ForeverGear,Show gear evaluations and upgrade comparisons,Loot & gear,Bags & Inventory,110,366310,yes,,,https://www.curseforge.com/wow/addons/forevergear
+397,22067,BagSync,Search cached item holdings across characters,EkoBags,Bags & Inventory,450,5108670,yes,yes,253,https://www.curseforge.com/wow/addons/bagsync
+398,1701700,ForeverXPBar - Custom XP Bar & Leveling Tracker,Restyle the experience and leveling bar,EkoUI,Quests & Leveling,151,283638,yes,yes,,https://www.curseforge.com/wow/addons/foreverxpbar
+399,466858,Tamed (Hunter Pet Abilities),Look up hunter pet abilities,Other specialists,Hunter,168,381472,yes,,,https://www.curseforge.com/wow/addons/tamed
+400,24541,idTip,Include game object identifiers in tooltips,EkoTools,Tooltip,284,3722476,yes,yes,317,https://www.curseforge.com/wow/addons/idtip
+401,5394,IceHUD,Place unit health and resources near the play area,EkoFrames,Unit Frames,5831,11264774,yes,yes,141,https://www.curseforge.com/wow/addons/ice-hud
+402,101956,DBM - Warlords of Draenor (WoD) (Requires Deadly Boss Mods) - DBM,Add Draenor encounters to DBM,Encounters & groups,Boss Encounters,826,11736717,,yes,138,https://www.curseforge.com/wow/addons/deadly-boss-mods-wod
+403,1086065,BigWigs_Dragonflight,Add Dragonflight encounters to BigWigs,Encounters & groups,Boss Encounters,32,2112325,,yes,478,https://www.curseforge.com/wow/addons/bigwigs-dragonflight
+404,1710653,ForeverForge,"Bundle quest handling, junk sales and repairs",EkoTools,Quests & Leveling,82,313893,yes,,,https://www.curseforge.com/wow/addons/foreverforge
+405,1418741,Housing Decor Guide,Catalog obtainable housing decorations,Other specialists,Housing,113,1900472,,yes,499,https://www.curseforge.com/wow/addons/housing-decor-guide
+406,19874,DataStore_Crafts,Cache learned crafts and recipes,Shared code & data,Libraries,116,3133721,yes,,360,https://www.curseforge.com/wow/addons/datastore_crafts
+407,27828,LibBabble-ItemSet-3.0,Localize equipment set names,Shared code & data,Libraries,25,725257,yes,,943,https://www.curseforge.com/wow/addons/libbabble-itemset-3-0
+408,28032,GreenWall,Bridge chat across multiple guilds,EkoChat,Guild,326,1429988,,,622,https://www.curseforge.com/wow/addons/greenwall
+409,1092009,WeeklyKnowledge,Compare profession knowledge across characters,Economy & professions,Professions,98,875534,,,834,https://www.curseforge.com/wow/addons/weeklyknowledge
+410,1717948,Dalorrian's Podium,Present playful awards at the end of a run,Encounters & groups,Miscellaneous,139,260397,yes,,,https://www.curseforge.com/wow/addons/podium
+411,1733527,RoutineData,"Show item ownership, bank holdings and balances in tooltips",EkoBags,Bags & Inventory,32,426358,yes,yes,,https://www.curseforge.com/wow/addons/routinedata
+412,1593065,SnakeSays - Azta'rec Boss Mod,Show a memory-sequence display for a delve encounter,Encounters & groups,Boss Encounters,22,399006,,yes,,https://www.curseforge.com/wow/addons/snakesays
+413,1703207,Better Forever Chat,Provide lightweight chat controls on Forever,EkoChat,Chat & Communication,641,267036,yes,,,https://www.curseforge.com/wow/addons/better-forever-chat
+414,933014,HandyNotes: Dornogal,Label landmarks and services in Dornogal,Maps & travel,Map & Minimap,43,525515,,,,https://www.curseforge.com/wow/addons/handynotes-dornogal
+415,465000,Details! Damage Meter (burning crusade),Analyze combat on Burning Crusade clients,Encounters & groups,Combat,6,2742497,,,409,https://www.curseforge.com/wow/addons/details-damage-meter-burning-crusade
+416,2134,AtlasLoot Enhanced,Look up possible loot from encounters,Loot & gear,Boss Encounters,41010,63768137,,,24,https://www.curseforge.com/wow/addons/atlasloot-enhanced
+417,1477805,Loxx M+ Interrupt Tracker (PROJECT DISCONTINUED),Show interrupt readiness in Mythic+ groups,EkoCooldowns,Boss Encounters,9,106819,,,,https://www.curseforge.com/wow/addons/loxx-m-interrupt-tracker
+418,1743717,Spoken Spanish (EU) Audio: Quests - Alliance,Voice Alliance quests in European Spanish,Voice & sound,Audio & Video,55,312334,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-quests-alliance
+419,1817563,MasterCrafter Forever,Provide recipe references and profession training guides,Economy & professions,Professions,66,158155,yes,,,https://www.curseforge.com/wow/addons/mastercrafter-forever
+420,87944,Kaliel's Tracker (Retail | Forever) ... Quest / World Quest / Achievement,Customize objective tracking and link to navigation,Quests & guides,Quests & Leveling,611,2299211,yes,yes,448,https://www.curseforge.com/wow/addons/kaliels-tracker
+421,1341984,ZamestoTV: Legion Remix + Achievement tracker,"Track Bronze, rewards and achievements in Legion Remix",EkoTools,Tooltip,10,175806,,,,https://www.curseforge.com/wow/addons/zamestotv-legion-remix
+422,1499579,Recount - Revived,Revive graphical combat statistics,Encounters & groups,Combat,47,222037,yes,,,https://www.curseforge.com/wow/addons/recount-revived
+423,947242,AtlasLootClassic_SoD,Browse Season of Discovery loot,Loot & gear,Map & Minimap,55,7331727,,,192,https://www.curseforge.com/wow/addons/atlaslootclassic_sod
+424,14906,XLoot,Redesign loot windows and related displays,EkoBags,Bags & Inventory,3910,5466620,yes,,244,https://www.curseforge.com/wow/addons/xloot
+425,1723280,Spoken Spanish (EU) Audio: Readables,Read written content in European Spanish,Voice & sound,Audio & Video,52,292324,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-readables
+426,419433,BetterCharacterPanel,Add information to character and inspection panes,EkoUI,Miscellaneous,82,825715,,,854,https://www.curseforge.com/wow/addons/bettercharacterpanel
+427,96500,HandyNotes: Legion (Broken Isles) Treasures and Rares,Pin Broken Isles discoveries and collectibles,Maps & travel,Map & Minimap,1306,12476999,,yes,131,https://www.curseforge.com/wow/addons/handynotes-legiontreasures
+428,14599,Routes,Draw routes through map points,Maps & travel,Map & Minimap,2691,4452911,yes,yes,287,https://www.curseforge.com/wow/addons/routes
+429,1759549,OneCast,"Bind fishing to keyboard, mouse or gamepad",Economy & professions,Fishing,88,246123,yes,,,https://www.curseforge.com/wow/addons/onecast
+430,1707621,OlympusMute,Suppress chat and invitations from selected guilds,EkoChat,Chat & Communication,307,222491,yes,,,https://www.curseforge.com/wow/addons/olympusmute
+431,1702788,Forever Quest Pins,Mark available quests in Forever,Maps & travel,Quests & Leveling,227,347947,yes,,,https://www.curseforge.com/wow/addons/forever-quest-pins
+432,1717530,ForeverLootRollMover,Position loot rolls through Edit Mode,EkoUI,Action Bars,96,276885,yes,,,https://www.curseforge.com/wow/addons/foreverlootrollmover
+433,1743735,Spoken Spanish (EU) Audio: Quests - Horde,Voice Horde quests in European Spanish,Voice & sound,Audio & Video,44,296708,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-quests-horde
+434,1715142,Journey Guides,Follow leveling steps in game,Quests & guides,Miscellaneous,232,179795,yes,,,https://www.curseforge.com/wow/addons/journey
+435,1703102,Zone Info: Forever,Add zone information to map tooltips,Maps & travel,Map & Minimap,119,170230,yes,,,https://www.curseforge.com/wow/addons/zone-info-forever
+436,1716504,Librarian Books Forever,Track collected books and missing locations,Maps & travel,Quests & Leveling,104,148809,yes,,,https://www.curseforge.com/wow/addons/librarian-forever
+437,419032,HandyNotes: Covenant Sanctum,Mark Covenant Sanctum services,Maps & travel,Map & Minimap,28,1883756,,,512,https://www.curseforge.com/wow/addons/handynotes-covenant-sanctum
+438,1789917,FishMate: One-key fishing,Combine a fishing shortcut with bite timing,Economy & professions,Fishing,100,169543,yes,,,https://www.curseforge.com/wow/addons/fishmate-one-key-fishing
+439,1822830,Need,"Show individual Need, Greed and Pass choices on each roll",Encounters & groups,Chat & Communication,245,127471,yes,yes,,https://www.curseforge.com/wow/addons/need
+440,101192,NameplateAuras,Attach effect icons to nameplates,EkoPlates,Buffs & Debuffs,111,6062624,,,221,https://www.curseforge.com/wow/addons/nameplateauras
+441,1701598,ForeverPlus,Display missing enhancements and consumable warnings,EkoAuras,Miscellaneous,376,291459,yes,,,https://www.curseforge.com/wow/addons/foreverplus
+442,300361,ElvUI WindTools,Extend ElvUI through an optional feature pack,EkoUI,Plugins,210,8246681,yes,,179,https://www.curseforge.com/wow/addons/elvui-windtools
+443,1149802,GuildMap,Locate other guild members on a map,Maps & travel,Map & Minimap,163,317709,yes,,,https://www.curseforge.com/wow/addons/guildmap
+444,556784,BiS-Tooltip,Add preferred gear lists to item tooltips,Loot & gear,Tooltip,80,5667070,yes,,235,https://www.curseforge.com/wow/addons/bis-tooltip
+445,1759766,Spoken Players - Chat TTS,Read player messages aloud,EkoChat,Chat & Communication,177,182002,yes,yes,,https://www.curseforge.com/wow/addons/spoken-players-chat-tts
+446,1487301,"NKThreat – Threat Meter & Threat Nameplates, Enemy List, Aggro Alerts [Forever/TBC/Classic/MoP/Retail]",Display group threat and related indicators,Encounters & groups,Combat,88,201937,yes,yes,,https://www.curseforge.com/wow/addons/nkthreat
+447,1087836,Teleport Menu,Put teleport shortcuts on the game menu,Maps & travel,Action Bars,142,1323956,,,649,https://www.curseforge.com/wow/addons/teleport-me-nu
+448,1261937,TBC Horde Quest Preparation,Prepare Horde quest turn-ins for Burning Crusade,Quests & guides,Quests & Leveling,5,127724,,,,https://www.curseforge.com/wow/addons/tbc-horde-quest-preparation
+449,323123,Spy Classic,Notify players of nearby opponents in Classic,Other specialists,PvP,39,4160181,,,295,https://www.curseforge.com/wow/addons/spy-classic
+450,1719770,Forever IRS,"Summarize currency, skill and PvP statistics",EkoTools,Auction & Economy,165,104817,,,,https://www.curseforge.com/wow/addons/forever-irs
+451,398385,"TankHelper (RaidIcons, Automark, Pulltimer) Tank",Coordinate marking and pull countdowns,Encounters & groups,Tooltip,107,1773335,yes,yes,519,https://www.curseforge.com/wow/addons/tankhelper
+452,1714635,BlizzThreatPlates-Forever,Color Blizzard nameplates by threat and show percentages,EkoPlates,Unit Frames,226,267113,yes,,,https://www.curseforge.com/wow/addons/blizzthreatplates-forever
+453,1717817,Spoken Spanish (EU) Audio: Quests - Shared,Voice shared quests in European Spanish,Voice & sound,Audio & Video,43,290597,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-quests-shared
+454,1456942,Quartz Redux,Modernize configurable cast bars for newer clients,EkoFrames,Combat,122,297093,yes,yes,,https://www.curseforge.com/wow/addons/quartz-midnight
+455,1744511,MageProcs,Display prominent Mage proc notifications,EkoAuras,Mage,114,162663,yes,,,https://www.curseforge.com/wow/addons/mageprocs
+456,322865,Classic Castbars,Customize enemy spell casting displays,EkoFrames,Combat,114,22931726,,,75,https://www.curseforge.com/wow/addons/classiccastbars
+457,44213,Candy Buckets,Plot seasonal event locations,Maps & travel,Map & Minimap,385,1762327,yes,yes,526,https://www.curseforge.com/wow/addons/candy-buckets
+458,20311,Healium,Put clickable healing spells next to group members,EkoFrames,Healer,1346,4057427,yes,yes,300,https://www.curseforge.com/wow/addons/healium
+459,1708200,Olympus Guild,Consolidate multiple Olympus guilds in a single view,Other specialists,Guild,433,304668,yes,,,https://www.curseforge.com/wow/addons/olympus-guild
+460,1740353,"Good Range: Live Target Distance & Range Finder - Zone Enemies, Reach Friends",Estimate distance to the current target,EkoFrames,Combat,218,151389,yes,yes,,https://www.curseforge.com/wow/addons/good-range-target-distance-range-finder
+461,389802,SinStats Character Stats,Show chosen combat attributes on screen,EkoUI,Combat,80,4072871,yes,yes,298,https://www.curseforge.com/wow/addons/sinstats
+462,301812,SharedMedia_Causese,Supply additional media assets for other addons,EkoUI,Audio & Video,63,5879088,,,226,https://www.curseforge.com/wow/addons/sharedmedia_causese
+463,15552,LibDBIcon-1.0,Help addons register minimap buttons,Shared code & data,Libraries,79,1583080,yes,yes,589,https://www.curseforge.com/wow/addons/libdbicon-1-0
+464,46114,HandyNotes: Hallow's End,Pin Hallow’s End objectives,Maps & travel,Achievements,397,1472366,,,604,https://www.curseforge.com/wow/addons/handynotes-hallowsend
+465,1789469,Healer Traffic Light,Summarize a healer’s mana as a readiness signal,EkoFrames,Tank,408,119232,yes,,,https://www.curseforge.com/wow/addons/healer-traffic-light
+466,269644,Guild Roster Manager (GRM),Link alts and log guild membership changes,Other specialists,Guild,121,5035157,yes,,256,https://www.curseforge.com/wow/addons/guild-roster-manager
+467,1744617,Forever Dual Gathering,Track herbs and ore together on the minimap,Maps & travel,Professions,123,223525,yes,,,https://www.curseforge.com/wow/addons/forever-dual-gathering
+468,1715423,OverpowerAlert - Warrior Procs and Reminders,Signal Warrior abilities with sounds and highlights,EkoAuras,Warrior,45,202475,yes,,,https://www.curseforge.com/wow/addons/overpoweralert
+469,322091,Vendor Price,Add merchant sale values to item information,EkoBags,Tooltip,98,14466168,,,112,https://www.curseforge.com/wow/addons/vendor-price
+470,1743726,Spoken Spanish (EU) Audio: Gossip,Narrate NPC chatter in European Spanish,Voice & sound,Audio & Video,36,287046,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-gossip
+471,300657,BigWigs_Legion,Add Legion encounters to BigWigs,Encounters & groups,Boss Encounters,57,2311227,,yes,452,https://www.curseforge.com/wow/addons/bigwigs_legion
+472,1718401,TipTac Forever,Customize Forever tooltips,EkoTools,Tooltip,154,204499,yes,,,https://www.curseforge.com/wow/addons/tiptac-forever
+473,13376,Ace3,Supply reusable addon configuration and event libraries,Shared code & data,Libraries,3274,10345632,,,152,https://www.curseforge.com/wow/addons/ace3
+474,297374,BtWQuests: Legion,Add Legion quest chains to BtWQuests,Quests & guides,Libraries,108,2167004,,yes,465,https://www.curseforge.com/wow/addons/btw-quests-legion
+475,29700,Bagnon Scrap,Mark Scrap-designated items inside Bagnon,EkoBags,Bags & Inventory,389,1516111,yes,,597,https://www.curseforge.com/wow/addons/bagnon-scrap
+476,54541,AddOnSkins,Theme other addon windows with reusable templates,EkoUI,Plugins,404,10436404,,,151,https://www.curseforge.com/wow/addons/addonskins
+477,1733020,GearInsight Forever,Plan talents and equipment during leveling,Loot & gear,Quests & Leveling,45,244715,,,,https://www.curseforge.com/wow/addons/gearinsight-forever
+478,30801,Rarity,Count attempts for rare mounts and other drops,Other specialists,Battle Pets,2103,19751500,,,84,https://www.curseforge.com/wow/addons/rarity
+479,1713125,Spoken French Audio: Places,Announce areas in French,Voice & sound,Audio & Video,36,66694,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-places
+480,100707,Total RP 3: Extended,Create roleplaying quests and items,Other specialists,Roleplay,217,1836948,yes,,514,https://www.curseforge.com/wow/addons/total-rp-3-extended
+481,45973,GladiusEx,Display enemy arena units,EkoFrames,Arena,246,4986996,,,261,https://www.curseforge.com/wow/addons/gladiusex
+482,1743719,Spoken French Audio: Quests - Alliance,Voice Alliance quests in French,Voice & sound,Audio & Video,35,73390,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-quests-alliance
+483,1432999,ShamanPower,Group Shaman totems on a dedicated bar,EkoBars,Shaman,222,261620,yes,,,https://www.curseforge.com/wow/addons/shamanpower
+484,1784907,"HandyNotes: Rares, Treasures & Secrets Forever",Map Forever secrets and record discoveries,Maps & travel,Map & Minimap,35,213707,yes,,,https://www.curseforge.com/wow/addons/handynotes-rares-and-treasures-forever
+485,1763027,MF Nameplates,Customize Retail and Forever nameplates,EkoPlates,Unit Frames,204,179583,yes,yes,,https://www.curseforge.com/wow/addons/mf-nameplates
+486,1702963,Forever Quest Mark,Show outstanding quest kills or drops on nameplates,EkoPlates,Quests & Leveling,283,122603,yes,,,https://www.curseforge.com/wow/addons/forever-quest-mark
+487,356775,MDT Guide,Turn a planned MDT route into an in-run guide,Encounters & groups,Map & Minimap,23,945190,,,778,https://www.curseforge.com/wow/addons/mdt-guide
+488,298530,HandyNotes: WorldMapButton,Toggle HandyNotes overlays from the world map,Maps & travel,Map & Minimap,68,2118634,yes,yes,469,https://www.curseforge.com/wow/addons/handynotes-worldmapbutton
+489,1418661,Class Reminders,"Remind players about class buffs, weapons and pets",EkoAuras,HUDs,48,820710,,,858,https://www.curseforge.com/wow/addons/class-reminders
+490,1743737,Spoken French Audio: Quests - Horde,Voice Horde quests in French,Voice & sound,Audio & Video,29,75513,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-quests-horde
+491,339602,TotemTimers Classic,Track totem lifetimes and Shaman enhancements,EkoCooldowns,Shaman,22,4000134,,,304,https://www.curseforge.com/wow/addons/totemtimers-classic
+492,1711471,Deathlog,Explore Hardcore character death reports,Other specialists,Chat & Communication,9,77528,yes,,,https://www.curseforge.com/wow/addons/deathlog
+493,1721260,"ForeverGold - Gold Tracker, Farming & AH Profit",Attribute income and spending to their sources,Economy & professions,Auction & Economy,69,181500,yes,,,https://www.curseforge.com/wow/addons/forevergold
+494,1754542,WoWPoPolsku 2.0 Forever - Polish Translation (Spolszczenie),Translate quest and NPC text into Polish,Quests & guides,Quests & Leveling,137,148632,yes,,,https://www.curseforge.com/wow/addons/forever-wowpopolsku-2-0
+495,1718523,Wayfarer - Russian VoiceOver,Narrate Forever quest dialogue in Russian,Voice & sound,Audio & Video,112,173009,yes,,,https://www.curseforge.com/wow/addons/wayfarer-russian-voiceover
+496,841061,No Mats; No Make,Show supplied reagents in public crafting orders,Economy & professions,Professions,74,2263580,,yes,454,https://www.curseforge.com/wow/addons/nomatsnomake
+497,413582,Krowi's Achievement Filter,Replace achievement browsing and filtering,Other specialists,Achievements,128,2711477,,yes,401,https://www.curseforge.com/wow/addons/krowi-achievement-filter
+498,1584683,GuildFoundMarket - GFM,Host private markets between guilds,Economy & professions,Auction & Economy,0,71475,,,,https://www.curseforge.com/wow/addons/guildfoundmarket
+499,1716046,LootOptimizer Forever,Compare loot with the least valuable occupied slot,EkoBags,Bags & Inventory,201,141331,yes,,,https://www.curseforge.com/wow/addons/lootoptimizer-forever
+500,1386859,WilduTools,Combine Blizzard interface refinements and routine shortcuts,EkoTools,Miscellaneous,122,1674989,yes,yes,540,https://www.curseforge.com/wow/addons/wildutools
+501,1417658,Mapzeroth,Calculate travel routes using available connections,Maps & travel,Map & Minimap,211,329785,yes,yes,,https://www.curseforge.com/wow/addons/mapzeroth
+502,337187,FiveSecondRule,Show the mana regeneration delay after spending mana,EkoCooldowns,Unit Frames,185,1560179,yes,,584,https://www.curseforge.com/wow/addons/fivesecondrule
+503,85876,Z-Perl Unit Frames,"Replace character, pet, target and party frames",EkoFrames,Unit Frames,1844,16881825,yes,yes,104,https://www.curseforge.com/wow/addons/zperl
+504,1723284,Spoken French Audio: Readables,Read written content aloud in French,Voice & sound,Audio & Video,38,68345,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-readables
+505,1717800,Spoken French Audio: Quests - Shared,Narrate shared quests in French,Voice & sound,Audio & Video,34,67388,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-quests-shared
+506,1743728,Spoken French Audio: Gossip,Voice NPC chatter in French,Voice & sound,Audio & Video,30,77636,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-gossip
+507,338563,AutoBiographer,Record and replay character milestones,Quests & guides,Quests & Leveling,194,254097,yes,,,https://www.curseforge.com/wow/addons/autobiographer
+508,709847,FrameSort,Control player placement and group frame order,EkoFrames,Unit Frames,77,2575356,yes,yes,417,https://www.curseforge.com/wow/addons/framesort
+509,1365171,"Better Timeline - Retail, Forever & Classic",Customize the encounter timeline across clients,Encounters & groups,Boss Encounters,123,725202,yes,yes,913,https://www.curseforge.com/wow/addons/better-timeline
+510,306085,TomCat's Tours (Hallow's End  now active!),"Combine seasonal tours, map pins and rare tracking",Maps & travel,Map & Minimap,143,36428001,,,42,https://www.curseforge.com/wow/addons/tomcats
+511,1084464,LootAppraiser Reloaded,Estimate the auction value of collected drops,Economy & professions,Auction & Economy,62,811342,yes,,863,https://www.curseforge.com/wow/addons/lootappraiser-reloaded
+512,32830,Atlas Dungeon Locations,Add dungeon location overviews to Atlas,Maps & travel,Map & Minimap,1113,4725456,yes,yes,268,https://www.curseforge.com/wow/addons/atlas-dungeon-locations
+513,1746506,Spoken French,Bundle French narration for Spoken,Voice & sound,Audio & Video,75,71497,yes,,,https://www.curseforge.com/wow/addons/spoken-french
+514,103143,HeroRotation,Recommend the next damage ability,Other specialists,Combat,153,6836244,,,203,https://www.curseforge.com/wow/addons/herorotation
+515,101160,BigWigs_WarlordsOfDraenor,Add Draenor encounters to BigWigs,Encounters & groups,Boss Encounters,132,2108108,,yes,473,https://www.curseforge.com/wow/addons/bigwigs_warlordsofdraenor
+516,1726032,"BetterMaps (Map, Zoom, Flight points, TerrianMap, Dungeon Maps, Zonemarker)",Expand map zoom and travel information,Maps & travel,Map & Minimap,86,112527,yes,,,https://www.curseforge.com/wow/addons/bettermaps
+517,838999,VoiceOver (Classic),Play Classic NPC narration from separate sound packs,Voice & sound,Audio & Video,93,1254303,,,674,https://www.curseforge.com/wow/addons/voiceover
+518,1743736,Spoken Spanish (AL) Audio: Quests - Horde,Voice Horde quests in Latin American Spanish,Voice & sound,Audio & Video,12,181044,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-quests-horde
+519,699643,Masque: Dominos,Apply Dominos-style button artwork through Masque,EkoUI,Plugins,28,526568,yes,,,https://www.curseforge.com/wow/addons/masque-dominos
+520,5194,Ackis Recipe List,Scan for missing recipes and their sources,Economy & professions,Professions,10671,14217166,,,118,https://www.curseforge.com/wow/addons/arl
+521,1721265,Wayfarer Voices - Alliance,Supply Russian Alliance quest voices to Wayfarer,Voice & sound,Audio & Video,33,171430,yes,,,https://www.curseforge.com/wow/addons/wayfarer-voices-alliance
+522,1716370,"ForeverArtisan: WoW Forever Tradeskill Suite, All 12 Professions",Provide a common guide to Forever tradeskills,Economy & professions,Professions,145,163283,yes,,,https://www.curseforge.com/wow/addons/foreverartisan
+523,1721278,Wayfarer Voices - Horde,Supply Russian Horde quest voices to Wayfarer,Voice & sound,Audio & Video,31,170642,yes,,,https://www.curseforge.com/wow/addons/wayfarer-voices-horde
+524,1720719,PrettyTooltip,Restyle Forever tooltips,EkoTools,Tooltip,313,145057,yes,,,https://www.curseforge.com/wow/addons/prettytooltip
+525,87513,BigWigs_Voice,Provide voice files for BigWigs warnings,Voice & sound,Audio & Video,152,4444876,,yes,285,https://www.curseforge.com/wow/addons/bigwigs_voice
+526,2309,Elephant,Save and browse previous chat messages,EkoChat,Chat & Communication,928,1094605,yes,,731,https://www.curseforge.com/wow/addons/elephant
+527,1521253,Bonus Roll Confirm,Confirm bonus rolls before spending currency,EkoTools,Miscellaneous,9,101649,,,,https://www.curseforge.com/wow/addons/bonus-roll-confirm
+528,420598,BigWigs_BattleForAzeroth,Add Battle for Azeroth encounters to BigWigs,Encounters & groups,Boss Encounters,34,1589657,,yes,578,https://www.curseforge.com/wow/addons/bigwigs_battleforazeroth
+529,1723282,Spoken Spanish (AL) Audio: Readables,Read written content in Latin American Spanish,Voice & sound,Audio & Video,18,165262,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-readables
+530,487293,GearScore TBC,Estimate group content readiness from gear scores,Loot & gear,Tooltip,3,314926,,,,https://www.curseforge.com/wow/addons/gearscorelite-classic-fix
+531,1800052,Schmendrick Fishing Forever – One Button Fishing & Complete Fishing Suite,Provide one-control fishing on Forever,Economy & professions,Fishing,49,140684,yes,,,https://www.curseforge.com/wow/addons/schmendrick-fishing-forever
+532,13506,BasicMinimap,Configure a pared-down minimap,Maps & travel,Map & Minimap,608,1198695,yes,yes,696,https://www.curseforge.com/wow/addons/basic-minimap
+533,1115649,Atlas (fork),Browse maintained instance maps in an Atlas fork,Maps & travel,Map & Minimap,71,1565340,yes,yes,576,https://www.curseforge.com/wow/addons/atlas-fork
+534,714747,BigWigs_Shadowlands,Add Shadowlands encounters to BigWigs,Encounters & groups,Boss Encounters,32,1209889,,yes,697,https://www.curseforge.com/wow/addons/bigwigs_shadowlands
+535,1273867,MurlokExport,Show rated player build data from Murlok,Loot & gear,Class,29,1836809,,,508,https://www.curseforge.com/wow/addons/murlokexport
+536,1010391,BtWQuests: The War Within,Add War Within quest chains to BtWQuests,Quests & guides,Libraries,77,1661080,,yes,554,https://www.curseforge.com/wow/addons/btwquests-the-war-within
+537,312940,"Auto Potion - Healthstone, Mana Potion, Food, Drink & Bandage Macros",Bind preferred emergency consumables to one key,EkoBars,Miscellaneous,169,1341152,yes,yes,643,https://www.curseforge.com/wow/addons/auto-potion
+538,298827,WorldBossTimers,Track world bosses and mount-dropping rares,Maps & travel,Miscellaneous,91,2628858,,,411,https://www.curseforge.com/wow/addons/worldbosstimers
+539,1717814,Spoken Spanish (AL) Audio: Quests - Shared,Voice shared quests in Latin American Spanish,Voice & sound,Audio & Video,14,177165,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-quests-shared
+540,1361657,City Guide - Silvermoon,Add labels and icons to Silvermoon maps,Maps & travel,Map & Minimap,38,461637,,,,https://www.curseforge.com/wow/addons/city-guide
+541,1739020,Blackthornes Butler (BlackthornesButler) Forever,Recommend uses or destinations for bag items,EkoBags,Bags & Inventory,83,282062,yes,,,https://www.curseforge.com/wow/addons/blackthornes-butler
+542,1736050,TrueshotLodge,Catalog Hunter pets and their characteristics,Other specialists,Class,159,149094,yes,,,https://www.curseforge.com/wow/addons/trueshotlodge
+543,1711868,ForeverForge Auction,Search auctions and inspect recent prices,Economy & professions,Auction & Economy,67,225557,yes,,,https://www.curseforge.com/wow/addons/foreverforge-auction
+544,1743718,Spoken Spanish (AL) Audio: Quests - Alliance,Voice Alliance quests in Latin American Spanish,Voice & sound,Audio & Video,14,177019,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-quests-alliance
+545,1363447,MPlusTimer,Restyle the Mythic+ countdown,Encounters & groups,Miscellaneous,70,1290918,,yes,662,https://www.curseforge.com/wow/addons/mplustimer
+546,531219,Mount Collection Log | MCL,Record and review collected mounts,Other specialists,Achievements,88,1687970,yes,yes,537,https://www.curseforge.com/wow/addons/mount-collection-log-mcl
+547,1721290,Wayfarer Voices - Shared Quests,Supply shared Russian quest voices to Wayfarer,Voice & sound,Audio & Video,38,154510,yes,,,https://www.curseforge.com/wow/addons/wayfarer-voices-shared-quests
+548,332558,Better Vendor Price,Compare vendor values for current and full stacks,EkoBags,Bags & Inventory,111,5031955,yes,,255,https://www.curseforge.com/wow/addons/better-vendor-price
+549,1721305,Wayfarer Voices - Narrator,Supply Russian narrator audio to Wayfarer,Voice & sound,Audio & Video,28,158854,yes,,,https://www.curseforge.com/wow/addons/wayfarer-voices-narrator
+550,872787,Krowi's Extended Vendor UI,Show additional rows and columns at merchants,EkoTools,Bags & Inventory,115,397169,yes,yes,,https://www.curseforge.com/wow/addons/krowi-extended-vendor-ui
+551,370493,BtWQuests: Shadowlands,Add Shadowlands quest chains to BtWQuests,Quests & guides,Libraries,88,1855566,,yes,515,https://www.curseforge.com/wow/addons/btw-quests-shadowlands
+552,1391235,SwedgeTimer (TBC Anniversary Update),Align Paladin seal changes with weapon swings,EkoCooldowns,Combat,5,214670,,,,https://www.curseforge.com/wow/addons/swedgetimer-tbc-anniversary-update
+553,696065,Nova Spell Rank Checker,Identify outdated spell ranks on action bars,EkoBars,Action Bars,80,365926,yes,,,https://www.curseforge.com/wow/addons/nova-spell-rank-checker
+554,297381,BtWQuests: Battle for Azeroth,Add Battle for Azeroth chains to BtWQuests,Quests & guides,Libraries,87,1519454,,yes,601,https://www.curseforge.com/wow/addons/btw-quests-battle-for-azeroth
+555,289632,Deadly Boss Mods (DBM) - SmoothMcGroove Event Pack,Supply extra DBM encounter sounds,Voice & sound,Boss Encounters,27,1563747,yes,yes,575,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-smoothmcgroove-event-pack
+556,1712807,Spoken Spanish (EU) Audio: Places,Announce areas in European Spanish,Voice & sound,Audio & Video,50,124752,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-places
+557,413260,Dejunk (Sell & Destroy Junk),Define junk rules and sell or discard marked items,EkoBags,Bags & Inventory,123,2092811,yes,yes,472,https://www.curseforge.com/wow/addons/dejunk
+558,267605,DBM - Deadly Boss Mods - Overwatch Countdown Pack - DBM,Add Overwatch-themed countdown audio to DBM,Voice & sound,Boss Encounters,100,3448399,yes,yes,339,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-overwatch-countdown-pack
+559,1743727,Spoken Spanish (AL) Audio: Gossip,Voice NPC chatter in Latin American Spanish,Voice & sound,Audio & Video,15,171277,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-gossip
+560,631280,DeModal,Allow built-in panels to move independently,EkoUI,Miscellaneous,88,662890,yes,,963,https://www.curseforge.com/wow/addons/demodal
+561,1416833,HandyNotes: Silvermoon,Label Silvermoon landmarks,Maps & travel,Map & Minimap,17,46550,,,,https://www.curseforge.com/wow/addons/handynotes-silvermoon
+562,1427100,"GearFinder Forever - Gear Upgrades & Dungeon Equipment Potential (Pawn alternative, includes DungeonJournal extension)",Find dungeon drops that improve current gear,Loot & gear,Boss Encounters,29,123546,yes,,,https://www.curseforge.com/wow/addons/gearfinder
+563,1720051,Blackthornes Equipment (BlackthornesEquipment) Forever,Compare equipment for a chosen class and spec,Loot & gear,Bags & Inventory,74,274972,yes,,,https://www.curseforge.com/wow/addons/blackthornes-equipment
+564,1744853,"SpellRise – Animated Resource & Spell Ready Action Bars (Mana,Rage,Energy)",Animate resources and ability readiness on buttons,EkoBars,Action Bars,177,83379,yes,yes,,https://www.curseforge.com/wow/addons/manarise
+565,1755491,Dyre's Toolkit,Share a layout editor and grid across Dyre’s addons,Shared code & data,Libraries,14,169265,yes,,,https://www.curseforge.com/wow/addons/dyres-toolkit
+566,1338654,Ackis Recipe List Classic,Check missing recipes on Classic characters,Economy & professions,Professions,126,328402,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic
+567,934069,HandyNotes: The War Within Treasures and Rares,Pin War Within treasures,Maps & travel,Achievements,121,11636837,,yes,140,https://www.curseforge.com/wow/addons/handynotes-war-within
+568,1549177,"GuildOS — Guild Management for WoW (roster, attendance, loot council)",Manage a guild roster and event attendance,Other specialists,Guild,90,273533,yes,,,https://www.curseforge.com/wow/addons/guild-os
+569,271528,HeroLib,Wrap game functions for other addons,Shared code & data,Libraries,24,2674267,,,408,https://www.curseforge.com/wow/addons/herolib
+570,1418323,TargetedSpells,Highlight casts aimed at the player or party,EkoFrames,Combat,119,1171986,yes,yes,702,https://www.curseforge.com/wow/addons/targetedspells
+571,420275,DBM - Battle for Azeroth (BfA) (Requires Deadly Boss Mods) - DBM,Add Battle for Azeroth encounters to DBM,Encounters & groups,Boss Encounters,85,4924278,,,262,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-bfa
+572,1731477,WoWF.cz – Czech Voice-over (Voice Pack 1),"Supply Czech Forever voice recordings, pack 1",Voice & sound,Quests & Leveling,84,171922,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-1
+573,1465783,MDTHelper - Map & Count,Show MDT map and enemy count information,Encounters & groups,Plugins,41,248083,,yes,,https://www.curseforge.com/wow/addons/mdthelper
+574,1740898,WoWF.cz – Czech Voice-over (Voice Pack 4),"Supply Czech Forever voice recordings, pack 4",Voice & sound,Quests & Leveling,41,155997,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-4
+575,1739393,Wayfarer Voices - Stories,Supply optional story audio to Wayfarer,Voice & sound,Audio & Video,25,135674,yes,,,https://www.curseforge.com/wow/addons/wayfarer-stories
+576,1140285,"Thanks for the Buff (TFTB) // Automatically Emote, Whisper Your Gratitude, or Display Personal Notifications for Incoming Buffs",Thank friendly players for buffs via a social message,EkoChat,Chat & Communication,133,154936,yes,yes,,https://www.curseforge.com/wow/addons/thanks-for-the-buff-revisited
+577,1218457,Delve Companion,Collect Delve information and convenience features,Encounters & groups,Quests & Leveling,99,641084,,yes,994,https://www.curseforge.com/wow/addons/delve-companion
+578,1718986,DELETE and install PallyPower (Without the Forever),Legacy group blessing tool merged into PallyPower,EkoAuras,Buffs & Debuffs,65,87002,yes,,,https://www.curseforge.com/wow/addons/pallypower-forever
+579,1740893,WoWF.cz – Czech Voice-over (Voice Pack 3),"Supply Czech Forever voice recordings, pack 3",Voice & sound,Quests & Leveling,42,150305,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-3
+580,1740884,WoWF.cz – Czech Voice-over (Voice Pack 2),"Supply Czech Forever voice recordings, pack 2",Voice & sound,Quests & Leveling,45,153930,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-2
+581,570934,Loon Best In Slot (BIS),Bring preferred equipment guides into tooltips,Loot & gear,Tooltip,71,7280180,yes,,193,https://www.curseforge.com/wow/addons/loon-best-in-slot
+582,678792,Talent Tree Tweaks,Enhance the Retail talent interface,EkoTools,Class,87,5195888,yes,yes,251,https://www.curseforge.com/wow/addons/talent-tree-tweaks
+583,1753387,Hekili Forever,Suggest combat priorities in Forever,Other specialists,Combat,88,147446,yes,,,https://www.curseforge.com/wow/addons/hekili-forever
+584,1740904,WoWF.cz – Czech Voice-over (Voice Pack 5),"Supply Czech Forever voice recordings, pack 5",Voice & sound,Quests & Leveling,40,153930,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-5
+585,484223,Bulo Layer Forever,Request a switch to another world layer,Encounters & groups,Miscellaneous,32,335376,yes,,,https://www.curseforge.com/wow/addons/layer-forever
+586,25256,WoW-Pro Guides,Follow community quest and leveling guides,Quests & guides,Quests & Leveling,642,3721719,yes,yes,315,https://www.curseforge.com/wow/addons/wow-pro
+587,695153,TipTac Reborn,Customize tooltip layout and information,EkoTools,Tooltip,196,2871234,yes,,386,https://www.curseforge.com/wow/addons/tiptac-reborn
+588,536009,"F1 Forever — Wowhead-Style Database, AtlasLoot-Style Journal, BiS & Gearscore",Browse an in-game item and loot database,Loot & gear,Miscellaneous,33,645874,yes,,976,https://www.curseforge.com/wow/addons/f1-forever
+589,6384,TotemTimers Forever,Manage Shaman totems and timers on Forever,EkoCooldowns,Shaman,3276,2337727,yes,,441,https://www.curseforge.com/wow/addons/totemtimers
+590,1720056,Blackthornes Pets (BlackthornesPets) Forever,Plan Hunter pet taming and skill training,Other specialists,Hunter,84,212475,yes,,,https://www.curseforge.com/wow/addons/blackthornes-pets
+591,615651,HandyNotes: Dragonflight (Dragon Isles) Treasures and Rares,Mark Dragon Isles discoveries,Maps & travel,Map & Minimap,98,13231280,,yes,124,https://www.curseforge.com/wow/addons/handynotes-dragonflight-treasures
+592,1469206,GuildCrafts — Guild Recipe & Profession Tracker,Share learned recipes within a guild,Economy & professions,Professions,8,129151,,,,https://www.curseforge.com/wow/addons/guildcrafts
+593,297379,BtWQuests: Mists of Pandaria,Add Pandaria quest chains to BtWQuests,Quests & guides,Libraries,87,1261619,,yes,681,https://www.curseforge.com/wow/addons/btw-quests-mists-of-pandaria
+594,297376,BtWQuests: The Burning Crusade,Add Burning Crusade quest chains to BtWQuests,Quests & guides,Libraries,81,1343530,,yes,652,https://www.curseforge.com/wow/addons/btw-quests-the-burning-crusade
+595,1471957,Opulent Casting Bars,Style cast bars by school of magic,EkoFrames,Action Bars,208,328375,yes,,,https://www.curseforge.com/wow/addons/opulent-casting-bars
+596,1503899,LuraTilyHelper,Coordinate the raid during L’ura’s memory mechanic,Encounters & groups,Boss Encounters,2,101135,,,,https://www.curseforge.com/wow/addons/luratilyhelper
+597,705015,CraftSim,Estimate profession stat values and crafting outcomes,Economy & professions,Auction & Economy,203,10497551,,yes,149,https://www.curseforge.com/wow/addons/craftsim
+598,86342,HandyNotes: Warlords of Draenor (Treasure Hunter + Rares),Label Draenor treasures,Maps & travel,Map & Minimap,638,5962097,,yes,224,https://www.curseforge.com/wow/addons/handynotes-warlords
+599,297380,BtWQuests: Warlords of Draenor,Add Draenor quest chains to BtWQuests,Quests & guides,Libraries,80,1207068,,yes,692,https://www.curseforge.com/wow/addons/btw-quests-warlords-of-draenor
+600,1500692,iSealTwist - Paladin Seal Twisting & Echo Swing Timer,Visualize Paladin seal timing around attacks,EkoCooldowns,Paladin,74,138928,yes,,,https://www.curseforge.com/wow/addons/isealtwist
+601,45903,HandyNotes: Summer Festival,Pin seasonal festival activities,Maps & travel,Achievements,340,1392318,,,628,https://www.curseforge.com/wow/addons/handynotes-summerfestival
+602,1750356,WoWF.cz – Czech Voice-over (Voice Pack 6),"Supply Czech Forever voice recordings, pack 6",Voice & sound,Quests & Leveling,38,147464,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-6
+603,352367,Details!: Explosive Orbs (plugin),Record player interactions with explosive orbs in Details,Encounters & groups,Combat,5,1695547,,,536,https://www.curseforge.com/wow/addons/details-explosive-orbs-plugin
+604,1801177,OpenMap Flightmap | Forever,Use OpenMap to improve flight path selection,Maps & travel,Map & Minimap,41,119414,yes,,,https://www.curseforge.com/wow/addons/openmap-flightmap
+605,1455763,Fishing Buddy (Forever) (Crusade),Assist fishing on Forever and Burning Crusade,Economy & professions,Fishing,133,126235,yes,,,https://www.curseforge.com/wow/addons/fishing-buddy
+606,1735634,Peg'Gul (peggle+),Provide a peg-based minigame with multiple modes,Other specialists,Minigames,99,150927,yes,yes,,https://www.curseforge.com/wow/addons/flight-minigames
+607,20206,DataStore_Characters,Cache character identity and general information,Shared code & data,Libraries,126,3221872,yes,,354,https://www.curseforge.com/wow/addons/datastore_characters
+608,1717819,Spoken Portuguese Audio: Quests - Shared,Narrate shared quests in Brazilian Portuguese,Voice & sound,Audio & Video,21,99417,yes,,,https://www.curseforge.com/wow/addons/spoken-portuguese-audio-quests-shared
+609,985862,Key Master,Compare keystones for solo and party planning,Encounters & groups,Miscellaneous,33,552306,,,,https://www.curseforge.com/wow/addons/key-master
+610,276936,Bagnon Garbage,Visually fade junk items inside Bagnon,EkoBags,Plugins,59,983205,yes,yes,770,https://www.curseforge.com/wow/addons/bagnon-garbage
+611,297377,BtWQuests: Wrath of the Lich King,Add Wrath quest chains to BtWQuests,Quests & guides,Libraries,81,1149658,,yes,712,https://www.curseforge.com/wow/addons/btw-quests-wrath-of-the-lich-king
+612,1636228,LibTaxiData,Supply flight master and map coordinate data,Shared code & data,Libraries,12,166507,,yes,,https://www.curseforge.com/wow/addons/libtaxidata
+613,1477166,Preydator,Give audiovisual feedback on Prey progression,Quests & guides,HUDs,55,1980020,,yes,492,https://www.curseforge.com/wow/addons/preydator
+614,1708886,Meta Codex,Summarize popular gear and talent choices by spec,Loot & gear,Class,19,235430,,yes,,https://www.curseforge.com/wow/addons/meta-codex
+615,2489,MapCoords (+player and party members),Display character and party coordinates,Maps & travel,Map & Minimap,1869,5408683,yes,yes,247,https://www.curseforge.com/wow/addons/map-coords
+616,20209,DataStore_Mails,Cache mail on individual characters,Shared code & data,Libraries,119,3040744,yes,,367,https://www.curseforge.com/wow/addons/datastore_mails
+617,5762,AuctionMaster,Assist auction sales and summarize price history,Economy & professions,Auction & Economy,1595,3362672,yes,yes,342,https://www.curseforge.com/wow/addons/auctionmaster
+618,1220909,Details! Mythic+ Scoreboard,Display a Mythic+ results board after each run,Encounters & groups,Combat,55,1363649,,yes,641,https://www.curseforge.com/wow/addons/details-damage-meter-mythic
+619,352620,Buff Timers,Customize buff and debuff timers,EkoAuras,Buffs & Debuffs,74,2252076,yes,yes,455,https://www.curseforge.com/wow/addons/bufftimers
+620,1355260,ACA – Almost Completed Achievements,Surface achievements close to completion,Other specialists,Achievements,44,346940,,,,https://www.curseforge.com/wow/addons/aca
+621,45644,HandyNotes: Mists of Pandaria (Treasures and Rares),Identify Pandaria treasures,Maps & travel,Map & Minimap,646,5771196,,yes,232,https://www.curseforge.com/wow/addons/handynotes-mistsofpandaria
+622,45902,HandyNotes: Lunar Festival,Mark Lunar Festival activities,Maps & travel,Achievements,350,1303388,,,658,https://www.curseforge.com/wow/addons/handynotes-lunarfestival
+623,1431196,MikScrollingBattleText(TBC Anniversary),Replace scrolling combat numbers on Classic clients,EkoUI,Combat,7,144042,,,,https://www.curseforge.com/wow/addons/mikscrollingbattletext-tbc-anniversary
+624,1715514,Controller Forever - Controller & Gamepad for WoW Forever,Adapt Forever interaction for controllers,EkoBars,Action Bars,334,138555,yes,,,https://www.curseforge.com/wow/addons/controllerforever
+625,833778,HandyNotes - Exploration Achievements - Pandaria,Map unexplored areas for achievements,Maps & travel,Achievements,18,738237,,,910,https://www.curseforge.com/wow/addons/handynotes-exploration-achievements-pandaria
+626,1798011,Spoken French Audio: Bosses,Narrate boss background stories in French,Voice & sound,Audio & Video,8,40693,yes,,,https://www.curseforge.com/wow/addons/spoken-french-audio-bosses
+627,1713910,Skyborne Leyline & Convergence Marker,Mark leyline and convergence events,Maps & travel,Map & Minimap,103,135449,yes,,,https://www.curseforge.com/wow/addons/sllcm
+628,363346,X Practice,Simulate raid mechanics for practice,Encounters & groups,Boss Encounters,11,467115,,,,https://www.curseforge.com/wow/addons/x-practice
+629,1743731,Spoken Portuguese Audio: Gossip,Voice NPC chatter in Portuguese,Voice & sound,Audio & Video,18,98723,yes,,,https://www.curseforge.com/wow/addons/spoken-portuguese-audio-gossip
+630,397565,HandyNotes: Draenor,Annotate Draenor maps,Maps & travel,Map & Minimap,31,3980883,,yes,307,https://www.curseforge.com/wow/addons/handynotes-draenor
+631,3651,ArkInventory,Organize and inspect inventories across characters,EkoBags,Bags & Inventory,6359,14067699,yes,yes,115,https://www.curseforge.com/wow/addons/ark-inventory
+632,1778310,Gatherer Forever,Save and revisit resource locations on Forever,Maps & travel,Professions,27,69836,yes,yes,,https://www.curseforge.com/wow/addons/gatherer-forever
+633,1404836,Stats+,Place character statistics on a compact HUD,EkoUI,Miscellaneous,24,262752,,,,https://www.curseforge.com/wow/addons/statsplus
+634,1723287,Spoken Portuguese Audio: Readables,Read written content aloud in Portuguese,Voice & sound,Audio & Video,24,91553,yes,,,https://www.curseforge.com/wow/addons/spoken-portuguese-audio-readables
+635,1782414,Grudgekeeper,Keep a personal world PvP encounter history,Other specialists,PvP,73,116892,yes,,,https://www.curseforge.com/wow/addons/grudgekeeper
+636,19876,DataStore_Reputations,Cache reputation standings,Shared code & data,Libraries,117,2896143,yes,,384,https://www.curseforge.com/wow/addons/datastore_reputations
+637,86844,Garrison Mission Manager,Select follower teams for mission tables,EkoTools,Garrison,3093,19035156,,,91,https://www.curseforge.com/wow/addons/garrison-mission-manager
+638,1728304,Forever Combat Text,Display Forever combat numbers on nameplates,EkoPlates,Combat,243,108272,yes,,,https://www.curseforge.com/wow/addons/forever-combat-text
+639,327224,TomPoints - Clickable waypoint links for TomTom or Map Pins,Turn coordinates in chat into waypoint links,EkoChat,Chat & Communication,22,748237,yes,,915,https://www.curseforge.com/wow/addons/tompoints
+640,1435851,BetterCooldownManager,Expand the built-in cooldown manager’s presentation options,EkoCooldowns,Class,74,982235,,,765,https://www.curseforge.com/wow/addons/bettercooldownmanager
+641,23350,AdiBags,Organize a combined inventory into sections,EkoBags,Bags & Inventory,1550,9910019,,,156,https://www.curseforge.com/wow/addons/adibags
+642,944936,Target Health Plus,Show target health and mana in selectable formats,EkoFrames,Unit Frames,18,377710,,,,https://www.curseforge.com/wow/addons/target-health-plus
+643,364951,Target Health,Attach numeric health to the Classic target display,EkoFrames,Unit Frames,17,851685,,,844,https://www.curseforge.com/wow/addons/target-health
+644,102609,BeQuiet - Suppress Talking Heads,Suppress talking-head overlays and associated sound,EkoTools,Audio & Video,80,572074,,,,https://www.curseforge.com/wow/addons/bequiet
+645,1700537,Combo Points on Plate,Place combo points above the targeted unit,EkoPlates,Combat,113,97247,yes,,,https://www.curseforge.com/wow/addons/combo-points-on-plate
+646,1799963,AutoCarrot Forever,Equip travel bonuses while mounted,Loot & gear,Miscellaneous,48,82977,yes,,,https://www.curseforge.com/wow/addons/autocarrot-forever
+647,1710660,EllesmereUI: Standalone Forever Essentials,Offer Ellesmere’s Forever conveniences independently,EkoTools,Miscellaneous,213,144797,yes,,,https://www.curseforge.com/wow/addons/ellesmereui-forever-essentials
+648,723031,DBM - Shadowlands (Requires Deadly Boss Mods) - DBM,Add Shadowlands encounters to DBM,Encounters & groups,Boss Encounters,73,2059445,,,475,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-shadowlands
+649,2538,NugComboBar,Show current combo points in a dedicated display,EkoFrames,Rogue,1806,9254537,yes,,164,https://www.curseforge.com/wow/addons/nugie-combo-bar
+650,410191,HeroDBC,Expose packaged game data to other addons,Shared code & data,Libraries,8,1367409,,,638,https://www.curseforge.com/wow/addons/herodbc
+651,1743740,Spoken Portuguese Audio: Quests - Horde,Voice Horde quests in Portuguese,Voice & sound,Audio & Video,13,80602,yes,,,https://www.curseforge.com/wow/addons/spoken-portuguese-audio-quests-horde
+652,1443534,MinimapButtonBag Reborn,Consolidate minimap launchers into a single menu,EkoTools,Map & Minimap,104,141632,yes,yes,,https://www.curseforge.com/wow/addons/minimapbuttonbag-reborn
+653,1730730,Cinematic,Apply a cinematic presentation to the game world,EkoTools,HUDs,547,195044,yes,,,https://www.curseforge.com/wow/addons/cinematic
+654,861910,WoWTR - Türkçe Yama,Localize quests and interface text into Turkish,Quests & guides,Quests & Leveling,116,432196,yes,yes,,https://www.curseforge.com/wow/addons/wowtr
+655,1743722,Spoken Portuguese Audio: Quests - Alliance,Voice Alliance quests in Portuguese,Voice & sound,Audio & Video,13,80348,yes,,,https://www.curseforge.com/wow/addons/spoken-portuguese-audio-quests-alliance
+656,15849,MoveAnything,Move and resize interface elements,EkoUI,Miscellaneous,5522,18537379,,,95,https://www.curseforge.com/wow/addons/move-anything
+657,335803,Guidelime Sage Guide,Add Sage’s Alliance routes to Guidelime,Quests & guides,Quests & Leveling,37,1289302,yes,,661,https://www.curseforge.com/wow/addons/guidelime-sage
+658,1716822,Forever Layer Hop,Discover available layers and request transfers,Encounters & groups,Miscellaneous,55,75941,yes,,,https://www.curseforge.com/wow/addons/forever-layer-hop
+659,316029,Bagnon ItemLevel Plus,Display levels and slot information inside Bagnon,EkoBags,Bags & Inventory,39,2795671,yes,yes,392,https://www.curseforge.com/wow/addons/bagnon-iteminfo
+660,947701,Rune Engraver (sod),Improve selection and engraving of runes,EkoTools,Class,11,2033169,,,481,https://www.curseforge.com/wow/addons/engraver
+661,1734580,Shadowflare,Show class-specific ability activations,EkoAuras,Buffs & Debuffs,155,159498,yes,,,https://www.curseforge.com/wow/addons/shadowflare
+662,390790,LootReserve,Register and coordinate loot reservations,Encounters & groups,Chat & Communication,30,3606873,yes,,322,https://www.curseforge.com/wow/addons/lootreserve
+663,1717647,Full Mana Forever,Assist with selecting mana potions,EkoBars,HUDs,91,144925,yes,,,https://www.curseforge.com/wow/addons/full-mana-forever
+664,1705534,Travelcraft,Plot efficient travel paths in Forever,Maps & travel,Quests & Leveling,131,160945,yes,,,https://www.curseforge.com/wow/addons/travelcraft
+665,13594,Masque: Caith,Provide Caith button skins for Masque,EkoUI,Plugins,838,1737463,yes,,529,https://www.curseforge.com/wow/addons/masque-caith
+666,338856,CharacterStatsClassic (Character Stats Classic),Add a larger selection of character statistics,EkoUI,Class,46,8812917,,,171,https://www.curseforge.com/wow/addons/characterstatsclassic
+667,99861,DejaCharacterStats,Rebuild the statistics pane on the character screen,EkoUI,Class,1122,11049942,,yes,143,https://www.curseforge.com/wow/addons/dejacharacterstats
+668,1747649,GatherPath Forever,Connect known gathering nodes into a route,Maps & travel,Map & Minimap,61,82995,yes,,,https://www.curseforge.com/wow/addons/gatherpath-forever
+669,70350,Details! Damage Meter: Time Line (plugin),Show encounter casts along a Details timeline,Encounters & groups,Combat,70,1632198,,,560,https://www.curseforge.com/wow/addons/details_timeline
+670,28160,Minimal Archaeology,Reorganize archaeology tools and discovery history,EkoTools,Archaeology,499,4828584,,yes,265,https://www.curseforge.com/wow/addons/minimal-archaeology
+671,341835,FindParty Forever & Classic,Search for parties on Forever and Classic,Encounters & groups,Chat & Communication,74,1210918,yes,,694,https://www.curseforge.com/wow/addons/findparty-forever-classic
+672,93397,WoWthing Collector,Collect character data for WoWthing,Shared code & data,Data Export,33,1031106,,,748,https://www.curseforge.com/wow/addons/wowthing-collector
+673,1431657,ItemRack Swap BCC,Change equipment sets on Burning Crusade,Loot & gear,Bags & Inventory,1,36373,,,,https://www.curseforge.com/wow/addons/itemrack-swap-bcc
+674,548394,Classic Bestiary - NPC Ability Database for Forever and Classic,List creature abilities in hover information,EkoTools,Quests & Leveling,82,482509,yes,,,https://www.curseforge.com/wow/addons/classicbestiary
+675,1727203,Quest Item Cleaner Forever,Identify obsolete quest items in tooltips,EkoBags,Quests & Leveling,29,111600,yes,,,https://www.curseforge.com/wow/addons/quest-item-cleaner-forever
+676,1802563,Forever Nodes,Track gathering opportunities in Forever,Maps & travel,Professions,45,86881,yes,,,https://www.curseforge.com/wow/addons/forever-nodes
+677,1725375,Forever Leveling Guide,Walk through Forever leveling and talent choices,Quests & guides,Quests & Leveling,146,120159,yes,,,https://www.curseforge.com/wow/addons/forever-leveling-guide
+678,1339208,Ackis Recipe List Classic: Cooking,Supply Classic cooking data for Ackis,Shared code & data,Professions,27,200280,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-cooking
+679,267646,DBM - Deadly Boss Mods - Heroes of the Storm (HotS) Countdown Pack - DBM,Add Heroes of the Storm countdowns to DBM,Voice & sound,Boss Encounters,67,2245069,yes,yes,457,https://www.curseforge.com/wow/addons/deadly-boss-mods-dbm-heroes-of-the-storm-hots
+680,1699589,AtlasLoot Forever,Look up Forever gear recommendations and loot,Loot & gear,Boss Encounters,57,68177,yes,,,https://www.curseforge.com/wow/addons/atlasloot-classic-forever
+681,1748510,WoWF.cz - Chronicle (Part 3),Supply the third part of a Forever story journal,Quests & guides,Quests & Leveling,31,124150,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-chronicle-3
+682,1731539,HiddenMaps,Add maps of instances and their approaches,Maps & travel,Map & Minimap,201,73066,yes,,,https://www.curseforge.com/wow/addons/hiddenmaps
+683,103161,"FriendGroups - Custom folders, known alt tracking, auto guild groups, smart search, mass invites, and rich realm/class info",Organize contacts into folders and guild groups,EkoChat,Chat & Communication,69,1265234,yes,yes,670,https://www.curseforge.com/wow/addons/friendgroups
+684,97581,BenikUI - The ElvUI Edit,Decorate ElvUI panels and other interface elements,EkoUI,Unit Frames,265,5986968,yes,,222,https://www.curseforge.com/wow/addons/benikui
+685,1448023,Larias' Weekly Checklist,Track weekly objectives from a maintained checklist,Quests & guides,Miscellaneous,43,1171573,,yes,699,https://www.curseforge.com/wow/addons/larias-weekly-midnight-checklist
+686,1739430,Instance Journal,Bring dungeon maps and a journal to Forever,Quests & guides,Boss Encounters,109,153317,yes,,,https://www.curseforge.com/wow/addons/instance-journal
+687,1742512,"BuffRadar — Buffs, Blessings, and Consumables",Coordinate buffs and check raid readiness,EkoAuras,Buffs & Debuffs,76,142829,yes,,,https://www.curseforge.com/wow/addons/buffradar
+688,13998,SavedInstances,Track weekly lockouts across characters,Encounters & groups,Boss Encounters,1669,15622819,,,109,https://www.curseforge.com/wow/addons/saved_instances
+689,1722502,BattleText Forever,Show scrolling damage and healing in Forever,EkoUI,Combat,100,180568,yes,,,https://www.curseforge.com/wow/addons/battletext-forever
+690,1098459,MoneyLooter - Loot and Gold Farm Tracker,Summarize farming sessions and gold gained,Economy & professions,Auction & Economy,67,342583,yes,yes,,https://www.curseforge.com/wow/addons/moneylooter
+691,539163,Hardcore,Support community Hardcore rules,Other specialists,Quests & Leveling,21,2756055,yes,,397,https://www.curseforge.com/wow/addons/hardcore
+692,14155,HandyNotes: Directions,Save waypoints provided by city guards,Maps & travel,Map & Minimap,237,884359,yes,,806,https://www.curseforge.com/wow/addons/handynotes-directions
+693,1722333,Yield,"Track farming speed, income and item drops",Economy & professions,Auction & Economy,58,104158,yes,,,https://www.curseforge.com/wow/addons/yield
+694,1421181,Gears Equipment Set Manager,Organize and switch equipment sets,Loot & gear,Combat,27,201796,yes,,,https://www.curseforge.com/wow/addons/gears
+695,1747838,WoWF.cz - Chronicle (Part 2),Supply the second part of a Forever story journal,Quests & guides,Quests & Leveling,29,115072,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-chronicle-2
+696,1747837,WoWF.cz - Chronicle (Part 1),Supply the first part of a Forever story journal,Quests & guides,Quests & Leveling,42,117434,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-chronicle-1
+697,86832,Master Plan,Suggest follower groups for garrison missions,EkoTools,Garrison,6984,42551154,,,34,https://www.curseforge.com/wow/addons/master-plan
+698,1705879,Legacy Forever,Map incomplete Legacy challenges,Maps & travel,Achievements,84,189792,yes,,,https://www.curseforge.com/wow/addons/legacy-forever
+699,265722,HandyNotes - Broken Shore,Mark Broken Shore rares and chests,Maps & travel,Map & Minimap,433,4600552,,yes,277,https://www.curseforge.com/wow/addons/handynotes-broken-shore
+700,433393,Oribos Exchange,Supply realm and regional auction prices,Economy & professions,Auction & Economy,66,3401710,yes,yes,340,https://www.curseforge.com/wow/addons/oribos-exchange
+701,422412,HandyNotes: Shadowlands Treasures and Rares,Mark treasures in Shadowlands,Maps & travel,Map & Minimap,61,8825974,,yes,173,https://www.curseforge.com/wow/addons/handynotes-shadowlands-treasures
+702,437378,True Stat Values,Show stat values after diminishing returns,EkoUI,Tooltip,93,2760400,,,395,https://www.curseforge.com/wow/addons/true-stat-values
+703,359295,QoL Core,Provide shared services for related QoL addons,Shared code & data,Libraries,1,431300,,,,https://www.curseforge.com/wow/addons/quality-of-life-core
+704,286675,Instance Achievement Tracker,Track success or failure of instance achievements,Encounters & groups,Achievements,136,9233696,,yes,165,https://www.curseforge.com/wow/addons/instance-achievement-tracker
+705,453921,Journalator,Keep a transaction history for trade and crafting,Economy & professions,Auction & Economy,168,787379,yes,yes,887,https://www.curseforge.com/wow/addons/journalator
+706,19268,Shadowed Unit Frames,Customize independent sets of unit frames,EkoFrames,Unit Frames,5209,19520526,,,87,https://www.curseforge.com/wow/addons/shadowed-unit-frames
+707,1440917,RestedXP TomTom,Route RestedXP navigation through TomTom,Maps & travel,Quests & Leveling,41,98689,yes,,,https://www.curseforge.com/wow/addons/restedxp-tomtom
+708,338524,Details! Damage Meter (vanilla) (deprecated),Superseded Vanilla edition of the Details combat meter,Encounters & groups,Combat,15,5735307,,,231,https://www.curseforge.com/wow/addons/details-damage-meter-classic-wow
+709,14638,SharedMedia,"Register additional textures, sounds and fonts",EkoUI,Miscellaneous,1502,3223762,yes,,359,https://www.curseforge.com/wow/addons/sharedmedia
+710,1080,MobInfo2,Add observed creature details to hover text,EkoTools,Tooltip,11203,1988625,yes,yes,488,https://www.curseforge.com/wow/addons/mobinfo2
+711,1620704,WowUtils,Exchange collected game data with WowUtils,Shared code & data,Miscellaneous,4,191182,yes,yes,,https://www.curseforge.com/wow/addons/wowutils
+712,1713584,WhereYouAt,Show a group leader’s location in search results,Encounters & groups,Chat & Communication,169,40083,yes,,,https://www.curseforge.com/wow/addons/whereyouat
+713,1449430,Shadowed Unit Frames Redux,Adapt Shadowed Unit Frames to newer clients,EkoFrames,Unit Frames,107,67334,yes,yes,,https://www.curseforge.com/wow/addons/shadowed-unit-frames-redux
+714,918326,MerfinPlus,"Provide raid, dungeon and everyday utilities",EkoTools,Artwork,42,2314054,yes,yes,443,https://www.curseforge.com/wow/addons/merfinplus
+715,1797877,ExplorersMap - (WoW Forever),Pin unexplored locations in Forever,Maps & travel,Map & Minimap,54,61171,yes,,,https://www.curseforge.com/wow/addons/explorersmap-wow-forever
+716,340226,ChatBar Classic,Put chat channel controls in a toolbar,EkoChat,Chat & Communication,59,394748,yes,,,https://www.curseforge.com/wow/addons/chatbar-classic
+717,842863,BiaoGe,Keep accounting records for organized groups,Encounters & groups,Auction & Economy,9,497173,,,,https://www.curseforge.com/wow/addons/biaoge
+718,297383,BtWQuests: Battle for Azeroth Prologue,Add the Battle for Azeroth introduction to BtWQuests,Quests & guides,Libraries,55,978410,,yes,773,https://www.curseforge.com/wow/addons/btw-quests-battle-for-azeroth-prologue
+719,1092069,RCLootCouncil - wowaudit,Add simulated upgrades and wish lists to loot council,Encounters & groups,Plugins,9,581628,yes,yes,,https://www.curseforge.com/wow/addons/rclootcouncil-wowaudit
+720,49769,AskMrRobot,Exchange equipment profiles and support combat logging,Loot & gear,Data Export,1852,16593892,,yes,106,https://www.curseforge.com/wow/addons/askmrrobot
+721,714985,Paste NG,Paste long or multiline text and commands,EkoChat,Chat & Communication,61,1318688,yes,yes,655,https://www.curseforge.com/wow/addons/pasteng
+722,695703,Edit Mode Expanded,Expose more frames to Edit Mode,EkoUI,Libraries,109,1632091,yes,yes,556,https://www.curseforge.com/wow/addons/edit-mode-expanded
+723,1454793,EasyFind - Search Everything,Find settings and actions from a search palette,EkoTools,Miscellaneous,176,207154,yes,yes,,https://www.curseforge.com/wow/addons/easyfind
+724,1709551,Alts Forever,Show alt holdings in item tooltips,EkoBags,Bags & Inventory,124,165330,yes,,,https://www.curseforge.com/wow/addons/alts-forever
+725,1751302,Dyre's Shields Up,Display remaining absorb shields by the character,EkoFrames,Buffs & Debuffs,16,89946,yes,,,https://www.curseforge.com/wow/addons/dyres-shields-up
+726,1614412,Rarity: Collector's Edition,Track attempts for rare collectibles,Other specialists,Achievements,60,144270,yes,yes,,https://www.curseforge.com/wow/addons/rarity-collectors-edition
+727,1700767,Forever PTR World Map,Provide a world map for the Forever test realm,Maps & travel,Map & Minimap,16,25951,yes,,,https://www.curseforge.com/wow/addons/forever-ptr-server-world-map
+728,1743709,Warlock Kit,Manage Warlock shards and class tools,Other specialists,Warlock,87,103858,yes,,,https://www.curseforge.com/wow/addons/warlock-kit
+729,14320,LibSharedMedia-3.0,"Register fonts, sounds and textures for other addons",Shared code & data,Libraries,731,6971618,yes,yes,199,https://www.curseforge.com/wow/addons/libsharedmedia-3-0
+730,1787282,WoWF.cz - Chronicle (Part 4),Supply the fourth part of a Forever story journal,Quests & guides,Quests & Leveling,12,89731,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-chronicle-part-4
+731,689213,Simple Addon Manager (SAM),Search addons and organize activation profiles,EkoUI,Miscellaneous,152,516078,yes,,,https://www.curseforge.com/wow/addons/simple-addon-manager
+732,1398196,Decor Treasure Hunt,Route daily housing treasure hunts,Maps & travel,Quests & Leveling,65,506164,,yes,,https://www.curseforge.com/wow/addons/decor-treasure-hunt
+733,700820,Account Wide Interface Settings,Share character UI preferences across an account,EkoUI,HUDs,210,722633,yes,yes,922,https://www.curseforge.com/wow/addons/account-wide-ui
+734,958586,I remember you [Retail / Forever / Classic],Recall players from previous groups,EkoChat,Chat & Communication,145,394042,yes,,,https://www.curseforge.com/wow/addons/i-remember-you
+735,1301105,TPerl UnitFrames,Provide a maintained variant of Z-Perl frames,EkoFrames,Unit Frames,93,545078,yes,yes,,https://www.curseforge.com/wow/addons/tperl-unitframes
+736,904486,Vendor Price Plus,Check merchant values away from a vendor,EkoBags,Tooltip,69,94418,yes,,,https://www.curseforge.com/wow/addons/vendor-price-plus
+737,947843,Gladius (Bicmex Version ) [PROJECT IS ABANDONED],Display arena opponents in an abandoned Gladius fork,EkoFrames,PvP,4,421149,,,,https://www.curseforge.com/wow/addons/gladius-bicmex-version
+738,576926,Zereth Mortis Puzzle Helper,Assist with Zereth Mortis puzzles,Quests & guides,Quests & Leveling,32,3451502,,,337,https://www.curseforge.com/wow/addons/zereth-mortis-puzzle-helper
+739,102768,HandyNotes_DungeonLocations,Mark dungeon and raid entrances,Maps & travel,Map & Minimap,472,8941947,,,168,https://www.curseforge.com/wow/addons/handynotes_dungeonlocations
+740,1713716,Dungeon Quest Atlas,"Combine dungeon quest, boss and reward references",Quests & guides,Quests & Leveling,24,133475,yes,,,https://www.curseforge.com/wow/addons/dungeon-quest-atlas
+741,368054,SpellCoda,Calculate changing spell values,Other specialists,Tooltip,99,544766,yes,,,https://www.curseforge.com/wow/addons/spellcoda
+742,1558554,Foundry: Lightweight Addon Library (Ace3 Alternative),Share lightweight Blizzard UI helpers,Shared code & data,Libraries,11,200164,yes,yes,,https://www.curseforge.com/wow/addons/foundry
+743,1731877,Wowdee,Combine character tracking with quest utilities,EkoTools,Miscellaneous,172,163042,yes,,,https://www.curseforge.com/wow/addons/wowdee
+744,1729494,Road To Sixty,Chronicle a character’s leveling journey,Quests & guides,Map & Minimap,146,154818,yes,,,https://www.curseforge.com/wow/addons/road-to-sixty
+745,844277,VoiceOver Sounds - Vanilla,Supply original world narration for VoiceOver,Voice & sound,Audio & Video,39,976258,,,777,https://www.curseforge.com/wow/addons/voiceover-sounds-vanilla
+746,1741641,Geared Forever,"Suggest equipment for a given class, spec and level",Loot & gear,Class,46,91126,yes,,,https://www.curseforge.com/wow/addons/gearedforever
+747,1430600,ItemRack TBC Classic & Forever,Manage equipment sets on TBC and Forever,Loot & gear,Bags & Inventory,31,253860,yes,,,https://www.curseforge.com/wow/addons/itemrack-forever
+748,88009,Global Ignore List and Chat Spam Filter,Share ignored players and filter unwanted messages,EkoChat,Chat & Communication,110,641855,yes,yes,981,https://www.curseforge.com/wow/addons/global-ignore-list
+749,1525494,HandyNotes_RitualSites,Plot ritual site collectibles,Maps & travel,Map & Minimap,8,63401,,,,https://www.curseforge.com/wow/addons/handynotes-ritualsites
+750,1712208,AzerothGPS,Provide road-based navigation,Maps & travel,Map & Minimap,91,115768,yes,,,https://www.curseforge.com/wow/addons/azerothgps
+751,1346323,Hated Crate Tracker 2.0,Estimate supply crate drops and show timers,Maps & travel,PvP,19,466209,,yes,,https://www.curseforge.com/wow/addons/hated-crate-tracker
+752,785031,HandyNotes: MythicPlus,Attach Mythic+ tips to map markers,Maps & travel,Map & Minimap,6,192903,,,,https://www.curseforge.com/wow/addons/handynotes_mythicplus
+753,45935,Battle Pet BreedID,Identify battle pet breeds,Other specialists,Battle Pets,1162,7285716,,yes,194,https://www.curseforge.com/wow/addons/battle_pet_breedid
+754,1404138,LibIconPicker,Provide a reusable icon chooser,Shared code & data,Libraries,7,140018,yes,,,https://www.curseforge.com/wow/addons/libiconpicker
+755,1715420,AutoLayer - Layer Switcher for Forever (Nether Addon Family),Display the current world layer and request a change,Encounters & groups,Miscellaneous,38,47374,yes,,,https://www.curseforge.com/wow/addons/netherautolayer
+756,358411,MBB - Classic,Fold minimap buttons into a Classic launcher,EkoTools,Map & Minimap,1,315646,,,,https://www.curseforge.com/wow/addons/mbb-classic
+757,1705010,Forever Voiceover,Add spoken quest and NPC dialogue,Voice & sound,Quests & Leveling,89,61090,yes,,,https://www.curseforge.com/wow/addons/forever-voiceover
+758,363463,Modern TargetFrame,Bring modern information to the target frame,EkoFrames,Unit Frames,55,2915803,,,381,https://www.curseforge.com/wow/addons/modern-targetframe
+759,1715557,Happy Camper - Camp Item Finder and Camping Assistant,Locate player camps and associated buffs,Maps & travel,Camping,125,94006,yes,,,https://www.curseforge.com/wow/addons/happy-camper
+760,686482,Auto Quests,Handle quest acceptance and turn-in,Quests & guides,Quests & Leveling,52,569456,yes,,,https://www.curseforge.com/wow/addons/autoquests-unverz
+761,1711538,Adventure Guide Forever,Suggest level-appropriate quests and routes,Quests & guides,Quests & Leveling,145,172442,yes,,,https://www.curseforge.com/wow/addons/adventure-guide-forever
+762,1200036,WeaponSwingTimer - Queuing,Show weapon swing and ability queue timing,EkoCooldowns,Warrior,51,392682,yes,,,https://www.curseforge.com/wow/addons/weaponswingtimer-queuing
+763,837687,RatingBuster Classic,Compare equipment attributes on Classic clients,Loot & gear,Tooltip,50,840046,yes,,841,https://www.curseforge.com/wow/addons/ratingbuster-classic
+764,253814,Easy Frames,Adjust unit frame colors and appearance,EkoFrames,Unit Frames,199,2407653,yes,yes,429,https://www.curseforge.com/wow/addons/easy-frames
+765,1701343,AHledger,Analyze auction activity and market prices,Economy & professions,Auction & Economy,80,86042,yes,,,https://www.curseforge.com/wow/addons/ahledger
+766,46527,TrufiGCD,Display recently used abilities in groups and arenas,EkoCooldowns,Unit Frames,300,1331237,yes,,646,https://www.curseforge.com/wow/addons/trufigcd
+767,94508,Titan Panel [Currencies] Multi,Show multiple currencies in Titan Panel,EkoUI,Titan Panel,208,2582025,yes,yes,413,https://www.curseforge.com/wow/addons/titan-panel-currencies-multi
+768,730873,Talent Loadout Ex,Save additional talent configurations,EkoUI,Miscellaneous,70,3761349,,yes,313,https://www.curseforge.com/wow/addons/talent-loadout-ex
+769,1797748,OpenMap Improvements,Add satellite and zone views to OpenMap,Maps & travel,Map & Minimap,63,88466,yes,,,https://www.curseforge.com/wow/addons/openmap-improvements
+770,688535,BtWQuests: Dragonflight Prologue,Add the Dragonflight introduction to BtWQuests,Quests & guides,Libraries,40,758443,,yes,905,https://www.curseforge.com/wow/addons/btwquests-dragonflight-prologue
+771,1703908,Rogue Arsenal - (Formerly RogueEnergyCombo),"Display Rogue resources, poisons and ability timers",EkoFrames,Rogue,66,91235,yes,,,https://www.curseforge.com/wow/addons/roguearsenal
+772,1729612,ForeverVendor,Locate vendors and trainers on Forever,Maps & travel,Map & Minimap,47,59640,yes,,,https://www.curseforge.com/wow/addons/forevervendor
+773,1083704,Details! + Blizzard Damage Meters - Skin 'The War Within',Apply War Within styling to damage meters,EkoUI,Boss Encounters,127,926777,yes,yes,789,https://www.curseforge.com/wow/addons/details-skin-the-war-within
+774,1719176,DockWatch,Estimate transport schedules from player observations,Maps & travel,Map & Minimap,61,87991,yes,,,https://www.curseforge.com/wow/addons/dockwatch
+775,35859,AutoTurnIn,"Combine quest interactions, map coordinates and junk sales",Quests & guides,Quests & Leveling,617,3165077,,,356,https://www.curseforge.com/wow/addons/autoturnin
+776,1716248,HandyNotes - Forever Books,Mark locations of collectible books and scrolls,Maps & travel,Libraries,155,61812,yes,,,https://www.curseforge.com/wow/addons/handynotes-forever-books
+777,276954,HandyNotes - Argus,Mark points of interest on Argus,Maps & travel,Map & Minimap,153,2822761,,yes,389,https://www.curseforge.com/wow/addons/handynotes-argus
+778,1443896,MiniCE - Cooldown Text & Edge Styler,Style cooldown numbers and swipe edges,EkoCooldowns,Action Bars,42,320086,yes,yes,,https://www.curseforge.com/wow/addons/minice-cooldown-styler
+779,401899,BtWQuests: Shadowlands Prologue,Add the Shadowlands introduction to BtWQuests,Quests & guides,Libraries,39,773168,,yes,896,https://www.curseforge.com/wow/addons/btw-quests-shadowlands-prologue
+780,1186057,HandyNotes: Pandaria,Add Pandaria map annotations,Maps & travel,Map & Minimap,8,202670,,,,https://www.curseforge.com/wow/addons/handynotes-pandaria-reborn
+781,1631579,BlueprintBazaar,Browse community housing blueprints,Other specialists,Housing,29,291063,,,,https://www.curseforge.com/wow/addons/blueprintbazaar
+782,1735600,Poise - Alternative to Pawn,Mark potential upgrades in inventory and reward choices,Loot & gear,Tooltip,34,72951,yes,,,https://www.curseforge.com/wow/addons/pawnforever-alternative-to-pawn
+783,1491326,KagrokLauncherCore,Combine settings access and launchers for Kagrok addons,Shared code & data,Plugins,4,163983,,,,https://www.curseforge.com/wow/addons/kagroklaunchercore
+784,1496380,Auctionator: Price History & Trends,Show auction price history within Auctionator,Economy & professions,Auction & Economy,45,74206,yes,yes,,https://www.curseforge.com/wow/addons/auctionator-price-history-trends
+785,1021662,Lemix threads [Legion Remix],Add Legion Remix thread counts to tooltips,EkoTools,Tooltip,8,115728,,,,https://www.curseforge.com/wow/addons/lemix-threads
+786,1421240,Kill on Sight,Track hostile players and guild encounters,Other specialists,PvP,18,132584,yes,yes,,https://www.curseforge.com/wow/addons/kill-on-sight
+787,86760,GarrisonCommander,Organize garrison mission scheduling and collection,EkoTools,Garrison,873,4477500,,,282,https://www.curseforge.com/wow/addons/garrisoncommander
+788,1743547,HandyNotes: Dungeon & Raid Locations (Forever),Pin dungeon and raid locations,Maps & travel,Map & Minimap,23,80161,yes,,,https://www.curseforge.com/wow/addons/handynotes-dungeon-raid-locations-forever
+789,1753804,Dyre's Buff Reminders,Display class buffs with access to casting,EkoAuras,Buffs & Debuffs,7,93463,yes,,,https://www.curseforge.com/wow/addons/dyres-buff-reminders
+790,1795672,Better Fishing Forever,Streamline fishing equipment and lure use,Economy & professions,HUDs,37,103254,yes,,,https://www.curseforge.com/wow/addons/better-fishing-forever
+791,1391614,ArcUI,Build bars or icons for tracked effects,EkoAuras,Buffs & Debuffs,110,1274775,yes,yes,665,https://www.curseforge.com/wow/addons/arc-ui
+792,1701034,High Fidelity World Map,Toggle higher-resolution world map artwork,Maps & travel,Map & Minimap,136,74205,yes,,,https://www.curseforge.com/wow/addons/hfwm
+793,13601,Masque: Serenity,Provide Serenity button skins for Masque,EkoUI,Plugins,350,1173450,yes,,698,https://www.curseforge.com/wow/addons/masque-serenity
+794,1635580,KiraUI-Plugin,Add party cooldowns and reminders to KiraUI,EkoCooldowns,Class,18,112449,,,,https://www.curseforge.com/wow/addons/kiraui-plugin
+795,1717482,Forever Gamepad UI: Questie (Fix),Adapt Questie interaction to a gamepad,Quests & guides,Quests & Leveling,102,77706,yes,,,https://www.curseforge.com/wow/addons/questie-forever-gamepad
+796,1777574,Dyre's Debuff Tracker,Show remaining periodic damage and duration,EkoAuras,Combat,6,83258,yes,,,https://www.curseforge.com/wow/addons/dyres-debuff-tracker
+797,94459,Titan Panel [Professions] Multi,Display profession information in Titan Panel,EkoUI,Titan Panel,113,1559147,yes,yes,577,https://www.curseforge.com/wow/addons/titan-panel-professions-multi
+798,1706929,ShamanForever,"Organize Shaman resources, totems and shields",EkoFrames,Class,105,73375,yes,,,https://www.curseforge.com/wow/addons/shamanforever
+799,353762,GearQuipper,Store and switch Classic equipment sets,Loot & gear,Bags & Inventory,9,1479593,,,615,https://www.curseforge.com/wow/addons/gearquipper
+800,807339,GBankClassic - Revived,Aggregate multiple character inventories for guild banking,EkoBags,Guild,8,239443,,,,https://www.curseforge.com/wow/addons/gbankclassic-revived
+801,1560739,EllesmereUI: Standalone Unit Frames,Offer Ellesmere unit frames independently,EkoFrames,Unit Frames,42,200728,yes,yes,,https://www.curseforge.com/wow/addons/eui-unit-frames
+802,1498194,Lucky Vault,Reveal Great Vault rewards individually,Loot & gear,Miscellaneous,4,286356,,yes,,https://www.curseforge.com/wow/addons/lucky-vault
+803,1711596,"KelaGraphics - Graphics Settings, FPS & View Distance",Adjust graphics for performance or visibility,EkoTools,Miscellaneous,137,82475,yes,yes,,https://www.curseforge.com/wow/addons/kelagraphics
+804,1537781,GearMatic,Score upgrades using specialization guides,Loot & gear,Bags & Inventory,48,234681,yes,yes,,https://www.curseforge.com/wow/addons/gearmatic
+805,1724481,UALL Forever - Ukrainian Localization,Localize Forever quests and dialogue into Ukrainian,Quests & guides,Miscellaneous,111,74013,yes,,,https://www.curseforge.com/wow/addons/uall-forever-ukrainian-localization
+806,1096955,M+ Dungeon Teleports [Retail],Provide shortcuts to seasonal dungeon teleports,Maps & travel,HUDs,45,1450662,,yes,610,https://www.curseforge.com/wow/addons/dungeonports
+807,1820262,Forever OmniCC,Customize ability countdowns and ready alerts,EkoCooldowns,Miscellaneous,26,93928,yes,,,https://www.curseforge.com/wow/addons/forever-omnicc
+808,96313,Easy Delete,Reduce typing for item deletion prompts,EkoBags,Bags & Inventory,129,394780,yes,,,https://www.curseforge.com/wow/addons/easy-delete
+809,1376245,CursorRing,Draw a configurable ring around the cursor,EkoUI,Miscellaneous,51,295894,yes,yes,,https://www.curseforge.com/wow/addons/cursorring
+810,1460925,Mythic+ Interrupt Tracker,Show interrupt availability in Mythic+ groups,EkoCooldowns,Combat,12,39909,,,,https://www.curseforge.com/wow/addons/mythic-interrupt-tracker
+811,693720,FrameColor - Dark Mode & Custom Color UI,Recolor interface frames with palettes or custom values,EkoUI,Unit Frames,82,1268651,yes,yes,668,https://www.curseforge.com/wow/addons/framecolor-hud-action-bar-color
+812,1706093,Better Swing Timer (BetterSwingTimer),Customize attack swing timing displays,EkoCooldowns,Combat,19,73943,yes,,,https://www.curseforge.com/wow/addons/better-swing-timer-betterswingtimer
+813,14345,LoggerHead,Enable combat logging in chosen instances,EkoTools,Miscellaneous,1040,1817841,,,517,https://www.curseforge.com/wow/addons/loggerhead
+814,481373,Core Loot Manager DKP & EPGP & SK,Administer group loot using points or priority lists,Encounters & groups,Guild,14,2400163,yes,yes,432,https://www.curseforge.com/wow/addons/classic-loot-manager
+815,30359,LiteMount,Pick eligible mounts using configurable rules,EkoTools,Companions,332,2802646,yes,yes,391,https://www.curseforge.com/wow/addons/litemount
+816,905890,HealBarsClassic - Revived,Show predicted incoming healing on Blizzard frames,EkoFrames,Raid Frames,10,288167,,,,https://www.curseforge.com/wow/addons/healbarsclassic-revived
+817,27248,ProfessionsVault,Store links to professions for later reference,Economy & professions,Professions,597,969201,,,894,https://www.curseforge.com/wow/addons/professionsvault
+818,89,Auctioneer,Scan auction markets and help price listings,Economy & professions,Auction & Economy,35457,33539549,,,52,https://www.curseforge.com/wow/addons/auctioneer
+819,1620530,RestedXP Professions,Coordinate profession training with RestedXP routes,Economy & professions,Professions,61,49605,yes,,,https://www.curseforge.com/wow/addons/restedxp-professions
+820,427013,DBM - LogoutTimer (Requires Deadly Boss Mods) - DBM,Add an inactivity logout timer to DBM,Encounters & groups,Boss Encounters,10,219187,,,,https://www.curseforge.com/wow/addons/dbm-logouttimer
+821,1801478,Forever Graphics Enhancer,Expose extra Forever graphics settings,EkoTools,Audio & Video,119,64057,yes,,,https://www.curseforge.com/wow/addons/forever-graphics-enhancer
+822,1033358,Chatty Little NPC AI Voiceovers (Retail/Forever),Narrate quest dialogue with generated voices,Voice & sound,Quests & Leveling,68,507314,yes,yes,,https://www.curseforge.com/wow/addons/chatty-little-npc
+823,13530,BigWigs_CommonAuras,Notify a raid of shared cooldown usage,EkoCooldowns,Boss Encounters,339,2478587,,,424,https://www.curseforge.com/wow/addons/big-wigs_common-auras
+824,1339230,Ackis Recipe List Classic: Tailoring,Supply Classic tailoring data for Ackis,Shared code & data,Professions,23,150242,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-tailoring
+825,1339225,Ackis Recipe List Classic: Leatherworking,Supply Classic leatherworking data for Ackis,Shared code & data,Professions,25,135408,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-leatherworking
+826,1420386,MiniDruidMana,Show Druid mana during shapeshifting,EkoFrames,Druid,51,92991,yes,yes,,https://www.curseforge.com/wow/addons/minidruidmana
+827,84414,Deadly Boss Mods (DBM) - Timeless Isle,Add Timeless Isle support to DBM,Encounters & groups,Combat,276,1300113,,,659,https://www.curseforge.com/wow/addons/dbm-timeless-isle
+828,47117,Macro Toolkit,Expand macro editing and organization,EkoBars,Combat,1067,3285591,yes,yes,350,https://www.curseforge.com/wow/addons/macro-toolkit
+829,46691,Announce Interrupts,Announce successful interrupts in chat,EkoChat,Combat,182,999636,,,759,https://www.curseforge.com/wow/addons/announce-interrupts
+830,868151,ThreatMeter [Forever/Hardcore],Show the highest visible enemy threat percentage,Encounters & groups,Combat,58,590200,yes,yes,,https://www.curseforge.com/wow/addons/threatmeter
+831,825865,SweepyBoop's PvP Helper,Add lightweight arena and PvP aids,Other specialists,Arena,57,17971499,,,98,https://www.curseforge.com/wow/addons/sweepyboops-pvp-helper
+832,1384660,MidnightSimpleUnitFrames (MSUF),"Customize individual, party and raid unit frames",EkoFrames,Unit Frames,105,666947,yes,yes,955,https://www.curseforge.com/wow/addons/midnightsimpleunitframes
+833,1700791,Twin Fangs Interrupt Assignments,Number specific adds for interrupt assignments,EkoPlates,Boss Encounters,2,18420,,,,https://www.curseforge.com/wow/addons/twin-fangs-interrupt-assignments
+834,1727417,auxForever,Adapt the aux auction interface to Forever,Economy & professions,Auction & Economy,108,68355,,,,https://www.curseforge.com/wow/addons/auxforever
+835,1708377,ForeverHunterDeadzone,Signal when a Hunter target is inside minimum range,EkoFrames,Hunter,66,84247,yes,,,https://www.curseforge.com/wow/addons/foreverhunterdeadzone
+836,1434055,AutoQueue + AutoSignLFG,Handle group queue and role confirmations,Encounters & groups,Miscellaneous,16,153511,,yes,,https://www.curseforge.com/wow/addons/autoqueue-autosignlfg
+837,321914,WeaponSwingTimer,Track time to the next weapon attack,EkoCooldowns,Combat,49,2282677,,,451,https://www.curseforge.com/wow/addons/weaponswingtimer
+838,1669833,PIHelper,Assist Priests with Power Infusion,EkoAuras,Priest,8,32070,,,,https://www.curseforge.com/wow/addons/pihelper
+839,1753581,Dyre's Sounds,Add sound choices to Dyre’s addons,Voice & sound,Audio & Video,7,53226,yes,,,https://www.curseforge.com/wow/addons/dyres-sounds
+840,1655768,Hindsight,"Compare builds, combat performance and deaths",Encounters & groups,Combat,14,152020,,,,https://www.curseforge.com/wow/addons/hindsight
+841,5547,BadBoy: Spam Blocker & Reporter,Block and report spam,EkoChat,Chat & Communication,2847,14330761,yes,yes,113,https://www.curseforge.com/wow/addons/bad-boy
+842,1718606,Profession Atlas by SimplyScyfe,"Guide profession leveling, crafting and gathering",Economy & professions,Professions,170,65269,yes,,,https://www.curseforge.com/wow/addons/profession-atlas
+843,1011204,Outfitter (Retrofit),Swap saved equipment sets from a toolbar,Loot & gear,Bags & Inventory,28,788721,yes,,876,https://www.curseforge.com/wow/addons/outfitter-retrofit
+844,1339210,Ackis Recipe List Classic: Enchanting,Supply Classic enchanting data for Ackis,Shared code & data,Professions,26,154879,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-enchanting
+845,1782544,Spoken Spanish (EU) Audio: Bosses,Tell boss stories in European Spanish,Voice & sound,Audio & Video,13,47404,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu-audio-bosses
+846,32832,Atlas Transportation,Add transport networks to Atlas,Maps & travel,Map & Minimap,957,4635179,yes,yes,273,https://www.curseforge.com/wow/addons/atlas-transportation
+847,430227,Hyperframe (FPS Optimizer),Change graphics settings in response to performance,EkoTools,Audio & Video,100,353203,yes,,,https://www.curseforge.com/wow/addons/hyperframe
+848,1814742,WoWF.cz – Czech Voice-over (Voice Pack 7),"Supply Czech Forever voice recordings, pack 7",Voice & sound,Quests & Leveling,12,61604,yes,,,https://www.curseforge.com/wow/addons/wowf-cz-voicepack-7
+849,1709871,"CooldownManagerUtils (Buff Reminders, Proc Reminders)",Add buff reminders to the cooldown manager,EkoAuras,Buffs & Debuffs,56,133939,yes,yes,,https://www.curseforge.com/wow/addons/cooldownmanagerutils
+850,1700867,AppelSwingsForever,Display attack timers alongside a matching cast bar,EkoCooldowns,Hunter,78,124487,yes,,,https://www.curseforge.com/wow/addons/appelswingsforever
+851,102309,HandyNotes: Long Forgotten Hippogryph,Map crystals needed for the Hippogryph mount,Maps & travel,Map & Minimap,236,1117415,,,715,https://www.curseforge.com/wow/addons/handynotes_longforgottenhippo
+852,1339204,Ackis Recipe List Classic: Alchemy,Supply Classic alchemy data for Ackis,Shared code & data,Professions,24,136668,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-alchemy
+853,348878,WorthIt,Estimate prospective earnings for farming activities,Economy & professions,Auction & Economy,85,1330380,yes,yes,650,https://www.curseforge.com/wow/addons/worthit
+854,13709,CooldownCount,Show remaining time on ability and item icons,EkoCooldowns,Action Bars,790,1386652,,,634,https://www.curseforge.com/wow/addons/cooldowncount
+855,39618,Shadow & Light (ElvUI Plugin),Extend ElvUI with extra interface options,EkoUI,Unit Frames,677,14762102,,,111,https://www.curseforge.com/wow/addons/elvui-shadow-light
+856,530769,Gathermate2 Gas Clouds,Add historical gas cloud locations to GatherMate2,Shared code & data,Data Export,10,854851,,yes,832,https://www.curseforge.com/wow/addons/gathermate2-gas-clouds
+857,33666,Atlas Burning Crusade,Add Burning Crusade instance maps to Atlas,Maps & travel,Map & Minimap,893,4647442,,yes,272,https://www.curseforge.com/wow/addons/atlas-burningcrusade
+858,699994,K Decurse,Highlight dispellable effects and crowd control,EkoAuras,Buffs & Debuffs,49,172249,yes,yes,,https://www.curseforge.com/wow/addons/smartdebuff-reloaded
+859,1554172,GearInsight,Identify desirable gear and where to obtain it,Loot & gear,Boss Encounters,34,314861,,yes,,https://www.curseforge.com/wow/addons/gearinsight
+860,1821615,Let's Go Fish! - One-Button Fishing and Fishing Log,Provide a fishing shortcut and equipment assistance,Economy & professions,Professions,23,41859,yes,,,https://www.curseforge.com/wow/addons/lets-go-fish-one-button-fishing-and-fishing-log
+861,602487,TLDR Missions,Manage follower assignments for Covenant missions,EkoTools,Garrison,48,5085143,,yes,254,https://www.curseforge.com/wow/addons/tldr-missions
+862,4918,AtlasQuest - Fan Update,Associate dungeon quests with Atlas maps,Quests & guides,Quests & Leveling,2375,3094024,yes,yes,362,https://www.curseforge.com/wow/addons/atlas-quest-fan-update
+863,1702985,Forever Immersion (UI Fade),Fade interface elements during exploration,EkoUI,Miscellaneous,192,66013,yes,,,https://www.curseforge.com/wow/addons/forever-immersion
+864,21364,DBM - RaidLeadTools (Requires Deadly Boss Mods) - DBM,Add attendance and bidding tools to DBM,Encounters & groups,Achievements,943,2179052,,,466,https://www.curseforge.com/wow/addons/dbm-raidleadtools
+865,15947,Bagnonium (formely Combuctor),"Browse bank, guild and alt items in unified views",EkoBags,Bags & Inventory,1208,2267676,yes,yes,449,https://www.curseforge.com/wow/addons/bagnonium
+866,1719018,Spoken Korean Audio: Quests - Shared,Narrate shared quest lines in Korean,Voice & sound,Audio & Video,23,111511,yes,,,https://www.curseforge.com/wow/addons/spoken-korean-audio-quests-shared
+867,1715322,ForeverBiS,Suggest equipment by specialization and level,Loot & gear,Tooltip,23,61392,yes,,,https://www.curseforge.com/wow/addons/foreverbis
+868,1782535,Spoken Spanish (AL) Audio: Bosses,Tell boss stories in Latin American Spanish,Voice & sound,Audio & Video,10,45299,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-bosses
+869,1705094,Forever Voiceover: Forever Quests,Supply quest data for Forever Voiceover,Shared code & data,Quests & Leveling,33,46401,yes,,,https://www.curseforge.com/wow/addons/forever-voiceover-forever-quests
+870,334762,Druid Bar Classic,Keep a movable Druid mana display visible,EkoFrames,Druid,11,868454,,,817,https://www.curseforge.com/wow/addons/druid-bar-classic
+871,100172,BigWigs_Countdown_Overwatch,Add Overwatch countdown voices to BigWigs,Voice & sound,Boss Encounters,29,1120634,yes,yes,717,https://www.curseforge.com/wow/addons/bigwigs_countdown_overwatch
+872,1705791,Alex Atlas Loot - Forever,Show Forever dungeon and raid rewards by encounter,Loot & gear,Boss Encounters,242,147309,yes,,,https://www.curseforge.com/wow/addons/alex-atlas-loot
+873,1725710,Ackis Recipe List Classic: First Aid,Supply Classic first aid data for Ackis,Shared code & data,Professions,20,85977,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-first-aid
+874,42647,Target Nameplate Indicator,Distinguish the targeted nameplate with an extra texture,EkoPlates,Unit Frames,101,502239,,,,https://www.curseforge.com/wow/addons/targetnameplateindicator
+875,1787283,OneForAll - Forever RU,Supply Russian localization for OneForAll,Shared code & data,Companions,8,75071,yes,,,https://www.curseforge.com/wow/addons/oneforall-forever-ru
+876,1482987,HandyNotes: Classic and Cataclysm,Mark Classic and Cataclysm zone locations,Maps & travel,Map & Minimap,43,157127,yes,yes,,https://www.curseforge.com/wow/addons/handynotes-classic-and-cataclysm
+877,868202,Gear Rarity,Color equipment borders by quality,Loot & gear,Bags & Inventory,1,42412,,,,https://www.curseforge.com/wow/addons/gear-rarity
+878,1101373,DBM - Dragonflight (Requires Deadly Boss Mods) - DBM,Add Dragonflight encounters to DBM,Encounters & groups,Boss Encounters,49,545885,,,,https://www.curseforge.com/wow/addons/dbm-dragonflight-requires-deadly-boss-mods-dbm
+879,297511,Vendor,Configure item rules and merchant junk handling,EkoBags,Bags & Inventory,67,576771,yes,,,https://www.curseforge.com/wow/addons/vendor
+880,1730694,Merchant Map,Locate vendors by the item or service needed,Maps & travel,Bags & Inventory,68,70538,yes,,,https://www.curseforge.com/wow/addons/merchant-map
+881,1743730,Spoken Korean Audio: Gossip,Narrate NPC chatter in Korean,Voice & sound,Audio & Video,20,102750,yes,,,https://www.curseforge.com/wow/addons/spoken-korean-audio-gossip
+882,4963,Omen Threat Meter,Track threat across multiple targets,Encounters & groups,Boss Encounters,30674,18837944,,,92,https://www.curseforge.com/wow/addons/omen-threat-meter
+883,1602556,Trade Board,Browse trade requests and reply to offers,Economy & professions,Auction & Economy,52,321352,yes,,,https://www.curseforge.com/wow/addons/trade-board
+884,1125801,GargulAutoRoll,Apply saved roll preferences to Gargul prompts,Encounters & groups,Bags & Inventory,4,50923,,,,https://www.curseforge.com/wow/addons/gargulautoroll
+885,1488652,LibDeltaSync,Synchronize changes between addons using Ace3,Shared code & data,Libraries,2,113729,yes,,,https://www.curseforge.com/wow/addons/deltasync
+886,1719474,"Huntmaster - Hunter Pet Codex, DeadZone & Combat Utilities",Combine Hunter pet references with class tools,Other specialists,Class,58,80387,yes,,,https://www.curseforge.com/wow/addons/huntmaster-hunter-pet-codex-deadzone-combat
+887,303853,DBM Voicepack - VV DBM语音包,Supply Chinese voice announcements for DBM,Voice & sound,Boss Encounters,16,211281,yes,,,https://www.curseforge.com/wow/addons/dbm-voicepack-vv
+888,14640,SharedMediaAdditionalFonts,Register additional fonts with SharedMedia,EkoUI,Libraries,638,1445971,yes,,612,https://www.curseforge.com/wow/addons/shared-media-additional-fonts
+889,1160322,Nova Consumes Helper,Provide a clickable consumable toolbar,EkoBars,Bags & Inventory,24,433100,yes,,,https://www.curseforge.com/wow/addons/nova-consumes-helper
+890,1744885,BoF WoW Forever Leveling Guide (Bind on Forever | Hardcore Ready),Follow a resumable Forever leveling guide,Quests & guides,Quests & Leveling,53,104058,yes,,,https://www.curseforge.com/wow/addons/leveling-guide-bindonforever-wowforever-hardcore-in-game-guide
+891,1791624,"HarvestMate: Herbalism, Mining & Skinning Helper",Bind gathering interactions to a single key,Economy & professions,Professions,25,62519,yes,,,https://www.curseforge.com/wow/addons/harvestmate-herbalism-mining-skinning-helper
+892,1800165,"Craftman's Helper (Waylaid Writs, Crates, Routing System, AH integration)",Track writs and route deliveries,Economy & professions,Auction & Economy,23,87129,yes,,,https://www.curseforge.com/wow/addons/craftmans-writ-helper
+893,1766323,Muddy Boots,Log a character’s movements for later replay,Maps & travel,Map & Minimap,96,36160,yes,,,https://www.curseforge.com/wow/addons/muddy-boots
+894,440246,NPC Time,Estimate the spawn time of a targeted NPC,EkoTools,Tooltip,62,1377361,yes,yes,637,https://www.curseforge.com/wow/addons/npctime
+895,1431567,WoW Translator,Support translation of chat messages,EkoChat,Chat & Communication,85,100562,yes,yes,,https://www.curseforge.com/wow/addons/wow-translator
+896,1714434,FishyWashy - Forever Fishing,"Enhance fishing sounds, bait access and casting",Economy & professions,Fishing,45,56355,yes,,,https://www.curseforge.com/wow/addons/fishywashy-forever-fishing
+897,1704071,Auto Spell Ranks,Replace outdated bar spells with newly learned ranks,EkoBars,Action Bars,56,37555,yes,,,https://www.curseforge.com/wow/addons/auto-spell-ranks
+898,1719719,Forever Extended Character Stats,Expand the character statistics panel on Forever,EkoUI,HUDs,32,55735,yes,,,https://www.curseforge.com/wow/addons/forever-extended-character-stats
+899,1038547,AtlasLootClassic - Era / Hardcore / Season of Discovery,Browse equipment drops on Era and Hardcore realms,Loot & gear,Boss Encounters,7,185995,,,,https://www.curseforge.com/wow/addons/atlaslootclassic-erahcsod
+900,1728433,ForeverFlightPath,Predict arrival times for Forever flights,Maps & travel,Map & Minimap,27,61770,yes,,,https://www.curseforge.com/wow/addons/foreverflightpath
+901,1735397,Camping Kit,Collect profession-related camp objects in one launcher,EkoBars,Camping,145,59561,yes,,,https://www.curseforge.com/wow/addons/camping-kit
+902,366124,MobHealthClassic,Put numeric health on creature bars,EkoFrames,Unit Frames,11,326308,,,,https://www.curseforge.com/wow/addons/mobhealthclassic
+903,1759662,Does It Die Advanced,Estimate whether periodic damage will finish a target,EkoFrames,Unit Frames,63,72496,yes,,,https://www.curseforge.com/wow/addons/does-it-die-advanced
+904,1723288,Spoken Korean Audio: Readables,Read written content aloud in Korean,Voice & sound,Audio & Video,20,97276,yes,,,https://www.curseforge.com/wow/addons/spoken-korean-audio-readables
+905,1371055,Omen 3 – Reforged,Sound advance warnings when threat rises,Encounters & groups,Combat,16,189323,yes,yes,,https://www.curseforge.com/wow/addons/omen3-reforged
+906,1754651,Ultimate Combat,Share combat displays across Ultimate class modules,Shared code & data,HUDs,21,64482,yes,,,https://www.curseforge.com/wow/addons/ultimate-combat
+907,20921,RaidAchievement,Detect raid achievement conditions,Encounters & groups,Achievements,1906,12521256,yes,,130,https://www.curseforge.com/wow/addons/raidachievement
+908,1501917,Details! Item Level Display (Bars & some UIs),Display gear level and set bonuses in other interfaces,Loot & gear,Combat,4,43688,,,,https://www.curseforge.com/wow/addons/details-item-level-plugin
+909,1016959,Skill Capped UI,Apply coordinated interface settings from a preset,EkoUI,PvP,53,1636866,yes,,551,https://www.curseforge.com/wow/addons/skill-capped-ui
+910,515355,DruidMacroHelper,Assist with writing Druid macros,EkoBars,Druid,5,98380,,,,https://www.curseforge.com/wow/addons/druidmacrohelper
+911,323067,HandyNotes: DungeonLocations (Classic),Pin Classic dungeon and raid entrances,Maps & travel,Map & Minimap,39,669418,yes,,954,https://www.curseforge.com/wow/addons/handynotes_dungeonlocations-classic
+912,320393,iP Mythic Timer,Present Mythic+ timing in a small configurable display,Encounters & groups,Boss Encounters,12,1228409,,,680,https://www.curseforge.com/wow/addons/ip-mythic-timer
+913,2398,Elkano's BuffBars,Group active effects into duration bars,EkoAuras,Buffs & Debuffs,5132,2266941,yes,,450,https://www.curseforge.com/wow/addons/elkbuffbars
+914,492334,Spy TBC Classic,Detect nearby opponents on TBC Classic,Other specialists,Quests & Leveling,1,46935,,,,https://www.curseforge.com/wow/addons/spy-tbc-classic
+915,36494,QuickQuest,Speed through routine quest interactions,Quests & guides,Quests & Leveling,135,1143532,yes,yes,705,https://www.curseforge.com/wow/addons/quickquest
+916,1701641,"Forever  Meter Threat, damage, healing and more","Display Forever damage, healing and threat",Encounters & groups,Combat,52,58675,yes,,,https://www.curseforge.com/wow/addons/forever-meter
+917,277041,Bagnon BoE,Label bind-on-equip items inside Bagnon,EkoBags,Plugins,49,1373414,yes,yes,635,https://www.curseforge.com/wow/addons/bagnon-boe
+918,101604,LS: Toasts,Replace built-in notification popups,EkoUI,Achievements,248,1307272,yes,yes,656,https://www.curseforge.com/wow/addons/ls-toasts
+919,1395617,Housing Item Tracker,Flag materials used in housing crafts,EkoBags,Bags & Inventory,12,24699,,,,https://www.curseforge.com/wow/addons/housingitemtracker
+920,1682733,Naowh Smart Reminders,Tie reminders to DBM or BigWigs encounter timelines,Encounters & groups,Combat,25,142023,,yes,,https://www.curseforge.com/wow/addons/naowhsmartreminders
+921,1339207,Ackis Recipe List Classic: Blacksmithing,Supply Classic blacksmithing data for Ackis,Shared code & data,Professions,19,116184,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-blacksmithing
+922,1727219,Warlock HUD,Track Warlock effects in a class-specific display,EkoAuras,Warlock,127,80957,yes,,,https://www.curseforge.com/wow/addons/warlock-hud
+923,1790031,Postal Forever,Remember recent mail recipients and alternate characters,EkoTools,Mail,18,44356,yes,,,https://www.curseforge.com/wow/addons/postal-forever
+924,1560634,EllesmereUI: Standalone Raid & Party Frames,Provide Ellesmere group frames independently,EkoFrames,Raid Frames,28,162525,yes,yes,,https://www.curseforge.com/wow/addons/eui-raid-frames
+925,3367,ErrorMonster,Redirect or filter UI error messages,EkoChat,Chat & Communication,865,995105,yes,yes,764,https://www.curseforge.com/wow/addons/error-monster
+926,302838,Ability Team Tracker,Track ability recovery across parties and raids,EkoCooldowns,PvP,38,6308938,,,214,https://www.curseforge.com/wow/addons/att
+927,1655178,Cursed Surge Tracker,Show countdowns for active Cursed Surge events,Maps & travel,Map & Minimap,3,17002,,,,https://www.curseforge.com/wow/addons/cursed-surge-tracker
+928,338634,BiS Tracker Classic,Track desired items in a Classic gear list,Loot & gear,Miscellaneous,6,1347235,,,644,https://www.curseforge.com/wow/addons/bis-tracker
+929,1702190,MelloUI,"Combine a map, NPC voices and a coordinated interface",EkoUI,HUDs,361,136011,yes,,,https://www.curseforge.com/wow/addons/melloui
+930,1700978,Health Bar Text Forever,Keep player and target resource values visible,EkoFrames,Unit Frames,16,69537,yes,,,https://www.curseforge.com/wow/addons/health-bar-text-forever
+931,1710644,"BuffTap – Smart Buffing: Buff Reminder, Rebuff, Cleanse & Raid Buffs",Flag missing buffs and expose recast actions,EkoAuras,Buffs & Debuffs,57,138228,yes,,,https://www.curseforge.com/wow/addons/bufftap
+932,272284,HandyNotes_AncientShrines,Mark Ancient Shrines on the Broken Shore,Maps & travel,Map & Minimap,32,471634,,yes,,https://www.curseforge.com/wow/addons/handynotes-ancientshrines
+933,1708573,ForeverQuest,Guide players through Forever quests,Quests & guides,Quests & Leveling,37,39549,yes,,,https://www.curseforge.com/wow/addons/foreverquest
+934,1743739,Spoken Korean Audio: Quests - Horde,Narrate Horde quests in Korean,Voice & sound,Audio & Video,10,88796,yes,,,https://www.curseforge.com/wow/addons/spoken-korean-audio-quests-horde
+935,1711067,Spoken Spanish (AL) Audio: Places,Announce areas in Latin American Spanish,Voice & sound,Audio & Video,16,53902,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-al-audio-places
+936,1199367,Threat Display: Aggro Warning,Put a threat warning on the target frame,EkoFrames,HUDs,85,155782,yes,yes,,https://www.curseforge.com/wow/addons/threat-display
+937,293075,Twintop's Resource Bar,Display class-specific resource bars,EkoFrames,Class,69,1279933,yes,yes,663,https://www.curseforge.com/wow/addons/twintops-insanity-bar
+938,1084935,集合石MeetingStone（NetEase）,"Help create, find and coordinate groups",Encounters & groups,Chat & Communication,10,187434,,,,https://www.curseforge.com/wow/addons/meetingstone-netease
+939,1439416,Vamooses Endeavors,Track housing Endeavors across characters,Other specialists,Housing,38,563680,,yes,,https://www.curseforge.com/wow/addons/vamooses-endeavors
+940,1402921,HomeDecor – Housing Completion,Locate and catalog Midnight decor,Other specialists,Housing,30,610817,,yes,,https://www.curseforge.com/wow/addons/home-decor
+941,1339228,Ackis Recipe List Classic: Mining,Supply Classic mining data for Ackis,Shared code & data,Professions,21,117631,yes,,,https://www.curseforge.com/wow/addons/ackis-recipe-list-classic-mining
+942,1717141,SealWatch - Paladin Seal & Swing timer,Coordinate Paladin seals with melee timing,EkoCooldowns,Unit Frames,32,37534,yes,,,https://www.curseforge.com/wow/addons/sealwatch-paladin-seal-swing-timer
+943,1774431,DonMap,Render the Don addon family’s map overlays,Maps & travel,Libraries,6,47188,yes,,,https://www.curseforge.com/wow/addons/donmap
+944,1748636,AnoUI+,Combine multiple UI systems into a coordinated suite,EkoUI,HUDs,21,76091,yes,,,https://www.curseforge.com/wow/addons/anoui
+945,14910,XPBarNone,Display leveling progress in an Ace3 bar,EkoUI,Miscellaneous,365,529065,,,,https://www.curseforge.com/wow/addons/xpbarnone
+946,1730226,Waylaid Auction Helper,Compare auction costs for merchant reputation,Economy & professions,Auction & Economy,45,61568,yes,,,https://www.curseforge.com/wow/addons/waylaid-auction-helper
+947,1418030,ProfitHUB,Combine crafting and profession profitability tools,Economy & professions,Professions,31,257787,yes,yes,,https://www.curseforge.com/wow/addons/profithub
+948,689428,Hallow's End Candy Buckets,Guide seasonal bucket collection and daily tasks,Maps & travel,Map & Minimap,44,2109132,,yes,470,https://www.curseforge.com/wow/addons/hallows-end-candy-buckets
+949,1701004,ForeverUI,Replace multiple Forever UI elements including group frames,EkoUI,Unit Frames,212,78248,yes,,,https://www.curseforge.com/wow/addons/foreverui
+950,829771,Boss Ability Announcement (BAA) for DBM or BigWigs,Announce approaching abilities from boss timer addons,Encounters & groups,Boss Encounters,7,281496,,,,https://www.curseforge.com/wow/addons/dbm-event-announcement
+951,1726863,Chat-Translator,Translate outbound chat into English,EkoChat,Chat & Communication,45,61938,yes,,,https://www.curseforge.com/wow/addons/chat-translator
+952,15418,AutoRepair,Repair equipment on visiting a suitable merchant,EkoTools,Auction & Economy,2009,3069095,yes,,366,https://www.curseforge.com/wow/addons/autorepair
+953,17488,LootRollMover,Reposition the group loot roll window,EkoUI,Unit Frames,256,264271,yes,yes,,https://www.curseforge.com/wow/addons/lootrollmover
+954,591902,ActionBarSaver: Reloaded,Save and restore action bar arrangements,EkoBars,Action Bars,22,79420,yes,,,https://www.curseforge.com/wow/addons/actionbarsaver-reloaded
+955,1774402,DonData,Supply quest data for the Don addon family,Shared code & data,Libraries,3,72465,yes,,,https://www.curseforge.com/wow/addons/dondata
+956,1829966,Layer Anarchy,Request a layer change through multiple networks,Encounters & groups,Chat & Communication,62,58445,yes,,,https://www.curseforge.com/wow/addons/layer-anarchy
+957,100317,John Cena Level Up,Play a themed sound when gaining a level,Voice & sound,Quests & Leveling,39,56379,yes,,,https://www.curseforge.com/wow/addons/john-cena-level
+958,265431,HandyNotes - Legion Class Order Halls,Mark Legion class hall services and landmarks,Maps & travel,Map & Minimap,175,1861378,,yes,505,https://www.curseforge.com/wow/addons/handynotes-legion-class-order-halls
+959,1381771,BetterFriendlist,Replace the friends list,EkoChat,Chat & Communication,66,249195,yes,yes,,https://www.curseforge.com/wow/addons/betterfriendlist
+960,1705278,X-Perl UnitFrames | Revived,Bring X-Perl-style unit frames to Forever,EkoFrames,Unit Frames,72,93167,yes,yes,,https://www.curseforge.com/wow/addons/xperl-uf
+961,325542,MuteSoundFile,Silence selected game sound files,Voice & sound,Audio & Video,42,299790,yes,yes,,https://www.curseforge.com/wow/addons/mutesoundfile
+962,26753,tullaRange,Color action buttons for targets outside spell range,EkoBars,Action Bars,651,1937404,yes,yes,497,https://www.curseforge.com/wow/addons/tullarange
+963,1746503,Spoken Spanish (EU),Bundle European Spanish narration for Spoken,Voice & sound,Audio & Video,54,32228,yes,,,https://www.curseforge.com/wow/addons/spoken-spanish-eu
+964,457620,SimpleCombatLogger,Control combat log recording,EkoTools,Boss Encounters,9,201360,,,,https://www.curseforge.com/wow/addons/simplecombatlogger
+965,1710890,ForeverMail,Manage mail and define sending rules,EkoTools,Mail,52,122654,yes,,,https://www.curseforge.com/wow/addons/forevermail
+966,1754616,Spoots Loots - Loot Roll Window & Need Greed Rolls Forever,Display group loot decisions and roll choices,Encounters & groups,Bags & Inventory,67,57390,yes,,,https://www.curseforge.com/wow/addons/spoots-loots-loot-roll-window-need-greed-rolls
+967,1494864,Auctionator PriceTracker,Chart Auctionator prices over time,Economy & professions,Auction & Economy,77,56707,yes,yes,,https://www.curseforge.com/wow/addons/auctionator-pricetracker
+968,311661,ProjectAzilroka,Bundle small independent interface enhancements,EkoTools,Miscellaneous,36,919049,,,800,https://www.curseforge.com/wow/addons/projectazilroka
+969,1723252,Spoken Korean Audio: Places,Announce areas in Korean,Voice & sound,Audio & Video,18,55897,yes,,,https://www.curseforge.com/wow/addons/spoken-korean-audio-places
+970,689952,NoAutoClose,Keep windows open when other panels appear,EkoUI,Miscellaneous,144,753632,yes,yes,904,https://www.curseforge.com/wow/addons/no-auto-close
+971,1532533,EXBOSS English TTS Pack,Supply English speech for EXBOSS announcements,Voice & sound,Boss Encounters,8,80931,,,,https://www.curseforge.com/wow/addons/exboss-englisch-tts-pack
+972,7522,PitBull Unit Frames 4.0,Configure unit frames through separate modules,EkoFrames,Unit Frames,3326,5690012,,,234,https://www.curseforge.com/wow/addons/pitbull-unit-frames-4-0
+973,519838,Nova Raid Companion,Assist with raid and other PvE activities,Encounters & groups,Boss Encounters,28,1366510,yes,,639,https://www.curseforge.com/wow/addons/nova-raid-companion
+974,1729938,UALL Forever — Ukrainian quest voiceover (levels 1–40),Supply Ukrainian quest narration for early levels,Voice & sound,Audio & Video,93,47692,yes,,,https://www.curseforge.com/wow/addons/uall-forever-ukrainian-quest-voiceover-levels-140
+975,1445073,TinyInspect-Remake,Add equipment levels and slot details to inspection,Loot & gear,Tooltip,10,67411,,,,https://www.curseforge.com/wow/addons/tinyinspect-remake
+976,1708496,HeadHunter - Wanted: Dead or Alive,Track hostile encounters and share wanted posters,Other specialists,PvP,97,85932,yes,,,https://www.curseforge.com/wow/addons/headhunter-wanted-dead-or-alive
+977,1809148,Flight Clock - Flight Path Times & Landing Countdown,Show flight durations and remaining journey time,Maps & travel,Map & Minimap,9,82733,yes,,,https://www.curseforge.com/wow/addons/flight-clock
+978,1732416,Forever UwU,Play a sound and speech bubble on critical hits,Voice & sound,Audio & Video,39,66578,yes,,,https://www.curseforge.com/wow/addons/forever-uwu
+979,94767,AutoLooter,Collect currency and selected loot automatically,EkoBags,Bags & Inventory,85,522729,yes,,,https://www.curseforge.com/wow/addons/autolooter
+980,1129680,Tracking Eye // Tracking Menu & Automated Tracking Switcher for Herbs and Minerals,Switch minimap tracking between herbs and minerals,Maps & travel,Map & Minimap,51,165832,yes,,,https://www.curseforge.com/wow/addons/tracking-eye-revisited
+981,265782,HandyNotes - Suramar and Shal'Aran Telemancy,Map Suramar teleportation routes,Maps & travel,Map & Minimap,143,1400866,,yes,627,https://www.curseforge.com/wow/addons/handynotes-suramar-and-shalaran-telemancy
+982,506825,GatherMate2 ToggleNodes,Toggle GatherMate2 markers with a button,Maps & travel,Tooltip,4,120957,,,,https://www.curseforge.com/wow/addons/gathermate2-togglenodes
+983,1698137,ForeverWisp: Leveling & Quest Guide,Follow Forever quests from multiple starting zones,Quests & guides,Quests & Leveling,112,119168,yes,,,https://www.curseforge.com/wow/addons/foreverwisp
+984,1733882,"SmartHeal LindaLuna – Healing (+Learning) & Buffs for Priest, Druid, Paladin, Shaman - Healers (WoW Forever)",Suggest heals and spell ranks by party member,EkoFrames,Healer,128,48709,yes,,,https://www.curseforge.com/wow/addons/smartheal-lindaluna
+985,20338,Molinari,Provide shortcuts for processing materials and opening locks,Economy & professions,Professions,426,1696770,yes,yes,533,https://www.curseforge.com/wow/addons/molinari
+986,1277109,TooltipID ItemID ( spellid etc.. all tooltip and item ID ) by OverCraft,Show identifiers for items and abilities on hover,EkoTools,Tooltip,38,128025,yes,yes,,https://www.curseforge.com/wow/addons/tooltipid-itemid-by-overcraft
+987,1715240,Soul Shards Forever (SSF) - Simple Soul Shard Manager,Manage Warlock soul shard supplies,EkoBags,Warlock,65,76939,yes,,,https://www.curseforge.com/wow/addons/soul-shards-forever-ssf
+988,1699978,Z-perl Forever Fork - Zperl addon for Forever,Adapt Z-Perl unit displays to Forever,EkoFrames,Unit Frames,40,58715,yes,,,https://www.curseforge.com/wow/addons/z-perl-forever-fork-zperl-addon-rework-for-forever
+989,1727332,Lore Forever - Female Narrator,Provide female narration for area lore,Voice & sound,Audio & Video,50,104842,yes,,,https://www.curseforge.com/wow/addons/lore-forever-female-narrator
+990,1708698,Forever Unit Frames,Customize units and group frames for Forever,EkoFrames,Unit Frames,102,108823,yes,,,https://www.curseforge.com/wow/addons/forever-unit-frames
+991,1709125,Forever: Dungeon Quest Journey,Connect dungeons to relevant quest journeys,Quests & guides,Quests & Leveling,62,61647,yes,,,https://www.curseforge.com/wow/addons/forever-dungeon-journey
+992,459494,ElvUI Eltruism,Add optional capabilities to ElvUI,EkoUI,Unit Frames,104,1189425,yes,yes,690,https://www.curseforge.com/wow/addons/elvui-eltruism
+993,340018,AtlasLootClassic_Maps,Embed Atlas maps in AtlasLootClassic,Maps & travel,Map & Minimap,5,500967,,,,https://www.curseforge.com/wow/addons/atlaslootclassic_maps
+994,850505,Manuscripts Journal,Catalog Dragonriding manuscript unlocks,Other specialists,Miscellaneous,53,1512337,,yes,587,https://www.curseforge.com/wow/addons/manuscripts-journal
+995,1706089,Kerzo Postal Suite,Expand mailbox workflows,EkoTools,Mail,62,82870,yes,yes,,https://www.curseforge.com/wow/addons/kerzo-postal-suite
+996,1785901,GuildY – Guild Window,Combine guild conversation and member presence,EkoChat,Guild,53,103774,yes,,,https://www.curseforge.com/wow/addons/guildy
+997,1463975,Portal Authority: Interrupt Tracker & Mythic+ Utilities,"Track interrupts, battle resurrection and group haste",EkoCooldowns,Boss Encounters,11,27852,,,,https://www.curseforge.com/wow/addons/portal-authority
+998,1727331,Lore Forever - Quest Dialogue (Male Narrator),Supply optional male quest narration,Voice & sound,Audio & Video,29,74901,yes,,,https://www.curseforge.com/wow/addons/lore-forever-quest-dialogue-male-narrator
+999,64284,Gladius - The War Within,Show opposing arena units,EkoFrames,PvP,296,5447624,,,246,https://www.curseforge.com/wow/addons/gladius-v3
+1000,1660559,Simple Poisons,Apply and track temporary weapon enhancements,EkoAuras,Rogue,32,52543,yes,,,https://www.curseforge.com/wow/addons/simple-poisons

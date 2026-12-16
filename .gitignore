@@ -1,0 +1,9 @@
+/dist/
+.build/
+__pycache__/
+*.pyc
+*.luac
+*.bak
+*.swp
+.vscode/
+.idea/
