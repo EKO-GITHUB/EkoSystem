@@ -40,6 +40,9 @@ local function newClient(forever, locale)
     function Frame:GetEffectiveScale() return 0.75 end
     function Frame:SetTexture(asset) self.texture = asset return true end
     function Frame:SetText(text) assert(text ~= nil) self.text = text end
+    function Frame:GetFont() return "mock", 12 end
+    function Frame:SetFont(_, size) self.fontSize = size end
+    function Frame:SetShadowOffset(x,y) self.shadow = x+y end
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
     for _, key in ipairs({ "SetScale", "SetFrameStrata", "SetTextColor",

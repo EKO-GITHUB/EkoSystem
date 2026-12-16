@@ -11,7 +11,7 @@ W.ink = rgb("081427")
 W.surface = rgb("142746")
 W.raised = rgb("284367")
 W.accent = rgb(silver)
-W.muted = rgb("B1C4DD")
+W.muted = rgb("C1D2E8")
 W.white = rgb("F3F7FF")
 W.warning = rgb("FFD18A")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
@@ -54,8 +54,16 @@ function W.Block(parent, x, y, width, height, color)
     return t
 end
 
+local function readable(s, font)
+    local path, size = s:GetFont()
+    local minimum = font == W.font.title and 19 or font == W.font.small and 14 or 15
+    if path then s:SetFont(path, math.max(size, minimum), "") end
+    s:SetShadowOffset(0, 0)
+end
+
 function W.Label(parent, x, y, width, height, font, color, justify)
     local s = parent:CreateFontString(nil, "OVERLAY", font or W.font.body)
+    readable(s, font)
     s:SetPoint("TOPLEFT", x, -y)
     s:SetSize(width, height)
     s:SetJustifyH(justify or "LEFT")
@@ -69,7 +77,7 @@ local function paint(button)
     button.bg:SetColorTexture(unpack(bg))
     button.label:SetTextColor(unpack(active and W.ink or W.white))
     button.marker:SetShown(active == true)
-    button:SetAlpha(enabled and 1 or 0.7)
+    button:SetAlpha(enabled and 1 or 0.72)
 end
 
 function W.Button(parent, x, y, width, height, text, click, icon)
@@ -81,7 +89,7 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     local inset = icon and 30 or 4
     b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, nil, "CENTER")
     b.label:SetText(text)
-    b.marker = W.Block(b, 4, height-3, width-8, 2, W.ink)
+    b.marker = W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
     b:SetScript("OnClick", click)
     b:SetScript("OnEnter", function(self) self.hover = true paint(self) end)
