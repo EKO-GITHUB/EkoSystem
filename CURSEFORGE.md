@@ -24,7 +24,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
 - Click an overlapping bag, settings or review window to bring it forward.
-- Turn on **Update notifications** to compare versions with other EkoSystem users in your guild, party or raid. A small arrow beside **EkoSystem** in settings signals a newer version.
+- **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 
 EkoSystem is in alpha. Feedback and bug reports are welcome.
 

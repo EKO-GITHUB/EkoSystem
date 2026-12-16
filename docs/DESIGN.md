@@ -65,9 +65,9 @@ EkoMerchant remains independent of the bag UI. The parent owns the historical Ek
 
 ### Version checks
 
-EkoUI owns the account switch and highest reported suite version. Compare the parent manifest using numeric major, minor and patch, then alpha, beta and final, with numeric prerelease counters. A report is an unverified hint. Only the installed version may be sent. Disabling clears the report and detaches the listeners. WoW has no individual prefix unregister operation.
+EkoUI owns the account switch and highest reported suite version. Enable notifications when no preference is saved. Preserve explicit Off on upgrade. Compare the parent manifest using numeric major, minor and patch, then alpha, beta and final, with numeric prerelease counters. A report is an unverified hint. Only the installed version may be sent. Disabling clears the report and detaches the listeners. WoW has no individual prefix unregister operation.
 
-On login, opt-in and joining a guild or home group, send `?version` under `EkoSystemVer1` on GUILD, PARTY or RAID. A newer installation answers with its own version after a short jitter, unless it has heard an equal or newer peer. Replies never request replies. Limit each kind to once per channel per 15 seconds. Use no player identifiers, links or free text in payloads. Respect chat lockdown, trial restrictions, combat and blocked actions. Print at most one local notice per 24 hours.
+While enabled, on login, re-enabling notifications or joining a guild or home group, send `?version` under `EkoSystemVer1` on GUILD, PARTY or RAID. A newer installation answers with its own version after a short jitter, unless it has heard an equal or newer peer. Replies never request replies. Limit each kind to once per channel per 15 seconds. Use no player identifiers, links or free text in payloads. Respect chat lockdown, trial restrictions, combat and blocked actions. Print at most one local notice per 24 hours.
 
 The reviewed Forever and Retail snapshots above agree on ChatInfo, ChatConstants and the watched events. Both use home group membership in `Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua`. Watch that caller because the global IsInGroup and IsInRaid lack generated declarations. Delivery and the accuracy of reports cannot be established from the send result.
 

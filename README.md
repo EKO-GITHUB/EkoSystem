@@ -27,7 +27,7 @@ Choose **Account** or **Character** above the options. A character value wins ov
 
 ### Update notifications
 
-Turn on **General → Update notifications** to compare EkoSystem versions with other players in your guild, party or raid who also enabled it. This account setting starts off. Only your installed version is shared through WoW’s addon messages. There is no public chat post or online release check.
+**General → Update notifications** is on by default. EkoSystem compares versions with other players in your guild, party or raid who also have notifications enabled. If you previously switched it off, it stays off. Only your installed version is shared through WoW’s addon messages. There is no public chat post or online release check.
 
 When a higher version is reported, a download arrow appears immediately after **EkoSystem** in the settings title. Hover over it to see the version. A local chat notice appears outside combat at most once every 24 hours, including at login if a newer version is still known. Installing that version or later clears the arrow. Switching notifications off stops sharing and forgets the report. Reports come from other players and may be incomplete or incorrect. Updates still require a separate installation.
 

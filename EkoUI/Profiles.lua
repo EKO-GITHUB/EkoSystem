@@ -95,6 +95,7 @@ function Profiles.new(db)
     db.version = 1
     db.values = db.values or {}
     db.roles = db.roles or {}
+    if db.shareVersions == nil then db.shareVersions = true end
     return db
 end
 
