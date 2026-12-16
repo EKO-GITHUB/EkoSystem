@@ -32,6 +32,8 @@ Do not commit game installations, account files, credentials, generated archives
 
 ## Publish to CurseForge
 
+Maintain the player-facing project description in [CURSEFORGE.md](CURSEFORGE.md). Update it when shipped features or defaults change. The release workflow uploads the archive and changelog only. Project page edits are separate.
+
 The [verification workflow](.github/workflows/verify.yml) submits one tested ZIP when a push to `main` increases the addon version. Merging a pull request counts as a push. EKO reviews the release before merging the version change. No Git tag or GitHub Release is needed.
 
 ### One-time setup

@@ -1,0 +1,30 @@
+**EkoSystem** brings customizable bags, merchant tools and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
+
+Use EkoBags and EkoMerchant together or pick just one. For example, you can review junk at the vendor while keeping your favorite bag addon.
+
+## Getting started
+
+Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags and both selling options are off by default.
+
+## EkoBags
+
+- Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
+- Replace empty slots with a single free-space count. Drag an item to reveal the available slots.
+- Hover over your coins to see your total gold and each character’s last recorded balance.
+- EkoBags uses Blizzard’s sort when you open your bags. This moves items. Turn off **Sort on opening** if you prefer to sort manually.
+
+## EkoMerchant
+
+- Review gray items and their value before selling the stacks shown.
+- Choose **Keep** to protect every copy of an item across your characters in EkoMerchant.
+- Enable **Quick sell** for a one-click sale with a stack limit per visit. EkoMerchant only sells when you click.
+
+## EkoUI
+
+- Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
+- Click an overlapping bag, settings or review window to bring it forward.
+- Turn on **Update notifications** to compare versions with other EkoSystem users in your guild, party or raid. A small arrow beside **EkoSystem** in settings signals a newer version.
+
+EkoSystem is in alpha. Feedback and bug reports are welcome.
+
+[EkoSystem on GitHub](https://github.com/EKO-GITHUB/EkoSystem) · [Report a bug or suggest a feature](https://github.com/EKO-GITHUB/EkoSystem/issues)
