@@ -28,6 +28,15 @@ local function positive(id)
     return type(id) == "number" and id > 0
 end
 
+-- The second return is a surname on Forever and a realm on Retail.
+local function characterName(forever)
+    local first, second = UnitName("player")
+    if issecretvalue and (issecretvalue(first) or issecretvalue(second)) then return end
+    if not forever or not first or not second or second == "" then return first end
+    local formatName = NameUtil and NameUtil.GetFullNameWithoutRealm
+    return query(formatName, first, second) or (first .. " " .. second)
+end
+
 function Profiles.capture()
     local specAPI, talents = C_SpecializationInfo or {}, C_ClassTalents or {}
     local forever = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
@@ -36,7 +45,7 @@ function Profiles.capture()
     local ctx = {
         client = forever and "Forever" or "Retail",
         keys = { account = "account", character = guid, class = class },
-        labels = { account = L.account, character = UnitName("player"), class = className },
+        labels = { account = L.account, character = characterName(forever), class = className },
         slotTitle = forever and L.slot or L.loadout,
     }
     local index = query(specAPI.GetSpecialization)
