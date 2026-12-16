@@ -30,7 +30,7 @@ SYSTEMS = {
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition",
-    "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel CreateLine",
+    "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel IsToplevel SetToplevel CreateLine",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleButtonAPI": "RegisterForClicks",
     "SimpleScriptRegionAPI": "GetCenter IsMouseEnabled EnableMouseWheel",

@@ -61,7 +61,25 @@ local function newClient(forever, locale)
         return true
     end
     function Frame:SetShadowOffset(x,y) self.shadow = x+y end
-    function Frame:GetFrameLevel() return 1 end
+    function Frame:GetFrameLevel() return self.level or (self.parent and self.parent:GetFrameLevel()+1 or 1) end
+    function Frame:SetFrameLevel(level) self.level = level end
+    function Frame:IsToplevel() return self.topLevel == true end
+    function Frame:SetToplevel(value) self.topLevel = value end
+    -- Mouse down raises the nearest toplevel, including clicks on its children.
+    function s.mouseDown(frame)
+        local root = frame
+        while root and not root:IsToplevel() do root = root:GetParent() end
+        if root then
+            local level = 0
+            for _, f in ipairs(s.frames) do
+                if f:IsToplevel() or f == env.ContainerFrameCombinedBags then
+                    level = math.max(level, f:GetFrameLevel())
+                end
+            end
+            root:SetFrameLevel(level+1)
+        end
+        if frame.handlers.OnMouseDown then frame.handlers.OnMouseDown(frame, "LeftButton") end
+    end
     function Frame:GetParent() return self.parent end
     function Frame:SetDesaturated(state) self.gray = state end
     function Frame:SetScale(scale) self.scale = scale end
@@ -72,7 +90,7 @@ local function newClient(forever, locale)
     function Frame:IsMouseEnabled() return self.mouse end
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
-    for _, key in ipairs({ "SetFrameStrata", "SetTextColor", "SetFrameLevel", "SetFontObject",
+    for _, key in ipairs({ "SetFrameStrata", "SetTextColor", "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints", "SetColorTexture", "ClearAllPoints",
@@ -248,9 +266,15 @@ local function newClient(forever, locale)
         return frame
     end
     local host = container(env.ContainerFrameCombinedBags, 0)
-    if not forever then
-        container(env.CreateFrame("Frame", "ContainerFrame6", env.UIParent), 5):Hide()
+    host:SetToplevel(true)
+    local stack = env.CreateFrame("Frame", "ContainerFrameContainer", env.UIParent)
+    stack:SetToplevel(true)
+    stack.ContainerFrames = {}
+    function s.reagentBag()
+        container(env.CreateFrame("Frame", "ContainerFrame6", stack), 5):Hide()
+        table.insert(stack.ContainerFrames, env.ContainerFrame6)
     end
+    if not forever then s.reagentBag() end
     function host:SetSearchBoxPoint(box) box:SetPoint("TOPLEFT", self, "TOPLEFT", 62, -37) end
     local box = env.CreateFrame("EditBox", "BagItemSearchBox", host)
     box:SetSize(330, 18)
@@ -265,9 +289,9 @@ local function newClient(forever, locale)
     env.CloseBag = function(id) assert(id == 5) env.ContainerFrame6:Hide() end
     env.CloseAllBags = function() host:Hide() if env.ContainerFrame6 then env.ContainerFrame6:Hide() end end
     function s.keyring()
-        local ring = container(env.CreateFrame("Frame", "ContainerFrame2", env.UIParent), -1)
+        local ring = container(env.CreateFrame("Frame", "ContainerFrame2", stack), -1)
         ring:Hide()
-        env.ContainerFrameContainer = { ContainerFrames = { ring, env.ContainerFrame6 } }
+        table.insert(stack.ContainerFrames, 1, ring)
         env.Enum.BagIndex = { Keyring = -1 }
         env.C_ActionBar = { ShouldShowKeyring = function() return s.keysEnabled end }
         env.GetKeyRingSize = function() return #ring.buttons end

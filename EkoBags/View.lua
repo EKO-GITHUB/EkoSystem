@@ -246,6 +246,31 @@ local function fitSearch(width)
     box:SetSize(width-52-space, 32)
 end
 
+-- Anchoring items to the combined bag does not change their native render tree.
+-- Its opaque background must not jump above the separate container stack on a click.
+local function restoreLayers()
+    local layers = original.layers
+    if not layers then return end
+    if layers.changed then layers.stack:SetFrameLevel(layers.level) end
+    if layers.top then host:SetToplevel(true) end
+    original.layers = nil
+end
+
+local function alignLayers()
+    if not next(original.extras) then restoreLayers() return end
+    local stack = ContainerFrameContainer
+    if not stack or not stack.GetFrameLevel or not host.IsToplevel or not host.SetToplevel then return end
+    local top, back, front = host:IsToplevel(), host:GetFrameLevel(), stack:GetFrameLevel()
+    if issecretvalue and (issecretvalue(top) or issecretvalue(back) or issecretvalue(front)) then return end
+    local layers = original.layers or { stack = stack, top = top, level = front }
+    original.layers = layers
+    if top then host:SetToplevel(false) end
+    if front <= back then
+        stack:SetFrameLevel(back+1)
+        layers.changed = true
+    end
+end
+
 local function restore()
     if not original then return end
     cover:Hide()
@@ -265,6 +290,7 @@ local function restore()
         BagItemAutoSortButton:SetAlpha(original.sort.alpha)
         BagItemAutoSortButton:EnableMouse(original.sort.mouse)
     end
+    restoreLayers()
     for frame, state in pairs(original.extras) do releaseExtra(frame, state) end
     original = nil
     reset(host)
@@ -373,6 +399,7 @@ local function draw()
         host:SetSize(width, height)
         if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end
     end
+    alignLayers()
     cover.backdrop:Show()
     cover:Show()
 end
