@@ -132,6 +132,25 @@ function W.IconButton(parent, asset, click, title, hint)
     return b
 end
 
+function W.Close(parent, x, y, click, hint)
+    local b = W.Button(parent, x, y, 32, 32, "", click)
+    for _, sign in ipairs({ -1, 1 }) do
+        local line = b:CreateLine(nil, "OVERLAY")
+        line:SetColorTexture(unpack(W.white))
+        line:SetThickness(2)
+        line:SetStartPoint("CENTER", b, -6, sign*6)
+        line:SetEndPoint("CENTER", b, 6, -sign*6)
+    end
+    b:SetScript("OnEnter", function(self)
+        self.hover = true
+        paint(self)
+        W.ShowTooltip(self, hint or E.L.close)
+    end)
+    b:SetScript("OnLeave", function(self) self.hover = nil paint(self) W.HideTooltip(self) end)
+    b:SetScript("OnHide", W.HideTooltip)
+    return b
+end
+
 function W.Panel(name, width, height, title, icon)
     local panel = CreateFrame("Frame", name, UIParent)
     panel:Hide()
@@ -151,7 +170,7 @@ function W.Panel(name, width, height, title, icon)
     W.Block(panel, 0, 0, width, 2, W.accent)
     panel.icon = W.Icon(panel, 16, 12, 32, icon or W.logo)
     W.Label(panel, 56, 12, width - 176, 32, W.font.title):SetText(title)
-    W.Button(panel, width - 110, 14, 94, 28, E.L.close, function() panel:Hide() end)
+    panel.close = W.Close(panel, width - 48, 12, function() panel:Hide() end)
     table.insert(UISpecialFrames, name)
     return panel
 end
