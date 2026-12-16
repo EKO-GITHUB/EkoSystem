@@ -5,7 +5,6 @@ L.slotSize = "Platzgröße"
 L.sizeHint = "Ändert die Größe der Plätze. Text und Bedienelemente bleiben gleich groß. Der Bildschirm begrenzt die Vergrößerung."
 L.helpReset = "Setzt die Position des Taschenfensters für alle Charaktere zurück."
 L.totalGold = "Gold insgesamt"
-L.goldHint = "Melde dich mit jedem Charakter mit aktiviertem EkoBags an, um den Goldstand zu aktualisieren."
 L.moveHint = "Ziehen, um die Taschen für alle Charaktere zu verschieben. Rechtsklick setzt die Position zurück."
 
 L.mode = "Taschen kombinieren"

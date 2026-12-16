@@ -49,7 +49,7 @@ local function show(button, id, player)
     end
     table.sort(rows, byBalance)
     table.insert(rows, 1, player)
-    if W.ShowMoneyTooltip(button, L.totalGold, total, rows, L.goldHint) then owner = button end
+    if W.ShowMoneyTooltip(button, L.totalGold, total, rows) then owner = button end
 end
 
 -- Only login, context and money events record balances. Hovering is read-only.

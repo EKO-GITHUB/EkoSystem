@@ -5,7 +5,6 @@ L.slotSize = "Tamaño de las casillas"
 L.sizeHint = "Cambia el tamaño de las casillas sin modificar el texto ni los controles. El espacio en pantalla limita el aumento."
 L.helpReset = "Restablece la posición de la ventana de bolsas para todos los personajes."
 L.totalGold = "Oro total"
-L.goldHint = "Entra con cada personaje con EkoBags activado para actualizar su saldo."
 L.moveHint = "Arrastra para mover las bolsas de todos tus personajes. Haz clic derecho para restablecer la posición."
 
 L.mode = "Combinar bolsas"

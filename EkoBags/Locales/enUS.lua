@@ -4,7 +4,6 @@ L.slotSize = "Slot size"
 L.sizeHint = "Resize the grid without changing text or controls. Larger slots are limited by screen space."
 L.helpReset = "Reset the bag window position for all characters."
 L.totalGold = "Total gold"
-L.goldHint = "Log in on each character with EkoBags to update their balance."
 L.moveHint = "Drag to move the bags for all characters. Right-click to reset the position."
 
 L.mode = "Combine bags"

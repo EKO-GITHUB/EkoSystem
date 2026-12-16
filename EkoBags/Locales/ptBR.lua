@@ -5,7 +5,6 @@ L.slotSize = "Tamanho dos espaços"
 L.sizeHint = "Redimensiona os espaços sem alterar o texto ou os controles. O espaço na tela limita a ampliação."
 L.helpReset = "Restaura a posição da janela de bolsas de todos os personagens."
 L.totalGold = "Ouro total"
-L.goldHint = "Entre com cada personagem com o EkoBags ativo para atualizar o saldo."
 L.moveHint = "Arraste para mover as bolsas de todos os personagens. Clique com o botão direito para restaurar a posição."
 
 L.mode = "Combinar bolsas"

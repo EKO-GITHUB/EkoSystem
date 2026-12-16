@@ -336,7 +336,7 @@ function W.HideTooltip(owner)
 end
 
 -- Put the total first so it remains visible on accounts with many characters.
-function W.ShowMoneyTooltip(owner, title, total, rows, hint)
+function W.ShowMoneyTooltip(owner, title, total, rows)
     local tip = GameTooltip
     if not tip or not tip.AddDoubleLine or not GetMoneyString then return end
     local function line(label, copper, color)
@@ -346,10 +346,7 @@ function W.ShowMoneyTooltip(owner, title, total, rows, hint)
     tip:SetOwner(owner, "ANCHOR_TOP")
     tip:ClearLines()
     line(title, total, W.white)
-    tip:AddLine(" ")
     for i, row in ipairs(rows) do line(row.name, row.copper, i == 1 and W.accent or W.muted) end
-    tip:AddLine(" ")
-    tip:AddLine(hint, W.muted[1], W.muted[2], W.muted[3], true)
     tip:Show()
     return true
 end
