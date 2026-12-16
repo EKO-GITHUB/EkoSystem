@@ -4,6 +4,11 @@ local events = CreateFrame("Frame")
 local queued, deferred
 E.modules = {}
 
+function E.Listen(frame, event)
+    if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(event) then return false end
+    return pcall(frame.RegisterEvent, frame, event)
+end
+
 local function apply(module)
     local settings = {}
     for _, opt in ipairs(module.options) do
@@ -94,11 +99,23 @@ events:SetScript("OnEvent", function(self, event, unit)
             "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_TALENT_UPDATE",
             "SELECTED_LOADOUT_CHANGED", "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED",
         }) do
-            self:RegisterEvent(name)
+            E.Listen(self, name)
         end
         SLASH_EKOSYSTEM1 = "/eko"
         SLASH_EKOSYSTEM2 = "/ekoui"
-        SlashCmdList.EKOSYSTEM = E.Toggle
+        SlashCmdList.EKOSYSTEM = function(command)
+            if command == "status" then
+                local version, build, _, interface = GetBuildInfo()
+                print(("EkoUI  ·  %s  ·  %s (%s)  ·  %s"):format(
+                    E.context and E.context.client or "?", version, build, interface))
+                for _, module in ipairs(E.modules) do
+                    print(module.name .. "  ·  " .. (module.failed and L.failed or
+                        (module.Status and module:Status()) or L.active))
+                end
+            else
+                E.Toggle()
+            end
+        end
     elseif event == "PLAYER_LOGIN" then
         updateContext()
         E.AddSettingsEntry()

@@ -2,11 +2,33 @@
 ## Title: |cff58e4c4Eko|rUI
 ## Author: EKO
 ## Version: 0.1.0-alpha.1
-## Notes: EkoSystem profiles and module controls. Type /eko.
-## Notes-deDE: Profile und Module von EkoSystem. Öffnen mit /eko.
+## Notes: Profiles and module controls. Open with /eko.
+## Notes-deDE: Profile und Module. Öffnen mit /eko.
+## Notes-esES: Perfiles y módulos. Abre con /eko.
+## Notes-esMX: Perfiles y módulos. Abre con /eko.
+## Notes-frFR: Profils et modules. Ouvrir avec /eko.
+## Notes-itIT: Profili e moduli. Apri con /eko.
+## Notes-koKR: 프로필 및 모듈 설정. /eko로 여세요.
+## Notes-ptBR: Perfis e módulos. Abra com /eko.
+## Notes-ptPT: Perfis e módulos. Abre com /eko.
+## Notes-ruRU: Профили и модули. Введите /eko.
+## Notes-zhCN: 配置和模块设置。输入 /eko 打开。
+## Notes-zhTW: 設定檔與模組設定。輸入 /eko 開啟。
+## Notes-enGB: Profiles and module controls. Open with /eko.
 ## SavedVariables: EkoUIDB
 
-Locale.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Profiles.lua
 Core.lua
 Widgets.lua

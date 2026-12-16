@@ -1,0 +1,195 @@
+local _, B = ...
+local I, L, W = B.Inventory, B.L, EkoUI.Widgets
+local M = CreateFrame("Frame")
+B.Merchant = M
+local PAGE_SIZE = 8
+local panel, launcher, keep
+local showingKeep, page, visible, selling, stale
+local function price(copper)
+    return GetMoneyString(copper, true)
+end
+
+local function keptItems()
+    local items = {}
+    for id, name in pairs(keep) do
+        items[#items+1] = { id = id, name = name }
+    end
+    table.sort(items, function(a, b) return a.id < b.id end)
+    return items
+end
+
+local function render(message)
+    if not M.active or not panel or not panel:IsShown() then return end
+    stale = false
+    panel.refresh:Hide()
+    local items, total, pending
+    if showingKeep then
+        items = keptItems()
+    else
+        items, total, pending = I.scan(keep)
+    end
+    panel.pending = pending
+    local pages = math.max(1, math.ceil(#items / PAGE_SIZE))
+    page = math.max(1, math.min(page, pages))
+    panel.number:SetText(page .. " / " .. pages)
+    panel.prev:SetState(false, page > 1)
+    panel.next:SetState(false, page < pages)
+    panel.kept:SetState(showingKeep, true)
+    panel.sale:SetState(not showingKeep, true)
+    panel.empty:SetText(showingKeep and L.noKeeps or L.none)
+    panel.empty:SetShown(#items == 0)
+    panel.total:SetText(showingKeep and tostring(#items) or L.total:format(#items, price(total)))
+    local sum = 0
+    visible = {}
+    for i, row in ipairs(panel.rows) do
+        local item = items[(page-1)*PAGE_SIZE + i]
+        row:SetShown(item ~= nil)
+        row.item = item
+        if item then
+            row.action.label:SetText(showingKeep and L.remove or L.keep)
+            if showingKeep then
+                row.itemName:SetText(item.name)
+                row.amount:SetText("#" .. item.id)
+            else
+                visible[#visible+1] = item
+                sum = sum + item.value
+                row.itemName:SetText(item.count .. " × " .. item.name)
+                row.amount:SetText(price(item.value))
+            end
+        end
+    end
+    panel.sell:SetShown(not showingKeep)
+    local ready = I.canSell() and not selling and #visible > 0
+    panel.sell.label:SetText(L.sell:format(price(sum)))
+    panel.sell:SetState(ready, ready and true or false)
+    local note = (not I.saleAvailable() and L.merchantUnavailable) or message
+        or (pending and L.partial) or (I.canSell() and L.click or L.away)
+    panel.note:SetText(showingKeep and L.scope or note)
+end
+
+-- Do not slide a new page under the player's mouse between clicks.
+local function invalidate(message)
+    if not panel or not panel:IsShown() or showingKeep then return end
+    stale = true
+    panel.sell:Hide()
+    panel.refresh:Show()
+    panel.note:SetText(message)
+end
+
+local function sell()
+    if not M.active or stale or selling or showingKeep or not panel:IsShown() or #visible == 0 then return end
+    selling = true
+    panel.sell:SetState(false, false)
+    local success, ok = pcall(I.offer, visible, keep)
+    -- Require a new preview before another sale, including after a partial request.
+    visible = {}
+    selling = false
+    if not success then
+        I.saleBlocked = true
+        geterrorhandler()(ok)
+    end
+    if not I.saleAvailable() then
+        invalidate(L.merchantUnavailable)
+    else
+        invalidate(ok and L.check or L.stale)
+    end
+end
+
+local function switch(kept)
+    showingKeep, page = kept, 1
+    render()
+end
+
+local function makeRow(parent, i)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(526, 32)
+    row:SetPoint("TOPLEFT", 17, -96-(i-1)*34)
+    if i % 2 == 1 then W.Fill(row, W.surface) end
+    row.itemName = W.Label(row, 6, 0, 265, 32)
+    row.amount = W.Label(row, 277, 0, 138, 32, nil, W.muted, "RIGHT")
+    row.action = W.Button(row, 424, 2, 100, 28, L.keep, function()
+        if not M.active or not row.item or selling then return end
+        if showingKeep then keep[row.item.id] = nil else keep[row.item.id] = row.item.name end
+        render()
+    end)
+    return row
+end
+
+local function build()
+    local f = W.Panel("EkoBagsReview", 560, 482, L.merchant)
+    f.sale = W.Button(f, 18, 54, 152, 30, L.sale, function() switch(false) end)
+    f.kept = W.Button(f, 175, 54, 118, 30, L.kept, function() switch(true) end)
+    f.total = W.Label(f, 297, 54, 245, 30, nil, W.accent, "RIGHT")
+    f.empty = W.Label(f, 20, 171, 520, 80, nil, W.muted, "CENTER")
+    f.rows = {}
+    for i = 1, PAGE_SIZE do f.rows[i] = makeRow(f, i) end
+    f.prev = W.Button(f, 18, 380, 40, 35, "<", function() page = page-1 render() end)
+    f.number = W.Label(f, 58, 380, 70, 35, nil, W.white, "CENTER")
+    f.next = W.Button(f, 128, 380, 40, 35, ">", function() page = page+1 render() end)
+    f.sell = W.Button(f, 177, 380, 365, 35, "", sell)
+    f.refresh = W.Button(f, 177, 380, 365, 35, L.refresh, function() render() end)
+    f.note = W.Label(f, 18, 423, 524, 50, nil, W.muted)
+    return f
+end
+
+function M.Toggle()
+    if not M.active then print("|cff58e4c4EkoBags|r  " .. L.disabled) return end
+    panel = panel or build()
+    if panel:IsShown() then panel:Hide() return end
+    panel:Show()
+    switch(false)
+end
+
+local function merchantOpened()
+    if not MerchantFrame then return end
+    if not launcher then
+        launcher = W.Button(MerchantFrame, 0, 0, 150, 32, L.review, M.Toggle)
+        launcher:ClearAllPoints()
+        launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
+    end
+    launcher:Show()
+    render()
+end
+
+M:SetScript("OnEvent", function(_, event)
+    if event == "MERCHANT_CLOSED" then
+        if panel then panel:Hide() end
+        if launcher then launcher:Hide() end
+        visible = {}
+    elseif event == "MERCHANT_SHOW" then
+        merchantOpened()
+    elseif panel and panel:IsShown() and not selling then
+        if event == "BAG_UPDATE_DELAYED" or event == "BAG_SLOT_FLAGS_UPDATED" then
+            invalidate(L.stale)
+        elseif event == "ITEM_DATA_LOAD_RESULT" and not stale and panel.pending then
+            render()
+        elseif event == "PLAYER_REGEN_DISABLED" then
+            panel:Hide()
+        end
+    end
+end)
+
+function M.Enable()
+    if M.active then return end
+    if not I.canReview() then return end
+    if EkoBagsDB and EkoBagsDB.version and EkoBagsDB.version > 1 then
+        error(EkoUI.L.versionError)
+    end
+    EkoBagsDB = EkoBagsDB or { version = 1 }
+    EkoBagsDB.keep = EkoBagsDB.keep or {}
+    keep = EkoBagsDB.keep
+    M.active = true
+    for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "BAG_UPDATE_DELAYED",
+        "BAG_SLOT_FLAGS_UPDATED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_DISABLED" }) do
+        EkoUI.Listen(M, event)
+    end
+    if MerchantFrame and MerchantFrame:IsShown() then merchantOpened() end
+end
+
+function M.Disable()
+    M.active = false
+    M:UnregisterAllEvents()
+    if launcher then launcher:Hide() end
+    if panel then panel:Hide() end
+    visible, keep = {}, nil
+end

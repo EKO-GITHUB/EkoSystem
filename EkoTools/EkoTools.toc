@@ -2,7 +2,18 @@
 ## Title: |cff58e4c4Eko|rTools
 ## Author: EKO
 ## Version: 0.1.0-alpha.1
-## Notes: Reserved EkoSystem module. No features yet.
-## Notes-deDE: Geplantes EkoSystem-Modul. Noch ohne Funktionen.
+## Notes: Planned module. No features yet.
+## Notes-deDE: Geplantes Modul. Noch ohne Funktionen.
+## Notes-esES: Módulo previsto. Aún sin funciones.
+## Notes-esMX: Módulo previsto. Aún sin funciones.
+## Notes-frFR: Module prévu, sans fonctions pour le moment.
+## Notes-itIT: Modulo previsto. Ancora senza funzioni.
+## Notes-koKR: 개발 예정인 모듈입니다. 아직 기능이 없습니다.
+## Notes-ptBR: Módulo planejado. Ainda sem funções.
+## Notes-ptPT: Módulo planeado. Ainda sem funções.
+## Notes-ruRU: Модуль в разработке. Функций пока нет.
+## Notes-zhCN: 计划中的模块，尚无功能。
+## Notes-zhTW: 規劃中的模組，尚無功能。
+## Notes-enGB: Planned module. No features yet.
 ## Dependencies: EkoUI
 ## DefaultState: disabled
