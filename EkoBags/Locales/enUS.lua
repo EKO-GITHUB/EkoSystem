@@ -1,5 +1,6 @@
 local _, B = ...
 local L = B.L
+L.helpReset = "Reset the bag window position for all characters."
 L.totalGold = "Total gold"
 L.goldHint = "Log in on each character with EkoBags to update their balance."
 L.moveHint = "Drag to move the bags for all characters. Right-click to reset the position."

@@ -29,6 +29,7 @@ function B:Disable()
 end
 
 B.scopes = { "account", "character" }
+B.commands = { { "/eko bags reset", L.helpReset, run = B.Placement.reset } }
 B.options = {
     { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", choices = {
         { "all", L.all }, { "regular", L.regular }, { "separate", L.separate },

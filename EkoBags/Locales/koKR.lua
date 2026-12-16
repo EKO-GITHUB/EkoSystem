@@ -1,6 +1,7 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.helpReset = "모든 캐릭터의 가방 창 위치를 초기화합니다."
 L.totalGold = "총 골드"
 L.goldHint = "각 캐릭터로 EkoBags를 켠 상태에서 접속하면 보유 금액이 갱신됩니다."
 L.moveHint = "드래그하여 모든 캐릭터의 가방 위치를 옮깁니다. 우클릭하면 위치가 초기화됩니다."

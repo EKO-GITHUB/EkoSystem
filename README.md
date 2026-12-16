@@ -33,7 +33,7 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
-**Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** to return to Blizzard’s default position. You can Undo either change in settings.
+**Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** or type **/eko bags reset** to return to Blizzard’s default position, even if the bags are closed or off-screen. You can Undo either change in settings.
 
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Log in with EkoBags enabled on each character to record their gold. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 

@@ -52,6 +52,13 @@ function P.stop()
     drag = nil
 end
 
+function P.reset()
+    if InCombatLockdown() then W.Message(B.name, E.L.locked) return end
+    if not B.active then return end
+    P.stop()
+    if P.current() then E.Edit(B, "account", "position", nil) end
+end
+
 local function move()
     if InCombatLockdown() or not B.active then P.stop() return end
     local w, h, scale = screen()
@@ -88,9 +95,7 @@ function P.attach(container, cover, anchor)
     header:SetScript("OnDragStart", start)
     header:SetScript("OnDragStop", finish)
     header:SetScript("OnMouseUp", function(_, button)
-        if button == "RightButton" and B.active and not InCombatLockdown() and not GetCursorInfo() and P.current() then
-            E.Edit(B, "account", "position", nil)
-        end
+        if button == "RightButton" and not InCombatLockdown() and not GetCursorInfo() then P.reset() end
     end)
     header:SetScript("OnEnter", function()
         if not drag and not InCombatLockdown() then W.ShowTooltip(header, B.name, B.L.moveHint) end

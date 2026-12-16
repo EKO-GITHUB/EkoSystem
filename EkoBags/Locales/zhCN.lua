@@ -1,6 +1,7 @@
 if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
+L.helpReset = "重置所有角色的背包窗口位置。"
 L.totalGold = "金币总额"
 L.goldHint = "启用 EkoBags 后，分别登录每个角色即可更新其余额。"
 L.moveHint = "拖动可移动所有角色的背包。右键点击可重置位置。"

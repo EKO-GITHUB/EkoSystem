@@ -1,6 +1,7 @@
 if GetLocale() ~= "esES" then return end
 local _, B = ...
 local L = B.L
+L.helpReset = "Restablece la posición de la ventana de bolsas para todos los personajes."
 L.totalGold = "Oro total"
 L.goldHint = "Entra con cada personaje con EkoBags activado para actualizar su saldo."
 L.moveHint = "Arrastra para mover las bolsas de todos tus personajes. Haz clic derecho para restablecer la posición."

@@ -132,6 +132,15 @@ events:SetScript("OnEvent", function(self, event, unit)
                 showVersion(addon)
                 for _, module in ipairs(E.modules) do showVersion(module.name) end
             else
+                local path = SLASH_EKOSYSTEM1 .. " " .. command
+                for _, module in ipairs(E.modules) do
+                    for _, entry in ipairs(module.commands or {}) do
+                        if entry.run and entry[1] == path then
+                            entry.run()
+                            return
+                        end
+                    end
+                end
                 E.Toggle()
             end
         end
