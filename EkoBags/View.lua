@@ -180,10 +180,23 @@ local function collect(settings)
         end
     end
     if reagents then groups[#groups+1] = reagents end
-    if bags[keyring] then
-        local keys = { title = KEYRING or L.keyring }
-        append(keys, bags[keyring], keyring)
-        groups[#groups+1] = keys
+    local ring = bags[keyring]
+    if ring then
+        -- A live keyring can still have four empty buttons. Leave its native
+        -- frame open so keyring toggles and changes continue to reach us.
+        local occupied = false
+        for slot = 1, ring.size do
+            if ring[slot] and C.GetContainerItemInfo(keyring, slot) then occupied = true break end
+        end
+        if occupied then
+            local keys = { title = KEYRING or L.keyring }
+            append(keys, ring, keyring)
+            groups[#groups+1] = keys
+        else
+            for slot = 1, ring.size do
+                if ring[slot] then ring[slot]:Hide() end
+            end
+        end
     end
     -- Releasing a pooled button can remove it from this enumeration entirely.
     for button, state in pairs(original.empty) do
