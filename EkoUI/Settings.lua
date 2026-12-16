@@ -212,7 +212,8 @@ local function searchResults(f)
     local function add(label, text, module, key, status)
         if matches(label .. " " .. text) then
             local list = matches(label) and results or other
-            list[#list+1] = { label = label, module = module, key = key, status = status }
+            list[#list+1] = { label = label, module = module, key = key, status = status,
+                symbol = (module and module.name) or (status and label) or (key and "font" or "compass") }
         end
     end
     local common = table.concat({ L.title, L.close, L.search, L.clear, L.undo, L.account,
@@ -271,6 +272,8 @@ local function showResults(f)
         button.result = result
         button:SetShown(result ~= nil)
         if result then
+            W.SetGlyph(button.icon, result.symbol)
+            button.icon:SetDesaturated(result.status ~= nil)
             button.label:SetText(result.label .. (result.status and "   /   " .. result.status or ""))
             button:SetState(false, not result.status)
         end
@@ -519,7 +522,7 @@ local function build()
     f.cancel = W.Button(f.roles, 786, 602, 170, 34, L.back, function() preview = nil E.Redraw() end)
     f.note = W.Label(f.roles, left, 640, 760, 48, nil, W.muted)
 
-    f.resultTitle = W.Label(f.matches, left+12, 72, 750, 42, W.font.title)
+    f.resultTitle = W.Section(f.matches, left, 76, 780, "search", L.search).label
     local function jump(button)
         local result = button.result
         if not result or result.status then return end
@@ -532,15 +535,22 @@ local function build()
         selectTab(result.module, result.key)
     end
     for i = 1, 9 do
-        f.results[i] = W.Button(f.matches, left, 126+(i-1)*54, 780, 48, "", jump)
+        local b = W.Button(f.matches, left, 120+(i-1)*54, 780, 50, "", jump)
+        b.rest = W.panel
+        b.icon = W.Glyph(b, 16, 14, 22, "search")
+        b.label:ClearAllPoints()
+        b.label:SetPoint("TOPLEFT", 54, 0)
+        b.label:SetSize(710, 50)
+        b.label:SetJustifyH("LEFT")
+        f.results[i] = b
     end
     f.search:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
         if query:find("%S") then jump(f.results[1]) end
     end)
-    f.prev = W.Button(f.matches, 504, 630, 60, 36, "<", function() page = page-1 E.Redraw() end)
+    f.prev = W.Action(f.matches, 504, 630, 60, 36, "prev", nil, function() page = page-1 E.Redraw() end)
     f.pages = W.Label(f.matches, 564, 630, 124, 36, nil, W.white, "CENTER")
-    f.next = W.Button(f.matches, 688, 630, 60, 36, ">", function() page = page+1 E.Redraw() end)
+    f.next = W.Action(f.matches, 688, 630, 60, 36, "next", nil, function() page = page+1 E.Redraw() end)
     return f
 end
 
