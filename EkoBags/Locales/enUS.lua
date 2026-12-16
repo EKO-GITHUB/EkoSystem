@@ -1,7 +1,6 @@
 local _, B = ...
 local L = B.L
 
-L.combined = "Styled inventory"
 L.mode = "Combine bags"
 L.all = "All bags"
 L.regular = "Regular"
@@ -30,7 +29,7 @@ L.sortNow = "Sort"
 L.free = "%d / %d free"
 L.busy = "Sorting paused. Close other interactions, clear your cursor and try again."
 L.unsupported = "Combined bags are unavailable. Blizzard’s bag settings are unchanged."
-L.conflict = "%s is loaded. Consider turning off %s here to avoid overlap."
+L.conflict = "%s is loaded. Consider disabling %s in AddOns to avoid overlap."
 L.upgradeHint = "Hide the Blizzard Authenticator offer and locked slots. Your actual capacity stays the same."
 L.layout = "Layout"
 L.organization = "Order and sorting"

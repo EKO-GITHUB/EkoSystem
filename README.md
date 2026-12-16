@@ -8,8 +8,10 @@ EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
 2. Extract `EkoSystem-0.1.0-alpha.5.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
-3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. New profiles leave inventory and selling unchanged.
+3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Left- or right-click the small silver E on the minimap to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
+
+**Upgrading from alpha.5 or earlier** — Check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
 
 **From alpha.4** your existing profiles and keep list carry over. Replace the three addon folders together so the shared symbol sheet is available.
 
@@ -29,12 +31,12 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 ## EkoBags
 
-Enable **Styled inventory**. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
+Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Reagent controls only affect clients with a reagent slot.
 - **Keyring** appears in a labeled section at the bottom when the client makes it available. Its button opens the full inventory. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
-- **Sort on opening** defaults to On for a styled inventory. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. The header icon and title are decorative.
+- **Sort on opening** defaults to On when EkoBags is enabled. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. The header icon and title are decorative.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
 - **Empty slots** can show every slot, hide them entirely or display a compact count such as **+7 open slots**. Dragging an item temporarily reveals drop targets. The free-space counter applies when all slots are shown.
 

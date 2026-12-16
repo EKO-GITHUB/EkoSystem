@@ -18,6 +18,7 @@
 ## Notes-zhTW: 使用 /eko 設定背包、搜尋與整理。
 ## Notes-enGB: Inventory layout, search and sorting. Open /eko.
 ## Dependencies: EkoSystem
+## DefaultState: disabled
 
 Init.lua
 Locales\enUS.lua

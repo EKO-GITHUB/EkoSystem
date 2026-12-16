@@ -2,7 +2,6 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
-L.combined = "Inventar im EKO-Stil"
 L.mode = "Taschen kombinieren"
 L.all = "Alle"
 L.regular = "Normale"
@@ -31,7 +30,7 @@ L.sortNow = "Sortieren"
 L.free = "%d / %d frei"
 L.busy = "Sortierung pausiert. Schließe andere Fenster und leere den Mauszeiger."
 L.unsupported = "Gemeinsame Tasche nicht verfügbar. Blizzards Einstellungen bleiben unverändert."
-L.conflict = "%s ist geladen. Schalte hier ggf. %s aus, um Überschneidungen zu vermeiden."
+L.conflict = "%s ist geladen. Um Konflikte zu vermeiden, kannst du %s unter AddOns deaktivieren."
 L.upgradeHint = "Blizzard-Authenticator-Angebot und gesperrte Plätze ausblenden. Die Kapazität bleibt gleich."
 L.layout = "Layout"
 L.organization = "Reihenfolge und Sortierung"

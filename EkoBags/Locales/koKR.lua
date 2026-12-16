@@ -2,7 +2,6 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
-L.combined = "EKO 소지품"
 L.mode = "가방 통합"
 L.all = "모두"
 L.regular = "일반만"
@@ -31,7 +30,7 @@ L.sortNow = "정리"
 L.free = "빈칸 %d / %d"
 L.busy = "정리를 중지했습니다. 다른 창을 닫고 커서를 비우세요."
 L.unsupported = "가방 통합을 사용할 수 없습니다. 기본 설정을 유지합니다."
-L.conflict = "%s 사용 중입니다. 기능이 겹치면 여기서 %s 설정을 끄세요."
+L.conflict = "%s 애드온이 로드되었습니다. 충돌을 피하려면 애드온 목록에서 %s 기능을 끄세요."
 L.upgradeHint = "블리자드 인증기 안내와 잠긴 칸을 숨깁니다. 실제 가방 크기는 바뀌지 않습니다."
 L.layout = "배치"
 L.organization = "순서 및 정리"

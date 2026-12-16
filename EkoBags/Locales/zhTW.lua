@@ -2,7 +2,6 @@ if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
 
-L.combined = "EKO 背包介面"
 L.mode = "合併背包"
 L.all = "全部"
 L.regular = "一般背包"
@@ -31,7 +30,7 @@ L.sortNow = "整理"
 L.free = "空格 %d / %d"
 L.busy = "整理已暫停。請關閉其他互動視窗並放下游標上的物品。"
 L.unsupported = "無法整合背包，已保留暴雪設定。"
-L.conflict = "已載入 %s。若功能重複，可在此關閉「%s」。"
+L.conflict = "已載入 %s。你可以在插件清單中停用 %s 以避免衝突。"
 L.upgradeHint = "隱藏暴雪驗證器提示及鎖定的欄位。實際背包容量不變。"
 L.layout = "配置"
 L.organization = "順序與整理"

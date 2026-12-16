@@ -4,17 +4,20 @@ local L, I = B.L, B.Inventory
 local V = B.View
 local changed
 
-local function enableBags()
+function B:Apply(settings)
+    self.settings = settings
+    if not V.available() then self:Disable() return end
     local manager = ContainerFrameSettingsManager
-    if not V.available() then V.disable() return end
     if not manager:IsUsingCombinedBags() then
         changed = true
         manager:OnCombinedBagSettingChanged(true)
     end
     V.enable()
+    I.watch(true)
 end
 
-local function disableBags()
+function B:Disable()
+    I.watch(false)
     V.disable()
     if changed then
         changed = nil
@@ -27,8 +30,7 @@ end
 
 B.scopes = { "account", "character" }
 B.options = {
-    { key = "combined", section = L.layout, symbol = "layout", label = L.combined, default = false },
-    { key = "mode", label = L.mode, default = "all", choices = {
+    { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", choices = {
         { "all", L.all }, { "regular", L.regular }, { "separate", L.separate },
     }, help = L.regularHint },
     { key = "order", section = L.organization, symbol = "order", label = L.order, default = V.defaultOrder, sequence = V.sequence, help = L.orderHint },
@@ -44,27 +46,16 @@ B.options = {
     { key = "count", label = L.count, default = true },
 }
 
-function B:Apply(settings)
-    self.settings = settings
-    I.watch(settings.combined)
-    if settings.combined then enableBags() else disableBags() end
-end
-
-function B:Disable()
-    I.watch(false)
-    disableBags()
-end
-
 B.guidance = L.hint
 function B:Hint()
-    if self.settings and self.settings.combined and (not self.active or V.unavailable) then return L.unsupported end
+    if self.settings and (not self.active or V.unavailable) then return L.unsupported end
     if self.active and (not C_Container.SortBags or I.sortBlocked) then
         return L.sortNow .. "  /  " .. E.L.unavailable
     end
     if C_AddOns and C_AddOns.IsAddOnLoaded then
         for _, other in ipairs({ "Bagnon", "Baganator", "BetterBags", "ArkInventory", "EllesmereUIBags" }) do
             if C_AddOns.IsAddOnLoaded(other) then
-                return L.conflict:format(other, L.combined)
+                return L.conflict:format(other, B.name)
             end
         end
     end

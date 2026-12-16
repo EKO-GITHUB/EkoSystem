@@ -2,7 +2,6 @@ if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
 
-L.combined = "Inventaire EKO"
 L.mode = "Regrouper les sacs"
 L.all = "Tous"
 L.regular = "Normaux"
@@ -31,7 +30,7 @@ L.sortNow = "Trier"
 L.free = "%d / %d libres"
 L.busy = "Tri suspendu. Fermez les autres fenêtres et libérez le curseur."
 L.unsupported = "Sac unique indisponible. Les réglages de Blizzard sont conservés."
-L.conflict = "%s est chargé. Désactivez éventuellement « %s » ici pour éviter un doublon."
+L.conflict = "%s est chargé. Vous pouvez désactiver %s dans la liste des addons pour éviter les conflits."
 L.upgradeHint = "Masque l’offre de l’Authenticator Blizzard et les cases verrouillées. La capacité reste inchangée."
 L.layout = "Disposition"
 L.organization = "Ordre et tri"

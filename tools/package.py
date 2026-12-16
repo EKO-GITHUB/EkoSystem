@@ -76,6 +76,8 @@ def manifest(module):
     require(meta["Group"] == ADDON and meta["Title"] == f"|cffcfdeef{name}|r", f"{name}: group or title")
     deps = {key: meta[key] for key in ("Dependencies", "RequiredDeps", "Dep") if key in meta}
     require(deps == ({} if core else {"Dependencies": ADDON}), f"{name}: dependency mismatch")
+    if module == "EkoBags":
+        require(meta.get("DefaultState") == "disabled", "EkoBags must default to disabled")
     if core:
         require(set(meta["SavedVariables"].split(", ")) == {"EkoUIDB", "EkoBagsDB"}, "Missing saved settings")
     else:

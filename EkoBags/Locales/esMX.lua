@@ -2,7 +2,6 @@ if GetLocale() ~= "esMX" then return end
 local _, B = ...
 local L = B.L
 
-L.combined = "Inventario de EKO"
 L.mode = "Combinar bolsas"
 L.all = "Todas"
 L.regular = "Normales"
@@ -31,7 +30,7 @@ L.sortNow = "Ordenar"
 L.free = "%d / %d libres"
 L.busy = "Organización en pausa. Cierra las demás ventanas y libera el cursor."
 L.unsupported = "Bolsa única no disponible. Se conservan los ajustes de Blizzard."
-L.conflict = "%s está activo. Puedes desactivar «%s» aquí para evitar duplicados."
+L.conflict = "%s está activo. Puedes desactivar %s en Accesorios para evitar conflictos."
 L.upgradeHint = "Oculta la oferta de Blizzard Authenticator y las casillas bloqueadas. La capacidad no cambia."
 L.layout = "Diseño"
 L.organization = "Orden y clasificación"
