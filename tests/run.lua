@@ -2334,6 +2334,18 @@ local function exerciseUpdates(forever)
     end
 end
 
+local function checkPanelEdge(panel)
+    local strips = 0
+    for _, child in ipairs(panel.children) do
+        local anchor, _, _, x, y = child:GetPoint()
+        if child.kind == "Texture" and anchor == "TOPLEFT" and x == 0 and y == 0
+            and child:GetHeight() <= 2 and child:GetWidth() > 100 then
+            strips = strips+1
+        end
+    end
+    eq(strips, 0)
+end
+
 local function exerciseFocus(forever)
     local s = newClient(forever, "enUS")
     local g = s.env
@@ -2393,6 +2405,9 @@ local function exerciseFocus(forever)
     eq(options.tabs.EkoBags.selected, true)
     g.SlashCmdList.EKOMERCHANT()
     local review = g.EkoMerchantReview
+    checkPanelEdge(options)
+    checkPanelEdge(cover)
+    checkPanelEdge(review)
     eq(review:GetFrameLevel() > options.fontMenu:GetFrameLevel(), true)
     s.mouseDown(options.tabs.EkoBags)
     eq(options:GetFrameLevel() > review.sell:GetFrameLevel(), true)
@@ -2484,6 +2499,7 @@ local function exerciseAssignments(forever)
     second.handlers.OnClick(second)
     local panel = g.EkoBagsAssignments
     eq(panel:IsVisible(), true)
+    checkPanelEdge(panel)
     eq(g.GameTooltip:IsShown(), false)
     eq(panel.bag.label.text:find("Bag 2", 1, true) ~= nil, true)
     eq(#panel.rows, 6)

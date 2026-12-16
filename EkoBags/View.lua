@@ -514,7 +514,6 @@ local function makeCover()
     f:SetFrameLevel(host:GetFrameLevel()+1)
     f.backdrop = W.Fill(host, W.ink)
     f.backdrop:Hide()
-    f.rule = W.Block(f, 0, 0, 1, 2, W.accent)
     f.footerRule = W.Block(f, 16, 0, 1, 1, W.raised)
     f.icon = W.Glyph(f, 16, 10, 24, "EkoBags")
     W.Label(f, 50, 6, 118, 32, W.font.title):SetText(B.name)
@@ -646,7 +645,6 @@ local function draw(fromNative)
     local width = math.max(V.columns.min*pitch, columns*step) + 32
     local x = 18 + (width-32-columns*step)/2
     original.width = width
-    resize(cover.rule, width, 2)
     if original.free ~= free or original.total ~= total then
         original.free, original.total = free, total
         cover.count:SetText(L.free:format(free, total))
