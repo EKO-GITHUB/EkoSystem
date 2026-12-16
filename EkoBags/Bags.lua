@@ -1,86 +1,21 @@
 local _, B = ...
 local E = EkoSystem
-local W, L, I = E.Widgets, B.L, B.Inventory
-local toolbar, changed, generation
-local function updateCount()
-    local display = B.settings and B.settings.count
-    if display then toolbar.count:SetText(L.free:format(I.capacity())) end
-    toolbar.count:SetShown(display == true)
-    toolbar.sort:SetState(false, C_Container.SortBags ~= nil and not I.sortBlocked)
-end
-
-local function manualSort()
-    if B.active and not I.sort() then
-        updateCount()
-        E.Widgets.Message(B.name, (I.sortBlocked and E.L.unavailable or L.busy))
-    end
-end
-
-local function createToolbar()
-    -- This child follows the native container. No replacement keybinds, global bag hooks or CVar writes.
-    local bar = CreateFrame("Frame", nil, ContainerFrameCombinedBags)
-    bar:Hide()
-    bar:SetSize(336, 36)
-    bar:SetPoint("BOTTOMRIGHT", ContainerFrameCombinedBags, "TOPRIGHT", 0, 4)
-    bar:SetClampedToScreen(true)
-    W.Fill(bar, W.ink)
-    bar.stripe = W.Block(bar, 0, 0, 2, 36, W.accent)
-    bar.icon = W.Icon(bar, 8, 6, 24, B.icon)
-    bar.brand = W.Label(bar, 40, 0, 68, 36, nil, W.accent)
-    bar.brand:SetText(B.name)
-    bar.count = W.Label(bar, 108, 0, 120, 36, W.font.small, W.muted, "CENTER")
-    bar.sort = W.Button(bar, 232, 4, 100, 28, L.sortNow, manualSort)
-    bar:SetScript("OnEvent", updateCount)
-    bar:SetScript("OnShow", function(self)
-        E.Listen(self, "BAG_UPDATE_DELAYED")
-        updateCount()
-        if not B.active or not B.settings.sort or InCombatLockdown() then return end
-        local opening = {}
-        generation = opening
-        -- Wait for the merchant, bank or trade opening the bags to become visible.
-        C_Timer.After(0, function()
-            if generation == opening and B.active and B.settings.sort and self:IsVisible() then
-                I.sort()
-                if I.sortBlocked then updateCount() end
-            end
-        end)
-    end)
-    bar:SetScript("OnHide", function(self)
-        generation = nil
-        self:UnregisterAllEvents()
-    end)
-    return bar
-end
-
-local function available()
-    local manager = ContainerFrameSettingsManager
-    return ContainerFrameCombinedBags and manager and manager.IsUsingCombinedBags
-        and manager.OnCombinedBagSettingChanged and C_Container and C_CVar and C_CVar.GetCVarBool
-        and C_Container.GetContainerNumFreeSlots and C_Container.GetContainerNumSlots
-        and C_Container.GetContainerItemInfo
-end
+local L, I = B.L, B.Inventory
+local V = B.View
+local changed
 
 local function enableBags()
-    if not available() then return end
-    toolbar = toolbar or createToolbar()
-    if not B.active then
-        local manager = ContainerFrameSettingsManager
-        if not manager:IsUsingCombinedBags() then
-            changed = true
-            manager:OnCombinedBagSettingChanged(true)
-        end
-        -- Suppress the initial sort if enabling over an already open inventory.
-        toolbar:Show()
-        B.active = true
+    local manager = ContainerFrameSettingsManager
+    if not V.available() then V.disable() return end
+    if not manager:IsUsingCombinedBags() then
+        changed = true
+        manager:OnCombinedBagSettingChanged(true)
     end
-    local tone = W.roles[B.settings.role] or W.accent
-    W.Tint(toolbar.stripe, toolbar.brand, tone)
-    if toolbar:IsVisible() then updateCount() end
+    V.enable()
 end
 
 local function disableBags()
-    B.active, generation = false, nil
-    if toolbar then toolbar:Hide() toolbar:UnregisterAllEvents() end
+    V.disable()
     if changed then
         changed = nil
         local manager = ContainerFrameSettingsManager
@@ -98,6 +33,7 @@ B.options = {
 }
 
 function B:Apply(settings)
+    settings.empty = "slots"
     self.settings = settings
     I.watch(settings.combined)
     if settings.combined then enableBags() else disableBags() end
@@ -117,20 +53,18 @@ function B:Status()
 end
 
 function B:Hint()
-    if self.settings and self.settings.combined and not self.active then return L.unsupported end
+    if self.settings and self.settings.combined and (not self.active or V.unavailable) then return L.unsupported end
     if self.active and (not C_Container.SortBags or I.sortBlocked) then
         return L.sortNow .. "  /  " .. E.L.unavailable
     end
-    local conflicts = {}
     if C_AddOns and C_AddOns.IsAddOnLoaded then
         for _, other in ipairs({ "Bagnon", "Baganator", "BetterBags", "ArkInventory", "EllesmereUIBags" }) do
             if C_AddOns.IsAddOnLoaded(other) then
-                conflicts[#conflicts+1] = L.conflict:format(other, L.combined)
-                break
+                return L.conflict:format(other, L.combined)
             end
         end
     end
-    return conflicts[1] or L.hint
+    return L.hint
 end
 
 E.Register(B)
