@@ -96,7 +96,10 @@ local function makeRow(parent, y, height, opt)
         row.controls[i] = b
         return b
     end
-    if opt.sequence then
+    if opt.slider then
+        row.slider = W.AutoSlider(row, 386, top, 340, opt.slider, edit)
+        inspect(row.slider, details)
+    elseif opt.sequence then
         local slots = opt.sequence(opt.default)
         for i = 1, #slots do
             local indexInRow = i
@@ -148,6 +151,7 @@ local function updateRow(row, opt, editable)
     end
     local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
+        if opt.slider and v == "auto" then return L.auto end
         if opt.choices then
             for _, item in ipairs(opt.choices) do if item[1] == v then return item[2] end end
         end
@@ -171,7 +175,9 @@ local function updateRow(row, opt, editable)
     row.path:SetShown(showPath)
     row.reset:SetShown(overridden)
     row.reset:SetState(false, editable and overridden)
-    if opt.sequence then
+    if opt.slider then
+        row.slider:Refresh(value, editable)
+    elseif opt.sequence then
         for i, entry in ipairs(opt.sequence(value)) do
             local button = row.controls[i]
             button.label:SetText(entry.key)
@@ -248,7 +254,10 @@ local function searchResults(f)
             for _, opt in ipairs(m.options) do
                 section = opt.section or section
                 local parts = { shared, section, opt.keywords or "", opt.help or "" }
-                if opt.choices then
+                if opt.slider then
+                    parts[#parts+1] = L.auto
+                    for n = opt.slider.min, opt.slider.max do parts[#parts+1] = tostring(n) end
+                elseif opt.choices then
                     for _, item in ipairs(opt.choices) do parts[#parts+1] = item[2] end
                 elseif opt.sequence then
                     for _, item in ipairs(opt.sequence(opt.default)) do parts[#parts+1] = item.key .. " " .. item.name end

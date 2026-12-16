@@ -33,6 +33,8 @@ SYSTEMS = {
     "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren IsToplevel SetToplevel CreateLine",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
+    "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
+                       "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks",
     "SimpleScriptRegionAPI": "GetCenter IsMouseEnabled EnableMouseWheel",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
@@ -51,6 +53,7 @@ FRAME_FILES = [
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.xml",
+    "Blizzard_SharedXML/Shared/Slider/MinimalSlider.lua",
     "Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.lua",
     "Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml",
     "Blizzard_UIPanelTemplates/Mainline/UIPanelTemplates.xml",

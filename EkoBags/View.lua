@@ -16,6 +16,8 @@ local function gamepad()
     return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
 end
 
+V.columns = { min = 6, max = 20 }
+
 -- IDs are stable even if an equipped bag is removed or replaced. Never save a slot address as an item.
 V.defaultOrder = ""
 for id = 0, last do V.defaultOrder = V.defaultOrder .. id end
@@ -399,7 +401,12 @@ local function draw()
     end
     local settings = B.settings
     local groups, total, free = collect(settings)
-    local columns = math.max(10, math.ceil(total/12))
+    local columns = settings.columns
+    if type(columns) ~= "number" or columns < V.columns.min or columns > V.columns.max then
+        columns = math.max(10, math.ceil(total/12))
+    else
+        columns = math.floor(columns)
+    end
     local width = columns * 42 + 32
     local y, labels, summaries = 90, 0, 0
     cover.rule:SetSize(width, 2)
@@ -452,7 +459,9 @@ local function draw()
         cover.sort:ClearAllPoints()
         cover.sort:SetPoint("TOPLEFT", 16, -y-8)
     end
-    local height = y + (settings.sort and 12 or 16) + host:CalculateExtraHeight()
+    -- Reserve a separate line for Blizzard's money display on narrow grids.
+    local stacked = columns < 10 and (cover.count:IsShown() or cover.sort:IsShown())
+    local height = y + (settings.sort and 12 or 16) + (stacked and 30 or 0) + host:CalculateExtraHeight()
     if host:GetHeight() ~= height or host:GetWidth() ~= width then
         host:SetSize(width, height)
         if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end

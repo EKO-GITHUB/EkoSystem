@@ -397,6 +397,55 @@ function W.Switch(parent, x, y, change)
     return b
 end
 
+-- The first detent represents Auto. A drag previews the number and creates one
+-- undo entry on release. Setting the thumb during a redraw never writes a profile.
+function W.AutoSlider(parent, x, y, width, range, change)
+    local slider = CreateFrame("Slider", nil, parent)
+    local first, last = range.min-1, range.max
+    local track = width-142
+    slider:SetPoint("TOPLEFT", x, -y)
+    slider:SetSize(track, 32)
+    slider:SetOrientation("HORIZONTAL")
+    slider:SetMinMaxValues(first, last)
+    slider:SetValueStep(1)
+    slider:SetObeyStepOnDrag(true)
+    W.Block(slider, 7, 14, track-14, 4, W.raised)
+    local fill = W.Block(slider, 7, 14, 1, 4, W.accent)
+    local thumb = slider:CreateTexture(nil, "OVERLAY")
+    thumb:SetSize(14, 22)
+    thumb:SetColorTexture(unpack(W.accent))
+    slider:SetThumbTexture(thumb)
+    slider.amount = W.Label(slider, track+8, 0, width-track-8, 32, W.font.small, W.white, "CENTER")
+    local function preview(self, value)
+        value = math.floor(value+0.5)
+        fill:SetShown(value > first)
+        fill:SetSize(math.max(1, (track-14)*(value-first)/(last-first)), 4)
+        self.amount:SetText(value == first and E.L.auto or tostring(value))
+    end
+    local function commit(self)
+        if not self:IsEnabled() or not self:IsVisible() then return end
+        local value = math.floor(self:GetValue()+0.5)
+        if value == first then value = "auto" end
+        if value ~= self.saved then change(value) end
+    end
+    slider:SetScript("OnValueChanged", preview)
+    slider:SetScript("OnMouseUp", commit)
+    slider:EnableMouseWheel(true)
+    slider:SetScript("OnMouseWheel", function(self, delta)
+        if not self:IsEnabled() then return end
+        self:SetValue(self:GetValue() + (delta > 0 and 1 or -1))
+        commit(self)
+    end)
+    function slider:Refresh(value, enabled)
+        self.saved = value
+        self:SetEnabled(enabled)
+        self:SetAlpha(enabled and 1 or 0.5)
+        self:SetValue(type(value) == "number" and value or first)
+        preview(self, self:GetValue())
+    end
+    return slider
+end
+
 -- One focusable field with a separate list layer. The caller owns selection and paging.
 function W.Dropdown(parent, x, y, width, toggle)
     local field = W.Button(parent, x, y, width, 38, "", toggle)

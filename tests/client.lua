@@ -32,6 +32,17 @@ local function newClient(forever, locale)
     function Frame:UnregisterAllEvents() self.events = {} end
     function Frame:IsEnabled() return self.enabled end
     function Frame:SetEnabled(value) self.enabled = value end
+    function Frame:SetOrientation(direction) self.direction = direction end
+    function Frame:SetThumbTexture(texture) self.knob = texture end
+    function Frame:SetMinMaxValues(low, high) self.min, self.max = low, high end
+    function Frame:SetValueStep(step) self.step = step end
+    function Frame:SetObeyStepOnDrag(obey) self.obey = obey end
+    function Frame:GetValue() return self.position end
+    function Frame:SetValue(position)
+        if self.obey then position = math.floor(position/self.step+0.5)*self.step end
+        self.position = math.min(self.max, math.max(self.min, position))
+        if self.handlers.OnValueChanged then self.handlers.OnValueChanged(self, self.position) end
+    end
     function Frame:GetWidth() return self.width or 1920 end
     function Frame:GetHeight() return self.height or 1080 end
     function Frame:SetSize(w, h) self.width, self.height = w, h end

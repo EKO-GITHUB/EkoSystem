@@ -33,6 +33,7 @@ B.options = {
     { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", choices = {
         { "all", L.all }, { "regular", L.regular }, { "separate", L.separate },
     }, help = L.regularHint },
+    { key = "columns", label = L.columns, default = "auto", slider = V.columns, help = L.columnHint },
     { key = "order", section = L.organization, symbol = "order", label = L.order, default = V.defaultOrder, sequence = V.sequence, help = L.orderHint },
     { key = "reverse", label = L.direction, default = false, choices = {
         { false, L.forward }, { true, L.reverse },
