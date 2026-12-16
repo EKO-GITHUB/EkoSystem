@@ -98,7 +98,7 @@ function P.attach(container, cover, anchor)
         if button == "RightButton" and not InCombatLockdown() and not GetCursorInfo() then P.reset() end
     end)
     header:SetScript("OnEnter", function()
-        if not drag and not InCombatLockdown() then W.ShowTooltip(header, B.name, B.L.moveHint) end
+        if not drag and not InCombatLockdown() then W.ShowTooltip(header, cover.title:GetText(), B.L.moveHint) end
     end)
     header:SetScript("OnLeave", W.HideTooltip)
     header:SetScript("OnHide", function() P.stop() W.HideTooltip(header) end)

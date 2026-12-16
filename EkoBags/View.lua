@@ -516,7 +516,8 @@ local function makeCover()
     f.backdrop:Hide()
     f.footerRule = W.Block(f, 16, 0, 1, 1, W.raised)
     f.icon = W.Glyph(f, 16, 10, 24, "EkoBags")
-    W.Label(f, 50, 6, 118, 32, W.font.title):SetText(B.name)
+    f.title = W.Label(f, 50, 6, 1, 32, W.font.title)
+    f.title:SetWordWrap(false)
     f.count = W.Label(f, 16, 0, 208, 26, W.font.small, W.muted)
     f.sort = W.Action(f, 16, 0, 32, 30, "order", nil, manualSort)
     f.sort:Hide()
@@ -645,6 +646,8 @@ local function draw(fromNative)
     local width = math.max(V.columns.min*pitch, columns*step) + 32
     local x = 18 + (width-32-columns*step)/2
     original.width = width
+    -- Leave eight units between the title and the settings gear.
+    resize(cover.title, width-144, 32)
     if original.free ~= free or original.total ~= total then
         original.free, original.total = free, total
         cover.count:SetText(L.free:format(free, total))
@@ -945,6 +948,10 @@ end
 
 function V.enable()
     if not observer then setup() end
+    local name = E.context.labels.character
+    local title = B.name
+    if name and name ~= "" then title = title .. " - " .. W.CharacterName(name, E.context.keys.class) end
+    cover.title:SetText(title)
     if B.settings.mode ~= "separate" then A.close() end
     if not B.active then
         for _, event in ipairs({ "PLAYER_MONEY", "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",

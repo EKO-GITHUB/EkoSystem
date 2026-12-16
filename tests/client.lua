@@ -76,6 +76,7 @@ local function newClient(forever, locale)
         if self.handlers.OnTextChanged then self.handlers.OnTextChanged(self) end
     end
     function Frame:GetText() return self.text or "" end
+    function Frame:SetWordWrap(wrap) self.wordWrap = wrap end
     function Frame:HookScript(key, fn)
         local old = self.handlers[key]
         self.handlers[key] = function(...) if old then old(...) end fn(...) end
