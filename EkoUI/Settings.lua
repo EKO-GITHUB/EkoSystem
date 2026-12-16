@@ -97,7 +97,7 @@ local function makeRow(parent, y, height, opt)
         return b
     end
     if opt.slider then
-        row.slider = W.AutoSlider(row, 386, top, 340, opt.slider, edit)
+        row.slider = W.Slider(row, 386, top, 340, opt.slider, edit)
         inspect(row.slider, details)
     elseif opt.sequence then
         local slots = opt.sequence(opt.default)
@@ -151,7 +151,7 @@ local function updateRow(row, opt, editable)
     end
     local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
-        if opt.slider and v == "auto" then return L.auto end
+        if opt.slider then return W.SliderText(opt.slider, v) end
         if opt.choices then
             for _, item in ipairs(opt.choices) do if item[1] == v then return item[2] end end
         end
@@ -255,8 +255,10 @@ local function searchResults(f)
                 section = opt.section or section
                 local parts = { shared, section, opt.keywords or "", opt.help or "" }
                 if opt.slider then
-                    parts[#parts+1] = L.auto
-                    for n = opt.slider.min, opt.slider.max do parts[#parts+1] = tostring(n) end
+                    if opt.slider.auto then parts[#parts+1] = L.auto end
+                    for n = opt.slider.min, opt.slider.max, opt.slider.step or 1 do
+                        parts[#parts+1] = W.SliderText(opt.slider, n)
+                    end
                 elseif opt.choices then
                     for _, item in ipairs(opt.choices) do parts[#parts+1] = item[2] end
                 elseif opt.sequence then
@@ -625,10 +627,11 @@ function E.Redraw()
     local warning = hint ~= selected.guidance and hint or nil
     f.notice = locked and L.locked or selected.failed and L.failed or not available and L.unavailable or warning
     f.guidance = hint
-    local y, height = 116, roles and 44 or 48
+    local dense = #selected.options > 8
+    local y, height, gap = 116, (roles or dense) and 44 or 48, dense and 6 or 8
     for i, opt in ipairs(selected.options) do
         local row = rows[i]
-        if opt.section then y = y + 36 + (i > 1 and 8 or 0) end
+        if opt.section then y = y + 36 + (i > 1 and gap or 0) end
         if not row then
             row = makeRow(f.content, y, height, opt)
             rows[i] = row

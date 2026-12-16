@@ -1,6 +1,8 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.slotSize = "칸 크기"
+L.sizeHint = "글자와 조작 버튼 크기는 그대로 두고 가방 칸 크기만 조절합니다. 화면 공간에 따라 확대가 제한됩니다."
 L.helpReset = "모든 캐릭터의 가방 창 위치를 초기화합니다."
 L.totalGold = "총 골드"
 L.goldHint = "각 캐릭터로 EkoBags를 켠 상태에서 접속하면 보유 금액이 갱신됩니다."

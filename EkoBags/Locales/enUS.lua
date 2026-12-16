@@ -1,5 +1,7 @@
 local _, B = ...
 local L = B.L
+L.slotSize = "Slot size"
+L.sizeHint = "Resize the grid without changing text or controls. Larger slots are limited by screen space."
 L.helpReset = "Reset the bag window position for all characters."
 L.totalGold = "Total gold"
 L.goldHint = "Log in on each character with EkoBags to update their balance."

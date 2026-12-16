@@ -1,6 +1,8 @@
 if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
+L.slotSize = "Taille des emplacements"
+L.sizeHint = "Redimensionne les emplacements sans modifier le texte ni les commandes. L’espace à l’écran limite l’agrandissement."
 L.helpReset = "Réinitialise la position de la fenêtre des sacs pour tous les personnages."
 L.totalGold = "Or total"
 L.goldHint = "Connectez-vous avec chaque personnage en activant EkoBags pour actualiser son solde."

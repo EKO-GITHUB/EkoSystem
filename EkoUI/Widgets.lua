@@ -213,19 +213,20 @@ function W.InventoryHeading(parent)
     return f
 end
 
--- Match the native 37-unit grid without creating an item or a drop target.
+-- Match the item footprint without creating an item or a drop target.
 function W.CountSlot(parent, caption)
     local f = CreateFrame("Frame", nil, parent)
-    f:SetSize(37, 37)
     W.Slot(f)
     local function line(y, size, color)
-        local label = W.Label(f, 1, y, 35, 17, W.font.small, color, "CENTER")
+        local label = W.Label(f, 0, 0, 35, 17, W.font.small, color, "CENTER")
+        label:ClearAllPoints()
+        label:SetPoint("CENTER", 0, y)
         local style = textStyles[label]
         style.maxSize, style.fitWidth = size, 35
         return label
     end
-    f.number = line(2, 15, W.white)
-    f.caption = line(18, 12, W.accent)
+    f.number = line(8, 15, W.white)
+    f.caption = line(-8, 12, W.accent)
     f.caption:SetText(caption)
     W.PreviewFont(f.caption, E.db.typeface, E.db.fontSize)
     function f:SetCount(count, description)
@@ -418,17 +419,23 @@ function W.Switch(parent, x, y, change)
     return b
 end
 
--- The first detent represents Auto. A drag previews the number and creates one
--- undo entry on release. Setting the thumb during a redraw never writes a profile.
-function W.AutoSlider(parent, x, y, width, range, change)
+function W.SliderText(range, value)
+    if value == "auto" then return E.L.auto end
+    return tostring(value) .. (range.suffix or "")
+end
+
+-- A drag previews the number and creates one undo entry on release.
+-- Setting the thumb during a redraw never writes a profile.
+function W.Slider(parent, x, y, width, range, change)
     local slider = CreateFrame("Slider", nil, parent)
-    local first, last = range.min-1, range.max
+    local step = range.step or 1
+    local first, last = range.auto and range.min-step or range.min, range.max
     local track = width-142
     slider:SetPoint("TOPLEFT", x, -y)
     slider:SetSize(track, 32)
     slider:SetOrientation("HORIZONTAL")
     slider:SetMinMaxValues(first, last)
-    slider:SetValueStep(1)
+    slider:SetValueStep(step)
     slider:SetObeyStepOnDrag(true)
     W.Block(slider, 7, 14, track-14, 4, W.raised)
     local fill = W.Block(slider, 7, 14, 1, 4, W.accent)
@@ -441,12 +448,12 @@ function W.AutoSlider(parent, x, y, width, range, change)
         value = math.floor(value+0.5)
         fill:SetShown(value > first)
         fill:SetSize(math.max(1, (track-14)*(value-first)/(last-first)), 4)
-        self.amount:SetText(value == first and E.L.auto or tostring(value))
+        self.amount:SetText(W.SliderText(range, range.auto and value == first and "auto" or value))
     end
     local function commit(self)
         if not self:IsEnabled() or not self:IsVisible() then return end
         local value = math.floor(self:GetValue()+0.5)
-        if value == first then value = "auto" end
+        if range.auto and value == first then value = "auto" end
         if value ~= self.saved then change(value) end
     end
     slider:SetScript("OnValueChanged", preview)
@@ -454,7 +461,7 @@ function W.AutoSlider(parent, x, y, width, range, change)
     slider:EnableMouseWheel(true)
     slider:SetScript("OnMouseWheel", function(self, delta)
         if not self:IsEnabled() then return end
-        self:SetValue(self:GetValue() + (delta > 0 and 1 or -1))
+        self:SetValue(self:GetValue() + (delta > 0 and step or -step))
         commit(self)
     end)
     function slider:Refresh(value, enabled)

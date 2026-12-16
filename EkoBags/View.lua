@@ -54,10 +54,22 @@ local function unrestricted(frame)
     return not secret(restricted) and not restricted
 end
 
+local function slotReady(button)
+    if not unrestricted(button) then return false end
+    local count = button.Count
+    if count and (B.settings.slotSize ~= 100 or (original and original.scaled[button])) then
+        local forbidden = count.IsForbidden and count:IsForbidden()
+        if secret(forbidden) or forbidden then return false end
+        local protected = count.IsProtected and count:IsProtected()
+        if secret(protected) or protected then return false end
+    end
+    return true
+end
+
 local function canLayout(frame)
     if not unrestricted(frame) then return false end
     for _, button in frame:EnumerateValidItems() do
-        if not unrestricted(button) then return false end
+        if not slotReady(button) then return false end
     end
     return true
 end
@@ -70,6 +82,11 @@ local function combatReady()
             if not unrestricted(ContainerFrameContainer) or not canLayout(frame) then return false end
         end
     end
+    if original then
+        for button in pairs(original.scaled) do
+            if not slotReady(button) then return false end
+        end
+    end
     return true
 end
 
@@ -77,7 +94,8 @@ local function gamepad()
     return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
 end
 
-V.columns = { min = 6, max = 20 }
+V.columns = { min = 6, max = 20, auto = true }
+V.slotSize = { min = 80, max = 150, step = 5, suffix = "%" }
 
 -- IDs are stable even if an equipped bag is removed or replaced. Never save a slot address as an item.
 V.defaultOrder = ""
@@ -364,6 +382,43 @@ local function restoreScale(frame, state)
     state.scale = nil
 end
 
+-- Scale native artwork and hit areas together. Keep the stack number at
+-- its original effective size, even when a button is reused between bags.
+local function scaleSlot(button, factor)
+    if factor == 1 then return 1 end
+    local state = original.scaled[button]
+    local scale = button:GetScale()
+    local count = button.Count and button.Count:GetScale()
+    if secret(scale) or secret(count) then
+        if state then state.used = true end
+        return
+    end
+    if not state then
+        state = { scale = scale, count = count }
+        original.scaled[button] = state
+    end
+    state.used = true
+    if math.abs(scale-factor) > 0.0001 then button:SetScale(factor) end
+    if count and state.count then
+        local target = state.count * state.scale / factor
+        if math.abs(count-target) > 0.0001 then button.Count:SetScale(target) end
+    end
+    -- SetPoint offsets are measured in the button's own units.
+    return factor
+end
+
+local function releaseSlots(all)
+    for button, state in pairs(original.scaled) do
+        if all or not state.used then
+            button:SetScale(state.scale)
+            if state.count then button.Count:SetScale(state.count) end
+            original.scaled[button] = nil
+        else
+            state.used = nil
+        end
+    end
+end
+
 local function releaseExtra(frame, state)
     restoreScale(frame, state)
     for part, shown in pairs(state.hidden) do part:SetShown(shown) end
@@ -417,6 +472,7 @@ local function restore()
     P.moved = nil
     cover.backdrop:Hide()
     for button, state in pairs(original.empty) do clearSlot(button, state) end
+    releaseSlots(true)
     local search = original.search
     if search then
         cover.searchSkin(false)
@@ -481,7 +537,7 @@ end
 
 -- Fit around the native bottom-right anchor until the player chooses a position.
 -- A moved window can use the whole screen, even when dragged against an edge.
-local function fitGrid(width, height, position)
+local function availableSpace(position)
     if not host.GetScale or not host.GetRight or not host.GetBottom then return end
     local scale, screen = host:GetScale(), UIParent:GetHeight()
     if secret(scale) or secret(screen) then return end
@@ -495,6 +551,12 @@ local function fitGrid(width, height, position)
         if secret(right) or secret(bottom) or not right or not bottom then return end
         availableWidth, availableHeight = right*scale-12, screen-bottom*scale-12
     end
+    return availableWidth, availableHeight, scale
+end
+
+local function fitGrid(width, height, position)
+    local availableWidth, availableHeight, scale = availableSpace(position)
+    if not scale then return end
     local fit = math.min(scale, availableWidth/width, availableHeight/height)
     if fit <= 0 or (fit == scale and not original.scale) then return end
     local scales = {}
@@ -512,13 +574,32 @@ local function fitGrid(width, height, position)
     end
 end
 
+local pitch = 42
+local function gridScale(size, position, columns, rows, fixed, footer)
+    if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then return 1 end
+    if size <= 100 then return size/100 end
+    -- Limit enlargement before the window's small-screen fallback can
+    -- reduce text and control sizes. Leave the saved preference intact.
+    local w, h = availableSpace(position)
+    if not w then return 1 end
+    local limit = math.floor((w-32)/columns)
+    if rows > 0 then
+        limit = math.min(limit, math.floor((h-fixed)/rows))
+        local step = math.min(limit, math.floor(pitch*size/100+0.5))
+        if footer and columns*step < 10*pitch then
+            limit = math.min(limit, math.floor((h-fixed-30)/rows))
+        end
+    end
+    return math.max(1, math.min(size/100, limit/pitch))
+end
+
 local function draw(fromNative)
     if not B.active or not host:IsShown() then return end
     local combat = InCombatLockdown()
     if combat and (gamepad() or not combatReady()) then return end
     if gamepad() then restore() V.unavailable = true return end
     V.unavailable = nil
-    original = original or { hidden = {}, extras = {}, empty = {} }
+    original = original or { hidden = {}, extras = {}, empty = {}, scaled = {} }
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
@@ -541,8 +622,22 @@ local function draw(fromNative)
     else
         columns = math.floor(columns)
     end
-    local width = columns * 42 + 32
     local y, labels, summaries = 90, 0, 0
+    local rows, headings = 0, 0
+    for _, group in ipairs(groups) do
+        group.summary = settings.empty == "summary" and not dragging and group.free
+        local slots = #group + (group.summary and 1 or 0)
+        group.heading = group.title and (slots > 0 or settings.empty == "slots")
+        if group.heading then headings = headings+1 end
+        rows = rows + math.ceil(slots/columns)
+    end
+    local position = P.current()
+    local footer = (settings.sort and 12 or 16) + host:CalculateExtraHeight()
+    local hasControls = (settings.count and settings.empty == "slots") or not settings.sort
+    local factor = gridScale(settings.slotSize, position, columns, rows, y+headings*30+footer, hasControls)
+    local step = math.floor(pitch*factor+0.5)
+    local width = math.max(V.columns.min*pitch, columns*step) + 32
+    local x = 18 + (width-32-columns*step)/2
     original.width = width
     resize(cover.rule, width, 2)
     if original.free ~= free or original.total ~= total then
@@ -561,15 +656,18 @@ local function draw(fromNative)
     fitSearch(width)
     original.missingIcon = nil
     for _, group in ipairs(groups) do
-        if settings.empty == "summary" and not dragging and group.free then
+        if group.summary then
             summaries = summaries + 1
             local tile = cover.summaries[summaries] or W.CountSlot(cover, L.slotLabel)
             cover.summaries[summaries] = tile
+            local side = math.floor(37*factor+0.5)
+            resize(tile, side, side)
             tile:SetCount(group.free, L.openSlots:format(group.free))
             shown(tile, true)
+            group.tile = tile
             group[#group+1] = tile
         end
-        if group.title and (#group > 0 or settings.empty == "slots") then
+        if group.heading then
             labels = labels + 1
             local label = cover.labels[labels] or W.InventoryHeading(cover)
             cover.labels[labels] = label
@@ -580,10 +678,16 @@ local function draw(fromNative)
             y = y + 30
         end
         for n, button in ipairs(group) do
-            place(button, "TOPLEFT", host, 18 + ((n-1)%columns)*42, -y - math.floor((n-1)/columns)*42)
+            local scale = button == group.tile and 1 or scaleSlot(button, factor)
+            if scale then
+                local left = x + ((n-1)%columns)*step
+                local top = y + math.floor((n-1)/columns)*step
+                place(button, "TOPLEFT", host, left/scale, -top/scale)
+            end
         end
-        y = y + math.ceil(#group/columns)*42
+        y = y + math.ceil(#group/columns)*step
     end
+    releaseSlots(false)
     for i = labels+1, #cover.labels do shown(cover.labels[i], false) end
     for i = summaries+1, #cover.summaries do shown(cover.summaries[i], false) end
     place(cover.footerRule, "TOPLEFT", nil, 16, -y-4)
@@ -591,9 +695,8 @@ local function draw(fromNative)
     place(cover.count, "TOPLEFT", nil, settings.sort and 16 or 60, -y-10)
     if not settings.sort then place(cover.sort, "TOPLEFT", nil, 16, -y-8) end
     -- Reserve a separate line for Blizzard's money display on narrow grids.
-    local stacked = columns < 10 and (cover.count:IsShown() or cover.sort:IsShown())
-    local height = y + (settings.sort and 12 or 16) + (stacked and 30 or 0) + host:CalculateExtraHeight()
-    local position = P.current()
+    local stacked = width < 10*pitch+32 and hasControls
+    local height = y + footer + (stacked and 30 or 0)
     if P.moved and not position then
         P.moved = nil
         original.refit = true

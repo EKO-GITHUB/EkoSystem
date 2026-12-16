@@ -25,7 +25,7 @@ SYSTEMS = {
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant",
     "ItemConstants": "ItemClass ItemQuiverSubclass",
-    "SimpleRegionAPI": "SetVertexColor",
+    "SimpleRegionAPI": "SetVertexColor GetScale SetScale",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
     "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset",

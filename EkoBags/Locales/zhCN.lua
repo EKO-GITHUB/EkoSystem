@@ -1,6 +1,8 @@
 if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
+L.slotSize = "格子大小"
+L.sizeHint = "调整格子大小，文字和控件大小保持不变。放大幅度受屏幕空间限制。"
 L.helpReset = "重置所有角色的背包窗口位置。"
 L.totalGold = "金币总额"
 L.goldHint = "启用 EkoBags 后，分别登录每个角色即可更新其余额。"

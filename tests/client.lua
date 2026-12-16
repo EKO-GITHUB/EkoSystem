@@ -397,10 +397,12 @@ local function newClient(forever, locale)
         local buttons = {}
         for slot = 1, size+(locked or 0) do
             local b = env.CreateFrame("ItemButton", nil, frame)
+            b:SetSize(37, 37)
             b.icon = b:CreateTexture()
             b.EmptyBagIcon = b:CreateTexture()
             b.EmptyBagIcon:Hide()
             b.NormalTexture = b:CreateTexture()
+            b.Count = b:CreateFontString()
             function b:GetID() return slot end
             function b:GetBagID() return id end
             function b:GetBagIcon() return s.bagIcons[id] end
