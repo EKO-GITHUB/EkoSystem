@@ -1,12 +1,12 @@
-"""Verify manifests and translations, then build local, reproducible dual-client zip files."""
+"""Validate EkoSystem and build a single reproducible addon for Forever and Retail."""
 import argparse
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
-ACTIVE = ("EkoUI", "EkoBags")
-DORMANT = ("EkoFrames", "EkoPlates", "EkoBars", "EkoAuras", "EkoCooldowns", "EkoChat", "EkoTools")
+ADDON = "EkoSystem"
+MODULES = ("EkoUI", "EkoBags")
 LANGUAGES = "enUS deDE esES esMX frFR itIT koKR ptBR ptPT ruRU zhCN zhTW".split()
 
 
@@ -33,42 +33,44 @@ def translations(module):
     print(f"{module}: {len(source)} keys in {len(LANGUAGES)} tables, enGB uses enUS")
 
 
-def manifest(module):
-    folder = ROOT / module
-    toc = folder / (module + ".toc")
+def manifest():
+    toc = ROOT / f"{ADDON}.toc"
     lines = toc.read_text(encoding="utf-8").splitlines()
     meta = dict(line[3:].split(": ", 1) for line in lines if line.startswith("## "))
-    require(set(meta["Interface"].split(", ")) == {"120107", "16001"}, f"{module}: interface mismatch")
+    require(set(meta["Interface"].split(", ")) == {"120107", "16001"}, "Interface mismatch")
     require("Notes" in meta and all("Notes-" + code in meta for code in LANGUAGES[1:] + ["enGB"]),
-            f"{module}: localized notes")
-    if module != "EkoUI":
-        require(meta.get("Dependencies") == "EkoUI", f"{module}: core dependency")
-    else:
-        require("Dependencies" not in meta, "EkoUI must work alone")
-    files = [folder / line.replace("\\", "/") for line in lines if line and not line.startswith("#")]
-    require(len(files) == len(set(files)) and set(files) == set(folder.rglob("*.lua")),
-            f"{module}: missing, unlisted or repeated Lua source")
-    if module in DORMANT:
-        require(not files and meta["DefaultState"] == "disabled", f"{module}: dormant module has code")
-    else:
-        require(files[0].name == "enUS.lua", f"{module}: fallback locale must load first")
+            "Missing localized notes")
+    require(not {"Dependencies", "RequiredDeps", "Dep"}.intersection(meta), "EkoSystem must load on its own")
+    require(set(meta["SavedVariables"].split(", ")) == {"EkoUIDB", "EkoBagsDB"}, "Missing saved settings")
+    files = [ROOT / line.replace("\\", "/") for line in lines if line and not line.startswith("#")]
+    sources = {p for module in MODULES for p in (ROOT / module).rglob("*.lua")}
+    require(len(files) == len(set(files)) and set(files) == sources,
+            "Missing, unlisted or repeated Lua source")
+    order = [p.relative_to(ROOT).parts[0] for p in files]
+    require(order == sorted(order, key=MODULES.index), "Load EkoUI first, then each module in order")
+    for module in MODULES:
+        locales = [p.name for p in files if p.parent == ROOT / module / "Locales"]
+        require(locales and locales[0] == "enUS.lua", f"{module}: fallback locale must load first")
         translations(module)
     return meta["Version"], [toc] + files
 
 
-def write_package(name, version, files):
-    destination = ROOT / "dist" / f"{name}-{version}.zip"
+def write_package(version, files):
+    destination = ROOT / "dist" / f"{ADDON}-{version}.zip"
     destination.parent.mkdir(exist_ok=True)
     with ZipFile(destination, "w") as archive:
         for path in files:
-            entry = ZipInfo(path.relative_to(ROOT).as_posix())
+            entry = ZipInfo(f"{ADDON}/{path.relative_to(ROOT).as_posix()}")
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             # Keep tiny Lua packages byte-identical across zlib and zlib-ng builds.
             archive.writestr(entry, path.read_bytes().replace(b"\r\n", b"\n"), compress_type=ZIP_STORED)
     with ZipFile(destination) as archive:
         require(archive.testzip() is None, f"{destination}: CRC error")
-        require(archive.namelist() == [p.relative_to(ROOT).as_posix() for p in files], "Archive contents differ")
+        names = archive.namelist()
+        require([n for n in names if n.endswith(".toc")] == ["EkoSystem/EkoSystem.toc"],
+                "Expected one EkoSystem addon entry")
+        require(names == [f"{ADDON}/{p.relative_to(ROOT).as_posix()}" for p in files], "Archive contents differ")
     print(f"{destination.name}: verified {len(files)} files")
 
 
@@ -76,16 +78,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate without building")
     args = parser.parse_args()
-    packages = {name: manifest(name) for name in ACTIVE + DORMANT}
-    version = packages["EkoUI"][0]
-    require(all(v == version for v, _ in packages.values()), "Different module versions")
+    version, files = manifest()
     if not args.check:
-        bundle = []
-        for name in ACTIVE:
-            files = packages[name][1]
-            write_package(name, version, files)
-            bundle.extend(files)
-        write_package("EkoSystem", version, bundle)
+        write_package(version, files)
 
 
 if __name__ == "__main__":

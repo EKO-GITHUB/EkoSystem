@@ -1,4 +1,5 @@
--- Small deterministic stand-in for the parts of FrameXML used by these two addons.
+-- Load one addon and share the same private namespace between all files in its TOC.
+local root = os.getenv("EKOSYSTEM_ADDON_DIR") or "."
 local function noop() end
 local function newClient(forever, locale)
     local s = { frames = {}, timers = {}, errors = {}, group = 1, saved = 17, spec = 257,
@@ -70,12 +71,13 @@ local function newClient(forever, locale)
         assert(f:IsEnabled(), label)
         f.handlers.OnClick(f)
     end
-    function s.load(name)
+    function s.load(coreOnly)
+        local name = "EkoSystem"
         local ns = {}
-        for path in io.lines(name .. "/" .. name .. ".toc") do
+        for path in io.lines(root .. "/" .. name .. ".toc") do
             path = path:gsub("\r", ""):gsub("\\", "/")
-            if path:match("%.lua$") then
-                local chunk = assert(loadfile(name .. "/" .. path))
+            if path:match("%.lua$") and (not coreOnly or path:match("^EkoUI/")) then
+                local chunk = assert(loadfile(root .. "/" .. path))
                 setfenv(chunk, env)(name, ns)
             end
         end

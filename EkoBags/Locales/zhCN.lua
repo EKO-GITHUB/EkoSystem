@@ -1,6 +1,6 @@
 if GetLocale() ~= "zhCN" then return end
-local _, M = ...
-local L = M.L
+local _, E = ...
+local L = E.EkoBags.L
 L.refresh = "刷新列表"
 
 L.combined = "整合背包与搜索"

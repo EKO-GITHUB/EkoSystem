@@ -3,7 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Installiere zuerst ein Modul wie EkoBags."
+L.empty = "Keine Funktionsmodule geladen."
 L.edit = "Einstellungen für"
 L.account = "Account"
 L.role = "Rolle"

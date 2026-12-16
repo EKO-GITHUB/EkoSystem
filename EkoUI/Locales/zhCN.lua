@@ -3,7 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "请先安装 EkoBags 等功能模块。"
+L.empty = "未加载功能模块。"
 L.edit = "编辑设置"
 L.account = "账号"
 L.role = "职责"

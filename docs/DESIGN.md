@@ -4,7 +4,7 @@ A general-purpose UI for WoW Forever and Retail. Forever is the first daily-use 
 
 ## Module boundaries
 
-Ship one small EkoUI dependency and optional sibling folders. Each module declares its own options, activation and teardown. No feature depends on a sibling. A missing folder, unknown capability or failed optional module must leave the rest usable.
+Ship one EkoSystem addon. EkoSystem.toc loads the small EkoUI core first, followed by the included feature modules. Each module owns its options, translations, activation and teardown. No feature depends on a sibling. Users pick features in /eko and can replace a subsystem without changing the installation.
 
 | Folder | Responsibility | Independent choices |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Ship one small EkoUI dependency and optional sibling folders. Each module declar
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
 | EkoTools | Small utilities | Individually switchable convenience features |
 
-Only EkoUI and EkoBags are in the initial implementation. Future modules can register without modifying the framework. Give navigation, quest databases, loot references, audio, encounters and market data their own optional downloads when warranted.
+Only EkoUI and EkoBags are in the initial implementation. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
 ## A setting on a healing Priest
 
@@ -28,7 +28,7 @@ Forever uses the active talent group index. Resetting slot 1 does not change its
 
 ## Client findings
 
-On 16 December 2026 the local executables reported Forever 1.60.1.71427 and Retail 12.1.7.71423. Installed manifests corroborated interfaces 16001 and 120107. These values are release inputs. Use one multi-interface manifest per folder, with runtime capability checks for shared code. Both clients use modern UI code. The [Forever constants](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ProjectConstants/Camelot/ProjectConstants.lua) distinguish Camelot from Mainline. Guard missing constants, and detect features independently of the patch number.
+On 16 December 2026 the local executables reported Forever 1.60.1.71427 and Retail 12.1.7.71423. Installed manifests corroborated interfaces 16001 and 120107. EkoSystem.toc declares both interfaces, with runtime capability checks for shared code. Both clients use modern UI code. The [Forever constants](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ProjectConstants/Camelot/ProjectConstants.lua) distinguish Camelot from Mainline. Guard missing constants, and detect features independently of the patch number.
 
 The [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated) source snapshots had identical generated definitions for Container, MerchantFrame, Bank, ClassTalents and SpecializationInfo. GameRules differed. Runtime rules can still differ. The [Forever talent UI](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua) and [Retail loadout UI](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_PlayerSpells/ClassTalents/Blizzard_ClassTalentsFrame.lua) demonstrate why the adapters differ.
 
@@ -45,6 +45,6 @@ Use the [native combined container](https://github.com/Gethe/wow-ui-source/blob/
 
 - Track the [UI mirror](https://github.com/Gethe/wow-ui-source) branches live, forever, ptr and forever_ptr. Compare relevant generated API signatures, events and FrameXML on changes. Confirm build/interface in game with GetBuildInfo. File a compatibility issue for a change and test before raising a manifest number. The mirror can lag behind game updates.
 - The [verification workflow](VERIFY.md) defines a read-only API check and PR checks for Lua 5.1, manifests, module isolation, translations, client mocks and zip contents. Add migration tests when the schema changes. Require a real-client smoke test for changed protected, merchant or inventory behavior. EKO reviews releases.
-- Publish per-module archives and an optional suite. Keep one package owner per folder. Mixing bundle and standalone installs can make managers overwrite or remove siblings. Declare EkoUI as required on standalone module pages. Publish a stable channel for each supported client and clearly mark opt-in betas.
-- Plan separate CurseForge listings and GitHub release feeds per installable package, generated from one repository. Each feed should have one unambiguous archive per flavor or one dual-compatible zip. Test bundle recognition with managers before listing it. Use [BigWigs packager](https://github.com/BigWigsMods/packager/releases) with Forever support and [WowUp Hub release metadata](https://wowup.io/guide/wowup/hub) when publishing. Tag a known-good release, keep previous archives available and back up settings before migrations.
+- Publish one EkoSystem ZIP per release through one CurseForge listing and one GitHub release feed. Use the same build for Forever and Retail, with a stable channel and opt-in betas. The archive owns one EkoSystem folder. Managers update the whole suite together, preserving feature choices in SavedVariables.
+- Test install, update and rollback on each client before publishing. Verify [WowUp Hub release metadata](https://wowup.io/guide/wowup/hub) and CurseForge tags for both clients. Keep previous versions available and back up settings before migrations.
 - WoW’s [sandboxed Lua](https://warcraft.wiki.gg/wiki/Lua_functions) cannot replace installed addon files. Let [WowUp](https://wowup.io/guide/options/wow-clients) check each configured client and auto-update opted-in installations while the manager runs. [CurseForge](https://support.curseforge.com/support/solutions/articles/9000202351-burning-crusade-classic-troubleshooting) also supports manager updates. Prefer updating with WoW closed and restarting. The first local build has no published feed, updater, network access or scheduled service.

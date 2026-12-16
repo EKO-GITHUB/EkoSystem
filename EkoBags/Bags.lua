@@ -1,5 +1,5 @@
-local name, B = ...
-local E = EkoUI
+local _, E = ...
+local B = E.EkoBags
 local W, L, I = E.Widgets, B.L, B.Inventory
 local toolbar, changed, generation
 local function updateCount()
@@ -26,7 +26,7 @@ local function createToolbar()
     W.Fill(bar, W.ink)
     bar.stripe = W.Block(bar, 0, 0, 3, 36, W.accent)
     bar.brand = W.Label(bar, 11, 0, 65, 36, nil, W.accent)
-    bar.brand:SetText(name)
+    bar.brand:SetText(B.name)
     bar.count = W.Label(bar, 78, 0, 120, 36, "GameFontHighlightSmall", W.muted, "CENTER")
     bar.sort = W.Button(bar, 201, 4, 99, 28, L.sortNow, manualSort)
     bar:SetScript("OnEvent", updateCount)
@@ -90,7 +90,6 @@ local function disableBags()
     end
 end
 
-B.name = name
 B.options = {
     { key = "combined", label = L.combined, default = false },
     { key = "sort", label = L.sort, default = true },

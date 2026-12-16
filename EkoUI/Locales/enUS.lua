@@ -1,10 +1,9 @@
 local _, M = ...
-_G.EkoUI = M
 M.L = {}
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Install a feature module such as EkoBags to begin."
+L.empty = "No feature modules loaded."
 L.edit = "Edit settings for"
 L.account = "Account"
 L.role = "Role"

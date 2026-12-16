@@ -92,7 +92,7 @@ events:SetScript("OnEvent", function(self, event, unit)
         if unit ~= addon then return end
         self:UnregisterEvent(event)
         E.db = P.new(EkoUIDB)
-        if not E.db then print("|cff58e4c4EkoUI|r  " .. L.versionError) return end
+        if not E.db then print("|cff58e4c4EkoSystem|r  " .. L.versionError) return end
         EkoUIDB = E.db
         for _, name in ipairs({
             "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
@@ -106,7 +106,7 @@ events:SetScript("OnEvent", function(self, event, unit)
         SlashCmdList.EKOSYSTEM = function(command)
             if command == "status" then
                 local version, build, _, interface = GetBuildInfo()
-                print(("EkoUI  ·  %s  ·  %s (%s)  ·  %s"):format(
+                print(("EkoSystem  ·  %s  ·  %s (%s)  ·  %s"):format(
                     E.context and E.context.client or "?", version, build, interface))
                 for _, module in ipairs(E.modules) do
                     print(module.name .. "  ·  " .. (module.failed and L.failed or

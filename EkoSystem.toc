@@ -1,0 +1,52 @@
+## Interface: 120107, 16001
+## Title: |cff58e4c4Eko|rSystem
+## Author: EKO
+## Version: 0.1.0-alpha.2
+## Notes: Modular UI and inventory. Open with /eko.
+## Notes-deDE: Modulare Oberfläche und Inventar. Öffnen mit /eko.
+## Notes-esES: Interfaz modular e inventario. Abre con /eko.
+## Notes-esMX: Interfaz modular e inventario. Abre con /eko.
+## Notes-frFR: Interface modulaire et inventaire. Ouvrir avec /eko.
+## Notes-itIT: Interfaccia modulare e inventario. Apri con /eko.
+## Notes-koKR: 모듈식 인터페이스와 가방 관리. /eko로 여세요.
+## Notes-ptBR: Interface modular e inventário. Abra com /eko.
+## Notes-ptPT: Interface modular e inventário. Abre com /eko.
+## Notes-ruRU: Модульный интерфейс и инвентарь. Введите /eko.
+## Notes-zhCN: 模块化界面与背包管理。输入 /eko 打开。
+## Notes-zhTW: 模組化介面與背包管理。輸入 /eko 開啟。
+## Notes-enGB: Modular UI and inventory. Open with /eko.
+## SavedVariables: EkoUIDB, EkoBagsDB
+
+EkoUI\Locales\enUS.lua
+EkoUI\Locales\deDE.lua
+EkoUI\Locales\esES.lua
+EkoUI\Locales\esMX.lua
+EkoUI\Locales\frFR.lua
+EkoUI\Locales\itIT.lua
+EkoUI\Locales\koKR.lua
+EkoUI\Locales\ptBR.lua
+EkoUI\Locales\ptPT.lua
+EkoUI\Locales\ruRU.lua
+EkoUI\Locales\zhCN.lua
+EkoUI\Locales\zhTW.lua
+EkoUI\Profiles.lua
+EkoUI\Core.lua
+EkoUI\Widgets.lua
+EkoUI\Settings.lua
+
+EkoBags\Init.lua
+EkoBags\Locales\enUS.lua
+EkoBags\Locales\deDE.lua
+EkoBags\Locales\esES.lua
+EkoBags\Locales\esMX.lua
+EkoBags\Locales\frFR.lua
+EkoBags\Locales\itIT.lua
+EkoBags\Locales\koKR.lua
+EkoBags\Locales\ptBR.lua
+EkoBags\Locales\ptPT.lua
+EkoBags\Locales\ruRU.lua
+EkoBags\Locales\zhCN.lua
+EkoBags\Locales\zhTW.lua
+EkoBags\Inventory.lua
+EkoBags\Merchant.lua
+EkoBags\Bags.lua

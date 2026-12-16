@@ -1,4 +1,5 @@
-local _, B = ...
+local addon, E = ...
+local B = E.EkoBags
 local C = C_Container
 local I = {}
 B.Inventory = I
@@ -6,20 +7,22 @@ B.Inventory = I
 -- A blocked action may return normally. A successful pcall alone proves nothing.
 local guard = CreateFrame("Frame")
 guard:SetScript("OnEvent", function(_, _, source, action)
-    if source ~= "EkoBags" then return end
+    if source ~= addon then return end
     if type(action) == "string" and action:find("SortBags", 1, true) then
         I.sortBlocked = true
-    else
+    elseif type(action) == "string" and action:find("UseContainerItem", 1, true) then
         I.saleBlocked = true
+    else
+        return
     end
-    print("|cff58e4c4EkoBags|r  " .. tostring(action) .. "  /  " .. EkoUI.L.no)
+    print("|cff58e4c4EkoBags|r  " .. tostring(action) .. "  /  " .. E.L.no)
 end)
 
 function I.watch(enabled)
     guard:UnregisterAllEvents()
     if enabled then
-        EkoUI.Listen(guard, "ADDON_ACTION_BLOCKED")
-        EkoUI.Listen(guard, "ADDON_ACTION_FORBIDDEN")
+        E.Listen(guard, "ADDON_ACTION_BLOCKED")
+        E.Listen(guard, "ADDON_ACTION_FORBIDDEN")
     end
 end
 

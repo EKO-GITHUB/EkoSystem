@@ -3,7 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Для начала установите модуль, например EkoBags."
+L.empty = "Нет загруженных модулей."
 L.edit = "Настройки для"
 L.account = "Учётная запись"
 L.role = "Роль"

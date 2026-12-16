@@ -3,7 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "시작하려면 EkoBags 같은 모듈을 설치하세요."
+L.empty = "불러온 모듈이 없습니다."
 L.edit = "설정 대상"
 L.account = "계정"
 L.role = "역할"

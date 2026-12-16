@@ -1,5 +1,6 @@
-local _, B = ...
-local I, L, W = B.Inventory, B.L, EkoUI.Widgets
+local _, E = ...
+local B = E.EkoBags
+local I, L, W = B.Inventory, B.L, E.Widgets
 local M = CreateFrame("Frame")
 B.Merchant = M
 local PAGE_SIZE = 8
@@ -173,7 +174,7 @@ function M.Enable()
     if M.active then return end
     if not I.canReview() then return end
     if EkoBagsDB and EkoBagsDB.version and EkoBagsDB.version > 1 then
-        error(EkoUI.L.versionError)
+        error(E.L.versionError)
     end
     EkoBagsDB = EkoBagsDB or { version = 1 }
     EkoBagsDB.keep = EkoBagsDB.keep or {}
@@ -181,7 +182,7 @@ function M.Enable()
     M.active = true
     for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED", "BAG_UPDATE_DELAYED",
         "BAG_SLOT_FLAGS_UPDATED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_DISABLED" }) do
-        EkoUI.Listen(M, event)
+        E.Listen(M, event)
     end
     if MerchantFrame and MerchantFrame:IsShown() then merchantOpened() end
 end

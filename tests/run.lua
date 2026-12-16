@@ -9,8 +9,15 @@ end
 local function exercise(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
-    local E = s.load("EkoUI")
-    local B = s.load("EkoBags")
+    local E = s.load()
+    local B = E.EkoBags
+    eq(s.loaded.EkoSystem, true)
+    eq(s.loaded.EkoUI, nil)
+    eq(s.loaded.EkoBags, nil)
+    eq(E.modules[1], B)
+    eq(B.name, "EkoBags")
+    eq(E.L.title, "EkoSystem")
+    eq(E.L == B.L, false)
     local P, I = E.Profiles, B.Inventory
     s.fire("PLAYER_LOGIN")
     eq(#s.errors, 0)
@@ -178,7 +185,9 @@ local function exercise(forever, locale)
     eq(g.EkoBagsReview.sell:IsShown(), true)
     s.fire("ADDON_ACTION_BLOCKED", "OtherAddon", "SortBags()")
     eq(I.sortBlocked, nil)
-    s.fire("ADDON_ACTION_BLOCKED", "EkoBags", "C_Container.SortBags()")
+    s.fire("ADDON_ACTION_BLOCKED", "EkoSystem", "OtherFeature()")
+    eq(I.saleBlocked, nil)
+    s.fire("ADDON_ACTION_BLOCKED", "EkoSystem", "C_Container.SortBags()")
     eq(I.sortBlocked, true)
     eq(I.canSell(), true)
     local request = g.C_Container.UseContainerItem
@@ -186,7 +195,7 @@ local function exercise(forever, locale)
     eq(not I.canSell(), true)
     eq(B:Hint(), B.L.merchantUnavailable)
     g.C_Container.UseContainerItem = function()
-        s.fire("ADDON_ACTION_FORBIDDEN", "EkoBags", "UseContainerItem()")
+        s.fire("ADDON_ACTION_FORBIDDEN", "EkoSystem", "UseContainerItem()")
     end
     s.click(B.L.sell:format("20"))
     eq(I.saleBlocked, true)
@@ -199,6 +208,15 @@ local function exercise(forever, locale)
     eq(next(B.Merchant.events), nil)
     eq(g.EkoBagsDB.keep[101], "item:101")
     eq(#s.errors, 0)
+
+    local reload = newClient(forever, locale)
+    reload.env.EkoUIDB, reload.env.EkoBagsDB = g.EkoUIDB, g.EkoBagsDB
+    local restored = reload.load()
+    reload.fire("PLAYER_LOGIN")
+    eq(restored.EkoBags.settings.sort, false)
+    eq(restored.EkoBags.active, false)
+    eq(restored.EkoBags.Merchant.active, false)
+    eq(reload.env.EkoBagsDB.keep[101], "item:101")
 
     s.saved, s.group, s.build = nil, nil, nil
     local missing = P.capture()
@@ -215,19 +233,22 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
 end
 
 local core = newClient(true, "enUS")
-local E = core.load("EkoUI")
+local E = core.load(true)
 core.fire("PLAYER_LOGIN")
 core.env.SlashCmdList.EKOSYSTEM()
 eq(#E.modules, 0)
 eq(core.env.EkoSystemOptions.empty:IsVisible(), true)
+local full = newClient(true, "enUS")
+local suite = full.load()
+full.fire("PLAYER_LOGIN")
 local recovered = false
-E.Register({ name = "Fault", options = {}, Apply = function() error("simulated failure") end,
+suite.Register({ name = "Fault", options = {}, Apply = function() error("simulated failure") end,
     Disable = function() recovered = true end })
 eq(recovered, true)
-eq(#core.errors, 1)
-local bags = core.load("EkoBags")
+eq(#full.errors, 1)
+local bags = suite.EkoBags
 eq(bags.settings.combined, false)
-core.env.ContainerFrameSettingsManager = nil
-E.Edit(bags, "account", "combined", true)
+full.env.ContainerFrameSettingsManager = nil
+suite.Edit(bags, "account", "combined", true)
 eq(bags:Hint(), bags.L.unsupported)
 print(("Passed %d assertions across %d client and locale combinations plus isolation checks."):format(checks, runs))
