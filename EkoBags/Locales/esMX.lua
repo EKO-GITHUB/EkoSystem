@@ -1,6 +1,6 @@
 if GetLocale() ~= "esMX" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Actualizar lista"
 
 L.combined = "Bolsa única y búsqueda"

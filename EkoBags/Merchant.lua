@@ -1,5 +1,5 @@
-local _, E = ...
-local B = E.EkoBags
+local _, B = ...
+local E = EkoSystem
 local I, L, W = B.Inventory, B.L, E.Widgets
 local M = CreateFrame("Frame")
 B.Merchant = M
@@ -44,9 +44,13 @@ local function render(message)
     visible = {}
     for i, row in ipairs(panel.rows) do
         local item = items[(page-1)*PAGE_SIZE + i]
+        W.HideTooltip(row)
         row:SetShown(item ~= nil)
         row.item = item
         if item then
+            local texture = item.icon
+            if showingKeep and C_Item.GetItemIconByID then texture = C_Item.GetItemIconByID(item.id) end
+            W.SetIcon(row.icon, texture or B.icon)
             row.action.label:SetText(showingKeep and L.remove or L.keep)
             if showingKeep then
                 row.itemName:SetText(item.name)
@@ -106,7 +110,14 @@ local function makeRow(parent, i)
     row:SetSize(526, 32)
     row:SetPoint("TOPLEFT", 17, -96-(i-1)*34)
     if i % 2 == 1 then W.Fill(row, W.surface) end
-    row.itemName = W.Label(row, 6, 0, 265, 32)
+    row.icon = W.Icon(row, 4, 4, 24, B.icon)
+    row.itemName = W.Label(row, 36, 0, 235, 32)
+    row:EnableMouse(true)
+    row:SetScript("OnEnter", function(self)
+        if self.item then W.ShowTooltip(self, self.item.name, "#" .. self.item.id) end
+    end)
+    row:SetScript("OnLeave", W.HideTooltip)
+    row:SetScript("OnHide", W.HideTooltip)
     row.amount = W.Label(row, 277, 0, 138, 32, nil, W.muted, "RIGHT")
     row.action = W.Button(row, 424, 2, 100, 28, L.keep, function()
         if not M.active or not row.item or selling then return end
@@ -117,7 +128,7 @@ local function makeRow(parent, i)
 end
 
 local function build()
-    local f = W.Panel("EkoBagsReview", 560, 482, L.merchant)
+    local f = W.Panel("EkoBagsReview", 560, 482, L.merchant, B.merchantIcon)
     f.sale = W.Button(f, 18, 54, 152, 30, L.sale, function() switch(false) end)
     f.kept = W.Button(f, 175, 54, 118, 30, L.kept, function() switch(true) end)
     f.total = W.Label(f, 297, 54, 245, 30, nil, W.accent, "RIGHT")
@@ -134,7 +145,7 @@ local function build()
 end
 
 function M.Toggle()
-    if not M.active then print("|cff58e4c4EkoBags|r  " .. L.disabled) return end
+    if not M.active then E.Widgets.Message(B.name, L.disabled) return end
     panel = panel or build()
     if panel:IsShown() then panel:Hide() return end
     panel:Show()
@@ -144,7 +155,7 @@ end
 local function merchantOpened()
     if not MerchantFrame then return end
     if not launcher then
-        launcher = W.Button(MerchantFrame, 0, 0, 150, 32, L.review, M.Toggle)
+        launcher = W.Button(MerchantFrame, 0, 0, 184, 32, L.review, M.Toggle, B.merchantIcon)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
     end

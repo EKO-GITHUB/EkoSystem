@@ -1,20 +1,22 @@
 ## Interface: 120107, 16001
-## Title: |cff58e4c4Eko|rSystem
+## Title: |cffcfdeefEkoSystem|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga
 ## Author: EKO
-## Version: 0.1.0-alpha.2
-## Notes: Modular UI and inventory. Open with /eko.
-## Notes-deDE: Modulare Oberfläche und Inventar. Öffnen mit /eko.
-## Notes-esES: Interfaz modular e inventario. Abre con /eko.
-## Notes-esMX: Interfaz modular e inventario. Abre con /eko.
-## Notes-frFR: Interface modulaire et inventaire. Ouvrir avec /eko.
-## Notes-itIT: Interfaccia modulare e inventario. Apri con /eko.
-## Notes-koKR: 모듈식 인터페이스와 가방 관리. /eko로 여세요.
-## Notes-ptBR: Interface modular e inventário. Abra com /eko.
-## Notes-ptPT: Interface modular e inventário. Abre com /eko.
-## Notes-ruRU: Модульный интерфейс и инвентарь. Введите /eko.
-## Notes-zhCN: 模块化界面与背包管理。输入 /eko 打开。
-## Notes-zhTW: 模組化介面與背包管理。輸入 /eko 開啟。
-## Notes-enGB: Modular UI and inventory. Open with /eko.
+## Version: 0.1.0-alpha.3
+## Notes: Profiles and module controls. Open with /eko.
+## Notes-deDE: Profile und Module. Öffnen mit /eko.
+## Notes-esES: Perfiles y módulos. Abre con /eko.
+## Notes-esMX: Perfiles y módulos. Abre con /eko.
+## Notes-frFR: Profils et modules. Ouvrir avec /eko.
+## Notes-itIT: Profili e moduli. Apri con /eko.
+## Notes-koKR: 프로필 및 모듈 설정. /eko로 여세요.
+## Notes-ptBR: Perfis e módulos. Abra com /eko.
+## Notes-ptPT: Perfis e módulos. Abre com /eko.
+## Notes-ruRU: Профили и модули. Введите /eko.
+## Notes-zhCN: 配置和模块设置。输入 /eko 打开。
+## Notes-zhTW: 設定檔與模組設定。輸入 /eko 開啟。
+## Notes-enGB: Profiles and module controls. Open with /eko.
 ## SavedVariables: EkoUIDB, EkoBagsDB
 
 EkoUI\Locales\enUS.lua
@@ -33,20 +35,4 @@ EkoUI\Profiles.lua
 EkoUI\Core.lua
 EkoUI\Widgets.lua
 EkoUI\Settings.lua
-
-EkoBags\Init.lua
-EkoBags\Locales\enUS.lua
-EkoBags\Locales\deDE.lua
-EkoBags\Locales\esES.lua
-EkoBags\Locales\esMX.lua
-EkoBags\Locales\frFR.lua
-EkoBags\Locales\itIT.lua
-EkoBags\Locales\koKR.lua
-EkoBags\Locales\ptBR.lua
-EkoBags\Locales\ptPT.lua
-EkoBags\Locales\ruRU.lua
-EkoBags\Locales\zhCN.lua
-EkoBags\Locales\zhTW.lua
-EkoBags\Inventory.lua
-EkoBags\Merchant.lua
-EkoBags\Bags.lua
+EkoUI\Minimap.lua

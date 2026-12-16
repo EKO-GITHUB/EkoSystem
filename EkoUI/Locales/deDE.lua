@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Keine Funktionsmodule geladen."
+L.empty = "Keine Module geladen. Aktiviere EkoBags unter AddOns und lade die Benutzeroberfläche neu."
+L.minimap = "Minikartensymbol"
+L.mapHint = "Klicken für Einstellungen. Zum Verschieben am Minikartenrand ziehen."
 L.edit = "Einstellungen für"
 L.account = "Account"
 L.role = "Rolle"

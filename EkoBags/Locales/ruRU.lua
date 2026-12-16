@@ -1,6 +1,6 @@
 if GetLocale() ~= "ruRU" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Обновить список"
 
 L.combined = "Общая сумка и поиск"

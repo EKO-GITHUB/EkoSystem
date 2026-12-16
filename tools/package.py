@@ -1,4 +1,4 @@
-"""Validate EkoSystem and build a single reproducible addon for Forever and Retail."""
+"""Validate EkoSystem and build a single reproducible archive for Forever and Retail."""
 import argparse
 from pathlib import Path
 import re
@@ -33,26 +33,75 @@ def translations(module):
     print(f"{module}: {len(source)} keys in {len(LANGUAGES)} tables, enGB uses enUS")
 
 
-def manifest():
-    toc = ROOT / f"{ADDON}.toc"
+def installed_name(path):
+    relative = path.relative_to(ROOT)
+    if relative.parts[0] in ("EkoUI", ADDON + ".toc"):
+        relative = ADDON / relative
+    return relative.as_posix()
+
+
+def validate_style(path):
+    if path == ROOT / "EkoUI" / "Widgets.lua":
+        return
+    for line, code in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if code.lstrip().startswith("--"):
+            continue
+        direct = re.search(r":(?:CreateFontString|CreateTexture|SetFont|SetFontObject|SetTexture|"
+                           r"SetTextColor|SetColorTexture|SetVertexColor)\s*\(|['\"]GameFont|\|c[fF]{2}|"
+                           r"CreateFrame\s*\(\s*['\"]Button['\"]", code)
+        require(not direct, f"{path}:{line}: use EkoUI widgets and design tokens")
+
+
+def validate_texture(path):
+    data = path.read_bytes()
+    # Opaque, uncompressed 64 x 64 BGR with a bottom-left origin and no ID or palette.
+    header = bytes([0, 0, 2] + [0] * 9 + [64, 0, 64, 0, 24, 0])
+    require(data.startswith(header) and len(data) == 18 + 64 * 64 * 3, f"{path}: invalid TGA export")
+
+
+def manifest(module):
+    core = module == "EkoUI"
+    name = ADDON if core else module
+    folder = ROOT if core else ROOT / module
+    toc = folder / f"{name}.toc"
     lines = toc.read_text(encoding="utf-8").splitlines()
     meta = dict(line[3:].split(": ", 1) for line in lines if line.startswith("## "))
-    require(set(meta["Interface"].split(", ")) == {"120107", "16001"}, "Interface mismatch")
+    require(set(meta["Interface"].split(", ")) == {"120107", "16001"}, f"{name}: interface mismatch")
     require("Notes" in meta and all("Notes-" + code in meta for code in LANGUAGES[1:] + ["enGB"]),
-            "Missing localized notes")
-    require(not {"Dependencies", "RequiredDeps", "Dep"}.intersection(meta), "EkoSystem must load on its own")
-    require(set(meta["SavedVariables"].split(", ")) == {"EkoUIDB", "EkoBagsDB"}, "Missing saved settings")
-    files = [ROOT / line.replace("\\", "/") for line in lines if line and not line.startswith("#")]
-    sources = {p for module in MODULES for p in (ROOT / module).rglob("*.lua")}
-    require(len(files) == len(set(files)) and set(files) == sources,
-            "Missing, unlisted or repeated Lua source")
-    order = [p.relative_to(ROOT).parts[0] for p in files]
-    require(order == sorted(order, key=MODULES.index), "Load EkoUI first, then each module in order")
-    for module in MODULES:
-        locales = [p.name for p in files if p.parent == ROOT / module / "Locales"]
-        require(locales and locales[0] == "enUS.lua", f"{module}: fallback locale must load first")
-        translations(module)
-    return meta["Version"], [toc] + files
+            f"{name}: missing localized notes")
+    require(meta["Group"] == ADDON and meta["Title"] == f"|cffcfdeef{name}|r", f"{name}: group or title")
+    deps = {key: meta[key] for key in ("Dependencies", "RequiredDeps", "Dep") if key in meta}
+    require(deps == ({} if core else {"Dependencies": ADDON}), f"{name}: dependency mismatch")
+    if core:
+        require(set(meta["SavedVariables"].split(", ")) == {"EkoUIDB", "EkoBagsDB"}, "Missing saved settings")
+    else:
+        require("SavedVariables" not in meta, f"{name}: EkoSystem owns account data")
+    files = [folder / line.replace("\\", "/") for line in lines if line and not line.startswith("#")]
+    sources = (ROOT / module).rglob("*.lua")
+    require(len(files) == len(set(files)) and sorted(map(installed_name, files)) == sorted(map(installed_name, sources)),
+            f"{name}: missing, unlisted, mis-cased or repeated Lua source")
+    locales = [p.name for p in files if p.parent == ROOT / module / "Locales"]
+    require(locales and locales[0] == "enUS.lua", f"{module}: fallback locale must load first")
+    translations(module)
+    for path in files:
+        validate_style(path)
+    media = sorted((ROOT / module / "Media").glob("*.tga"))
+    for texture in media:
+        validate_texture(texture)
+    paths = {"Interface/AddOns/" + installed_name(texture) for texture in media}
+    icon = meta["IconTexture"].replace("\\", "/")
+    require(icon in paths and icon.endswith("/" + name + ".tga"), f"{name}: missing AddOns icon")
+    references = {asset.replace("\\", "/") for path in files for asset in
+                  re.findall(r"\[\[(Interface\\AddOns\\[^]]+\.tga)\]\]", path.read_text(encoding="utf-8"))}
+    require(paths == references, f"{name}: missing or unused media {paths ^ references}")
+    return meta["Version"], [toc] + files + media
+
+
+def payload(path):
+    data = path.read_bytes()
+    if path.suffix in (".lua", ".toc"):
+        return data.replace(b"\r\n", b"\n")
+    return data
 
 
 def write_package(version, files):
@@ -60,17 +109,20 @@ def write_package(version, files):
     destination.parent.mkdir(exist_ok=True)
     with ZipFile(destination, "w") as archive:
         for path in files:
-            entry = ZipInfo(f"{ADDON}/{path.relative_to(ROOT).as_posix()}")
+            entry = ZipInfo(installed_name(path))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            # Keep tiny Lua packages byte-identical across zlib and zlib-ng builds.
-            archive.writestr(entry, path.read_bytes().replace(b"\r\n", b"\n"), compress_type=ZIP_STORED)
+            archive.writestr(entry, payload(path), compress_type=ZIP_STORED)
     with ZipFile(destination) as archive:
         require(archive.testzip() is None, f"{destination}: CRC error")
         names = archive.namelist()
-        require([n for n in names if n.endswith(".toc")] == ["EkoSystem/EkoSystem.toc"],
-                "Expected one EkoSystem addon entry")
-        require(names == [f"{ADDON}/{p.relative_to(ROOT).as_posix()}" for p in files], "Archive contents differ")
+        addons = [ADDON, *MODULES[1:]]
+        require([n for n in names if n.endswith(".toc")] == [f"{addon}/{addon}.toc" for addon in addons],
+                "Incorrect addon layout")
+        require(names == [installed_name(p) for p in files], "Archive contents differ")
+        for path in files:
+            if path.suffix == ".tga":
+                require(archive.read(installed_name(path)) == path.read_bytes(), f"Texture changed: {path}")
     print(f"{destination.name}: verified {len(files)} files")
 
 
@@ -78,7 +130,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate without building")
     args = parser.parse_args()
-    version, files = manifest()
+    version, files = manifest("EkoUI")
+    for module in MODULES[1:]:
+        release, contents = manifest(module)
+        require(release == version, f"{module}: version mismatch")
+        files.extend(contents)
     if not args.check:
         write_package(version, files)
 

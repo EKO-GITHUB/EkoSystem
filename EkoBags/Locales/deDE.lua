@@ -1,6 +1,6 @@
 if GetLocale() ~= "deDE" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Liste aktualisieren"
 
 L.combined = "Eine Tasche + Suche"

@@ -1,5 +1,5 @@
--- Load one addon and share the same private namespace between all files in its TOC.
-local root = os.getenv("EKOSYSTEM_ADDON_DIR") or "."
+-- Each installed TOC receives its own private table, with a shared global environment.
+local root = os.getenv("EKOSYSTEM_ADDONS_DIR")
 local function noop() end
 local function newClient(forever, locale)
     local s = { frames = {}, timers = {}, errors = {}, group = 1, saved = 17, spec = 257,
@@ -31,12 +31,17 @@ local function newClient(forever, locale)
     function Frame:UnregisterAllEvents() self.events = {} end
     function Frame:IsEnabled() return self.enabled end
     function Frame:SetEnabled(value) self.enabled = value end
-    function Frame:GetWidth() return 1920 end
-    function Frame:GetHeight() return 1080 end
+    function Frame:GetWidth() return self.width or 1920 end
+    function Frame:GetHeight() return self.height or 1080 end
+    function Frame:SetSize(w, h) self.width, self.height = w, h end
+    function Frame:SetPoint(...) self.point = { ... } end
+    function Frame:GetCenter() return 500, 300 end
+    function Frame:GetEffectiveScale() return 0.75 end
+    function Frame:SetTexture(asset) self.texture = asset return true end
     function Frame:SetText(text) assert(text ~= nil) self.text = text end
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
-    for _, key in ipairs({ "SetSize", "SetPoint", "SetScale", "SetFrameStrata", "SetTextColor",
+    for _, key in ipairs({ "SetScale", "SetFrameStrata", "SetTextColor",
         "SetJustifyH", "SetAllPoints", "SetColorTexture", "SetAlpha", "ClearAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing",
         "EnableMouse", "RegisterForDrag" }) do Frame[key] = noop end
@@ -71,13 +76,15 @@ local function newClient(forever, locale)
         assert(f:IsEnabled(), label)
         f.handlers.OnClick(f)
     end
-    function s.load(coreOnly)
-        local name = "EkoSystem"
+    local versions = {}
+    local function loadAddon(name)
+        local dir = root and (root .. "/" .. name) or (name == "EkoSystem" and "." or name)
         local ns = {}
-        for path in io.lines(root .. "/" .. name .. ".toc") do
+        for path in io.lines(dir .. "/" .. name .. ".toc") do
             path = path:gsub("\r", ""):gsub("\\", "/")
-            if path:match("%.lua$") and (not coreOnly or path:match("^EkoUI/")) then
-                local chunk = assert(loadfile(root .. "/" .. path))
+            versions[name] = versions[name] or path:match("^## Version: (.+)")
+            if path:match("%.lua$") then
+                local chunk = assert(loadfile(dir .. "/" .. path))
                 setfenv(chunk, env)(name, ns)
             end
         end
@@ -85,9 +92,22 @@ local function newClient(forever, locale)
         s.fire("ADDON_LOADED", name)
         return ns
     end
+    function s.load(coreOnly)
+        local core = loadAddon("EkoSystem")
+        if coreOnly then return core end
+        return core, loadAddon("EkoBags")
+    end
 
     env.UISpecialFrames, env.SlashCmdList = {}, {}
     env.UIParent = env.CreateFrame("Frame")
+    env.GameTooltip = env.CreateFrame("GameTooltip")
+    env.GameTooltip:Hide()
+    function env.GameTooltip:SetOwner(owner) self.owner = owner end
+    function env.GameTooltip:IsOwned(owner) return self.owner == owner end
+    function env.GameTooltip:AddLine(text) self.hint = text end
+    env.Minimap = env.CreateFrame("Frame", nil, env.UIParent)
+    env.Minimap:SetSize(200, 200)
+    env.GetCursorPosition = function() return 450, 225 end
     for _, name in ipairs({ "ContainerFrameCombinedBags", "MerchantFrame", "TradeFrame", "BankFrame" }) do
         env.CreateFrame("Frame", name, env.UIParent):Hide()
     end
@@ -105,7 +125,10 @@ local function newClient(forever, locale)
     env.GetMoneyString = function(value) return tostring(value) end
     env.geterrorhandler = function() return function(err) s.errors[#s.errors+1] = err end end
     env.C_Timer = { After = function(_, fn) s.timers[#s.timers+1] = fn end }
-    env.C_AddOns = { IsAddOnLoaded = function(name) return s.loaded[name] end }
+    env.C_AddOns = {
+        IsAddOnLoaded = function(name) return s.loaded[name] end,
+        GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
+    }
     env.C_CVar = { GetCVarBool = function(key) assert(key == "combinedBags") return false end }
     env.Settings = { RegisterCanvasLayoutCategory = function(f) return f end, RegisterAddOnCategory = noop }
     env.C_SpecializationInfo = {
@@ -145,12 +168,12 @@ local function newClient(forever, locale)
             if s.afterSale then s.afterSale() end
         end,
     }
-    env.C_Item = { GetItemInfo = function(link)
+    env.C_Item = { GetItemIconByID = function(id) return id + 1000 end, GetItemInfo = function(link)
         if s.prices[link] then return link, link, 0, nil, nil, nil, nil, nil, nil, nil, s.prices[link], 15 end
     end }
     function s.item(slot, id, count, value)
         local link = "item:" .. id
-        s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0 }
+        s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0, iconFileID = id + 1000 }
         s.prices[link] = value
         return s.slots[slot]
     end

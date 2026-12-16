@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "불러온 모듈이 없습니다."
+L.empty = "불러온 모듈이 없습니다. 애드온에서 EkoBags를 활성화하고 UI를 다시 불러오세요."
+L.minimap = "미니맵 아이콘"
+L.mapHint = "클릭하면 설정이 열립니다. 드래그하여 미니맵 가장자리를 따라 이동하세요."
 L.edit = "설정 대상"
 L.account = "계정"
 L.role = "역할"

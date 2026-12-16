@@ -1,6 +1,6 @@
 if GetLocale() ~= "ptPT" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Atualizar lista"
 
 L.combined = "Bolsa única e pesquisa"

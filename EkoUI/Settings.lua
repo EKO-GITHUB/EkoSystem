@@ -2,7 +2,7 @@ local _, E = ...
 local W, L, P = E.Widgets, E.L, E.Profiles
 local window, selected, preview
 local scope = "account"
-local width, height = 750, 542
+local width, height = 750, 592
 
 local function title(ctx, layer)
     if layer == "slot" then return ctx.slotTitle end
@@ -26,7 +26,7 @@ local function makeRow(parent, y)
     row:SetPoint("TOPLEFT", 190, -y)
     row:SetSize(544, 44)
     row.title = W.Label(row, 0, 0, 166, 42)
-    row.value = W.Label(row, 375, 0, 169, 42, "GameFontHighlightSmall", W.muted)
+    row.value = W.Label(row, 375, 0, 169, 42, W.font.small, W.muted)
     local function edit(value)
         if not preview then E.Edit(selected, scope, row.key, value) end
     end
@@ -43,12 +43,15 @@ local function build()
     f.tabs, f.scopes, f.rows = {}, {}, {}
     f.empty = W.Label(f, 18, 68, 710, 72, nil, W.muted)
     f.empty:SetText(L.empty)
+    W.Block(f, 18, 532, 714, 1, W.raised)
+    f.mapHint = W.Label(f, 18, 536, 450, 48, W.font.small, W.muted)
+    f.mapToggle = W.Button(f, 480, 544, 252, 32, "", E.ToggleMinimap, W.logo)
     f.content = CreateFrame("Frame", nil, f)
     local c = f.content
     c:SetAllPoints()
     W.Label(c, 18, 99, 155, 22, nil, W.muted):SetText(L.edit)
     f.editing = W.Label(c, 190, 99, 355, 22, nil, W.accent)
-    W.Label(c, 565, 99, 169, 22, "GameFontHighlightSmall", W.muted):SetText(L.source)
+    W.Label(c, 565, 99, 169, 22, W.font.small, W.muted):SetText(L.source)
     for i, layer in ipairs(P.order) do
         local key = layer
         f.scopes[key] = W.Button(c, 18, 130 + (i-1)*35, 155, 31, "", function()
@@ -80,6 +83,10 @@ function E.Redraw()
     if not f or not f:IsShown() or not ctx then return end
     local locked = InCombatLockdown()
     f.client:SetText(ctx.client .. "   /   " .. (ctx.labels.character or ""))
+    local shown = E.mapButton and not db.mapHidden
+    f.mapToggle.label:SetText(L.minimap .. "  /  " .. (shown and L.yes or L.no))
+    f.mapToggle:SetState(shown, E.mapButton ~= nil and not locked)
+    f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.account .. "  ·  " .. L.mapHint)
     selected = selected or E.modules[1]
     f.empty:SetShown(not selected)
     f.content:SetShown(selected ~= nil)
@@ -88,10 +95,10 @@ function E.Redraw()
     for i, module in ipairs(E.modules) do
         if not f.tabs[i] then
             local tab = module
-            f.tabs[i] = W.Button(f.content, 18+(i-1)*90, 56, 87, 30, module.name, function()
+            f.tabs[i] = W.Button(f.content, 18+(i-1)*144, 56, 138, 32, module.name, function()
                 selected, preview, scope = tab, nil, "account"
                 E.Redraw()
-            end)
+            end, module.icon)
         end
         f.tabs[i]:SetState(module == selected)
     end
@@ -146,7 +153,7 @@ end
 function E.AddSettingsEntry()
     if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
     local page = CreateFrame("Frame")
-    W.Button(page, 16, 18, 235, 36, L.open, E.Toggle)
+    W.Button(page, 16, 18, 235, 36, L.open, E.Toggle, W.logo)
     local category = Settings.RegisterCanvasLayoutCategory(page, L.title)
     Settings.RegisterAddOnCategory(category)
 end

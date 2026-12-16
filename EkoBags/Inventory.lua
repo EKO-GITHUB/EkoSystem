@@ -1,5 +1,5 @@
-local addon, E = ...
-local B = E.EkoBags
+local addon, B = ...
+local E = EkoSystem
 local C = C_Container
 local I = {}
 B.Inventory = I
@@ -15,7 +15,7 @@ guard:SetScript("OnEvent", function(_, _, source, action)
     else
         return
     end
-    print("|cff58e4c4EkoBags|r  " .. tostring(action) .. "  /  " .. E.L.no)
+    E.Widgets.Message(B.name, tostring(action) .. "  /  " .. E.L.no)
 end)
 
 function I.watch(enabled)
@@ -98,7 +98,7 @@ local function inspect(bag, slot, keep)
     if quality ~= 0 or price <= 0 or class == Enum.ItemClass.Questitem then return end
     return {
         bag = bag, slot = slot, id = item.itemID, link = item.hyperlink, name = name,
-        count = item.stackCount, value = price * item.stackCount,
+        count = item.stackCount, value = price * item.stackCount, icon = item.iconFileID,
     }
 end
 

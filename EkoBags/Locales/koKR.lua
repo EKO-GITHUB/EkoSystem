@@ -1,6 +1,6 @@
 if GetLocale() ~= "koKR" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "목록 새로 고침"
 
 L.combined = "가방 통합 및 검색"

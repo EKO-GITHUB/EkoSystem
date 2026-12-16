@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "Aucun module chargé."
+L.empty = "Aucun module chargé. Activez EkoBags dans les extensions et rechargez l’interface."
+L.minimap = "Icône de la minicarte"
+L.mapHint = "Cliquez pour ouvrir les réglages. Faites glisser l’icône autour de la minicarte."
 L.edit = "Modifier pour"
 L.account = "Compte"
 L.role = "Rôle"

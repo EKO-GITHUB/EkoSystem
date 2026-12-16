@@ -1,6 +1,6 @@
 if GetLocale() ~= "frFR" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Actualiser la liste"
 
 L.combined = "Sac unique + recherche"

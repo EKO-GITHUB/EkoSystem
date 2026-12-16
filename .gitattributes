@@ -1,4 +1,5 @@
 * text=auto eol=lf
 *.zip binary
 *.tga binary
+*.png binary
 *.blp binary

@@ -18,17 +18,24 @@ SYSTEMS = {
     "Container": "GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
-    "Item": "GetItemInfo",
+    "Item": "GetItemInfo GetItemIconByID",
+    "SimpleTextureBaseAPI": "SetTexture",
+    "Input": "GetCursorPosition",
+    "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag",
+    "SimpleScriptRegionAPI": "GetCenter",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
     "SharedTraits": "GetConfigInfo GenerateImportString",
     "CVar": "GetCVarBool",
     "EventUtils": "IsEventValid",
-    "AddOns": "IsAddOnLoaded",
+    "AddOns": "IsAddOnLoaded GetAddOnMetadata",
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    "Blizzard_AddOnList/AddonList.lua",
+    "Blizzard_Minimap/Mainline/Minimap.xml",
+    "Blizzard_Minimap/Camelot/Minimap.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
@@ -68,6 +75,8 @@ def inspect(archive):
     required.update(FRAME_FILES)
     for path in ROOT.glob("Eko*/*.lua"):
         for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
+            if event.startswith("ANCHOR_"):  # GameTooltip:SetOwner anchor constants
+                continue
             key = "event." + event
             required.add(key)
             if event in events:
@@ -103,7 +112,7 @@ def main():
     if len(observed) != 2:
         return 2
     if args.write_baseline:
-        BASELINE.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        BASELINE.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
         return 0
     expected = json.loads(BASELINE.read_text(encoding="utf-8"))
     changed = False

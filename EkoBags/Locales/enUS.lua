@@ -1,5 +1,5 @@
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Refresh list"
 
 L.combined = "One bag + search"

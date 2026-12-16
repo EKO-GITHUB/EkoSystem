@@ -3,7 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
-L.empty = "No se cargaron módulos."
+L.empty = "No hay módulos cargados. Activa EkoBags en Accesorios y recarga la interfaz."
+L.minimap = "Ícono del minimapa"
+L.mapHint = "Haz clic para abrir los ajustes. Arrastra para mover el ícono por el borde del minimapa."
 L.edit = "Editar ajustes de"
 L.account = "Cuenta"
 L.role = "Rol"

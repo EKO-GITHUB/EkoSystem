@@ -1,5 +1,5 @@
-local _, E = ...
-local B = E.EkoBags
+local _, B = ...
+local E = EkoSystem
 local W, L, I = E.Widgets, B.L, B.Inventory
 local toolbar, changed, generation
 local function updateCount()
@@ -12,7 +12,7 @@ end
 local function manualSort()
     if B.active and not I.sort() then
         updateCount()
-        print("|cff58e4c4EkoBags|r  " .. (I.sortBlocked and E.L.unavailable or L.busy))
+        E.Widgets.Message(B.name, (I.sortBlocked and E.L.unavailable or L.busy))
     end
 end
 
@@ -20,15 +20,16 @@ local function createToolbar()
     -- This child follows the native container. No replacement keybinds, global bag hooks or CVar writes.
     local bar = CreateFrame("Frame", nil, ContainerFrameCombinedBags)
     bar:Hide()
-    bar:SetSize(304, 36)
-    bar:SetPoint("BOTTOMRIGHT", ContainerFrameCombinedBags, "TOPRIGHT", 0, 3)
+    bar:SetSize(336, 36)
+    bar:SetPoint("BOTTOMRIGHT", ContainerFrameCombinedBags, "TOPRIGHT", 0, 4)
     bar:SetClampedToScreen(true)
     W.Fill(bar, W.ink)
-    bar.stripe = W.Block(bar, 0, 0, 3, 36, W.accent)
-    bar.brand = W.Label(bar, 11, 0, 65, 36, nil, W.accent)
+    bar.stripe = W.Block(bar, 0, 0, 2, 36, W.accent)
+    bar.icon = W.Icon(bar, 8, 6, 24, B.icon)
+    bar.brand = W.Label(bar, 40, 0, 68, 36, nil, W.accent)
     bar.brand:SetText(B.name)
-    bar.count = W.Label(bar, 78, 0, 120, 36, "GameFontHighlightSmall", W.muted, "CENTER")
-    bar.sort = W.Button(bar, 201, 4, 99, 28, L.sortNow, manualSort)
+    bar.count = W.Label(bar, 108, 0, 120, 36, W.font.small, W.muted, "CENTER")
+    bar.sort = W.Button(bar, 232, 4, 100, 28, L.sortNow, manualSort)
     bar:SetScript("OnEvent", updateCount)
     bar:SetScript("OnShow", function(self)
         E.Listen(self, "BAG_UPDATE_DELAYED")
@@ -73,8 +74,7 @@ local function enableBags()
         B.active = true
     end
     local tone = W.roles[B.settings.role] or W.accent
-    toolbar.stripe:SetColorTexture(unpack(tone))
-    toolbar.brand:SetTextColor(unpack(tone))
+    W.Tint(toolbar.stripe, toolbar.brand, tone)
     if toolbar:IsVisible() then updateCount() end
 end
 

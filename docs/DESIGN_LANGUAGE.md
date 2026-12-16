@@ -1,0 +1,103 @@
+# EkoSystem design language
+
+**Required for every module, including future modules.** EKO reviews changes to this standard. A player must be able to recognize a control, read its value, predict its effect and find the way back in any EkoSystem screen.
+
+Use [EkoUI widgets](../EkoUI/Widgets.lua) for all EKO-owned visuals. In the examples below, `W` means `EkoSystem.Widgets`. When a pattern is missing, add it there with a test and update this document in the same change. A module must never fork a widget, hard-code a local theme or change a Blizzard global font, texture or color table. Preserve native item, spell, money, keybinding and secure action visuals where the game owns their meaning.
+
+## 1. Identity
+
+<img src="../art/EkoSystem.png" alt="Silver E with a four-point star" width="72"> <img src="../art/EkoBags.png" alt="Satchel with a star clasp" width="72"> <img src="../art/Merchant.png" alt="Silver coins" width="72">
+
+Midnight blue grounds the interface. Silver marks the active choice. A four-point star is the recurring detail. Use one icon per heading, launcher or module tab. Keep play space quiet. No animated glints, idle glow, decorative borders, repeated logos, full-screen shading, gradients behind text or sound on hover.
+
+Use **EkoSystem** for the suite and **EKO** for the creator. Use the exact stable module name in AddOns, navigation and messages. The E belongs to the suite. Give each shipped module one distinct silhouette. Use familiar game icons for items, abilities and effects. A missing icon must fall back to a safe symbol or disappear. A reused row must never show the previous item’s icon.
+
+| Surface | Icon contract |
+| --- | --- |
+| AddOns | One 64 × 64 TGA per entry, inspected at 20 × 20. Use the exact parent group `EkoSystem` and a searchable, unbroken silver title. |
+| Minimap | One suite launcher. A 28-unit E within a 32-unit square target with a 2-unit rim. No extra minimap buttons per module. |
+| Dialog | One 32-unit icon at (16, 12). Use the task symbol for a focused dialog. |
+| Navigation and launcher buttons | 20-unit glyph at x = 6, centered vertically. Reserve 30 units before the label. |
+| Inventory strip and item rows | 24-unit icon. Keep the item name, count and price readable without the image. |
+
+For a new glyph, center one bold silver silhouette on midnight, occupy about 80% of the square and leave open gaps between strokes. Use one star motif and minimal shading. Check it at actual size before adding detail. Keep originals and provenance in [art](../art/README.md). Ship opaque, square, uncompressed 24-bit TGA exports only.
+
+## 2. Color, text and accessibility
+
+| Shared token | sRGB | Required use |
+| --- | --- | --- |
+| `W.ink` | `#081427` | Opaque dialog background and type on bright fills |
+| `W.surface` | `#142746` | Resting controls and alternating rows |
+| `W.raised` | `#284367` | Hovered controls and single dividers |
+| `W.accent` | `#CFDEEF` | Silver rule, selection, primary action and brand |
+| `W.white` | `#F3F7FF` | Normal text and icon hover rim |
+| `W.muted` | `#B1C4DD` | Secondary labels, scope source, help and prices |
+| `W.warning` | `#FFD18A` | Caution and conflict text with an explicit reason |
+| `W.roles` | Tank `#9CCAFF`, healer `#C8BFFF`, damage `#FFB0BA` | Role preview and a narrow identifying accent only |
+
+Use dark lettering on silver and role fills. Use white, silver or muted lettering on dark fills. Aim for at least 4.5:1 for readable text, including small labels. Always pair status color with words, shape or position. Never infer a class, role, danger level, dispel type or selection from hue alone. Preserve the client’s colorblind cues. Player-selected role accents must leave warning and gameplay semantics unchanged.
+
+| Text | Shared font | Layout |
+| --- | --- | --- |
+| One panel title | `W.font.title` · GameFontNormalLarge | Single line, left aligned, 32-unit box |
+| Labels, names and actions | `W.font.body` · GameFontHighlight | Left align names, center button verbs, right align comparable amounts |
+| Source, count, brief hints | `W.font.small` · GameFontHighlightSmall | Secondary only. Never shrink critical instructions or a sale amount. |
+
+Use the client’s localized font objects and UI scale. Do not bundle a Latin-only font or convert text to artwork. Use sentence case and short, concrete verbs. **Keep**, **Remove**, **Apply** and **Undo** each mean one thing. A destructive action must name the affected selection. **Sell shown** includes the visible page value. Avoid all caps, exclamation marks, unexplained abbreviations and raw API errors in the main UI. Put diagnostics in status output or the error log.
+
+Every player-facing phrase lives in its owner’s locale table. Translate the whole sentence with stable format arguments. Leave names, slash commands, IDs and key tokens intact. Use native money formatting. Reserve extra width for translations, wrap explanations and preserve action labels. If a data label must truncate, provide its full text on hover before shipping. Test long German, French and Russian strings and Korean, Simplified Chinese and Traditional Chinese glyphs. Never abbreviate by byte count.
+
+## 3. Geometry, panels and gameplay frames
+
+Use UIParent logical units. Start with a 4-unit rhythm, 8 between related groups, 16–18 at the panel edge and 1-unit dividers. Optical centering and tight repeated rows may use 2-unit adjustments. Use square edges, opaque fills and one 2-unit silver rule at the top. Avoid stacking outlined boxes. Align content to columns, including empty and error states.
+
+- **Dialogs** use `W.Panel` at DIALOG strata. Start centered, clamp to screen, allow left dragging, scale down to leave a 10-unit screen margin and register Escape. The top 52 units hold the icon, title at x = 56, optional right-aligned context and a visible Close button at the right edge. Close cancels pending previews. Never hide a consequence behind a tooltip.
+- **Settings** use the 750 × 592 reference in [Settings.lua](../EkoUI/Settings.lua). Tabs start at y = 56. Scopes form the left column. At x = 190 the right side shows setting, choice, then effective value and source. Separate role preview, explanation and suite preferences with space and rules. The minimap preference stays visible even with no features loaded. Before exceeding five tabs or four settings rows, add accessible paging or scrolling to the shared layout. Never overlap the footer.
+- **Review lists** follow the 560 × 482 [merchant dialog](../EkoBags/Merchant.lua). Keep the heading, tabs, total, row actions, pagination, primary action and status line in fixed positions. Use up to eight 32-unit rows with 2-unit gaps. Page totals must be distinguishable from inventory totals. Empty and loading text occupy the list area.
+- **Attached controls** follow their native parent, hide with it and leave its hit areas intact. Use a 36-unit strip, 4-unit gap and 28-unit minimum action height. Never move a native panel to make room.
+- **Gameplay frames** use a stable anchor and grow in one stated direction. Keep target, cast, resource and aura positions predictable. Place names above secondary values. Align numbers to a shared edge. Use a narrow rule or distinct outline for emphasis. Preserve native spell art, cooldown sweeps and protected click areas. Keep unrelated overlays mouse-transparent. No dialog strata or repeated branding in combat displays.
+- **Placement** must survive UI scaling and resolution changes without covering the player or pushing controls off screen. Let players move and reset custom gameplay groups outside combat. Preview with sample values. Never activate real gameplay actions during placement.
+
+## 4. Interaction rules
+
+| State | What the player sees and what code may do |
+| --- | --- |
+| Rest and hover | Surface becomes raised on hover. Icon-only controls get a brighter rim and a localized tooltip. Hover must never commit a change. |
+| Selected or ready | Silver fill, ink label and a short inset underline. Use an explicit state label or a clearly scoped action. Preserve hit area and position. |
+| Disabled | Dim to 70%, block clicks and explain unavailable context, combat or missing capability nearby. Hidden controls cannot accept clicks. |
+| Preview | Show the affected module, role and binding. Apply commits only that module. Cancel, close, combat or a context change discards preview. Undo restores the previous settings edit. |
+| Waiting or stale | Say what is missing or changed. Keep uncertain items out of totals. Suppress the sale action until review is refreshed. Never advance a page under the cursor. |
+| Conflict or failure | Identify the other addon and suggest the relevant switch. Let the player decide. A failed component releases its UI and listeners and leaves the remaining modules usable. |
+
+On first install, show the suite launcher and leave Blizzard’s layout, gameplay and bindings intact. AddOns controls whether a module loads. The module’s individual features remain opt-in in `/eko`. Dragging the minimap E moves it around the rim. Clicking opens or closes settings. Persist position and visibility per client account. Keep `/eko` and the Settings entry usable if the launcher is hidden.
+
+Resolve each field in order from account → role → class → specialization → character → character slot or loadout → exact build. Later overrides win. Show both the selected scope and the winning source. **Inherit** removes just one override. A missing identity disables that scope. Talent edits preserve slot bindings. Exact-build matching is explicit. Never change talents, bindings or another addon’s state.
+
+No automatic sale, deletion, posting, chat transmission or other irreversible action. Native bag sorting is the documented opt-in exception for inventory movement. Skip unsafe openings without a delayed retry. Undo applies to settings, never physical inventory changes. Recheck context on click. Stop on blocked actions and respect combat restrictions. No bypasses.
+
+Prefer event-driven updates. Pool repeating rows. Clear stale state when recycling, close owned tooltips and cancel outstanding work when hidden. Per-frame scripts are allowed only while actively dragging or rendering an approved time-sensitive display. Do not poll while idle. Keep changes instant by default. Motion must never carry essential information.
+
+## 5. Rules by module
+
+These requirements apply as each module ships. Only EkoUI and EkoBags are playable in this alpha.
+
+| Owner | Required treatment |
+| --- | --- |
+| EkoUI | Own tokens, shared widgets, one minimap launcher, status, scope/source display and preview lifecycle. Keep navigation usable with zero feature modules. |
+| EkoFrames | Name, health and resource in that order. Distinguish focus, target, range, dead and disconnected states with an additional symbol or text. Keep raid cells aligned and stable. |
+| EkoPlates | Prioritize the target with a distinct outline. Anchor casts consistently below names. Preserve world visibility and respect restrictions on friendly plates. |
+| EkoBars | Even square cells, binding top right, charges bottom right and native cooldown sweep. Preserve secure clicks, paging and the player’s bindings. |
+| EkoAuras | Separate helpful and harmful rows. Use a shape or label for dispel cues. Keep duration and stack count in different positions. |
+| EkoBags | Satchel for inventory, coins for merchant review. Keep native search, slots and tooltips. Show count, name, amount and Keep for every eligible stack. Require a fresh visible page before sale. |
+| EkoCooldowns | Use the same icon, count and time placement as bars. Show only permitted timers. Mark unavailable information clearly and avoid duplicate alerts. |
+| EkoChat | Preserve native links, channel colors and copy behavior. Keep the input field distinct. Filters are reversible and never send a message. |
+| EkoTools | Each utility has a named toggle, clear scope and quiet idle state. Reuse an existing panel or launcher before adding screen furniture. |
+
+A new module must add its row here, define ownership and independent opt-outs, supply a recognizable glyph, and pass the same checks before inclusion in the ZIP.
+
+## 6. Review gates
+
+1. Run `python3 tools/package.py --check` and the [Lua harness](../tests/run.lua). Packaging rejects direct font, texture and color calls outside Widgets, missing locale keys, inconsistent AddOns metadata and invalid exports. It cannot judge clipping, usable contrast or behavior in a real client.
+2. Provide the affected screen in its normal, selected, disabled, empty, long-text and error states where applicable. Record client, locale, resolution and UI scale. Check 1280 × 720 and 1920 × 1080 at normal and increased UI scale. Inspect icon readability at 20 units and selection without color.
+3. Exercise keyboard dismissal, hover, drag, combat, reload, missing APIs, a competing addon and the module disabled. Check for invisible mouse targets, retained timers and altered native preferences. Follow the [release checklist](VERIFY.md) on Forever and Retail.
+4. Record any unmet check before review. Resolve exceptions with EKO in this standard and the shared widget implementation before release.

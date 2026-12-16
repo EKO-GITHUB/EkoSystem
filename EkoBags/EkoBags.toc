@@ -1,0 +1,37 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoBags|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoBags\Media\EkoBags.tga
+## Author: EKO
+## Version: 0.1.0-alpha.3
+## Notes: Combined bags, sorting and merchant review. Open /eko.
+## Notes-deDE: Gemeinsame Tasche, Sortierung und Verkaufsübersicht. Öffnen mit /eko.
+## Notes-esES: Bolsa única, ordenación y revisión de ventas. Abre con /eko.
+## Notes-esMX: Bolsa única, ordenación y revisión de ventas. Abre con /eko.
+## Notes-frFR: Sac unique, tri et vérification des ventes. Ouvrir avec /eko.
+## Notes-itIT: Borsa unica, riordino e verifica delle vendite. Apri con /eko.
+## Notes-koKR: 가방 통합, 정리 및 판매 확인. /eko로 여세요.
+## Notes-ptBR: Bolsa única, ordenação e revisão de vendas. Abra com /eko.
+## Notes-ptPT: Bolsa única, ordenação e revisão de vendas. Abre com /eko.
+## Notes-ruRU: Общая сумка, сортировка и проверка продаж. Введите /eko.
+## Notes-zhCN: 整合背包、整理与出售检查。输入 /eko 打开。
+## Notes-zhTW: 整合背包、整理與販售檢查。輸入 /eko 開啟。
+## Notes-enGB: Combined bags, sorting and merchant review. Open /eko.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Inventory.lua
+Merchant.lua
+Bags.lua

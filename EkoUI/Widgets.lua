@@ -1,14 +1,43 @@
 local _, E = ...
 local W = {}
 E.Widgets = W
-W.ink = { 0.045, 0.071, 0.10, 0.98 }
-W.surface = { 0.085, 0.12, 0.16, 1 }
-W.raised = { 0.13, 0.19, 0.24, 1 }
-W.accent = { 0.35, 0.90, 0.77, 1 }
-W.muted = { 0.67, 0.75, 0.82, 1 }
-W.white = { 0.94, 0.97, 1, 1 }
-W.warning = { 1, 0.76, 0.42, 1 }
-W.roles = { HEALER = W.accent, TANK = { 0.49, 0.75, 1, 1 }, DAMAGER = { 1, 0.62, 0.44, 1 } }
+-- Shared visual contract. Keep these tokens in sync with docs/DESIGN_LANGUAGE.md.
+local function rgb(hex)
+    return { tonumber(hex:sub(1,2), 16)/255, tonumber(hex:sub(3,4), 16)/255,
+        tonumber(hex:sub(5,6), 16)/255, 1 }
+end
+local silver = "CFDEEF"
+W.ink = rgb("081427")
+W.surface = rgb("142746")
+W.raised = rgb("284367")
+W.accent = rgb(silver)
+W.muted = rgb("B1C4DD")
+W.white = rgb("F3F7FF")
+W.warning = rgb("FFD18A")
+W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
+W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
+W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
+
+function W.Message(source, message)
+    print("|cff" .. silver .. source .. "|r  " .. message)
+end
+
+function W.Tint(stripe, label, tone)
+    stripe:SetColorTexture(unpack(tone))
+    label:SetTextColor(unpack(tone))
+end
+
+function W.SetIcon(region, asset)
+    region:SetTexture(asset)
+end
+
+function W.Icon(parent, x, y, size, asset)
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetPoint("TOPLEFT", x, -y)
+    icon:SetSize(size, size)
+    W.SetIcon(icon, asset)
+    return icon
+end
 
 function W.Fill(parent, color)
     local t = parent:CreateTexture(nil, "BACKGROUND")
@@ -26,7 +55,7 @@ function W.Block(parent, x, y, width, height, color)
 end
 
 function W.Label(parent, x, y, width, height, font, color, justify)
-    local s = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
+    local s = parent:CreateFontString(nil, "OVERLAY", font or W.font.body)
     s:SetPoint("TOPLEFT", x, -y)
     s:SetSize(width, height)
     s:SetJustifyH(justify or "LEFT")
@@ -39,16 +68,21 @@ local function paint(button)
     local bg = active and (button.tint or W.accent) or (button.hover and W.raised or W.surface)
     button.bg:SetColorTexture(unpack(bg))
     button.label:SetTextColor(unpack(active and W.ink or W.white))
-    button:SetAlpha(enabled and 1 or 0.48)
+    button.marker:SetShown(active == true)
+    button:SetAlpha(enabled and 1 or 0.7)
 end
 
-function W.Button(parent, x, y, width, height, text, click)
+function W.Button(parent, x, y, width, height, text, click, icon)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", x, -y)
     b:SetSize(width, height)
     b.bg = W.Fill(b, W.surface)
-    b.label = W.Label(b, 3, 0, width - 6, height, "GameFontHighlight", nil, "CENTER")
+    if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
+    local inset = icon and 30 or 4
+    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, nil, "CENTER")
     b.label:SetText(text)
+    b.marker = W.Block(b, 4, height-3, width-8, 2, W.ink)
+    b.marker:Hide()
     b:SetScript("OnClick", click)
     b:SetScript("OnEnter", function(self) self.hover = true paint(self) end)
     b:SetScript("OnLeave", function(self) self.hover = nil paint(self) end)
@@ -60,7 +94,37 @@ function W.Button(parent, x, y, width, height, text, click)
     return b
 end
 
-function W.Panel(name, width, height, title)
+function W.ShowTooltip(owner, title, hint)
+    if not GameTooltip or not title then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_LEFT")
+    GameTooltip:SetText(title, W.white[1], W.white[2], W.white[3])
+    if hint then GameTooltip:AddLine(hint, W.muted[1], W.muted[2], W.muted[3], true) end
+    GameTooltip:Show()
+end
+
+function W.HideTooltip(owner)
+    if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
+function W.IconButton(parent, asset, click, title, hint)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(32, 32)
+    b.rim = W.Fill(b, W.accent)
+    b.icon = W.Icon(b, 2, 2, 28, asset)
+    b:SetScript("OnClick", click)
+    b:SetScript("OnEnter", function(self)
+        self.rim:SetColorTexture(unpack(W.white))
+        W.ShowTooltip(self, title, hint)
+    end)
+    b.ClearHover = function(self)
+        self.rim:SetColorTexture(unpack(W.accent))
+        W.HideTooltip(self)
+    end
+    b:SetScript("OnLeave", b.ClearHover)
+    return b
+end
+
+function W.Panel(name, width, height, title, icon)
     local panel = CreateFrame("Frame", name, UIParent)
     panel:Hide()
     panel:SetSize(width, height)
@@ -77,10 +141,8 @@ function W.Panel(name, width, height, title)
     end)
     W.Fill(panel, W.ink)
     W.Block(panel, 0, 0, width, 2, W.accent)
-    for i, size in ipairs({ 20, 13, 20 }) do
-        W.Block(panel, 18, 12 + i * 7, size, 4, W.accent)
-    end
-    W.Label(panel, 50, 12, width - 164, 32, "GameFontNormalLarge"):SetText(title)
+    panel.icon = W.Icon(panel, 16, 12, 32, icon or W.logo)
+    W.Label(panel, 56, 12, width - 176, 32, W.font.title):SetText(title)
     W.Button(panel, width - 110, 14, 94, 28, E.L.close, function() panel:Hide() end)
     table.insert(UISpecialFrames, name)
     return panel

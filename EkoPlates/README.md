@@ -2,4 +2,4 @@
 
 Planned EkoSystem module. Nameplates, target emphasis and cast indicators.
 
-See the [module boundaries](../docs/DESIGN.md) and [contribution guide](../CONTRIBUTING.md).
+Follow the [required design language](../docs/DESIGN_LANGUAGE.md). See the [module boundaries](../docs/DESIGN.md) and [contribution guide](../CONTRIBUTING.md).

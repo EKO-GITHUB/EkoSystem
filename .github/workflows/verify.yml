@@ -21,11 +21,12 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y lua5.1
       - run: python3 tools/package.py
-      - name: Test the single installed addon
+      - run: python3 tests/test_distribution.py
+      - name: Test the installed suite with and without EkoBags
         run: |
           test "$(find dist -name '*.zip' | wc -l)" -eq 1
           unzip -q dist/EkoSystem-*.zip -d "$RUNNER_TEMP/AddOns"
-          EKOSYSTEM_ADDON_DIR="$RUNNER_TEMP/AddOns/EkoSystem" lua5.1 tests/run.lua
+          EKOSYSTEM_ADDONS_DIR="$RUNNER_TEMP/AddOns" lua5.1 tests/run.lua
 
   api:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

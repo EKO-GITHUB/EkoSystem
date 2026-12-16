@@ -1,6 +1,6 @@
 if GetLocale() ~= "zhTW" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "重新整理清單"
 
 L.combined = "整合背包與搜尋"

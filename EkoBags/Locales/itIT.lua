@@ -1,6 +1,6 @@
 if GetLocale() ~= "itIT" then return end
-local _, E = ...
-local L = E.EkoBags.L
+local _, B = ...
+local L = B.L
 L.refresh = "Aggiorna elenco"
 
 L.combined = "Borsa unica e ricerca"
