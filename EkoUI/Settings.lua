@@ -308,10 +308,25 @@ local function showResults(f)
     f.next:SetState(false, page < pages)
 end
 
-local function fontPage(f, face)
-    f.fontPage = 1
-    for i, item in ipairs(f.fonts) do
-        if item.path == face then f.fontPage = math.ceil(i/8) return end
+local fontRows, fontRowHeight = 9, 32
+
+local function describeFont(button)
+    W.ShowTooltip(button, button.item.name, button.item.path)
+end
+
+local function drawFontRows(f)
+    local offset = math.floor(f.fontScroll:GetValue()+0.5)
+    local selectedFace = (f.draft or E.db).typeface
+    for i, b in ipairs(f.fontChoices) do
+        local item = f.fonts[offset+i]
+        b.item = item
+        b:SetShown(item ~= nil)
+        if item then
+            local valid = W.PreviewFont(b.label, item.path, E.db.fontSize)
+            b.label:SetText(item.name)
+            b:SetState(item.path == selectedFace, valid)
+            if b.hover then describeFont(b) end
+        end
     end
 end
 
@@ -324,7 +339,6 @@ local function redrawFonts(f)
     local locked = InCombatLockdown()
     local draft = f.draft or E.db
     local size = draft.fontSize or 15
-    local pages = math.ceil(#f.fonts/8)
     local name = draft.typeface or L.default
     for _, item in ipairs(f.fonts) do
         if item.path == draft.typeface then name = item.name break end
@@ -333,24 +347,7 @@ local function redrawFonts(f)
     f.face:SetState(false, not locked)
     f.face.label:SetText(name)
     W.PreviewFont(f.face.label, draft.typeface, E.db.fontSize)
-    if f.fontMenu:IsShown() then
-        local count = math.min(8, #f.fonts - (f.fontPage-1)*8)
-        f.fontMenu:SetSize(464, count*32+4+(pages > 1 and 38 or 0))
-        for i, b in ipairs(f.fontChoices) do
-            local item = f.fonts[(f.fontPage-1)*8+i]
-            b.item = item
-            b:SetShown(item ~= nil)
-            if item then
-                local valid = W.PreviewFont(b.label, item.path, E.db.fontSize)
-                b.label:SetText(item.name)
-                b:SetState(item.path == draft.typeface, valid and not locked)
-            end
-        end
-        f.fontPager:SetShown(pages > 1)
-        f.fontPages:SetText(f.fontPage .. " / " .. pages)
-        f.fontPrev:SetState(false, f.fontPage > 1)
-        f.fontNext:SetState(false, f.fontPage < pages)
-    end
+    if f.fontMenu:IsShown() then drawFontRows(f) end
     f.fontSmaller:SetState(false, not locked and size > 12)
     f.fontLarger:SetState(false, not locked and size < 20)
     f.fontSize:SetText(tostring(size))
@@ -390,10 +387,20 @@ local function buildFonts(f)
     f.dismissFonts:SetScript("OnMouseDown", function() closeFonts(f) end)
     f.face, f.fontMenu = W.Dropdown(parent, 536, 353, 464, function()
         if f.fontMenu:IsShown() then closeFonts(f) return end
-        fontPage(f, (f.draft or E.db).typeface)
+        local face, offset = (f.draft or E.db).typeface, 0
+        for i, item in ipairs(f.fonts) do
+            if item.path == face then offset = i-1-math.floor(fontRows/2) break end
+        end
+        f.fontScroll:Configure(#f.fonts, offset)
+        f.fontMenu:SetSize(464, math.min(fontRows, #f.fonts)*fontRowHeight+4)
+        local rowWidth = #f.fonts > fontRows and 440 or 460
+        for _, b in ipairs(f.fontChoices) do
+            b:SetSize(rowWidth, fontRowHeight)
+            b.label:SetSize(rowWidth-24, fontRowHeight)
+        end
+        drawFontRows(f)
         f.dismissFonts:Show()
         f.fontMenu:Show()
-        redrawFonts(f)
     end)
     f.face:SetFrameLevel(parent:GetFrameLevel()+8)
     f.face:HookScript("OnEnter", function(self)
@@ -407,28 +414,17 @@ local function buildFonts(f)
         closeFonts(f)
         redrawFonts(f)
     end
-    for i = 1, 8 do
-        local b = W.Button(f.fontMenu, 2, 2+(i-1)*32, 460, 32, "", choose)
+    for i = 1, fontRows do
+        local b = W.Button(f.fontMenu, 2, 2+(i-1)*fontRowHeight, 460, fontRowHeight, "", choose)
         b.label:ClearAllPoints()
         b.label:SetPoint("TOPLEFT", 12, 0)
-        b.label:SetSize(436, 32)
         b.label:SetJustifyH("LEFT")
-        b:HookScript("OnEnter", function(self) W.ShowTooltip(self, self.item.name, self.item.path) end)
+        b:HookScript("OnEnter", describeFont)
         b:HookScript("OnLeave", W.HideTooltip)
-        b:HookScript("OnHide", W.HideTooltip)
+        b:HookScript("OnHide", function(self) self.hover = nil W.HideTooltip(self) end)
         f.fontChoices[i] = b
     end
-    local function turn(delta)
-        f.fontPage = math.max(1, math.min(math.ceil(#f.fonts/8), f.fontPage+delta))
-        redrawFonts(f)
-    end
-    f.fontMenu:SetScript("OnMouseWheel", function(_, delta) turn(delta > 0 and -1 or 1) end)
-    f.fontPager = CreateFrame("Frame", nil, f.fontMenu)
-    f.fontPager:SetPoint("BOTTOM", 0, 3)
-    f.fontPager:SetSize(460, 34)
-    f.fontPrev = W.Action(f.fontPager, 0, 0, 72, 34, "prev", nil, function() turn(-1) end)
-    f.fontPages = W.Label(f.fontPager, 80, 0, 300, 34, nil, W.white, "CENTER")
-    f.fontNext = W.Action(f.fontPager, 388, 0, 72, 34, "next", nil, function() turn(1) end)
+    f.fontScroll = W.Scrollbar(f.fontMenu, fontRows, fontRowHeight, function() drawFontRows(f) end)
     W.Section(parent, left, 456, 780, "eye", L.preview)
     W.Block(parent, left, 492, 780, 66, W.panel)
     f.sample = W.Label(parent, left+16, 492, 748, 66, nil, W.white, "CENTER")
@@ -440,12 +436,10 @@ local function buildFonts(f)
     end)
     f.fontCancel = W.Button(parent, 668, 578, 170, 38, L.back, function()
         f.draft = nil
-        fontPage(f, E.db.typeface)
         redrawFonts(f)
     end)
     f.fontReset = W.Action(parent, left, 578, 210, 38, "reset", L.default, function()
         f.draft = nil
-        fontPage(f, nil)
         W.ApplyFont(nil, nil)
     end)
 end
@@ -569,7 +563,6 @@ local function build()
         local result = button.result
         if not result or result.status then return end
         if type(result.key) == "table" then
-            fontPage(f, result.key.path)
             if not InCombatLockdown() then
                 f.draft = { typeface = result.key.path, fontSize = (f.draft or E.db).fontSize }
             end
@@ -701,7 +694,6 @@ function E.Toggle()
     window = window or build()
     if not window:IsShown() then
         window.fonts = W.FontList()
-        fontPage(window, E.db.typeface)
     end
     window:SetShown(not window:IsShown())
     E.Redraw()

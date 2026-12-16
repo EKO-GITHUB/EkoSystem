@@ -490,7 +490,38 @@ function W.Slider(parent, x, y, width, range, change)
     return slider
 end
 
--- One focusable field with a separate list layer. The caller owns selection and paging.
+-- Scroll whole rows, using the same offset for wheel input and thumb dragging.
+function W.Scrollbar(parent, rows, rowHeight, change)
+    local height = rows * rowHeight
+    local slider = CreateFrame("Slider", nil, parent)
+    slider:SetPoint("TOPRIGHT", -2, -2)
+    slider:SetSize(18, height)
+    slider:SetOrientation("VERTICAL")
+    slider:SetValueStep(1)
+    slider:SetObeyStepOnDrag(true)
+    W.Fill(slider, W.ink)
+    W.Block(slider, 7, 0, 4, height, W.raised)
+    local thumb = slider:CreateTexture(nil, "OVERLAY")
+    thumb:SetColorTexture(unpack(W.accent))
+    slider:SetThumbTexture(thumb)
+    function slider:Configure(total, offset)
+        local limit = math.max(0, total-rows)
+        self:SetShown(limit > 0)
+        self:SetMinMaxValues(0, math.max(1, limit))
+        thumb:SetSize(10, math.max(24, math.floor(height*rows/math.max(rows, total))))
+        self:SetValue(math.max(0, math.min(limit, offset)))
+    end
+    slider:SetScript("OnValueChanged", function(self)
+        if self:IsVisible() then change() end
+    end)
+    parent:EnableMouseWheel(true)
+    parent:SetScript("OnMouseWheel", function(_, delta)
+        if slider:IsVisible() then slider:SetValue(slider:GetValue() - delta) end
+    end)
+    return slider
+end
+
+-- One focusable field with a separate list layer. The caller owns selection.
 function W.Dropdown(parent, x, y, width, toggle)
     local field = W.Button(parent, x, y, width, 38, "", toggle)
     field.rest = W.ink
@@ -505,7 +536,6 @@ function W.Dropdown(parent, x, y, width, toggle)
     list:SetFrameLevel(parent:GetFrameLevel()+10)
     list:SetPoint("TOPLEFT", x, -y-40)
     list:EnableMouse(true)
-    list:EnableMouseWheel(true)
     W.Fill(list, W.raised)
     list:SetScript("OnShow", function() W.SetGlyph(field.arrow, "up") end)
     list:SetScript("OnHide", function() W.SetGlyph(field.arrow, "down") end)
