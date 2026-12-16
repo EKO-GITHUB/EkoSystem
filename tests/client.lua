@@ -26,6 +26,7 @@ local function newClient(forever, locale)
     function Frame:Show() self:SetShown(true) end
     function Frame:Hide() self:SetShown(false) end
     function Frame:SetScript(key, fn) self.handlers[key] = fn end
+    function Frame:RegisterForClicks(...) self.clicks = { ... } end
     function Frame:RegisterEvent(event) self.events[event] = true end
     function Frame:UnregisterEvent(event) self.events[event] = nil end
     function Frame:UnregisterAllEvents() self.events = {} end

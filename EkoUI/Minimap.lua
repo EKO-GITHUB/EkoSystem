@@ -34,6 +34,7 @@ function E.SetupMinimap()
     track:SetAllPoints()
     button = W.IconButton(track, W.logo, E.Toggle, L.title, L.mapHint)
     button:SetFrameStrata("MEDIUM")
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:RegisterForDrag("LeftButton")
     button:SetScript("OnDragStart", function(self)
         if InCombatLockdown() then return end
