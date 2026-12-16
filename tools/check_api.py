@@ -36,7 +36,8 @@ SYSTEMS = {
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks",
-    "SimpleScriptRegionAPI": "GetBottom GetRight GetHeight GetCenter IsMouseEnabled EnableMouseWheel",
+    "SimpleScriptRegionAPI": "GetBottom GetRight GetHeight GetCenter IsMouseEnabled EnableMouseWheel "
+                             "IsProtected IsAnchoringRestricted",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",

@@ -33,6 +33,8 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
+In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
+
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Each group heading shows its bag icon when available. Reagent controls only affect clients with a reagent slot.
 - **Slots per row** applies to the whole window. Drag the slider or scroll over it to choose 6–20 slots. The leftmost position, **Automatic**, keeps the original adaptive width. On a small screen the window can shrink to keep the chosen grid visible. Changing the width never moves items.
 - **Keyring** appears in a labeled section at the bottom when enabled in the client and holding at least one key. Its button opens the full inventory even when the keyring is empty. Key slots are excluded from free space and merchant scans.

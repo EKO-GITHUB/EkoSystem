@@ -101,6 +101,8 @@ local function newClient(forever, locale)
     function Frame:GetParent() return self.parent end
     function Frame:GetChildren() return unpack(self.children) end
     function Frame:IsForbidden() return self.forbidden == true end
+    function Frame:IsProtected() return self.protected == true end
+    function Frame:IsAnchoringRestricted() return self.restricted == true end
     function Frame:SetDesaturated(state) self.gray = state end
     function Frame:SetScale(scale) self.scale = scale end
     function Frame:GetAlpha() return self.alpha or 1 end

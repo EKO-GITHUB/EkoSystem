@@ -11,7 +11,44 @@ local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer
 local extras = {}
-local original, pending, opening, joining, dragging
+local original, pending, opening, joining, dragging, deferredDisable
+
+local function secret(value)
+    return issecretvalue and issecretvalue(value)
+end
+
+-- Check the whole native grid before changing any part of it in lockdown.
+-- Protection can propagate from a child or an anchor, including other addons.
+local function unrestricted(frame)
+    if not frame then return true end
+    if not frame.IsForbidden or not frame.IsProtected or not frame.IsAnchoringRestricted then return false end
+    local forbidden = frame:IsForbidden()
+    if secret(forbidden) or forbidden then return false end
+    local protected = frame:IsProtected()
+    if secret(protected) or protected then return false end
+    local restricted = frame:IsAnchoringRestricted()
+    return not secret(restricted) and not restricted
+end
+
+local function canLayout(frame)
+    if not unrestricted(frame) then return false end
+    for _, button in frame:EnumerateValidItems() do
+        if not unrestricted(button) then return false end
+    end
+    return true
+end
+
+local function combatReady()
+    if not canLayout(host) or not unrestricted(BagItemSearchBox) or not unrestricted(BagItemAutoSortButton)
+        or not unrestricted(host.AddSlotsButton) then return false end
+    for _, frame in ipairs(extras) do
+        if frame:IsShown() or (original and original.extras[frame]) then
+            if not unrestricted(ContainerFrameContainer) or not canLayout(frame) then return false end
+        end
+    end
+    return true
+end
+
 local function gamepad()
     return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
 end
@@ -415,14 +452,15 @@ end
 
 local function draw()
     if not B.active or not host:IsShown() then return end
-    if InCombatLockdown() then return end
+    local combat = InCombatLockdown()
+    if combat and (gamepad() or not combatReady()) then return end
     if gamepad() then restore() V.unavailable = true return end
     V.unavailable = nil
     original = original or { hidden = {}, extras = {}, empty = {} }
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
-    if #extras > 0 then
+    if not combat and #extras > 0 then
         joining = true
         if reagent and C.GetContainerNumSlots(reagent) > 0 and not shownExtra(reagent) then OpenBag(reagent) end
         if hasKeysBag() and not shownExtra(keyring) and GetKeyRingSize() > 0 then OpenBag(keyring) end
@@ -501,7 +539,12 @@ local function draw()
         restoreScale(host, original)
         for frame, state in pairs(original.extras) do restoreScale(frame, state) end
         host:SetSize(width, height)
-        if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end
+        -- Blizzard's global pass also moves containers outside this view.
+        if combat then
+            original.refitAfterCombat = true
+        elseif UpdateContainerFrameAnchors then
+            UpdateContainerFrameAnchors()
+        end
     end
     fitGrid(width, height)
     alignLayers()
@@ -514,14 +557,19 @@ local function safeDraw()
     if not ok then
         joining = nil
         V.unavailable = true
-        V.disable()
+        if InCombatLockdown() then
+            -- Restore through the native layout functions only after lockdown.
+            deferredDisable = true
+        else
+            V.disable()
+        end
         E.Redraw()
         geterrorhandler()(err)
     end
 end
 
 local function schedule()
-    if not B.active or pending or not host:IsShown() then return end
+    if not B.active or deferredDisable or pending or not host:IsShown() then return end
     local token = {}
     pending = token
     C_Timer.After(0, function()
@@ -609,13 +657,20 @@ local function setup()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_REGEN_DISABLED" then opening = nil return end
+        if event == "PLAYER_REGEN_ENABLED" then
+            if deferredDisable then V.disable() return end
+            if not host:IsShown() then restore() return end
+            if original and original.refitAfterCombat then
+                original.refit, original.refitAfterCombat = true, nil
+            end
+        end
         if (event == "BAG_UPDATE_COOLDOWN" or event == "ITEM_DATA_LOAD_RESULT")
             and not (original and (next(original.empty) or (event == "ITEM_DATA_LOAD_RESULT" and original.missingIcon))) then return end
         if original and (event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED") then
             original.refit = true
         end
         if event == "CURSOR_CHANGED" and dragging == (GetCursorInfo() == "item") then return end
-        if event == "PLAYER_REGEN_ENABLED" and not host:IsShown() then restore() return end
         schedule()
     end)
     cover:SetScript("OnSizeChanged", schedule)
@@ -634,7 +689,7 @@ end
 function V.enable()
     if not observer then setup() end
     if not B.active then
-        for _, event in ipairs({ "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED",
+        for _, event in ipairs({ "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
             "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
@@ -645,6 +700,7 @@ function V.enable()
 end
 
 function V.disable()
+    deferredDisable = nil
     B.active, pending, opening = false, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()
