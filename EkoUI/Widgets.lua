@@ -199,6 +199,8 @@ function W.InventoryHeading(parent)
     f.icon = W.Icon(f, 2, 2, 24)
     f.label = W.Label(f, 0, 0, 1, 28, nil, W.accent)
     function f:SetBag(width, title, icon)
+        if self.bagWidth == width and self.bagTitle == title and self.bagIcon == icon then return end
+        self.bagWidth, self.bagTitle, self.bagIcon = width, title, icon
         self:SetSize(width, 28)
         W.SetIcon(self.icon, icon)
         self.icon:SetShown(icon ~= nil)

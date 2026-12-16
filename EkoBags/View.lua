@@ -11,10 +11,32 @@ local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer
 local extras = {}
-local original, pending, opening, joining, dragging, deferredDisable
+local original, pending, opening, joining, dragging, deferredDisable, drawing
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
+end
+
+local function shown(region, value)
+    local current = region:IsShown()
+    if not secret(current) and current ~= value then region:SetShown(value) end
+end
+
+local function resize(region, width, height)
+    local w, h = region:GetWidth(), region:GetHeight()
+    if not secret(w) and not secret(h) and (w ~= width or h ~= height) then region:SetSize(width, height) end
+end
+
+-- Check the actual anchor. Blizzard can reuse a button or reset its grid between events.
+local function place(region, point, relative, x, y)
+    if region:GetNumPoints() == 1 then
+        local from, target, to, dx, dy = region:GetPoint(1)
+        if secret(from) or secret(target) or secret(to) or secret(dx) or secret(dy) then return end
+        if from == point and target == (relative or region:GetParent()) and to == point
+            and math.abs(dx-x) < 0.01 and math.abs(dy-y) < 0.01 then return end
+    end
+    region:ClearAllPoints()
+    if relative then region:SetPoint(point, relative, point, x, y) else region:SetPoint(point, x, y) end
 end
 
 -- Check the whole native grid before changing any part of it in lockdown.
@@ -147,11 +169,28 @@ local function styleSlot(button, empty)
     local function hide(region)
         if not region then return end
         if state[region] == nil then state[region] = region:IsShown() end
-        region:Hide()
+        shown(region, false)
     end
     hide(button.Icon or button.icon)
     hide(button.EmptyBagIcon)
     hide(button.NormalTexture)
+end
+
+-- Search, cooldowns and asynchronous item loads can repaint empty art without
+-- changing the grid. Only repair regions that Blizzard has made visible again.
+local function refreshEmpty(frame)
+    if not original then return end
+    for button, state in pairs(original.empty) do
+        if (not frame or button:GetParent() == frame) and (not InCombatLockdown() or unrestricted(button)) then
+            for region in pairs(state) do
+                local visible = region:IsShown()
+                if not secret(visible) and visible then
+                    styleSlot(button, not C.GetContainerItemInfo(button:GetBagID(), button:GetID()))
+                    break
+                end
+            end
+        end
+    end
 end
 
 -- The native item button resolves its containing bag, including backpack and keyring.
@@ -188,7 +227,7 @@ local function collect(settings)
                 local visible = showEmpty or not empty
                 if visible and empty then styled[button] = true end
                 styleSlot(button, visible and empty)
-                button:SetShown(visible)
+                shown(button, visible)
                 if visible then group[#group+1] = button end
             end
         end
@@ -213,7 +252,7 @@ local function collect(settings)
             end
             append(group, bag, id)
             for _, button in ipairs(bag.locked) do
-                button:SetShown(not settings.hideUpgrade)
+                shown(button, not settings.hideUpgrade)
                 if not settings.hideUpgrade then group[#group+1] = button end
             end
         end
@@ -233,7 +272,7 @@ local function collect(settings)
             groups[#groups+1] = keys
         else
             for slot = 1, ring.size do
-                if ring[slot] then ring[slot]:Hide() end
+                if ring[slot] then shown(ring[slot], false) end
             end
         end
     end
@@ -249,7 +288,7 @@ local function conceal(frame, part, state)
     local child = frame and frame[part]
     if child then
         if state.hidden[child] == nil then state.hidden[child] = child:IsShown() end
-        child:Hide()
+        shown(child, false)
     end
 end
 
@@ -282,16 +321,16 @@ local function skin(frame, id)
     if id then
         conceal(frame, "FilterIcon", state)
         conceal(frame, "Background1Slot", state)
-        frame:EnableMouse(false)
-        frame:SetSize(1, 1)
+        if frame:IsMouseEnabled() then frame:EnableMouse(false) end
+        resize(frame, 1, 1)
     else
         conceal(frame.MoneyFrame, "Border")
         -- Blizzard refreshes the sort button on every bag update. Keep its saved state intact.
         local sort = BagItemAutoSortButton
         if sort and sort:GetParent() == host then
             if not original.sort then original.sort = { alpha = sort:GetAlpha(), mouse = sort:IsMouseEnabled() } end
-            sort:SetAlpha(0)
-            sort:EnableMouse(false)
+            if sort:GetAlpha() ~= 0 then sort:SetAlpha(0) end
+            if sort:IsMouseEnabled() then sort:EnableMouse(false) end
         end
     end
 end
@@ -324,13 +363,12 @@ local function fitSearch(width)
     if not original.search then
         original.search = { box = box, width = box:GetWidth(), height = box:GetHeight() }
         cover.searchSkin = cover.searchSkin or W.SearchSkin(box)
+        cover.searchSkin(true)
     end
     for _, key in ipairs({ "Left", "Middle", "Right", "searchIcon" }) do conceal(box, key) end
-    cover.searchSkin(true)
     local space = host.AddSlotsButton and host.AddSlotsButton:IsShown() and 36 or 0
-    box:ClearAllPoints()
-    box:SetPoint("TOPLEFT", host, "TOPLEFT", 36, -46)
-    box:SetSize(width-52-space, 32)
+    place(box, "TOPLEFT", host, 36, -46)
+    resize(box, width-52-space, 32)
 end
 
 -- Anchoring items to the combined bag does not change their native render tree.
@@ -450,7 +488,7 @@ local function fitGrid(width, height)
     end
 end
 
-local function draw()
+local function draw(fromAnchors)
     if not B.active or not host:IsShown() then return end
     local combat = InCombatLockdown()
     if combat and (gamepad() or not combatReady()) then return end
@@ -460,7 +498,7 @@ local function draw()
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
-    if not combat and #extras > 0 then
+    if not combat and not fromAnchors and #extras > 0 then
         joining = true
         if reagent and C.GetContainerNumSlots(reagent) > 0 and not shownExtra(reagent) then OpenBag(reagent) end
         if hasKeysBag() and not shownExtra(keyring) and GetKeyRingSize() > 0 then OpenBag(keyring) end
@@ -481,16 +519,20 @@ local function draw()
     end
     local width = columns * 42 + 32
     local y, labels, summaries = 90, 0, 0
-    cover.rule:SetSize(width, 2)
-    cover.count:SetText(L.free:format(free, total))
-    cover.count:SetShown(settings.count and settings.empty == "slots")
-    cover.sort:SetShown(not settings.sort)
-    cover.sort:SetState(false, C.SortBags ~= nil and not I.sortBlocked)
+    original.width = width
+    resize(cover.rule, width, 2)
+    if original.free ~= free or original.total ~= total then
+        original.free, original.total = free, total
+        cover.count:SetText(L.free:format(free, total))
+    end
+    shown(cover.count, settings.count and settings.empty == "slots")
+    shown(cover.sort, not settings.sort)
+    local sortable = C.SortBags ~= nil and not I.sortBlocked
+    if cover.sort:IsEnabled() ~= sortable then cover.sort:SetState(false, sortable) end
     if host.AddSlotsButton then
         if original.upgrade == nil then original.upgrade = host.AddSlotsButton:IsShown() end
-        host.AddSlotsButton:SetShown(original.upgrade and not settings.hideUpgrade)
-        host.AddSlotsButton:ClearAllPoints()
-        host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -48)
+        shown(host.AddSlotsButton, original.upgrade and not settings.hideUpgrade)
+        place(host.AddSlotsButton, "TOPRIGHT", host, -16, -48)
     end
     fitSearch(width)
     original.missingIcon = nil
@@ -500,37 +542,30 @@ local function draw()
             local tile = cover.summaries[summaries] or W.CountSlot(cover, L.slotLabel)
             cover.summaries[summaries] = tile
             tile:SetCount(group.free, L.openSlots:format(group.free))
-            tile:Show()
+            shown(tile, true)
             group[#group+1] = tile
         end
         if group.title and (#group > 0 or settings.empty == "slots") then
             labels = labels + 1
             local label = cover.labels[labels] or W.InventoryHeading(cover)
             cover.labels[labels] = label
-            label:ClearAllPoints()
-            label:SetPoint("TOPLEFT", 16, -y)
+            place(label, "TOPLEFT", nil, 16, -y)
             label:SetBag(width-32, group.title, group.icon)
             if not group.icon then original.missingIcon = true end
-            label:Show()
+            shown(label, true)
             y = y + 30
         end
         for n, button in ipairs(group) do
-            button:ClearAllPoints()
-            button:SetPoint("TOPLEFT", host, "TOPLEFT", 18 + ((n-1)%columns)*42, -y - math.floor((n-1)/columns)*42)
+            place(button, "TOPLEFT", host, 18 + ((n-1)%columns)*42, -y - math.floor((n-1)/columns)*42)
         end
         y = y + math.ceil(#group/columns)*42
     end
-    for i = labels+1, #cover.labels do cover.labels[i]:Hide() end
-    for i = summaries+1, #cover.summaries do cover.summaries[i]:Hide() end
-    cover.footerRule:ClearAllPoints()
-    cover.footerRule:SetPoint("TOPLEFT", 16, -y-4)
-    cover.footerRule:SetSize(width-32, 1)
-    cover.count:ClearAllPoints()
-    cover.count:SetPoint("TOPLEFT", settings.sort and 16 or 60, -y-10)
-    if not settings.sort then
-        cover.sort:ClearAllPoints()
-        cover.sort:SetPoint("TOPLEFT", 16, -y-8)
-    end
+    for i = labels+1, #cover.labels do shown(cover.labels[i], false) end
+    for i = summaries+1, #cover.summaries do shown(cover.summaries[i], false) end
+    place(cover.footerRule, "TOPLEFT", nil, 16, -y-4)
+    resize(cover.footerRule, width-32, 1)
+    place(cover.count, "TOPLEFT", nil, settings.sort and 16 or 60, -y-10)
+    if not settings.sort then place(cover.sort, "TOPLEFT", nil, 16, -y-8) end
     -- Reserve a separate line for Blizzard's money display on narrow grids.
     local stacked = columns < 10 and (cover.count:IsShown() or cover.sort:IsShown())
     local height = y + (settings.sort and 12 or 16) + (stacked and 30 or 0) + host:CalculateExtraHeight()
@@ -538,22 +573,25 @@ local function draw()
         original.refit = nil
         restoreScale(host, original)
         for frame, state in pairs(original.extras) do restoreScale(frame, state) end
-        host:SetSize(width, height)
+        resize(host, width, height)
         -- Blizzard's global pass also moves containers outside this view.
         if combat then
             original.refitAfterCombat = true
-        elseif UpdateContainerFrameAnchors then
+        elseif not fromAnchors and UpdateContainerFrameAnchors then
             UpdateContainerFrameAnchors()
         end
     end
     fitGrid(width, height)
     alignLayers()
-    cover.backdrop:Show()
-    cover:Show()
+    shown(cover.backdrop, true)
+    shown(cover, true)
 end
 
-local function safeDraw()
-    local ok, err = pcall(draw)
+local function safeDraw(update, arg)
+    if drawing or deferredDisable then return end
+    drawing = true
+    local ok, err = pcall(update, arg)
+    drawing = nil
     if not ok then
         joining = nil
         V.unavailable = true
@@ -568,14 +606,18 @@ local function safeDraw()
     end
 end
 
-local function schedule()
-    if not B.active or deferredDisable or pending or not host:IsShown() then return end
-    local token = {}
+local function schedule(artOnly)
+    if not B.active or deferredDisable or drawing or not host:IsShown() then return end
+    if pending then
+        if not artOnly then pending.update = draw end
+        return
+    end
+    local token = { update = artOnly and refreshEmpty or draw }
     pending = token
     C_Timer.After(0, function()
         if pending ~= token then return end
         pending = nil
-        safeDraw()
+        safeDraw(token.update)
     end)
 end
 
@@ -649,6 +691,38 @@ local function watchExtra(frame)
     end)
 end
 
+-- Blizzard updates these from its own OnUpdate, sometimes after our queued work.
+-- Post-hooks run before paint and stay inert when the view is closed or disabled.
+local function watching()
+    return B.active and original and host:IsShown() and not drawing and not gamepad()
+end
+
+local function watchNative()
+    if not hooksecurefunc then return end
+    if host.UpdateSearchBox then
+        hooksecurefunc(host, "UpdateSearchBox", function()
+            if watching() and original.search and (not InCombatLockdown()
+                or (unrestricted(host) and unrestricted(BagItemSearchBox))) then
+                safeDraw(fitSearch, original.width)
+            end
+        end)
+    end
+    local function itemsUpdated(frame)
+        if watching() and (frame == host or original.extras[frame]) and next(original.empty) then
+            safeDraw(refreshEmpty, frame)
+        end
+    end
+    if host.UpdateItems then hooksecurefunc(host, "UpdateItems", itemsUpdated) end
+    for _, frame in ipairs(extras) do
+        if frame.UpdateItems then hooksecurefunc(frame, "UpdateItems", itemsUpdated) end
+    end
+    if UpdateContainerFrameAnchors then
+        hooksecurefunc("UpdateContainerFrameAnchors", function()
+            if watching() then safeDraw(draw, true) end
+        end)
+    end
+end
+
 local function setup()
     host = ContainerFrameCombinedBags
     cover = makeCover()
@@ -665,15 +739,21 @@ local function setup()
                 original.refit, original.refitAfterCombat = true, nil
             end
         end
-        if (event == "BAG_UPDATE_COOLDOWN" or event == "ITEM_DATA_LOAD_RESULT")
-            and not (original and (next(original.empty) or (event == "ITEM_DATA_LOAD_RESULT" and original.missingIcon))) then return end
+        if event == "BAG_UPDATE_COOLDOWN" or event == "INVENTORY_SEARCH_UPDATE" or event == "ITEM_DATA_LOAD_RESULT" then
+            if original and event == "ITEM_DATA_LOAD_RESULT" and original.missingIcon then
+                schedule()
+            elseif original and next(original.empty) then
+                schedule(true)
+            end
+            return
+        end
         if original and (event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED") then
             original.refit = true
         end
-        if event == "CURSOR_CHANGED" and dragging == (GetCursorInfo() == "item") then return end
+        if event == "CURSOR_CHANGED" and (B.settings.empty == "slots" or dragging == (GetCursorInfo() == "item")) then return end
         schedule()
     end)
-    cover:SetScript("OnSizeChanged", schedule)
+    cover:SetScript("OnSizeChanged", function() schedule() end)
     V.panel = cover
     observer.watchers = {}
     if OpenBag and CloseBag then
@@ -684,6 +764,7 @@ local function setup()
             watchExtra(_G["ContainerFrame" .. (reagent+1)])
         end
     end
+    watchNative()
 end
 
 function V.enable()

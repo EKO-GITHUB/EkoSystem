@@ -26,7 +26,7 @@ SYSTEMS = {
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
     "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset",
-    "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints",
+    "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition",
@@ -36,7 +36,7 @@ SYSTEMS = {
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks",
-    "SimpleScriptRegionAPI": "GetBottom GetRight GetHeight GetCenter IsMouseEnabled EnableMouseWheel "
+    "SimpleScriptRegionAPI": "GetBottom GetRight GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",

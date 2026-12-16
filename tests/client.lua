@@ -47,6 +47,13 @@ local function newClient(forever, locale)
     function Frame:GetHeight() return self.height or 1080 end
     function Frame:SetSize(w, h) self.width, self.height = w, h end
     function Frame:SetPoint(...) self.point = { ... } end
+    function Frame:ClearAllPoints() self.point = nil end
+    function Frame:GetNumPoints() return self.point and 1 or 0 end
+    function Frame:GetPoint()
+        if not self.point then return end
+        if #self.point == 3 then return self.point[1], self.parent, self.point[1], self.point[2], self.point[3] end
+        return unpack(self.point)
+    end
     function Frame:GetCenter() return 500, 300 end
     function Frame:GetEffectiveScale() return 0.75 end
     function Frame:GetScale() return self.scale or 1 end
@@ -115,7 +122,7 @@ local function newClient(forever, locale)
     for _, key in ipairs({ "SetFrameStrata", "SetTextColor", "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
-        "SetJustifyH", "SetAllPoints", "SetColorTexture", "ClearAllPoints",
+        "SetJustifyH", "SetAllPoints", "SetColorTexture",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing",
         "RegisterForDrag" }) do Frame[key] = noop end
     function env.CreateFrame(kind, name, parent)
@@ -216,6 +223,14 @@ local function newClient(forever, locale)
     env.GetMoneyString = function(value) return tostring(value) end
     env.geterrorhandler = function() return function(err) s.errors[#s.errors+1] = err end end
     env.C_Timer = { After = function(_, fn) s.timers[#s.timers+1] = fn end }
+    function env.hooksecurefunc(target, key, hook)
+        if type(target) == "string" then target, key, hook = env, target, key end
+        local original = assert(target[key])
+        target[key] = function(...)
+            original(...)
+            hook(...)
+        end
+    end
     env.C_AddOns = {
         DoesAddOnExist = function(name) return name == "EkoBags" or name == "EkoMerchant" end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
@@ -290,6 +305,13 @@ local function newClient(forever, locale)
         return frame
     end
     local host = container(env.ContainerFrameCombinedBags, 0)
+    function env.UpdateContainerFrameAnchors()
+        assert(not s.combat, "global container layout during combat")
+        if host:IsShown() then
+            host:ClearAllPoints()
+            host:SetPoint("BOTTOMRIGHT", env.UIParent, "BOTTOMRIGHT", -10, 85)
+        end
+    end
     host.PortraitButton = env.CreateFrame("DropdownButton", nil, host)
     s.forbidden = env.CreateFrame("Button", nil, host)
     s.forbidden.routeToSibling, s.forbidden.forbidden = "PortraitButton", true
@@ -308,6 +330,14 @@ local function newClient(forever, locale)
     if not forever then s.reagentBag() end
     function host:SetSearchBoxPoint(box) box:SetPoint("TOPLEFT", self, "TOPLEFT", 62, -37) end
     local box = env.CreateFrame("EditBox", "BagItemSearchBox", host)
+    function host:UpdateSearchBox()
+        box:ClearAllPoints()
+        self:SetSearchBoxPoint(box)
+        box:SetSize(330, box:GetHeight())
+    end
+    function host:UpdateItems()
+        for _, button in self:EnumerateValidItems() do button.icon:Show() end
+    end
     box:SetSize(330, 18)
     host:SetSearchBoxPoint(box)
     box.Instructions = box:CreateFontString()

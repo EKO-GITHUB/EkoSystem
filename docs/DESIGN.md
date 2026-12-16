@@ -41,6 +41,8 @@ The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState
 
 Blizzard regenerates the combined grid when bags open, including in combat. Reuse its live item buttons and check frame protection and anchor restrictions before changing the view in lockdown. Leave restricted layouts alone until combat ends. Only include special containers already open during combat. Defer global container positioning and native restoration, and cancel any pending sort on combat entry.
 
+The native bag updater runs on its own frame. Its search and item refreshes can overwrite styled regions after the bag event. Secure post-hooks repair those regions before paint. After a native layout pass, compare actual button anchors before moving anything. Filter, cooldown and item-load events normally need only empty-slot artwork. Coalesce queued events and give layout changes priority. The post-hooks are installed once and do nothing when the view is inactive.
+
 EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. No migration enables quick sell.
 
 ## Long-term coverage
