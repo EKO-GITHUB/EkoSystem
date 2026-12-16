@@ -671,7 +671,7 @@ local function opened()
     end)
 end
 
-local function closePaired()
+local function finishClose()
     if not closing or InCombatLockdown() then return end
     local ids = closing
     closing = nil
@@ -679,6 +679,9 @@ local function closePaired()
     for frame, id in pairs(ids) do
         if frame:IsShown() and frame:GetBagID() == id then CloseBag(id) end
     end
+    -- Restore only after the native parents are hidden. Releasing a visible
+    -- special bag would rebuild its Blizzard window for one frame.
+    if not host:IsShown() then restore() end
 end
 
 local function closed()
@@ -693,17 +696,14 @@ local function closed()
             ids[frame] = state.id
             -- ToggleBackpack hides only the combined parent. Slots on the
             -- separate container stack otherwise keep rendering on their own.
-            if InCombatLockdown() and canLayout(frame) and frame:IsShown() and frame:GetBagID() == state.id then
+            if frame:IsShown() and frame:GetBagID() == state.id and (not InCombatLockdown() or canLayout(frame)) then
                 for _, button in frame:EnumerateValidItems() do shown(button, false) end
             end
         end
     end
-    if not InCombatLockdown() then restore() end
-    -- ToggleAllBags counts open bags while closing them. Let that pass finish first.
-    if next(ids) then
-        closing = ids
-        C_Timer.After(0, closePaired)
-    end
+    -- Let ToggleAllBags count open containers before closing our paired frames.
+    closing = ids
+    if not InCombatLockdown() then C_Timer.After(0, finishClose) end
 end
 
 local function watchExtra(frame)
@@ -746,6 +746,10 @@ end
 
 local function watchNative()
     if not hooksecurefunc then return end
+    -- Full close operations finish in the same frame. A backpack-only toggle
+    -- still needs the deferred pass because other bags may be counted next.
+    if CloseAllBags then hooksecurefunc("CloseAllBags", finishClose) end
+    if ToggleAllBags then hooksecurefunc("ToggleAllBags", finishClose) end
     -- OnShow runs in the middle of generation. Apply the finished grid now,
     -- leaving any additional bag opens and sorting to the normal opening pass.
     if ContainerFrame_GenerateFrame then
@@ -794,11 +798,7 @@ local function setup()
         end
         if event == "PLAYER_REGEN_ENABLED" then
             if deferredDisable then V.disable() return end
-            if not host:IsShown() then
-                restore()
-                closePaired()
-                return
-            end
+            if not host:IsShown() then finishClose() return end
             if original and original.refitAfterCombat then
                 original.refit, original.refitAfterCombat = true, nil
             end
