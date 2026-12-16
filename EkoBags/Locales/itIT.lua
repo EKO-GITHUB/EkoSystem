@@ -1,6 +1,7 @@
 if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "Trascina per spostare le borse di tutti i personaggi. Clic destro per ripristinare la posizione."
 
 L.mode = "Unisci borse"
 L.all = "Tutte"

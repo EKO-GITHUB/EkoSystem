@@ -1,6 +1,7 @@
 local _, B = ...
 local E = EkoSystem
 local W, L, I = E.Widgets, B.L, B.Inventory
+local P = B.Placement
 local V = {}
 B.View = V
 local C = C_Container
@@ -399,6 +400,7 @@ end
 local function restore()
     if not original then return end
     cover:Hide()
+    P.moved = nil
     cover.backdrop:Hide()
     for button, state in pairs(original.empty) do clearSlot(button, state) end
     local search = original.search
@@ -457,21 +459,29 @@ local function makeCover()
     f.settings:HookScript("OnEnter", function(self) W.ShowTooltip(self, E.L.edit .. " " .. B.name) end)
     f.settings:HookScript("OnLeave", W.HideTooltip)
     f.settings:HookScript("OnHide", W.HideTooltip)
+    P.attach(host, f, place)
     f.summaries = {}
     f.labels = {}
     return f
 end
 
--- Blizzard stops shrinking containers at its scale floor. Fit any remaining
--- overflow relative to the native bottom-right anchor, keeping all grids aligned.
-local function fitGrid(width, height)
+-- Fit around the native bottom-right anchor until the player chooses a position.
+-- A moved window can use the whole screen, even when dragged against an edge.
+local function fitGrid(width, height, position)
     if not host.GetScale or not host.GetRight or not host.GetBottom then return end
-    local scale, right, bottom = host:GetScale(), host:GetRight(), host:GetBottom()
-    local screen = UIParent:GetHeight()
-    if issecretvalue and (issecretvalue(scale) or issecretvalue(right)
-        or issecretvalue(bottom) or issecretvalue(screen)) then return end
-    if not right or not bottom then return end
-    local fit = math.min(scale, (right*scale-12)/width, (screen-bottom*scale-12)/height)
+    local scale, screen = host:GetScale(), UIParent:GetHeight()
+    if secret(scale) or secret(screen) then return end
+    local availableWidth, availableHeight
+    if position then
+        local fullWidth = UIParent:GetWidth()
+        if secret(fullWidth) then return end
+        availableWidth, availableHeight = fullWidth-24, screen-24
+    else
+        local right, bottom = host:GetRight(), host:GetBottom()
+        if secret(right) or secret(bottom) or not right or not bottom then return end
+        availableWidth, availableHeight = right*scale-12, screen-bottom*scale-12
+    end
+    local fit = math.min(scale, availableWidth/width, availableHeight/height)
     if fit <= 0 or (fit == scale and not original.scale) then return end
     local scales = {}
     for frame in pairs(original.extras) do
@@ -569,6 +579,11 @@ local function draw(fromAnchors)
     -- Reserve a separate line for Blizzard's money display on narrow grids.
     local stacked = columns < 10 and (cover.count:IsShown() or cover.sort:IsShown())
     local height = y + (settings.sort and 12 or 16) + (stacked and 30 or 0) + host:CalculateExtraHeight()
+    local position = P.current()
+    if P.moved and not position then
+        P.moved = nil
+        original.refit = true
+    end
     if original.refit or host:GetHeight() ~= height or host:GetWidth() ~= width then
         original.refit = nil
         restoreScale(host, original)
@@ -581,7 +596,8 @@ local function draw(fromAnchors)
             UpdateContainerFrameAnchors()
         end
     end
-    fitGrid(width, height)
+    fitGrid(width, height, position)
+    if position then P.apply(position) end
     alignLayers()
     shown(cover.backdrop, true)
     shown(cover, true)
@@ -731,7 +747,11 @@ local function setup()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
-        if event == "PLAYER_REGEN_DISABLED" then opening = nil return end
+        if event == "PLAYER_REGEN_DISABLED" then
+            opening = nil
+            P.stop()
+            return
+        end
         if event == "PLAYER_REGEN_ENABLED" then
             if deferredDisable then V.disable() return end
             if not host:IsShown() then restore() return end

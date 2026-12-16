@@ -1,6 +1,7 @@
 if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "Ziehen, um die Taschen für alle Charaktere zu verschieben. Rechtsklick setzt die Position zurück."
 
 L.mode = "Taschen kombinieren"
 L.all = "Alle"

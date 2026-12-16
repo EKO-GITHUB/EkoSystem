@@ -1,5 +1,6 @@
 local _, B = ...
 local L = B.L
+L.moveHint = "Drag to move the bags for all characters. Right-click to reset the position."
 
 L.mode = "Combine bags"
 L.all = "All bags"

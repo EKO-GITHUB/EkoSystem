@@ -33,13 +33,15 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
+**Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** to return to Blizzard’s default position. You can Undo either change in settings.
+
 In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
 
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Each group heading shows its bag icon when available. Reagent controls only affect clients with a reagent slot.
 - **Slots per row** applies to the whole window. Drag the slider or scroll over it to choose 6–20 slots. The leftmost position, **Automatic**, keeps the original adaptive width. On a small screen the window can shrink to keep the chosen grid visible. Changing the width never moves items.
 - **Keyring** appears in a labeled section at the bottom when enabled in the client and holding at least one key. Its button opens the full inventory even when the keyring is empty. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
-- **Sort on opening** defaults to On when EkoBags is enabled. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. Use the gear beside the X to open EkoBags settings directly. The satchel and title are decorative.
+- **Sort on opening** defaults to On when EkoBags is enabled. Blizzard’s sort physically moves items once per safe opening. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. Use the gear beside the X to open EkoBags settings directly.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
 - **Empty slots** can show every slot, hide them entirely or use **+ Count** to show a tile such as **+7 Slots** at the end of each group with free space. All bags share one tile in combined mode. Regular mode counts reagents separately. By bag gives each bag its own tile. Dragging an item temporarily replaces the tiles with real drop targets. The free-space counter applies when all slots are shown.
 

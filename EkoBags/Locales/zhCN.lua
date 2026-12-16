@@ -1,6 +1,7 @@
 if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "拖动可移动所有角色的背包。右键点击可重置位置。"
 
 L.mode = "合并背包"
 L.all = "全部"

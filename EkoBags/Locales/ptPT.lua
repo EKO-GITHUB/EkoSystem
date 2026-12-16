@@ -1,6 +1,7 @@
 if GetLocale() ~= "ptPT" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "Arrasta para mover as bolsas de todas as personagens. Clica com o botão direito para repor a posição."
 
 L.mode = "Combinar bolsas"
 L.all = "Todas"

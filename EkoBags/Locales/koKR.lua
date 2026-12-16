@@ -1,6 +1,7 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "드래그하여 모든 캐릭터의 가방 위치를 옮깁니다. 우클릭하면 위치가 초기화됩니다."
 
 L.mode = "가방 통합"
 L.all = "모두"

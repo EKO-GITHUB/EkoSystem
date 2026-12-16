@@ -1,6 +1,7 @@
 if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
+L.moveHint = "Faites glisser pour déplacer les sacs de tous vos personnages. Clic droit pour réinitialiser la position."
 
 L.mode = "Regrouper les sacs"
 L.all = "Tous"

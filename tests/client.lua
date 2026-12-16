@@ -55,10 +55,18 @@ local function newClient(forever, locale)
         return unpack(self.point)
     end
     function Frame:GetCenter() return 500, 300 end
-    function Frame:GetEffectiveScale() return 0.75 end
+    function Frame:GetEffectiveScale() return 0.75 * self:GetScale() end
     function Frame:GetScale() return self.scale or 1 end
-    function Frame:GetRight() return (env.UIParent:GetWidth()-10) / self:GetScale() end
-    function Frame:GetBottom() return 85 / self:GetScale() end
+    function Frame:GetLeft()
+        if self.point and self.point[1] == "TOPLEFT" then return self.point[4] end
+        return (env.UIParent:GetWidth()-10) / self:GetScale() - self:GetWidth()
+    end
+    function Frame:GetTop()
+        if self.point and self.point[1] == "TOPLEFT" then return env.UIParent:GetHeight()/self:GetScale() + self.point[5] end
+        return 85 / self:GetScale() + self:GetHeight()
+    end
+    function Frame:GetRight() return self:GetLeft() + self:GetWidth() end
+    function Frame:GetBottom() return self:GetTop() - self:GetHeight() end
     function Frame:SetVertexColor(...) self.vertex = { ... } end
     function Frame:SetTexCoord(...) self.coords = { ... } end
     function Frame:SetTexture(asset) self.texture = asset return true end
@@ -123,8 +131,8 @@ local function newClient(forever, locale)
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints", "SetColorTexture",
-        "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing",
-        "RegisterForDrag" }) do Frame[key] = noop end
+        "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
+    function Frame:RegisterForDrag(...) self.dragButtons = { ... } end
     function env.CreateFrame(kind, name, parent)
         local frame = setmetatable({ kind = kind, parent = parent, children = {}, events = {},
             handlers = {}, enabled = true, shown = true }, Frame)
