@@ -3,6 +3,12 @@ local W, L, P = E.Widgets, E.L, E.Profiles
 local window, selected, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
+local catalog = {
+    { "EkoBags", { cell = 5 }, true },
+    { "EkoFrames", { cell = 1 } }, { "EkoPlates", { cell = 2 } }, { "EkoBars", { cell = 3 } },
+    { "EkoAuras", { cell = 4 } }, { "EkoCooldowns", { cell = 6 } },
+    { "EkoChat", { cell = 7 } }, { "EkoTools", { cell = 8 } },
+}
 
 local function title(ctx, key)
     return key == "slot" and ctx.slotTitle or L[key]
@@ -124,7 +130,7 @@ local function build()
     f.client = W.Label(f, 224, 10, 300, 36, nil, W.muted)
     W.Block(f, 16, 58, 1000, 1, W.raised)
     W.Block(f, 225, 72, 1, 612, W.raised)
-    f.generalTab = W.Nav(f, 72, L.general, W.logo, nil, function() selectTab(nil) end)
+    f.generalTab = W.Nav(f, 72, L.general, { cell = 9 }, nil, function() selectTab(nil) end)
     f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
     local known = {}
     local function add(name, icon, module, status)
@@ -136,6 +142,13 @@ local function build()
     for _, m in ipairs(E.modules) do
         known[m.name] = true
         add(m.name, m.icon or W.logo, m)
+    end
+    for _, item in ipairs(catalog) do
+        local name, asset, shipped = unpack(item)
+        if not known[name] then
+            local installed = C_AddOns and C_AddOns.DoesAddOnExist and C_AddOns.DoesAddOnExist(name)
+            add(name, asset, nil, installed and L.unloaded or shipped and L.absent or L.planned)
+        end
     end
 
     local function pane()

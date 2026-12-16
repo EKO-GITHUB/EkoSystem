@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "일반"
+L.unloaded = "불러오지 않음"
+L.absent = "설치되지 않음"
+L.planned = "예정"
 L.sourceShort = "출처"
 L.empty = "애드온에서 모듈을 활성화하고 UI를 다시 불러오세요."
 L.minimap = "미니맵 아이콘"

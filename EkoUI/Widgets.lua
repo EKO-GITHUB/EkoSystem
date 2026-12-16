@@ -18,6 +18,7 @@ W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA"
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.compass = [[Interface\AddOns\EkoSystem\EkoUI\Media\Minimap.tga]]
+local sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Modules.tga]]
 
 function W.Message(source, message)
     print("|cff" .. silver .. source .. "|r  " .. message)
@@ -29,7 +30,14 @@ function W.Tint(stripe, label, tone)
 end
 
 function W.SetIcon(region, asset)
-    region:SetTexture(asset)
+    if type(asset) == "table" then
+        local cell = asset.cell - 1
+        local x, y = cell % 3, math.floor(cell / 3)
+        region:SetTexture(sheet)
+        region:SetTexCoord(x/3, (x+1)/3, y/3, (y+1)/3)
+    else
+        region:SetTexture(asset)
+    end
 end
 
 function W.Icon(parent, x, y, size, asset)

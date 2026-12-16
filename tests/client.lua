@@ -150,6 +150,7 @@ local function newClient(forever, locale)
     env.geterrorhandler = function() return function(err) s.errors[#s.errors+1] = err end end
     env.C_Timer = { After = function(_, fn) s.timers[#s.timers+1] = fn end }
     env.C_AddOns = {
+        DoesAddOnExist = function(name) return name == "EkoBags" end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
         GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
     }

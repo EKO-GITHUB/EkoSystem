@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "Général"
+L.unloaded = "Non chargé"
+L.absent = "Non installé"
+L.planned = "Prévu"
 L.sourceShort = "Source"
 L.empty = "Activez un module dans les extensions et rechargez l’interface."
 L.minimap = "Icône de la minicarte"

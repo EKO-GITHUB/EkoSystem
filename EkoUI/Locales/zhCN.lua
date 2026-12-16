@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "常规"
+L.unloaded = "未加载"
+L.absent = "未安装"
+L.planned = "计划中"
 L.sourceShort = "来源"
 L.empty = "请在插件列表中启用模块并重新加载界面。"
 L.minimap = "小地图图标"

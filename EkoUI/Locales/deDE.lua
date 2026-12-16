@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "Allgemein"
+L.unloaded = "Nicht geladen"
+L.absent = "Nicht installiert"
+L.planned = "Geplant"
 L.sourceShort = "Quelle"
 L.empty = "Aktiviere ein Modul unter AddOns und lade die Benutzeroberfläche neu."
 L.minimap = "Minikartensymbol"

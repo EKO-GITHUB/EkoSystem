@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "Общие"
+L.unloaded = "Не загружен"
+L.absent = "Не установлен"
+L.planned = "В планах"
 L.sourceShort = "Источник"
 L.empty = "Включите модуль в списке модификаций и перезагрузите интерфейс."
 L.minimap = "Значок на миникарте"

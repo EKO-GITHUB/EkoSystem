@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "General"
+L.unloaded = "Not loaded"
+L.absent = "Not installed"
+L.planned = "Planned"
 L.sourceShort = "Source"
 L.empty = "Enable a module in AddOns and reload to see its settings."
 L.minimap = "Minimap icon"

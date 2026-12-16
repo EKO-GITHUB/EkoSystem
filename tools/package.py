@@ -54,9 +54,10 @@ def validate_style(path):
 
 def validate_texture(path):
     data = path.read_bytes()
-    # Opaque, uncompressed 64 x 64 BGR with a bottom-left origin and no ID or palette.
-    header = bytes([0, 0, 2] + [0] * 9 + [64, 0, 64, 0, 24, 0])
-    require(data.startswith(header) and len(data) == 18 + 64 * 64 * 3, f"{path}: invalid TGA export")
+    # Opaque, uncompressed BGR with a bottom-left origin and no ID or palette.
+    side = 256 if path.name == "Modules.tga" else 64
+    header = bytes([0, 0, 2] + [0] * 9) + side.to_bytes(2, "little") * 2 + bytes([24, 0])
+    require(data.startswith(header) and len(data) == 18 + side * side * 3, f"{path}: invalid TGA export")
 
 
 def manifest(module):
