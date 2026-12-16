@@ -340,4 +340,5 @@ end
 SLASH_EKOMERCHANT1 = "/ekomerchant"
 SLASH_EKOMERCHANT2 = "/ekobags"
 SlashCmdList.EKOMERCHANT = M.Toggle
+B.commands = { { SLASH_EKOMERCHANT1 .. "  /  " .. SLASH_EKOMERCHANT2, L.helpReview } }
 E.Register(B)

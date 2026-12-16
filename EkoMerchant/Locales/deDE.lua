@@ -31,3 +31,4 @@ L.partial = "Einige Preise werden geladen. Gegenstände ohne Preis sind ausgesch
 L.merchantUnavailable = "Händlerfunktionen nicht verfügbar. Der Verkauf ist deaktiviert."
 L.manual = "Manuelle Prüfung"
 L.selling = "Schnellverkauf"
+L.helpReview = "Prüfung und Behalten-Liste öffnen oder schließen."

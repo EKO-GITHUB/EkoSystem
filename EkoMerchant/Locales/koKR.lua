@@ -31,3 +31,4 @@ L.partial = "가격을 불러오는 중입니다. 가격이 없는 아이템은 
 L.merchantUnavailable = "상인 기능을 사용할 수 없어 판매가 중지되었습니다."
 L.manual = "직접 검토"
 L.selling = "빠른 판매"
+L.helpReview = "잡동사니 검토 및 보관 목록을 열거나 닫습니다."

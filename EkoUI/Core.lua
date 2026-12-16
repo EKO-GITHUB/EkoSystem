@@ -11,6 +11,17 @@ local function showVersion(name)
     E.Widgets.Message(name, version or "?")
 end
 
+local function help()
+    local message = E.Widgets.Message
+    message(SLASH_EKOSYSTEM1 .. "  /  " .. SLASH_EKOSYSTEM2, L.helpSettings)
+    message("/eko help", L.helpCommands)
+    message("/eko status", L.helpStatus)
+    message("/eko font reset", L.helpFont)
+    for _, module in ipairs(E.modules) do
+        for _, entry in ipairs(module.commands or {}) do message(entry[1], entry[2]) end
+    end
+end
+
 function E.Listen(frame, event)
     if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(event) then return false end
     return pcall(frame.RegisterEvent, frame, event)
@@ -112,7 +123,10 @@ events:SetScript("OnEvent", function(self, event, unit)
         SLASH_EKOSYSTEM1 = "/eko"
         SLASH_EKOSYSTEM2 = "/ekoui"
         SlashCmdList.EKOSYSTEM = function(command)
-            if command == "font reset" then
+            command = (command or ""):lower():match("^%s*(.-)%s*$"):gsub("%s+", " ")
+            if command == "help" then
+                help()
+            elseif command == "font reset" then
                 E.Widgets.ApplyFont(nil, nil)
             elseif command == "status" then
                 showVersion(addon)

@@ -34,6 +34,15 @@ local function exercise(forever, locale)
         local plain = s.messages[i]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub(" +", " ")
         eq(plain, name .. " " .. g.C_AddOns.GetAddOnMetadata(name, "Version"))
     end
+    g.SlashCmdList.EKOSYSTEM("  Help  ")
+    eq(g.EkoSystemOptions, nil)
+    eq(#s.messages, 8)
+    local help = table.concat(s.messages, "\n", 4)
+    for _, token in ipairs({ "/eko", "/ekoui", "/eko help", "/eko status", "/eko font reset",
+        "/ekomerchant", "/ekobags", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
+        E.L.helpFont, M.L.helpReview }) do
+        eq(help:find(token, 1, true) ~= nil, true)
+    end
     eq(P.new({ version = 42 }), nil)
 
     local db, ctx = P.new(), E.context
@@ -444,6 +453,10 @@ local function exercise(forever, locale)
     disabled.env.SlashCmdList.EKOSYSTEM("status")
     eq(#disabled.messages, 1)
     eq(disabled.messages[1]:find("EkoBags"), nil)
+    disabled.env.SlashCmdList.EKOSYSTEM("help")
+    eq(#disabled.messages, 5)
+    eq(table.concat(disabled.messages):find("/ekomerchant", 1, true), nil)
+    eq(table.concat(disabled.messages):find("/ekobags", 1, true), nil)
     eq(disabled.env.SlashCmdList.EKOBAGS, nil)
     eq(base.mapButton.point[4], 100)
     base.mapButton.handlers.OnClick(base.mapButton)
