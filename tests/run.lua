@@ -777,6 +777,117 @@ local function exerciseLayout(forever, locale)
     eq(#s.errors, 0)
 end
 
+local function exerciseBagMoney(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    s.realm, s.money = "Moon", 45001
+    g.UnitName = function() return "Iris", "Stone" end
+    local core, bags = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    local host, tip = g.ContainerFrameCombinedBags, g.GameTooltip
+    local gold = host.MoneyFrame.GoldButton
+    host:Show()
+    s.tick()
+    gold.handlers.OnEnter(gold)
+    eq(tip:IsShown(), true)
+    eq(s.coinEntered, gold)
+    eq(tip.lines[1][1], bags.L.totalGold)
+    eq(tip.lines[1][2], "45001")
+    eq(tip.lines[2][1], (forever and "Iris Stone" or "Iris") .. " – Moon")
+    eq(tip.lines[2][2], "45001")
+    eq(tip.hint, bags.L.goldHint)
+    gold.handlers.OnClick(gold)
+    eq(s.coinClicked, gold)
+    s.money = 0
+    s.fire("PLAYER_MONEY")
+    eq(tip.lines[1][2], "0")
+    eq(tip.lines[2][2], "0")
+    host:Hide()
+    eq(tip:IsShown(), false)
+    s.money = 80099
+    s.fire("PLAYER_MONEY")
+    eq(tip:IsShown(), false)
+    eq(s.sorts, 1)
+
+    -- Same name on another realm. Sum exact copper and keep offline snapshots.
+    local alt = newClient(forever, "enUS")
+    local a = alt.env
+    a.EkoUIDB = core.db
+    a.UnitGUID = function() return "Player-2" end
+    a.UnitName = g.UnitName
+    alt.money = 1901
+    local suite, mod = alt.load(false, "EkoMerchant")
+    alt.fire("PLAYER_LOGIN")
+    local panel = a.ContainerFrameCombinedBags
+    tip = a.GameTooltip
+    panel:Show()
+    alt.tick()
+    local silver, copper = panel.MoneyFrame.SilverButton, panel.MoneyFrame.CopperButton
+    silver.handlers.OnEnter(silver)
+    eq(#tip.lines, 3)
+    eq(tip.lines[1][2], "82000")
+    eq(tip.lines[2][1], (forever and "Iris Stone" or "Iris") .. " – Haven")
+    eq(tip.lines[2][2], "1901")
+    eq(tip.lines[3][2], "80099")
+    silver.handlers.OnLeave(silver)
+    eq(tip:IsShown(), false)
+    copper.handlers.OnEnter(copper)
+    eq(tip:IsOwned(copper), true)
+    tip:SetOwner(a.Minimap)
+    alt.money = 12
+    alt.fire("PLAYER_MONEY")
+    copper.handlers.OnLeave(copper)
+    eq(tip:IsOwned(a.Minimap), true)
+    eq(tip:IsShown(), true)
+    tip:Hide()
+    a.UnitName = function() return "Rose" end
+    alt.fire("PLAYER_ENTERING_WORLD")
+    alt.tick()
+    copper.handlers.OnEnter(copper)
+    eq(#tip.lines, 3)
+    eq(tip.lines[2][1], "Rose – Haven")
+    eq(tip.lines[1][2], "80111")
+    a.issecretvalue = function(value) return value == 12345 end
+    alt.money = 12345
+    alt.fire("PLAYER_MONEY")
+    eq(tip:IsShown(), false)
+    eq(suite.db.bagMoney["Player-2"].copper, 12)
+    a.issecretvalue = nil
+    a.GetMoney = nil
+    copper.handlers.OnEnter(copper)
+    eq(tip:IsShown(), false)
+    eq(mod.active, true)
+    a.GetMoney = function() return alt.money end
+    copper.handlers.OnEnter(copper)
+    eq(tip.lines[1][2], "92444")
+    mod:Disable()
+    eq(tip:IsShown(), false)
+    alt.money = 100
+    alt.fire("PLAYER_MONEY")
+    eq(suite.db.bagMoney["Player-2"].copper, 12)
+    copper.handlers.OnEnter(copper)
+    eq(tip:IsShown(), false)
+    suite.Refresh()
+    alt.tick()
+    copper.handlers.OnEnter(copper)
+    eq(tip.lines[1][2], "80199")
+    eq(#s.errors + #alt.errors, 0)
+
+    local absent = newClient(forever, "enUS")
+    local parent = absent.load(false, "EkoBags")
+    absent.fire("PLAYER_LOGIN")
+    absent.fire("PLAYER_MONEY")
+    eq(parent.db.bagMoney, nil)
+
+    local restricted = newClient(forever, "enUS")
+    restricted.env.issecretvalue = function(value) return value == "Player-1" end
+    local account = restricted.load(false, "EkoMerchant")
+    restricted.fire("PLAYER_LOGIN")
+    eq(account.context.keys.character, nil)
+    eq(account.db.bagMoney, nil)
+    eq(#restricted.errors, 0)
+end
+
 local function exerciseBagRefresh(forever)
     local s = newClient(forever, "enUS")
     local g = s.env
@@ -1365,6 +1476,8 @@ for _, forever in ipairs({ true, false }) do
     eq(core.Profiles.capture().labels.character, nil)
 end
 
+exerciseBagMoney(true)
+exerciseBagMoney(false)
 exerciseBagRefresh(true)
 exerciseBagRefresh(false)
 exerciseCombatBags(true)

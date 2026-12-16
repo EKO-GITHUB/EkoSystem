@@ -34,6 +34,7 @@ Locales\ruRU.lua
 Locales\zhCN.lua
 Locales\zhTW.lua
 Inventory.lua
+Money.lua
 Placement.lua
 View.lua
 Bags.lua

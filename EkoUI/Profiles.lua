@@ -42,6 +42,7 @@ function Profiles.capture()
     local forever = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
     local className, class = UnitClass("player")
     local guid = UnitGUID("player")
+    if issecretvalue and issecretvalue(guid) then guid = nil end
     local ctx = {
         client = forever and "Forever" or "Retail",
         keys = { account = "account", character = guid, class = class },

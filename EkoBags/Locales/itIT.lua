@@ -1,6 +1,8 @@
 if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
+L.totalGold = "Oro totale"
+L.goldHint = "Accedi con ogni personaggio con EkoBags attivo per aggiornarne il saldo."
 L.moveHint = "Trascina per spostare le borse di tutti i personaggi. Clic destro per ripristinare la posizione."
 
 L.mode = "Unisci borse"

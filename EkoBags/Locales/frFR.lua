@@ -1,6 +1,8 @@
 if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
+L.totalGold = "Or total"
+L.goldHint = "Connectez-vous avec chaque personnage en activant EkoBags pour actualiser son solde."
 L.moveHint = "Faites glisser pour déplacer les sacs de tous vos personnages. Clic droit pour réinitialiser la position."
 
 L.mode = "Regrouper les sacs"

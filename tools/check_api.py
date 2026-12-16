@@ -15,7 +15,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Unit": "UnitName",
+    "Unit": "UnitName UnitGUID",
+    "Connection": "GetRealmName",
+    "PlayerScript": "GetMoney",
     "FrameScript": "issecretvalue",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
@@ -37,7 +39,7 @@ SYSTEMS = {
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted",
+                             "IsProtected IsAnchoringRestricted HookScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
@@ -64,6 +66,10 @@ FRAME_FILES = [
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_Minimap/Mainline/Minimap.xml",
     "Blizzard_Minimap/Camelot/Minimap.lua",
+    "Blizzard_MoneyFrame/Mainline/MoneyFrame.lua",
+    "Blizzard_MoneyFrame/Mainline/MoneyFrame.xml",
+    "Blizzard_MoneyFrame/Shared/MoneyFrame.lua",
+    "Blizzard_SharedXML/FormattingUtil.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",

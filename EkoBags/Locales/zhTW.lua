@@ -1,6 +1,8 @@
 if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
+L.totalGold = "金幣總額"
+L.goldHint = "啟用 EkoBags 後，分別登入每個角色即可更新其餘額。"
 L.moveHint = "拖曳可移動所有角色的背包。按右鍵可重設位置。"
 
 L.mode = "合併背包"

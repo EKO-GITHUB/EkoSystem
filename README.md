@@ -35,6 +35,8 @@ Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to ret
 
 **Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** to return to Blizzard’s default position. You can Undo either change in settings.
 
+**Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Log in with EkoBags enabled on each character to record their gold. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
+
 In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
 
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Each group heading shows its bag icon when available. Reagent controls only affect clients with a reagent slot.

@@ -45,6 +45,8 @@ The native bag updater runs on its own frame. Its search and item refreshes can 
 
 Use Blizzard’s anchor until the first title-bar drag. Record the top left as fractions of the screen in the EkoBags account profile. Clamp the displayed position after scale, resolution and grid changes. A drag and a right-click reset each make one undoable edit. Stop tracking on hide or combat entry. Keep Blizzard’s own saved placement untouched.
 
+EkoBags records carried money in copper by character GUID in the client’s account database on activation and PLAYER_MONEY, even with bags closed. Reuse the profile’s character name and append the realm. Hovering over a native coin uses the live balance once and adds the last known balances of other characters. Leave money pickup and bank interactions to Blizzard.
+
 EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. No migration enables quick sell.
 
 ## Long-term coverage

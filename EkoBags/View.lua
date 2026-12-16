@@ -767,11 +767,13 @@ end
 local function setup()
     host = ContainerFrameCombinedBags
     cover = makeCover()
+    B.Money.attach(host.MoneyFrame, cover)
     observer = CreateFrame("Frame", nil, host)
     observer:Hide()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_MONEY" then B.Money.update() return end
         if event == "PLAYER_REGEN_DISABLED" then
             opening = nil
             P.stop()
@@ -819,13 +821,14 @@ end
 function V.enable()
     if not observer then setup() end
     if not B.active then
-        for _, event in ipairs({ "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
+        for _, event in ipairs({ "PLAYER_MONEY", "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
             "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
         for _, watcher in ipairs(observer.watchers) do watcher:Show() end
         B.active = true
     end
+    B.Money.update()
     schedule()
 end
 

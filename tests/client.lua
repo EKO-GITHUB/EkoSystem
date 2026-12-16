@@ -210,6 +210,8 @@ local function newClient(forever, locale)
     env.GameTooltip:Hide()
     function env.GameTooltip:SetOwner(owner) self.owner = owner end
     function env.GameTooltip:IsOwned(owner) return self.owner == owner end
+    function env.GameTooltip:ClearLines() self.lines, self.hint = {}, nil end
+    function env.GameTooltip:AddDoubleLine(left, right) self.lines[#self.lines+1] = { left, right } end
     function env.GameTooltip:AddLine(text) self.hint = text end
     env.Minimap = env.CreateFrame("Frame", nil, env.UIParent)
     env.Minimap:SetSize(200, 200)
@@ -225,6 +227,8 @@ local function newClient(forever, locale)
     env.print = function(line) s.messages[#s.messages+1] = line end
     env.UnitGUID = function() return "Player-1" end
     env.UnitName = function() return "Iris" end
+    env.GetRealmName = function() return s.realm or "Haven" end
+    env.GetMoney = function() return s.money or 0 end
     env.UnitClass = function() return "Priest", "PRIEST" end
     env.InCombatLockdown = function() return s.combat end
     env.GetCursorInfo = function() return s.cursor end
@@ -313,6 +317,13 @@ local function newClient(forever, locale)
         return frame
     end
     local host = container(env.ContainerFrameCombinedBags, 0)
+    host.MoneyFrame = env.CreateFrame("Frame", nil, host)
+    for _, key in ipairs({ "GoldButton", "SilverButton", "CopperButton" }) do
+        local coin = env.CreateFrame("Button", nil, host.MoneyFrame)
+        host.MoneyFrame[key] = coin
+        coin:SetScript("OnClick", function() s.coinClicked = coin end)
+        coin:SetScript("OnEnter", function() s.coinEntered = coin end)
+    end
     function env.UpdateContainerFrameAnchors()
         assert(not s.combat, "global container layout during combat")
         if host:IsShown() then
