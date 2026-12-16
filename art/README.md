@@ -11,6 +11,8 @@ The silver E, satchel and coins share a four-point star and midnight background.
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
+Inventory section icons come from the game at runtime. The native bag button’s `GetBagIcon` supplies the equipped bag texture and the client’s backpack and keyring icons. No game art is exported or bundled.
+
 ## Export
 
 From the repository root with ImageMagick 7, repeat the following for the desired source and destination. The vertical conversion and orientation flag together store the bottom row first in this encoder. Inspect the decoded image at 20, 24, 28 and 32 pixels, including in WoW. Never normalize line endings in binary assets.

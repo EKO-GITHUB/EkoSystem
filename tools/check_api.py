@@ -18,7 +18,7 @@ SYSTEMS = {
     "Unit": "UnitName",
     "FrameScript": "issecretvalue",
     "ActionBarFrame": "ShouldShowKeyring",
-    "Container": "GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
+    "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "Item": "GetItemInfo GetItemIconByID",

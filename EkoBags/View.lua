@@ -115,6 +115,14 @@ local function styleSlot(button, empty)
     hide(button.NormalTexture)
 end
 
+-- The native item button resolves its containing bag, including backpack and keyring.
+local function bagIcon(bag)
+    local button = bag[1]
+    if not button or not button.GetBagIcon then return end
+    local ok, icon = pcall(button.GetBagIcon, button)
+    if ok and not (issecretvalue and issecretvalue(icon)) then return icon end
+end
+
 local function collect(settings)
     local bags, groups = {}, {}
     indexButtons(host, bags)
@@ -125,6 +133,7 @@ local function collect(settings)
     local main, reagents
     local styled = {}
     local function append(group, bag, id)
+        if group.title then group.icon = bagIcon(bag) end
         for n = 1, bag.size do
             local slot = settings.reverse and bag.size - n + 1 or n
             local button = bag[slot]
@@ -386,6 +395,7 @@ local function draw()
         host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -48)
     end
     fitSearch(width)
+    original.missingIcon = nil
     for _, group in ipairs(groups) do
         if settings.empty == "summary" and not dragging and group.free then
             summaries = summaries + 1
@@ -397,11 +407,12 @@ local function draw()
         end
         if group.title and (#group > 0 or settings.empty == "slots") then
             labels = labels + 1
-            local label = cover.labels[labels] or W.Label(cover, 16, 0, 410, 28, nil, W.accent)
+            local label = cover.labels[labels] or W.InventoryHeading(cover)
             cover.labels[labels] = label
             label:ClearAllPoints()
             label:SetPoint("TOPLEFT", 16, -y)
-            label:SetText(group.title)
+            label:SetBag(width-32, group.title, group.icon)
+            if not group.icon then original.missingIcon = true end
             label:Show()
             y = y + 30
         end
@@ -533,7 +544,7 @@ local function setup()
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
         if (event == "BAG_UPDATE_COOLDOWN" or event == "ITEM_DATA_LOAD_RESULT")
-            and not (original and next(original.empty)) then return end
+            and not (original and (next(original.empty) or (event == "ITEM_DATA_LOAD_RESULT" and original.missingIcon))) then return end
         if event == "CURSOR_CHANGED" and dragging == (GetCursorInfo() == "item") then return end
         if event == "PLAYER_REGEN_ENABLED" and not host:IsShown() then restore() return end
         schedule()

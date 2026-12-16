@@ -230,7 +230,9 @@ local function newClient(forever, locale)
     env.Constants = { InventoryConstants = { NumBagSlots = 4, NumReagentBagSlots = forever and 0 or 1 } }
     env.C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function() return s.merchant end }
     s.contents, s.sizes, s.gear = { [0] = s.slots }, { [0] = 24 }, {}
+    s.bagNames, s.bagIcons = {}, { [0] = "backpack", [-1] = "keyring", [5] = 505 }
     env.C_Container = {
+        GetBagName = function(id) return s.bagNames[id] end,
         GetContainerNumSlots = function(bag) return s.sizes[bag] or 0 end,
         GetContainerNumFreeSlots = function() return 0 end,
         GetBackpackSellJunkDisabled = function() return s.excluded[0] end,
@@ -328,6 +330,7 @@ local function newClient(forever, locale)
             b.NormalTexture = b:CreateTexture()
             function b:GetID() return slot end
             function b:GetBagID() return id end
+            function b:GetBagIcon() return s.bagIcons[id] end
             buttons[slot] = b
             frame.buttons[#frame.buttons+1] = b
         end

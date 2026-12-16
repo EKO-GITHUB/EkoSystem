@@ -194,6 +194,23 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+function W.InventoryHeading(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f.icon = W.Icon(f, 2, 2, 24)
+    f.label = W.Label(f, 0, 0, 1, 28, nil, W.accent)
+    function f:SetBag(width, title, icon)
+        self:SetSize(width, 28)
+        W.SetIcon(self.icon, icon)
+        self.icon:SetShown(icon ~= nil)
+        local inset = icon and 34 or 0
+        self.label:ClearAllPoints()
+        self.label:SetPoint("TOPLEFT", inset, 0)
+        self.label:SetSize(width-inset, 28)
+        self.label:SetText(title)
+    end
+    return f
+end
+
 -- Match the native 37-unit grid without creating an item or a drop target.
 function W.CountSlot(parent, caption)
     local f = CreateFrame("Frame", nil, parent)
