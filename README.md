@@ -59,4 +59,4 @@ This module works with Blizzard’s bags, EkoBags or another inventory addon. Bo
 - [API verification, compatibility checks and in-game test plan](docs/VERIFY.md)
 - [Contributing and building](CONTRIBUTING.md)
 
-No public release or update channel is live. Updates will be managed outside WoW with CurseForge or GitHub releases through an addon manager. No license has been selected yet.
+No public release or update channel is live. The [CurseForge workflow](CONTRIBUTING.md#publish-to-curseforge) can submit tested version bumps from GitHub after setup. No license has been selected yet.
