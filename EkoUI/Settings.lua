@@ -18,6 +18,8 @@ local function selectTab(module, key)
     selected, highlight = module, key
     if not key or not module or not P.allows(module.name, scope) then scope = "account" end
     preview, moveFrom, page = nil, nil, 1
+    window.search:SetText("")
+    window.search:ClearFocus()
     E.Redraw()
 end
 
@@ -122,12 +124,106 @@ local function updateRow(row, opt, editable)
     end
 end
 
+-- WoW's strlower handles the client's text. Normalize accented Latin and Cyrillic
+-- explicitly as well for environments whose string.lower is ASCII-only.
+local lower = {}
+local function pairsOf(upper, small)
+    local iter = small:gmatch("[^\128-\191][\128-\191]*")
+    for letter in upper:gmatch("[^\128-\191][\128-\191]*") do lower[letter] = iter() end
+end
+pairsOf("ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸŒẞ", "àáâãäåæçèéêëìíîïñòóôõöùúûüýÿœß")
+pairsOf("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
+local function fold(text)
+    return ((strlower or string.lower)(text):gsub("[^\128-\191][\128-\191]*", lower))
+end
+
+local function matches(text)
+    local haystack = fold(text)
+    for term in fold(query):gmatch("%S+") do
+        if not haystack:find(term, 1, true) then return false end
+    end
+    return true
+end
+
+local function searchResults(f)
+    local results, other, ctx = {}, {}, E.context
+    local function add(label, text, module, key, status)
+        if matches(label .. " " .. text) then
+            local list = matches(label) and results or other
+            list[#list+1] = { label = label, module = module, key = key, status = status }
+        end
+    end
+    local common = table.concat({ L.title, L.close, L.search, L.clear, L.undo, L.account,
+        L.locked, L.unavailable, ctx.client, ctx.labels.character or "" }, " ")
+    add(L.general .. "   /   " .. L.minimap,
+        common .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""))
+    for _, entry in ipairs(f.entries) do
+        local m = entry.module
+        if not m then
+            add(entry.name, entry.status, nil, nil, entry.status)
+        else
+            local info = { common, L.edit, L.inherit, L.sourceShort, L.default, m.failed and L.failed or "", (m.Hint and m:Hint()) or "" }
+            for _, layer in ipairs(m.scopes or P.order) do
+                info[#info+1] = title(ctx, layer)
+                info[#info+1] = ctx.labels[layer] or ""
+            end
+            if P.allows(m.name, "role") then
+                for _, key in ipairs({ "preset", "preview", "auto", "TANK", "HEALER", "DAMAGER", "apply", "back" }) do
+                    info[#info+1] = L[key]
+                end
+            end
+            local shared = table.concat(info, " ")
+            for _, opt in ipairs(m.options) do
+                local parts = { shared, opt.help or "" }
+                if opt.choices then
+                    for _, item in ipairs(opt.choices) do parts[#parts+1] = item[2] end
+                elseif opt.sequence then
+                    for _, item in ipairs(opt.sequence(opt.default)) do parts[#parts+1] = item.key .. " " .. item.name end
+                elseif opt.min then
+                    for n = opt.min, opt.max do parts[#parts+1] = tostring(n) end
+                else
+                    parts[#parts+1] = L.yes .. " " .. L.no
+                end
+                add(m.name .. "   /   " .. opt.label, table.concat(parts, " "), m, opt.key)
+            end
+        end
+    end
+    for _, result in ipairs(other) do results[#results+1] = result end
+    return results
+end
+
+local function showResults(f)
+    local matches = searchResults(f)
+    local pages = math.max(1, math.ceil(#matches/9))
+    page = math.max(1, math.min(page, pages))
+    f.resultTitle:SetText(#matches == 0 and L.noResults or L.search .. "   ·   " .. #matches)
+    for i, button in ipairs(f.results) do
+        local result = matches[(page-1)*9+i]
+        button.result = result
+        button:SetShown(result ~= nil)
+        if result then
+            button.label:SetText(result.label .. (result.status and "   /   " .. result.status or ""))
+            button:SetState(false, not result.status)
+        end
+    end
+    f.pages:SetText(page .. " / " .. pages)
+    f.prev:SetState(false, page > 1)
+    f.next:SetState(false, page < pages)
+end
+
 local function build()
     local f = W.Panel("EkoSystemOptions", width, height, L.title, nil, 1.15)
     f.onClose = function()
         E.CancelPreview()
+        f.search:ClearFocus()
+        f.search:SetText("")
     end
     f.client = W.Label(f, 224, 10, 300, 36, nil, W.muted)
+    f.search = W.Search(f, 548, 9, 414, function(text)
+        query, page = text, 1
+        E.CancelPreview()
+        E.Redraw()
+    end)
     W.Block(f, 16, 58, 1000, 1, W.raised)
     W.Block(f, 225, 72, 1, 612, W.raised)
     f.generalTab = W.Nav(f, 72, L.general, { cell = 9 }, nil, function() selectTab(nil) end)
@@ -194,6 +290,21 @@ local function build()
     f.cancel = W.Button(f.roles, 786, 602, 170, 34, L.back, function() preview = nil E.Redraw() end)
     f.note = W.Label(f.roles, left, 640, 760, 48, nil, W.muted)
 
+    f.resultTitle = W.Label(f.matches, left+12, 72, 750, 42, W.font.title)
+    local function jump(button)
+        local result = button.result
+        if result and not result.status then selectTab(result.module, result.key) end
+    end
+    for i = 1, 9 do
+        f.results[i] = W.Button(f.matches, left, 126+(i-1)*54, 780, 48, "", jump)
+    end
+    f.search:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        if query:find("%S") then jump(f.results[1]) end
+    end)
+    f.prev = W.Button(f.matches, 504, 630, 60, 36, "<", function() page = page-1 E.Redraw() end)
+    f.pages = W.Label(f.matches, 564, 630, 124, 36, nil, W.white, "CENTER")
+    f.next = W.Button(f.matches, 688, 630, 60, 36, ">", function() page = page+1 E.Redraw() end)
     return f
 end
 
@@ -201,7 +312,7 @@ function E.Redraw()
     local f, ctx, db = window, E.context, E.db
     if not f or not f:IsShown() or not ctx then return end
     local locked = InCombatLockdown()
-    local searching = false
+    local searching = query:find("%S") ~= nil
     local roles = selected and P.allows(selected.name, "role")
     f.client:SetText(ctx.client .. "   /   " .. (ctx.labels.character or ""))
     f.empty:SetShown(#E.modules == 0)
@@ -217,6 +328,7 @@ function E.Redraw()
     f.undo:SetState(false, not locked and not preview and E.undo ~= nil)
     f.mapToggle:SetValue(E.mapButton and not db.mapHidden, E.mapButton ~= nil and not locked)
     f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.mapHint)
+    if searching then showResults(f) return end
     if not selected then return end
 
     local name = selected.name

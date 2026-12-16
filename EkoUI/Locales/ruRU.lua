@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "Общие"
+L.search = "Поиск по всем настройкам"
+L.clear = "Очистить поиск"
+L.noResults = "Ничего не найдено"
 L.unloaded = "Не загружен"
 L.absent = "Не установлен"
 L.planned = "В планах"

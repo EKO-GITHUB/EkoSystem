@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "Generale"
+L.search = "Cerca nelle impostazioni"
+L.clear = "Cancella ricerca"
+L.noResults = "Nessun risultato"
 L.unloaded = "Non caricato"
 L.absent = "Non installato"
 L.planned = "In programma"

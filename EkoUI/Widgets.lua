@@ -186,6 +186,32 @@ function W.Switch(parent, x, y, change)
     return b
 end
 
+function W.Search(parent, x, y, width, changed)
+    local box = CreateFrame("EditBox", nil, parent)
+    box:SetPoint("TOPLEFT", x, -y)
+    box:SetSize(width, 38)
+    box:SetAutoFocus(false)
+    box:SetFontObject(GameFontHighlight)
+    readable(box, W.font.body)
+    box:SetTextColor(unpack(W.white))
+    box:SetTextInsets(12, 42, 0, 0)
+    box:SetMaxLetters(120)
+    W.Fill(box, W.surface)
+    local hint = W.Label(box, 12, 0, width-54, 38, nil, W.muted)
+    hint:SetText(E.L.search)
+    local function clear() box:SetText("") box:ClearFocus() end
+    box.clear = W.Close(box, width-35, 3, clear, E.L.clear)
+    box.clear:Hide()
+    box:SetScript("OnEscapePressed", clear)
+    box:SetScript("OnTextChanged", function(self)
+        local text = self:GetText()
+        hint:SetShown(text == "")
+        self.clear:SetShown(text ~= "")
+        changed(text)
+    end)
+    return box
+end
+
 function W.Nav(parent, y, label, asset, status, click)
     local b = W.Button(parent, 16, y, 200, 54, label, click)
     b.icon = W.Icon(b, 10, 11, 32, asset)

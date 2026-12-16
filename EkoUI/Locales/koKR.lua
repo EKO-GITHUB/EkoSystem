@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "일반"
+L.search = "전체 설정 검색"
+L.clear = "검색 지우기"
+L.noResults = "검색 결과 없음"
 L.unloaded = "불러오지 않음"
 L.absent = "설치되지 않음"
 L.planned = "예정"

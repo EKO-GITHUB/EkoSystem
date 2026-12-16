@@ -4,6 +4,9 @@ local L = M.L
 
 L.title = "EkoSystem"
 L.general = "常规"
+L.search = "搜索全部设置"
+L.clear = "清空搜索"
+L.noResults = "没有匹配的设置"
 L.unloaded = "未加载"
 L.absent = "未安装"
 L.planned = "计划中"
