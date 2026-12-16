@@ -366,6 +366,12 @@ local function makeCover()
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -16, -6)
+    f.settings = W.Action(f, 0, 0, 32, 32, "general", nil, function() E.OpenModule(B) end)
+    f.settings:ClearAllPoints()
+    f.settings:SetPoint("RIGHT", f.close, "LEFT", -6, 0)
+    f.settings:HookScript("OnEnter", function(self) W.ShowTooltip(self, E.L.edit .. " " .. B.name) end)
+    f.settings:HookScript("OnLeave", W.HideTooltip)
+    f.settings:HookScript("OnHide", W.HideTooltip)
     f.summaries = {}
     f.labels = {}
     return f
