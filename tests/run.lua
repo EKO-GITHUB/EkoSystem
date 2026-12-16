@@ -94,7 +94,42 @@ local function exercise(forever, locale)
     eq(window.mapToggle.label.shadow, 0)
     eq(window.mapToggle.label.fontSize, 15)
     eq(#window.fonts, 4)
+    eq(window.fontMenu:IsVisible(), false)
+    window.face.handlers.OnClick(window.face)
+    eq(window.fontMenu:IsVisible(), true)
+    eq(window.fontPager:IsVisible(), false)
+    local candidate
+    for _, button in ipairs(window.fontChoices) do
+        if button.item and button.item.path == "AddOns/Aurora.ttf" then candidate = button end
+        if button.item and button.item.path == "broken.ttf" then eq(button:IsEnabled(), false) end
+    end
+    eq(candidate.label.fontPath, "AddOns/Aurora.ttf")
+    candidate.handlers.OnClick(candidate)
+    eq(window.face.label.fontPath, candidate.item.path)
+    eq(window.fontMenu:IsVisible(), false)
+    eq(window.dismissFonts:IsVisible(), false)
+    eq(g.EkoUIDB.typeface, nil)
+    eq(window.sample.text:find(E.L.sample, 1, true), 1)
+    window.fontCancel.handlers.OnClick(window.fontCancel)
+    local originalFonts = window.fonts
+    window.fonts = {}
+    for i = 1, 21 do window.fonts[i] = { path = "font" .. i, name = "face" .. i } end
+    window.face.handlers.OnClick(window.face)
+    eq(window.fontPager:IsVisible(), true)
+    eq(-window.fontMenu.point[3]+window.fontMenu:GetHeight() <= window:GetHeight(), true)
+    window.fontMenu.handlers.OnMouseWheel(window.fontMenu, -1)
+    eq(window.fontChoices[1].label.fontPath, "font9")
+    window.fontNext.handlers.OnClick(window.fontNext)
+    eq(window.fontChoices[1].label.fontPath, "font17")
+    eq(window.fontChoices[6]:IsVisible(), false)
+    eq(window.fontNext:IsEnabled(), false)
+    window.dismissFonts.handlers.OnMouseDown(window.dismissFonts)
+    eq(window.fontMenu:IsVisible(), false)
+    window.fonts = originalFonts
+    window.face.handlers.OnClick(window.face)
     window.search:SetText("aurORA")
+    eq(window.fontMenu:IsShown(), false)
+    eq(window.dismissFonts:IsShown(), false)
     window.search.handlers.OnEnterPressed(window.search)
     eq(window.sample.fontPath, "AddOns/Aurora.ttf")
     eq(window.mapToggle.label.fontPath, "mock")

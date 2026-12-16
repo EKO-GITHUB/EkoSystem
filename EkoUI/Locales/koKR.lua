@@ -50,3 +50,6 @@ L.versionError = "저장된 설정이 더 최신입니다. 애드온을 업데�
 L.close = "닫기"
 L.open = "EkoSystem 열기"
 L.removeOverride = "설정 재정의 해제"
+L.interface = "인터페이스"
+L.typography = "글꼴 설정"
+L.sample = "스톰윈드 위로 떠오른 은빛 달"

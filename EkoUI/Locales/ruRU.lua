@@ -50,3 +50,6 @@ L.versionError = "Настройки новее версии аддона. Об�
 L.close = "Закрыть"
 L.open = "Открыть EkoSystem"
 L.removeOverride = "Удалить переопределение"
+L.interface = "Интерфейс"
+L.typography = "Оформление текста"
+L.sample = "Серебряная луна над Штормградом"

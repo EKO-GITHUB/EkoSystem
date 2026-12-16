@@ -65,6 +65,7 @@ local function newClient(forever, locale)
     function Frame:SetScale(scale) self.scale = scale end
     function Frame:GetAlpha() return self.alpha or 1 end
     function Frame:SetAlpha(alpha) self.alpha = alpha end
+    function Frame:EnableMouseWheel(enabled) self.wheel = enabled end
     function Frame:EnableMouse(enabled) self.mouse = enabled end
     function Frame:IsMouseEnabled() return self.mouse end
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end

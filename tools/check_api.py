@@ -33,7 +33,7 @@ SYSTEMS = {
     "SimpleFrameAPI": "GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel CreateLine",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleButtonAPI": "RegisterForClicks",
-    "SimpleScriptRegionAPI": "GetCenter IsMouseEnabled",
+    "SimpleScriptRegionAPI": "GetCenter IsMouseEnabled EnableMouseWheel",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",

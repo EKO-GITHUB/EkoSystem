@@ -315,6 +315,28 @@ function W.Switch(parent, x, y, change)
     return b
 end
 
+-- One focusable field with a separate list layer. The caller owns selection and paging.
+function W.Dropdown(parent, x, y, width, toggle)
+    local field = W.Button(parent, x, y, width, 38, "", toggle)
+    field.rest = W.ink
+    field.label:ClearAllPoints()
+    field.label:SetPoint("TOPLEFT", 12, 0)
+    field.label:SetSize(width-52, 38)
+    field.label:SetJustifyH("LEFT")
+    field.arrow = W.Glyph(field, width-30, 9, 20, "down")
+    field:SetState(false)
+    local list = CreateFrame("Frame", nil, parent)
+    list:Hide()
+    list:SetFrameLevel(parent:GetFrameLevel()+10)
+    list:SetPoint("TOPLEFT", x, -y-40)
+    list:EnableMouse(true)
+    list:EnableMouseWheel(true)
+    W.Fill(list, W.raised)
+    list:SetScript("OnShow", function() W.SetGlyph(field.arrow, "up") end)
+    list:SetScript("OnHide", function() W.SetGlyph(field.arrow, "down") end)
+    return field, list
+end
+
 function W.Search(parent, x, y, width, changed)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetPoint("TOPLEFT", x, -y)

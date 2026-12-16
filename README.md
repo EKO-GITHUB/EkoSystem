@@ -21,7 +21,7 @@ Choose **Account** or **Character** above the options. A character value wins ov
 
 ### Fonts
 
-Open **General** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.
+Open **General → Typography → Font** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Each name uses its own font. Use the mouse wheel or page arrows for longer lists. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.
 
 Select a face and use **−** and **+** to adjust body size from 12 to 20. Check the sample in your language, then choose **Apply**. Some fonts lack glyphs for certain scripts even when WoW accepts the file. **Default** or **/eko font reset** restores the client’s default faces and EKO sizes. The account-wide choice affects EKO controls, leaving Blizzard’s native text alone.
 
