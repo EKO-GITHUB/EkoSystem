@@ -3,9 +3,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "Inventar im EKO-Stil"
+L.order = "Taschenreihenfolge"
+L.direction = "Platzreihenfolge"
+L.forward = "Vorwärts"
+L.reverse = "Rückwärts"
 L.backpack = "Rucksack"
 L.bag = "Tasche %d"
 L.reagents = "Reagenzien"
+L.orderHint = "Wähle die Taschennummer und danach die Zielposition. 0 ist der Rucksack. Nur die Anzeige ändert sich."
 L.hint = "Die Nummern ändern die Anzeige. Sortieren verschiebt Gegenstände. Details beim Überfahren mit der Maus."
 L.sort = "Beim Öffnen sortieren"
 L.count = "Freie Plätze anzeigen"

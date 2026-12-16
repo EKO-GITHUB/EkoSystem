@@ -3,9 +3,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "EKO 背包界面"
+L.order = "背包顺序"
+L.direction = "格子顺序"
+L.forward = "正序"
+L.reverse = "倒序"
 L.backpack = "行囊"
 L.bag = "背包 %d"
 L.reagents = "材料"
+L.orderHint = "先选择背包编号，再选择目标位置。0 代表行囊。仅改变显示顺序。"
 L.hint = "背包编号只改变显示顺序。整理会移动物品。将鼠标悬停在设置上可查看详情。"
 L.sort = "打开时整理"
 L.count = "显示空位"

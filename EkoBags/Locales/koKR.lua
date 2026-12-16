@@ -3,9 +3,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "EKO 소지품"
+L.order = "가방 순서"
+L.direction = "칸 순서"
+L.forward = "정순"
+L.reverse = "역순"
 L.backpack = "소지품 가방"
 L.bag = "가방 %d"
 L.reagents = "재료"
+L.orderHint = "가방 번호를 선택한 후 원하는 위치를 선택하세요. 0은 소지품 가방입니다. 표시 순서만 바뀝니다."
 L.hint = "가방 번호는 표시 순서만 변경합니다. 정리하면 아이템이 이동합니다. 마우스를 올리면 설명이 표시됩니다."
 L.sort = "열 때 정리"
 L.count = "빈칸 표시"

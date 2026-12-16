@@ -3,9 +3,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "Inventario EKO"
+L.order = "Ordine delle borse"
+L.direction = "Ordine degli scomparti"
+L.forward = "Normale"
+L.reverse = "Inverso"
 L.backpack = "Zaino"
 L.bag = "Borsa %d"
 L.reagents = "Reagenti"
+L.orderHint = "Scegli il numero della borsa e poi la destinazione. 0 indica lo zaino. Cambia solo la vista."
 L.hint = "I numeri cambiano la vista. Il riordino sposta gli oggetti. Passa il mouse per i dettagli."
 L.sort = "Ordina all’apertura"
 L.count = "Spazi liberi"

@@ -28,6 +28,10 @@ end
 B.scopes = { "account", "character" }
 B.options = {
     { key = "combined", label = L.combined, default = false },
+    { key = "order", label = L.order, default = V.defaultOrder, sequence = V.sequence, help = L.orderHint },
+    { key = "reverse", label = L.direction, default = false, choices = {
+        { false, L.forward }, { true, L.reverse },
+    } },
     { key = "sort", label = L.sort, default = true },
     { key = "count", label = L.count, default = true },
 }

@@ -74,12 +74,12 @@ local function collect(settings)
     local total, free = 0, 0
     local group = {}
     groups[1] = group
-    for _, entry in ipairs(V.sequence(V.defaultOrder)) do
+    for _, entry in ipairs(V.sequence(settings.order)) do
         local id = entry.id
         local bag = bags[id]
         if bag then
             for n = 1, bag.size do
-                local slot = n
+                local slot = settings.reverse and bag.size - n + 1 or n
                 local button = bag[slot]
                 if button then
                     local empty = not C.GetContainerItemInfo(id, slot)

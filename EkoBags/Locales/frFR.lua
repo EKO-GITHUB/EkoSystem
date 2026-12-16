@@ -3,9 +3,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "Inventaire EKO"
+L.order = "Ordre des sacs"
+L.direction = "Ordre des cases"
+L.forward = "Normal"
+L.reverse = "Inversé"
 L.backpack = "Sac à dos"
 L.bag = "Sac %d"
 L.reagents = "Composants"
+L.orderHint = "Choisissez le numéro du sac puis sa destination. 0 désigne le sac à dos. Seul l’affichage change."
 L.hint = "Les numéros modifient l’affichage. Le tri déplace les objets. Survolez un réglage pour en savoir plus."
 L.sort = "Trier à l’ouverture"
 L.count = "Places libres"

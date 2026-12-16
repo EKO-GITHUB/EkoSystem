@@ -2,9 +2,14 @@ local _, B = ...
 local L = B.L
 
 L.combined = "Styled inventory"
+L.order = "Bag order"
+L.direction = "Slot order"
+L.forward = "Forward"
+L.reverse = "Reverse"
 L.backpack = "Backpack"
 L.bag = "Bag %d"
 L.reagents = "Reagents"
+L.orderHint = "Choose a bag number, then its destination. 0 is the backpack. This changes only the display."
 L.hint = "Bag numbers change the display order. Sort moves items. Hover a setting for details."
 L.sort = "Sort on opening"
 L.count = "Show free slots"
