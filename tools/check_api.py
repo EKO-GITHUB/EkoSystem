@@ -1,0 +1,121 @@
+"""Compare selected Blizzard API definitions and UI behavior against reviewed snapshots.
+
+The remote archives are read as data only. No UI source is executed or extracted.
+"""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import sys
+import urllib.request
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = ROOT / "tools" / "api-baseline.json"
+SYSTEMS = {
+    "Container": "GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
+                 "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
+                 "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
+    "Item": "GetItemInfo",
+    "PlayerInteractionManager": "IsInteractingWithNpcOfType",
+    "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
+    "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
+    "SharedTraits": "GetConfigInfo GenerateImportString",
+    "CVar": "GetCVarBool",
+    "EventUtils": "IsEventValid",
+    "AddOns": "IsAddOnLoaded",
+    "Build": "GetBuildInfo",
+}
+FRAME_FILES = [
+    "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
+    "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
+    "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
+    "Blizzard_ProjectConstants/Blizzard_ProjectConstants.toc",
+    "Blizzard_ProjectConstants/Camelot/ProjectConstants.lua",
+    "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua",
+    "Blizzard_PlayerSpells/ClassTalents/Blizzard_ClassTalentsFrame.lua",
+]
+
+
+def fingerprint(text):
+    return hashlib.sha256(text.replace("\r\n", "\n").encode()).hexdigest()[:20]
+
+
+def inspect(archive):
+    paths = {p.split("/Interface/AddOns/", 1)[1]: p for p in archive.namelist()
+             if "/Interface/AddOns/" in p}
+    facts = {}
+    events = {}
+    for path, full_name in paths.items():
+        if path in FRAME_FILES:
+            facts[path] = fingerprint(archive.read(full_name).decode("utf-8-sig"))
+        if not path.startswith("Blizzard_APIDocumentationGenerated/") or not path.endswith("Documentation.lua"):
+            continue
+        system = Path(path).name.removesuffix("Documentation.lua")
+        text = archive.read(full_name).decode("utf-8-sig").replace("\r\n", "\n")
+        namespace = re.search(r'Namespace = "([^"]+)"', text)
+        for block in re.findall(r"^\t\t\{\n(.*?)^\t\t\},", text, re.M | re.S):
+            event = re.search(r'LiteralName = "([^"]+)"', block)
+            if event:
+                events[event[1]] = fingerprint(block)
+            if system in SYSTEMS:
+                name = re.search(r'Name = "([^"]+)"', block)
+                if name and name[1] in SYSTEMS[system].split():
+                    facts[system + "." + name[1]] = fingerprint((namespace[1] if namespace else "") + block)
+    required = {family + "." + name for family, members in SYSTEMS.items() for name in members.split()}
+    required.update(FRAME_FILES)
+    for path in ROOT.glob("Eko*/*.lua"):
+        for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
+            key = "event." + event
+            required.add(key)
+            if event in events:
+                facts[key] = events[event]
+    missing = required.difference(facts)
+    if missing:
+        raise ValueError("Missing or unreadable definitions: " + ", ".join(sorted(missing)))
+    return facts
+
+
+def snapshot(branch, directory=None):
+    if directory:
+        source = directory / (branch + ".zip")
+    else:
+        url = "https://codeload.github.com/Gethe/wow-ui-source/zip/refs/heads/" + branch
+        with urllib.request.urlopen(url, timeout=60) as response:
+            source = io.BytesIO(response.read())
+    with zipfile.ZipFile(source) as archive:
+        return inspect(archive)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshots", type=Path, help="Local directory with live.zip and forever.zip")
+    parser.add_argument("--write-baseline", action="store_true", help="Explicitly accept reviewed definitions")
+    args = parser.parse_args()
+    observed = {}
+    for branch in ("live", "forever"):
+        try:
+            observed[branch] = snapshot(branch, args.snapshots)
+        except (ValueError, OSError, zipfile.BadZipFile) as exc:
+            print(f"{branch}: verification incomplete: {exc}", file=sys.stderr)
+    if len(observed) != 2:
+        return 2
+    if args.write_baseline:
+        BASELINE.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        return 0
+    expected = json.loads(BASELINE.read_text(encoding="utf-8"))
+    changed = False
+    for branch, current in observed.items():
+        previous = expected[branch]
+        differences = sorted(k for k in set(previous) | set(current) if previous.get(k) != current.get(k))
+        print(f"{branch}: checked {len(current)} entries, {len(differences)} require review")
+        for key in differences:
+            changed = True
+            print("  " + key)
+    return int(changed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

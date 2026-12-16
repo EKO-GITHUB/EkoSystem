@@ -1,0 +1,233 @@
+-- Run from the repository root with Lua 5.1.
+local newClient = dofile("tests/client.lua")
+local checks, runs = 0, 0
+local function eq(got, expected)
+    checks = checks+1
+    assert(got == expected, "expected " .. tostring(expected) .. ", got " .. tostring(got))
+end
+
+local function exercise(forever, locale)
+    local s = newClient(forever, locale)
+    local g = s.env
+    local E = s.load("EkoUI")
+    local B = s.load("EkoBags")
+    local P, I = E.Profiles, B.Inventory
+    s.fire("PLAYER_LOGIN")
+    eq(#s.errors, 0)
+    eq(E.context.client, forever and "Forever" or "Retail")
+    eq(E.context.role, "HEALER")
+    eq(s.combined, nil)
+    eq(s.sorts, 0)
+    eq(B.Merchant.active, false)
+    eq(g.EkoBagsDB, nil)
+    g.SlashCmdList.EKOSYSTEM("status")
+    eq(#s.messages, 2)
+    assert(s.messages[1]:find(forever and "16001" or "120107"))
+    eq(P.new({ version = 42 }), nil)
+
+    local db, ctx = P.new(), E.context
+    for i, layer in ipairs(P.order) do
+        local value = i % 2 == 0
+        local undo = P.set(db, ctx, "sample", layer, "enabled", value)
+        assert(undo)
+        local result, source = P.resolve(db, ctx, "sample", "enabled", true)
+        eq(result, value)
+        eq(source, layer)
+    end
+    for i = #P.order, 1, -1 do
+        local _, source = P.resolve(db, ctx, "sample", "enabled", true)
+        eq(source, P.order[i])
+        P.set(db, ctx, "sample", P.order[i], "enabled", nil)
+    end
+
+    g.SlashCmdList.EKOSYSTEM()
+    local window = g.EkoSystemOptions
+    eq(window:IsShown(), true)
+    s.click(E.L.yes)
+    eq(s.combined, true)
+    eq(s.sorts, 0)
+    s.click(E.L.undo)
+    eq(s.combined, false)
+    E.Edit(B, "account", "combined", true)
+    E.Edit(B, "slot", "count", false)
+    E.Edit(B, "build", "count", true)
+    eq(B.settings.count, true)
+    s.build = "BBB"
+    s.fire("PLAYER_TALENT_UPDATE")
+    s.tick()
+    eq(E.context.keys.slot, ctx.keys.slot)
+    eq(B.settings.count, false)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    E.Edit(B, "account", "junk", true)
+    eq(B.Merchant.active, false)
+    s.group, s.saved = 2, 18
+    s.fire("ACTIVE_TALENT_GROUP_CHANGED")
+    s.tick()
+    eq(B.settings.count, false)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(B.settings.count, true)
+    s.click(E.L.preview .. "   /   " .. E.L.auto .. "   >")
+    eq(B.settings.role, "HEALER")
+    s.click(E.L.apply)
+    eq(B.settings.role, "TANK")
+    E.Undo()
+    eq(B.settings.role, "HEALER")
+    E.Bind(B, "DAMAGER")
+    s.group, s.saved = 1, 17
+    s.fire("SELECTED_LOADOUT_CHANGED")
+    s.tick()
+    eq(B.settings.role, "HEALER")
+    eq(B.settings.count, false)
+    s.group, s.saved = 2, 18
+    s.fire("PLAYER_TALENT_UPDATE")
+    s.tick()
+    eq(B.settings.role, "DAMAGER")
+    g.SlashCmdList.EKOSYSTEM()
+
+    local bag = g.ContainerFrameCombinedBags
+    bag:Show()
+    s.tick()
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(s.sorts, 1)
+    bag:Hide()
+    bag:Show()
+    bag:Hide()
+    s.tick()
+    eq(s.sorts, 1)
+    for _, frame in ipairs({ g.TradeFrame, g.MerchantFrame, g.BankFrame }) do
+        bag:Show()
+        frame:Show()
+        s.tick()
+        eq(I.sort(), false)
+        frame:Hide()
+        bag:Hide()
+    end
+    s.cursor = "item"
+    eq(I.sort(), false)
+    s.cursor = nil
+    s.combat = true
+    bag:Show()
+    s.combat = false
+    s.tick()
+    eq(s.sorts, 1)
+    bag:Hide()
+    E.Edit(B, "account", "sort", false)
+    bag:Show()
+    s.tick()
+    eq(s.sorts, 1)
+    s.click(B.L.sortNow)
+    eq(s.sorts, 2)
+    s.loaded.Bagnon, s.loaded.Scrap = true, true
+    assert(B:Hint():find("Bagnon") and B:Hint():find("Scrap"))
+    E.Edit(B, "account", "combined", false)
+    eq(s.combined, false)
+    E.Edit(B, "account", "junk", true)
+    eq(B.Merchant.active, true)
+    s.item(1, 101, 2, 100)
+    s.item(2, 102, 3, 10)
+    s.item(3, 103, 1, 200).quality = 1
+    s.item(4, 104, 1, 100).isLocked = true
+    s.item(5, 105, 1, 100).quest = true
+    s.item(6, 106, 1, 100).hasNoValue = true
+    s.item(7, 107, 1, 100).hasLoot = true
+    s.item(8, 108, 1, nil)
+    s.item(9, 109, 1, 0)
+    local rows, total, pending = I.scan({})
+    eq(#rows, 2)
+    eq(total, 230)
+    eq(pending, true)
+    eq(I.offer(rows, {}), false)
+    s.excluded[0] = true
+    eq(#I.scan({}), 0)
+    s.excluded[0] = false
+    g.MerchantFrame:Show()
+    s.merchant = true
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 0)
+    s.slots[2].stackCount = 4
+    eq(I.offer(rows, {}), false)
+    s.slots[2].stackCount = 3
+    eq(I.offer(rows, { [102] = true }), false)
+    eq(#s.sold, 0)
+    s.click(B.L.review)
+    s.click(B.L.keep)
+    eq(g.EkoBagsDB.keep[101], "item:101")
+    s.click(B.L.sell:format("30"))
+    eq(g.EkoBagsReview.sell:IsShown(), false)
+    s.click(B.L.refresh)
+    eq(#s.sold, 1)
+    eq(s.sold[1], 102)
+    s.fire("MERCHANT_CLOSED")
+    eq(g.EkoBagsReview:IsShown(), false)
+    s.item(2, 202, 2, 10)
+    s.item(3, 203, 2, 10)
+    local nextPage = I.scan(g.EkoBagsDB.keep)
+    s.afterSale = function() s.merchant = false end
+    eq(I.offer(nextPage, g.EkoBagsDB.keep), false)
+    eq(#s.sold, 2)
+    eq(s.sold[2], 202)
+    eq(s.slots[3].itemID, 203)
+    s.merchant, s.afterSale = true, nil
+    g.SlashCmdList.EKOBAGS()
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(g.EkoBagsReview.sell:IsShown(), false)
+    s.click(B.L.refresh)
+    eq(g.EkoBagsReview.sell:IsShown(), true)
+    s.fire("ADDON_ACTION_BLOCKED", "OtherAddon", "SortBags()")
+    eq(I.sortBlocked, nil)
+    s.fire("ADDON_ACTION_BLOCKED", "EkoBags", "C_Container.SortBags()")
+    eq(I.sortBlocked, true)
+    eq(I.canSell(), true)
+    local request = g.C_Container.UseContainerItem
+    g.C_Container.UseContainerItem = nil
+    eq(not I.canSell(), true)
+    eq(B:Hint(), B.L.merchantUnavailable)
+    g.C_Container.UseContainerItem = function()
+        s.fire("ADDON_ACTION_FORBIDDEN", "EkoBags", "UseContainerItem()")
+    end
+    s.click(B.L.sell:format("20"))
+    eq(I.saleBlocked, true)
+    eq(#s.sold, 2)
+    g.C_Container.UseContainerItem = request
+    eq(I.offer(I.scan(g.EkoBagsDB.keep), g.EkoBagsDB.keep), false)
+    eq(#s.sold, 2)
+    E.Edit(B, "account", "junk", false)
+    eq(B.Merchant.active, false)
+    eq(next(B.Merchant.events), nil)
+    eq(g.EkoBagsDB.keep[101], "item:101")
+    eq(#s.errors, 0)
+
+    s.saved, s.group, s.build = nil, nil, nil
+    local missing = P.capture()
+    eq(P.set(db, missing, "sample", "slot", "option", true), nil)
+    eq(P.set(db, missing, "sample", "build", "option", true), nil)
+    eq(P.get(db, missing, "sample", "account", "option"), nil)
+    runs = runs+1
+end
+
+for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT", "koKR",
+    "ptBR", "ptPT", "ruRU", "zhCN", "zhTW", "unknown" }) do
+    exercise(false, locale)
+    exercise(true, locale)
+end
+
+local core = newClient(true, "enUS")
+local E = core.load("EkoUI")
+core.fire("PLAYER_LOGIN")
+core.env.SlashCmdList.EKOSYSTEM()
+eq(#E.modules, 0)
+eq(core.env.EkoSystemOptions.empty:IsVisible(), true)
+local recovered = false
+E.Register({ name = "Fault", options = {}, Apply = function() error("simulated failure") end,
+    Disable = function() recovered = true end })
+eq(recovered, true)
+eq(#core.errors, 1)
+local bags = core.load("EkoBags")
+eq(bags.settings.combined, false)
+core.env.ContainerFrameSettingsManager = nil
+E.Edit(bags, "account", "combined", true)
+eq(bags:Hint(), bags.L.unsupported)
+print(("Passed %d assertions across %d client and locale combinations plus isolation checks."):format(checks, runs))

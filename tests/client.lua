@@ -1,0 +1,157 @@
+-- Small deterministic stand-in for the parts of FrameXML used by these two addons.
+local function noop() end
+local function newClient(forever, locale)
+    local s = { frames = {}, timers = {}, errors = {}, group = 1, saved = 17, spec = 257,
+        build = "AAA", slots = {}, prices = {}, excluded = {}, sold = {}, sorts = 0, loaded = {} }
+    local env = setmetatable({}, { __index = _G })
+    env._G = env
+    s.env = env
+    local Frame = {}
+    Frame.__index = Frame
+    local function transition(f, before)
+        local now = f:IsVisible()
+        if now == before then return end
+        local cb = f.handlers[now and "OnShow" or "OnHide"]
+        if cb then cb(f) end
+        for _, child in ipairs(f.children) do transition(child, before and child.shown) end
+    end
+    function Frame:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
+    function Frame:IsShown() return self.shown end
+    function Frame:SetShown(value)
+        local before = self:IsVisible()
+        self.shown = not not value
+        transition(self, before)
+    end
+    function Frame:Show() self:SetShown(true) end
+    function Frame:Hide() self:SetShown(false) end
+    function Frame:SetScript(key, fn) self.handlers[key] = fn end
+    function Frame:RegisterEvent(event) self.events[event] = true end
+    function Frame:UnregisterEvent(event) self.events[event] = nil end
+    function Frame:UnregisterAllEvents() self.events = {} end
+    function Frame:IsEnabled() return self.enabled end
+    function Frame:SetEnabled(value) self.enabled = value end
+    function Frame:GetWidth() return 1920 end
+    function Frame:GetHeight() return 1080 end
+    function Frame:SetText(text) assert(text ~= nil) self.text = text end
+    function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
+    function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
+    for _, key in ipairs({ "SetSize", "SetPoint", "SetScale", "SetFrameStrata", "SetTextColor",
+        "SetJustifyH", "SetAllPoints", "SetColorTexture", "SetAlpha", "ClearAllPoints",
+        "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing",
+        "EnableMouse", "RegisterForDrag" }) do Frame[key] = noop end
+    function env.CreateFrame(kind, name, parent)
+        local frame = setmetatable({ kind = kind, parent = parent, children = {}, events = {},
+            handlers = {}, enabled = true, shown = true }, Frame)
+        s.frames[#s.frames+1] = frame
+        if parent then parent.children[#parent.children+1] = frame end
+        if name then assert(not env[name], name) env[name] = frame end
+        return frame
+    end
+    function s.fire(event, ...)
+        local count = #s.frames
+        for i = 1, count do
+            local f = s.frames[i]
+            if f.events[event] then f.handlers.OnEvent(f, event, ...) end
+        end
+    end
+    function s.tick()
+        local batch = s.timers
+        s.timers = {}
+        for _, fn in ipairs(batch) do fn() end
+    end
+    function s.button(label)
+        for _, f in ipairs(s.frames) do
+            if f.kind == "Button" and f:IsVisible() and f.label and f.label.text == label then return f end
+        end
+        error("Missing button " .. label)
+    end
+    function s.click(label)
+        local f = s.button(label)
+        assert(f:IsEnabled(), label)
+        f.handlers.OnClick(f)
+    end
+    function s.load(name)
+        local ns = {}
+        for path in io.lines(name .. "/" .. name .. ".toc") do
+            path = path:gsub("\r", ""):gsub("\\", "/")
+            if path:match("%.lua$") then
+                local chunk = assert(loadfile(name .. "/" .. path))
+                setfenv(chunk, env)(name, ns)
+            end
+        end
+        s.loaded[name] = true
+        s.fire("ADDON_LOADED", name)
+        return ns
+    end
+
+    env.UISpecialFrames, env.SlashCmdList = {}, {}
+    env.UIParent = env.CreateFrame("Frame")
+    for _, name in ipairs({ "ContainerFrameCombinedBags", "MerchantFrame", "TradeFrame", "BankFrame" }) do
+        env.CreateFrame("Frame", name, env.UIParent):Hide()
+    end
+    env.WOW_PROJECT_CAMELOT = forever and 18 or nil
+    env.WOW_PROJECT_ID = forever and 18 or 1
+    env.GetLocale = function() return locale end
+    env.GetBuildInfo = function() return forever and "1.60.1" or "12.1.7", "test", "", forever and 16001 or 120107 end
+    s.messages = {}
+    env.print = function(line) s.messages[#s.messages+1] = line end
+    env.UnitGUID = function() return "Player-1" end
+    env.UnitName = function() return "Iris" end
+    env.UnitClass = function() return "Priest", "PRIEST" end
+    env.InCombatLockdown = function() return s.combat end
+    env.GetCursorInfo = function() return s.cursor end
+    env.GetMoneyString = function(value) return tostring(value) end
+    env.geterrorhandler = function() return function(err) s.errors[#s.errors+1] = err end end
+    env.C_Timer = { After = function(_, fn) s.timers[#s.timers+1] = fn end }
+    env.C_AddOns = { IsAddOnLoaded = function(name) return s.loaded[name] end }
+    env.C_CVar = { GetCVarBool = function(key) assert(key == "combinedBags") return false end }
+    env.Settings = { RegisterCanvasLayoutCategory = function(f) return f end, RegisterAddOnCategory = noop }
+    env.C_SpecializationInfo = {
+        GetSpecialization = function() return 2 end,
+        GetSpecializationInfo = function() return s.spec, "Holy", nil, nil, "HEALER" end,
+        GetActiveSpecGroup = function() return s.group end,
+        GetCombatConfigIDForSpecGroup = function(group) return group+10 end,
+    }
+    env.C_ClassTalents = {
+        GetLastSelectedSavedConfigID = function() return s.saved end,
+        GetActiveConfigID = function() return 100 end,
+    }
+    env.C_Traits = {
+        GenerateImportString = function() return s.build end,
+        GetConfigInfo = function() return { name = "Raid" } end,
+    }
+    env.ContainerFrameSettingsManager = {
+        IsUsingCombinedBags = function() return s.combined end,
+        OnCombinedBagSettingChanged = function(_, enabled) s.combined = enabled end,
+    }
+    env.Enum = { PlayerInteractionType = { Merchant = 5 }, BagSlotFlags = { ExcludeJunkSell = 2 },
+        ItemClass = { Questitem = 12 } }
+    env.Constants = { InventoryConstants = { NumBagSlots = 4, NumReagentBagSlots = forever and 0 or 1 } }
+    env.C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function() return s.merchant end }
+    env.C_Container = {
+        GetContainerNumSlots = function(bag) return bag == 0 and 24 or 0 end,
+        GetContainerNumFreeSlots = function() return 0 end,
+        GetBackpackSellJunkDisabled = function() return s.excluded[0] end,
+        GetBagSlotFlag = function(bag) return s.excluded[bag] end,
+        GetContainerItemInfo = function(bag, slot) assert(bag == 0) return s.slots[slot] end,
+        GetContainerItemQuestInfo = function(_, slot) return { isQuestItem = s.slots[slot].quest } end,
+        SortBags = function() s.sorts = s.sorts+1 end,
+        UseContainerItem = function(_, slot)
+            assert(s.merchant and env.MerchantFrame:IsShown() and not s.combat)
+            s.sold[#s.sold+1] = s.slots[slot].itemID
+            s.slots[slot] = nil
+            if s.afterSale then s.afterSale() end
+        end,
+    }
+    env.C_Item = { GetItemInfo = function(link)
+        if s.prices[link] then return link, link, 0, nil, nil, nil, nil, nil, nil, nil, s.prices[link], 15 end
+    end }
+    function s.item(slot, id, count, value)
+        local link = "item:" .. id
+        s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0 }
+        s.prices[link] = value
+        return s.slots[slot]
+    end
+    return s
+end
+return newClient

@@ -8,7 +8,7 @@ Ship one small EkoUI dependency and optional sibling folders. Each module declar
 
 | Folder | Responsibility | Independent choices |
 | --- | --- | --- |
-| EkoUI | Profile resolution, module lifecycle, bilingual controls | Account defaults, overrides, role previews and undo |
+| EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory and merchant review | Combined view with search, sort-on-open, separate gray-item review |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
@@ -44,7 +44,7 @@ Use the [native combined container](https://github.com/Gethe/wow-ui-source/blob/
 ## Release and maintenance plan
 
 - Track the [UI mirror](https://github.com/Gethe/wow-ui-source) branches live, forever, ptr and forever_ptr. Compare relevant generated API signatures, events and FrameXML on changes. Confirm build/interface in game with GetBuildInfo. File a compatibility issue for a change and test before raising a manifest number. The mirror can lag behind game updates.
-- Before public launch, add a scheduled read-only diff job and PR checks for Lua 5.1, manifests, module isolation, translations, migrations, client mocks and zip contents. Require a real-client smoke test for changed protected, merchant or inventory behavior. EKO reviews releases.
+- The [verification workflow](VERIFY.md) defines a read-only API check and PR checks for Lua 5.1, manifests, module isolation, translations, client mocks and zip contents. Add migration tests when the schema changes. Require a real-client smoke test for changed protected, merchant or inventory behavior. EKO reviews releases.
 - Publish per-module archives and an optional suite. Keep one package owner per folder. Mixing bundle and standalone installs can make managers overwrite or remove siblings. Declare EkoUI as required on standalone module pages. Publish a stable channel for each supported client and clearly mark opt-in betas.
 - Plan separate CurseForge listings and GitHub release feeds per installable package, generated from one repository. Each feed should have one unambiguous archive per flavor or one dual-compatible zip. Test bundle recognition with managers before listing it. Use [BigWigs packager](https://github.com/BigWigsMods/packager/releases) with Forever support and [WowUp Hub release metadata](https://wowup.io/guide/wowup/hub) when publishing. Tag a known-good release, keep previous archives available and back up settings before migrations.
 - WoW’s [sandboxed Lua](https://warcraft.wiki.gg/wiki/Lua_functions) cannot replace installed addon files. Let [WowUp](https://wowup.io/guide/options/wow-clients) check each configured client and auto-update opted-in installations while the manager runs. [CurseForge](https://support.curseforge.com/support/solutions/articles/9000202351-burning-crusade-classic-troubleshooting) also supports manager updates. Prefer updating with WoW closed and restarting. The first local build has no published feed, updater, network access or scheduled service.
