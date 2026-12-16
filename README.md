@@ -17,7 +17,7 @@ EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-
 
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded.
 
-Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. The source appears under each label. **Inherit** removes that scope’s override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
+Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. A blue marker and breadcrumb identify overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only for an override in the selected tab and clears just that override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
 
 ### Fonts
 

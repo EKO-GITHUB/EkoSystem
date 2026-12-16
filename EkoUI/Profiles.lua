@@ -123,8 +123,15 @@ function Profiles.get(db, ctx, module, scope, option, preview)
     if row and row[module] then return row[module][option] end
 end
 
-function Profiles.resolve(db, ctx, module, option, default, preview)
-    for i = #Profiles.order, 1, -1 do
+-- A scope editor must show the value it can change, even if a narrower scope wins in play.
+function Profiles.resolve(db, ctx, module, option, default, preview, through)
+    local limit = #Profiles.order
+    if through then
+        for i, key in ipairs(Profiles.order) do
+            if key == through then limit = i break end
+        end
+    end
+    for i = limit, 1, -1 do
         local scope = Profiles.order[i]
         local value = Profiles.get(db, ctx, module, scope, option, preview)
         if value ~= nil then return value, scope end

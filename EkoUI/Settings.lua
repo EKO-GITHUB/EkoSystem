@@ -42,19 +42,23 @@ local function makeRow(parent, index, opt)
     row:SetSize(780, 56)
     W.Fill(row, index % 2 == 1 and W.surface or W.ink)
     row.focus = W.Block(row, 0, 0, 3, 56, W.accent)
-    row.title = W.Label(row, 12, 0, 310, 34)
+    row.mark = W.Block(row, 0, 8, 3, 40, W.override)
+    row.title = W.Label(row, 16, 0, 366, 56)
     row.title:SetText(opt.label)
-    row.source = W.Label(row, 12, 33, 310, 21, W.font.small, W.muted)
+    row.path = W.Label(row, 16, 28, 366, 24, W.font.small, W.override)
     local function edit(value)
         if preview or InCombatLockdown() then return end
         highlight, moveFrom = opt.key, nil
         E.Edit(selected, scope, opt.key, value)
     end
-    row.reset = W.Button(row, 650, 12, 120, 32, L.inherit, function() edit(nil) end)
+    row.reset = W.Action(row, 738, 12, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
+    row.reset:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.removeOverride, row.clearPath) end)
+    row.reset:HookScript("OnLeave", W.HideTooltip)
+    row.reset:HookScript("OnHide", W.HideTooltip)
     row.controls = {}
     local function choice(i, count, label, action)
-        local span = math.floor(318 / count)
-        local b = W.Button(row, 326 + (i-1)*span, 12, span-4, 32, label, action)
+        local span = math.floor(342 / count)
+        local b = W.Button(row, 386 + (i-1)*span, 12, span-4, 32, label, action)
         row.controls[i] = b
         return b
     end
@@ -87,13 +91,13 @@ local function makeRow(parent, index, opt)
         end
     elseif opt.min then
         choice(1, 3, "−", function() edit(math.max(opt.min, row.value-1)) end)
-        row.amount = W.Label(row, 432, 12, 102, 32, nil, W.white, "CENTER")
+        row.amount = W.Label(row, 500, 12, 110, 32, nil, W.white, "CENTER")
         choice(3, 3, "+", function() edit(math.min(opt.max, row.value+1)) end)
     else
-        row.toggle = W.Switch(row, 420, 12, edit)
+        row.toggle = W.Switch(row, 600, 12, edit)
     end
     row:EnableMouse(true)
-    row:SetScript("OnEnter", function(self) W.ShowTooltip(self, opt.label, opt.help or self.source:GetText()) end)
+    row:SetScript("OnEnter", function(self) W.ShowTooltip(self, opt.label, opt.help or self.detail) end)
     row:SetScript("OnLeave", W.HideTooltip)
     row:SetScript("OnHide", W.HideTooltip)
     return row
@@ -102,11 +106,37 @@ end
 local function updateRow(row, opt, editable)
     local name, ctx, db = selected.name, E.context, E.db
     local current = P.get(db, ctx, name, scope, opt.key, preview)
-    local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview)
+    local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview, scope)
+    local active, winner = P.resolve(db, ctx, name, opt.key, opt.default, preview)
+    local overridden = current ~= nil
+    local shadowed = winner ~= source
+    local parent = "default"
+    for _, key in ipairs(selected.scopes or P.order) do
+        if key == scope then break end
+        if P.key(db, ctx, name, key, preview) then parent = key end
+    end
+    local trail = title(ctx, parent) .. "  →  " .. title(ctx, scope)
+    row.clearPath = title(ctx, scope) .. "  →  " .. title(ctx, parent)
+    local function describe(v)
+        if opt.choices then
+            for _, item in ipairs(opt.choices) do if item[1] == v then return item[2] end end
+        end
+        if type(v) == "boolean" then return v and L.yes or L.no end
+        return tostring(v)
+    end
+    row.detail = title(ctx, source) .. "  ·  " .. describe(value)
+    if shadowed then
+        trail = title(ctx, scope) .. "  →  " .. title(ctx, winner) .. "  ·  " .. describe(active)
+        row.detail = row.detail .. "   /   " .. title(ctx, winner) .. "  ·  " .. describe(active)
+    end
     row.value = value
     row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
-    row.source:SetText(L.sourceShort .. "  ·  " .. title(ctx, source))
-    row.reset:SetState(false, editable and current ~= nil)
+    row.mark:SetShown(overridden or shadowed)
+    row.title:SetSize(366, (overridden or shadowed) and 30 or 56)
+    row.path:SetText((overridden or shadowed) and trail or "")
+    row.path:SetShown(overridden or shadowed)
+    row.reset:SetShown(overridden)
+    row.reset:SetState(false, editable and overridden)
     if opt.sequence then
         for i, entry in ipairs(opt.sequence(value)) do
             local button = row.controls[i]
@@ -168,7 +198,7 @@ local function searchResults(f)
         if not m then
             add(entry.name, entry.status, nil, nil, entry.status)
         else
-            local info = { common, L.edit, L.inherit, L.sourceShort, L.default, m.failed and L.failed or "", (m.Hint and m:Hint()) or "" }
+            local info = { common, L.edit, L.inherit, L.removeOverride, L.default, m.failed and L.failed or "", (m.Hint and m:Hint()) or "" }
             for _, layer in ipairs(m.scopes or P.order) do
                 info[#info+1] = title(ctx, layer)
                 info[#info+1] = ctx.labels[layer] or ""

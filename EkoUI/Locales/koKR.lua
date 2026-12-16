@@ -49,3 +49,4 @@ L.failed = "모듈을 사용할 수 없습니다. Lua 오류를 확인하세요.
 L.versionError = "저장된 설정이 더 최신입니다. 애드온을 업데이트하세요."
 L.close = "닫기"
 L.open = "EkoSystem 열기"
+L.removeOverride = "설정 재정의 해제"
