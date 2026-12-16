@@ -29,6 +29,7 @@ SYSTEMS = {
                  "GetContainerItemQuestInfo GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "BagConstants": "BagSlotFlags",
+    "BagIndexConstants": "BagIndex",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID",
     "ItemConstants": "ItemClass ItemQuiverSubclass",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale",

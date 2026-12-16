@@ -40,15 +40,31 @@ end
 local location = ItemLocation and ItemLocation.CreateEmpty and C_Item and C_Item.GetItemGUID
     and C_Item.DoesItemExist and ItemLocation:CreateEmpty()
 
+-- A hidden keyring still holds carried items. Its capacity comes from the
+-- keyring API, independently of the visible buttons and the showKeyring CVar.
+local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
+local function keyringSize()
+    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring or not GetKeyRingSize then return 0 end
+    local enabled = C_ActionBar.ShouldShowKeyring()
+    if secret(enabled) then return end
+    if not enabled then return 0 end
+    local size = GetKeyRingSize()
+    if not secret(size) and type(size) == "number" then return size end
+end
+
 -- Read physical inventory in bag and slot order. Keep only scalar values, since
 -- the same item table can change in place. Ignore filters, cooldowns and art.
 local function snapshot()
     local slots, totals, identities = {}, {}, {}
-    for bag = 0, E.LastBag() do
-        local size = C.GetContainerNumSlots(bag)
+    local function append(bag, size)
         if secret(size) or not size then return end
-        slots[#slots+1] = "/" .. size
-        totals["bag" .. bag] = size
+        -- Keyring capacity expands in groups of four. Track only occupied
+        -- key positions so adding empty display slots is not an inventory edit.
+        local keys = bag == keyring
+        if not keys then
+            slots[#slots+1] = "/" .. size
+            totals["bag" .. bag] = size
+        end
         for slot = 1, size do
             local item = C.GetContainerItemInfo(bag, slot)
             if secret(item) then return end
@@ -67,14 +83,21 @@ local function snapshot()
                 end
                 if secret(key) or (location and not key) then return end
                 count = count or 1
-                slots[#slots+1] = id .. ":" .. (key or "") .. ":" .. count
+                local prefix = keys and "K" .. slot .. "=" or ""
+                slots[#slots+1] = prefix .. id .. ":" .. (key or "") .. ":" .. count
                 totals[id] = (totals[id] or 0) + count
                 if key then identities[key] = true end
-            else
+            elseif not keys then
                 slots[#slots+1] = "-"
             end
         end
+        return true
     end
+    for bag = 0, E.LastBag() do
+        if not append(bag, C.GetContainerNumSlots(bag)) then return end
+    end
+    local keys = keyringSize()
+    if not keys or (keys > 0 and not append(keyring, keys)) then return end
     return table.concat(slots, ";"), { totals = totals, identities = identities }
 end
 

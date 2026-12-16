@@ -1146,7 +1146,7 @@ local function exerciseSortOnOpen(forever)
     s.sizes[1] = 3
     open(7)
     close()
-    -- Bank, keyring and search events do not change sortable slots.
+    -- Never probe negative bag IDs without an enabled keyring.
     s.contents[-1], s.contents[-2] = { { itemID = 10 } }, { { itemID = 20 } }
     s.fire("BAG_UPDATE_DELAYED")
     open(7)
@@ -1186,13 +1186,8 @@ local function exerciseSortOnOpen(forever)
     eq(#reload.errors, 0)
 end
 
-local function exerciseSortResults(forever)
-    local s = newClient(forever, "enUS")
+local function trackItemGUIDs(s)
     local g = s.env
-    local host = g.ContainerFrameCombinedBags
-    s.addBag(0, 4)
-    s.item(1, 101, 2, 10).guid = "First"
-    s.item(2, 101, 2, 10).guid = "Second"
     g.ItemLocation = { CreateEmpty = function()
         return {
             SetBagAndSlot = function(self, bag, slot) self.bag, self.slot = bag, slot end,
@@ -1204,6 +1199,71 @@ local function exerciseSortResults(forever)
         assert(g.C_Item.DoesItemExist(loc))
         return s.contents[loc.bag][loc.slot].guid
     end
+end
+
+local function exerciseKeyringSort(forever)
+    local s = newClient(forever, "enUS")
+    trackItemGUIDs(s)
+    local g, ring = s.env, s.keyring()
+    s.keysEnabled, s.showKeys = true, true
+    s.addBag(0, 3)
+    s.addBag(-1, 4)
+    s.sizes[-1] = 0 -- Keyring capacity comes from GetKeyRingSize.
+    local keys = s.contents[-1]
+    keys[1] = { itemID = 101, stackCount = 1, guid = "First" }
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    local host = g.ContainerFrameCombinedBags
+    local function reopen(expected)
+        host:Hide()
+        s.tick()
+        host:Show()
+        s.tick()
+        eq(s.sorts, expected)
+    end
+    reopen(1)
+    eq(ring:IsShown(), true)
+    keys[1].itemID = 102
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(s.sorts, 1)
+    reopen(2)
+    reopen(2)
+    host:Hide()
+    s.tick()
+    keys[1].stackCount = 2
+    reopen(3)
+    keys[4], keys[1] = keys[1], nil
+    reopen(4)
+    keys[4] = nil
+    reopen(5)
+    reopen(5)
+    s.showKeys = false
+    reopen(5)
+    keys[2] = { itemID = 103, isLocked = true, guid = "Second" }
+    reopen(5)
+    keys[2].isLocked = false
+    reopen(6)
+    eq(ring:IsShown(), false)
+    keys[2].guid = "Replacement"
+    reopen(7)
+    reopen(7)
+    E.Edit(B, "account", "sort", false)
+    keys[2] = nil
+    reopen(7)
+    E.Edit(B, "account", "sort", true)
+    reopen(8)
+    eq(#s.errors, 0)
+end
+
+local function exerciseSortResults(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local host = g.ContainerFrameCombinedBags
+    s.addBag(0, 4)
+    s.item(1, 101, 2, 10).guid = "First"
+    s.item(2, 101, 2, 10).guid = "Second"
+    trackItemGUIDs(s)
     local function swap()
         s.slots[1], s.slots[2] = s.slots[2], s.slots[1]
     end
@@ -2590,6 +2650,8 @@ exerciseBagMoney(true)
 exerciseBagMoney(false)
 exerciseSortOnOpen(true)
 exerciseSortOnOpen(false)
+exerciseKeyringSort(true)
+exerciseKeyringSort(false)
 exerciseSortResults(true)
 exerciseSortResults(false)
 exerciseBagRefresh(true)
