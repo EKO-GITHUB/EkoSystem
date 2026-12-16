@@ -200,6 +200,17 @@ local function quickSell()
     M.UpdateQuick()
 end
 
+local function positionActions()
+    if not launcher then return end
+    launcher:SetShown(B.settings.junk)
+    quick:ClearAllPoints()
+    if B.settings.junk then
+        quick:SetPoint("TOPLEFT", launcher, "BOTTOMLEFT", 0, -4)
+    else
+        quick:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
+    end
+end
+
 local function merchantOpened()
     if not MerchantFrame then return end
     if not launcher then
@@ -207,11 +218,9 @@ local function merchantOpened()
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
         quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", quickSell)
-        quick:ClearAllPoints()
-        quick:SetPoint("TOPLEFT", launcher, "BOTTOMLEFT", 0, -4)
         M.quick = quick
     end
-    launcher:Show()
+    positionActions()
     M.UpdateQuick()
     -- MERCHANT_SHOW may reach this frame before the native merchant has become visible.
     if B.settings.quick and not I.canSell() then
@@ -246,7 +255,13 @@ M:SetScript("OnEvent", function(_, event)
 end)
 
 function M.Enable()
-    if M.active then M.UpdateQuick() return end
+    if M.active then
+        if MerchantFrame and MerchantFrame:IsShown() then
+            positionActions()
+            M.UpdateQuick()
+        end
+        return
+    end
     if not I.canReview() then return end
     if EkoBagsDB and EkoBagsDB.version and EkoBagsDB.version > 1 then
         error(E.L.versionError)
@@ -298,7 +313,7 @@ function B:Disable()
 end
 
 function B:Status()
-    return L.junk .. " " .. (M.active and E.L.yes or E.L.no)
+    return L.junk .. " " .. (M.active and self.settings.junk and E.L.yes or E.L.no)
         .. "  /  " .. L.quick .. " " .. (M.active and self.settings.quick and I.saleAvailable() and E.L.yes or E.L.no)
 end
 
