@@ -400,6 +400,9 @@ local function schedule()
 end
 
 local function opened()
+    -- Native cooldown and asynchronous item refreshes can paint the empty atlas again.
+    E.Listen(observer, "BAG_UPDATE_COOLDOWN")
+    E.Listen(observer, "ITEM_DATA_LOAD_RESULT")
     if not B.active then return end
     schedule()
     if not B.settings.sort or InCombatLockdown() or gamepad() then return end
@@ -414,6 +417,8 @@ local function opened()
 end
 
 local function closed()
+    observer:UnregisterEvent("BAG_UPDATE_COOLDOWN")
+    observer:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
     opening, pending = nil, nil
     if not B.active then return end
     local paired = original and original.extras
@@ -472,6 +477,8 @@ local function setup()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
     observer:SetScript("OnEvent", function(_, event)
+        if (event == "BAG_UPDATE_COOLDOWN" or event == "ITEM_DATA_LOAD_RESULT")
+            and not (original and next(original.empty)) then return end
         if event == "CURSOR_CHANGED" and dragging == (GetCursorInfo() == "item") then return end
         if event == "PLAYER_REGEN_ENABLED" and not host:IsShown() then restore() return end
         schedule()
