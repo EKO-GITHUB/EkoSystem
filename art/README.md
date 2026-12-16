@@ -5,8 +5,10 @@ The silver E, satchel and coins share a four-point star and midnight background.
 | Source | In-game use | Export |
 | --- | --- | --- |
 | [<img src="EkoSystem.png" width="72" alt="Silver E and star">](EkoSystem.png) | AddOns parent, settings and minimap | [EkoSystem.tga](../EkoUI/Media/EkoSystem.tga) |
-| [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child, module tab, inventory strip and item fallback | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
-| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | Merchant launcher and review panel | [Merchant.tga](../EkoBags/Media/Merchant.tga) |
+| [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child, module tab and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
+| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, sidebar, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
+| [<img src="Minimap.png" width="72" alt="Compass">](Minimap.png) | General minimap control | [Minimap.tga](../EkoUI/Media/Minimap.tga) |
+| [<img src="Modules.png" width="72" alt="Module glyphs">](Modules.png) | General and unloaded sidebar entries | [Modules.tga](../EkoUI/Media/Modules.tga) |
 
 ## Export
 
@@ -15,7 +17,9 @@ From the repository root with ImageMagick 7, repeat the following for the desire
 ```sh
 magick art/EkoSystem.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoSystem.tga
 magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/EkoBags.tga
-magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/Merchant.tga
+magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
+magick art/Minimap.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/Minimap.tga
+magick art/Modules.png -strip -resize 256x256 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/Modules.tga
 ```
 
 See the [design language](../docs/DESIGN_LANGUAGE.md) for sizing and usage. Native item icons are requested from the running game. No Blizzard or third-party addon artwork is bundled.
@@ -48,6 +52,28 @@ Subject: one bold iconic travel satchel glyph. Squat rectangular silver bag with
 ```text
 Create a single final production icon for the EkoSystem World of Warcraft addon by EKO. Exact square 1:1, opaque, full bleed. A premium, bold, minimalist fantasy game interface glyph in bright cool moon-silver on a plain very dark midnight-blue background (#081427). Perfect legibility at tiny 20 x 20 px, especially high contrast. Restrained celestial styling: one tiny sharp glint, slight satin silver value gradient over the solid light shape, with one soft blue shadow immediately underneath. Clean precise vector-like graphic silhouette with substantial thick strokes, large simple negative spaces, confident geometric curves and pointed serif tips, minimal modeling. Severe simplicity. Almost two-tone. Fill around 80 percent of the square with the glyph in both axes; even clear margin all around. Front-facing, flat, centered optical balance. Keep a plain background. No borders, no enclosing shapes or medallions, no camera perspective, no rounded rectangle, no label, no signature, no UI mockup. No emerald, green, teal, cyan, gold, jewels, gems, crystals, facets, filigree, decorative clutter, ray effects or texture.
 Subject: an iconic stack of three broad thick silver coins viewed nearly straight on with a slight view of the top. One large silver coin overlaps on the lower right, facing the viewer perfectly head-on, with a large simple dark blue four-pointed North Star cut out of its center. Use wide midnight blue gaps between the coins for separation. Strong bright, solid shapes. No currency mark, no letters, no numbers, no extra objects.
+```
+
+</details>
+
+<details>
+<summary>Minimap.png — exact prompt</summary>
+
+```text
+Create a single square production game UI bitmap for EkoSystem by EKO, opaque, full bleed. A silver minimap compass icon in a minimalist celestial fantasy style. Deep very dark midnight-blue background (#081427), uniform to each edge. One thick, perfectly circular, luminous silver ring surrounding a bold, clean four-pointed silver compass star with a long north tip. Crisp midnight gaps between star and circle. Minimal tonal shading in silver with cool satin highlights, a subtle blue shadow, very strong almost two-tone silhouette. Centered flat front view. Fill 82% of the square in each direction. Must remain immediately legible at 24x24. No letters, no text, no numbers, no card or frame outside the circular compass, no jewels, no colored accents, no green, no gold, no filigree or decorative clutter.
+```
+
+</details>
+
+<details>
+<summary>Modules.png — exact prompt</summary>
+
+```text
+Create a single square 1:1, opaque, precisely gridded sprite sheet of nine different silver game interface glyphs for EkoSystem by EKO. Use a mathematically even 3 columns by 3 rows grid of NINE equal square cells, completely seamless deep dark midnight blue (#081427) background across the whole image. No cell borders, no gridlines, no edges, no labels, letters, numbers or text anywhere. Center each symbol exactly in the middle of its own cell, one per cell. Leave generous dark breathing room: no icon exceeds 66% width or height of its cell. All icons have the same size, visual mass and style. Simple boldly filled and sharply defined light silver silhouettes, satin moonlight shading with a slight cool blue shadow, minimal celestial fantasy gaming style. Very high contrast and thick solid shapes with just one or two large negative cutouts. No hairlines, no tiny details, no colored accents, no green, no gold, no perspective. Each must be recognizable at 20x20. Exactly these symbols in reading order:
+Top row left: three stylized player busts as a group. Top row center: a single floating thick horizontal rectangular health bar below a small downward triangle. Top row right: a row of three chunky numbered-key-like square action buttons with NO lettering.
+Middle row left: one large crescent moon beside a diamond star. Middle row center: simple satchel with round raised handle, silver flap and star clasp. Middle row right: classic thick hourglass with sand.
+Bottom row left: one speech bubble with two horizontal cutouts. Bottom row center: simple wrench lying diagonally. Bottom row right: simple cogwheel with circular center hole.
+The centers must be at 1/6, 3/6 and 5/6 in both axes. No other objects.
 ```
 
 </details>
