@@ -9,7 +9,8 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | Folder | Responsibility | Independent choices |
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
-| EkoBags | Carried inventory and merchant review | Combined view with search, sort-on-open, separate gray-item review |
+| EkoBags | Carried inventory | Style, grouping, display order, compact empty slots and native sorting |
+| EkoMerchant | Merchant interactions | Review, quick sell, equipment inclusion, stack cap and permanent keep list |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -18,7 +19,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
 | EkoTools | Small utilities | Individually switchable convenience features |
 
-Only EkoUI and EkoBags are in the initial implementation. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
+EkoUI, EkoBags and EkoMerchant ship together. Both features allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
 ## A setting on a healing Priest
 
@@ -32,7 +33,13 @@ On 16 December 2026 the local executables reported Forever 1.60.1.71427 and Reta
 
 The [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated) source snapshots had identical generated definitions for Container, MerchantFrame, Bank, ClassTalents and SpecializationInfo. GameRules differed. Runtime rules can still differ. The [Forever talent UI](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua) and [Retail loadout UI](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_PlayerSpells/ClassTalents/Blizzard_ClassTalentsFrame.lua) demonstrate why the adapters differ.
 
-Use the [native combined container](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) for slots, search, tooltips and drag behavior. A temporary display change must leave saved Blizzard preferences intact. A bag open can request one native sort. Never schedule a delayed surprise sort after an unsafe opening. For selling, show eligible gray stacks, exclusions and total. Revalidate each selection and stop when inventory or the merchant changes. Preserve a permanent keep list across layouts. Native bulk sale cannot express a per-item keep list.
+EkoBags uses the [native combined container](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) for slots, search, tooltips and drag behavior. A temporary display change must leave saved Blizzard preferences intact. A bag open can request one native sort. Never schedule a delayed surprise sort after an unsafe opening. EkoMerchant must show the eligible stack count and value before accepting a sale click. Quick sell defaults off and budgets requested stacks per visit. Its equipment and limit settings never affect manual page review. Revalidate each selection and stop when inventory or the merchant changes. Preserve a permanent keep list across layouts. Native bulk sale cannot express a per-item keep list.
+
+### Native inventory adapter
+
+[Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) generate and pool native buttons. EkoBags indexes live buttons by bag and slot, changes visible anchors and replaces the surrounding chrome. The reagent container contributes its existing buttons when available. Bag order is a per-profile permutation. Grouping by type pins the reagent section below regular bags. Hidden slots reappear on item drag. Locked backpack offers are outside usable capacity. Restore native layout, mouse state and chrome when disabled. No item scripts, action attributes or binding changes are required.
+
+EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. No migration enables quick sell.
 
 ## Long-term coverage
 
