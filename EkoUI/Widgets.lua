@@ -350,6 +350,41 @@ function W.Dropdown(parent, x, y, width, toggle)
     return field, list
 end
 
+-- Keep Blizzard's search field, focus, filter callbacks, character limit and clear button.
+-- Only change these two local font instances while the bag skin owns the field.
+function W.SearchSkin(box)
+    local fill = W.Fill(box, W.surface)
+    fill:ClearAllPoints()
+    fill:SetPoint("TOPLEFT", -20, 0)
+    fill:SetPoint("BOTTOMRIGHT", 0, 0)
+    local lens = W.Glyph(box, -12, 7, 18, "search")
+    local saved
+    local function remember(region, color)
+        if not region then return end
+        saved[region] = { font = { region:GetFont() }, color = { region:GetTextColor() },
+            shadow = { region:GetShadowOffset() } }
+        readable(region, W.font.body)
+        region:SetTextColor(unpack(color))
+    end
+    return function(enabled)
+        fill:SetShown(enabled)
+        lens:SetShown(enabled)
+        if enabled and not saved then
+            saved = {}
+            remember(box, W.white)
+            remember(box.Instructions, W.muted)
+        elseif not enabled and saved then
+            for region, state in pairs(saved) do
+                textStyles[region] = nil
+                if state.font[1] then region:SetFont(unpack(state.font)) end
+                region:SetTextColor(unpack(state.color))
+                region:SetShadowOffset(unpack(state.shadow))
+            end
+            saved = nil
+        end
+    end
+end
+
 function W.Search(parent, x, y, width, changed)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetPoint("TOPLEFT", x, -y)

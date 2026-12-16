@@ -27,7 +27,7 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 ## EkoBags
 
-Enable **Styled inventory**. The midnight-blue window keeps Blizzard’s search, item buttons, tooltips, money and bag controls. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
+Enable **Styled inventory**. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
 - **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Reagent controls only affect clients with a reagent slot.
 - **Keyring** appears in a labeled section at the bottom when the client makes it available. Its button opens the full inventory. Key slots are excluded from free space and merchant scans.

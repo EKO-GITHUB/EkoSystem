@@ -52,7 +52,9 @@ local function newClient(forever, locale)
         self.handlers[key] = function(...) if old then old(...) end fn(...) end
     end
     function Frame:CreateLine() return env.CreateFrame("Line", nil, self) end
-    function Frame:GetFont() return "mock", 12 end
+    function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
+    function Frame:GetShadowOffset() return 1, -1 end
+    function Frame:GetTextColor() return 1, 1, 1, 1 end
     function Frame:SetFont(path, size)
         if path == "broken.ttf" then return false end
         self.fontPath, self.fontSize = path, size
@@ -249,6 +251,14 @@ local function newClient(forever, locale)
     if not forever then
         container(env.CreateFrame("Frame", "ContainerFrame6", env.UIParent), 5):Hide()
     end
+    function host:SetSearchBoxPoint(box) box:SetPoint("TOPLEFT", self, "TOPLEFT", 62, -37) end
+    local box = env.CreateFrame("EditBox", "BagItemSearchBox", host)
+    box:SetSize(330, 18)
+    host:SetSearchBoxPoint(box)
+    box.Instructions = box:CreateFontString()
+    box.clearButton = env.CreateFrame("Button", nil, box)
+    for _, key in ipairs({ "Left", "Middle", "Right", "searchIcon" }) do box[key] = box:CreateTexture() end
+    box:SetScript("OnTextChanged", function(self) s.filter = self:GetText() end)
     env.BagItemAutoSortButton = env.CreateFrame("Button", nil, host)
     env.BagItemAutoSortButton:EnableMouse(true)
     env.OpenBag = function(id) assert(id == 5) env.ContainerFrame6:Show() end

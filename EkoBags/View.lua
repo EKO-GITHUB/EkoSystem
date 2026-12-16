@@ -231,11 +231,35 @@ local function releaseExtra(frame, state)
     reset(frame)
 end
 
+local function fitSearch(width)
+    local box = BagItemSearchBox
+    if not box or box:GetParent() ~= host or not host.SetSearchBoxPoint then return end
+    if not original.search then
+        original.search = { box = box, width = box:GetWidth(), height = box:GetHeight() }
+        cover.searchSkin = cover.searchSkin or W.SearchSkin(box)
+    end
+    for _, key in ipairs({ "Left", "Middle", "Right", "searchIcon" }) do conceal(box, key) end
+    cover.searchSkin(true)
+    local space = host.AddSlotsButton and host.AddSlotsButton:IsShown() and 36 or 0
+    box:ClearAllPoints()
+    box:SetPoint("TOPLEFT", host, "TOPLEFT", 36, -46)
+    box:SetSize(width-52-space, 32)
+end
+
 local function restore()
     if not original then return end
     cover:Hide()
     cover.backdrop:Hide()
     for button, state in pairs(original.empty) do clearSlot(button, state) end
+    local search = original.search
+    if search then
+        cover.searchSkin(false)
+        if search.box:GetParent() == host then
+            search.box:SetSize(search.width, search.height)
+            search.box:ClearAllPoints()
+            host:SetSearchBoxPoint(search.box)
+        end
+    end
     for frame, shown in pairs(original.hidden) do frame:SetShown(shown) end
     if original.sort then
         BagItemAutoSortButton:SetAlpha(original.sort.alpha)
@@ -262,15 +286,16 @@ local function makeCover()
     f.backdrop = W.Fill(host, W.ink)
     f.backdrop:Hide()
     f.rule = W.Block(f, 0, 0, 1, 2, W.accent)
-    f.icon = W.Icon(f, 12, 6, 28, B.icon)
-    W.Label(f, 48, 4, 104, 32, W.font.title):SetText(B.name)
-    f.count = W.Label(f, 154, 4, 138, 32, nil, W.muted, "CENTER")
-    f.sort = W.Button(f, 0, 4, 100, 30, L.sortNow, manualSort)
+    f.footerRule = W.Block(f, 16, 0, 1, 1, W.raised)
+    f.icon = W.Glyph(f, 16, 10, 24, "EkoBags")
+    W.Label(f, 50, 6, 118, 32, W.font.title):SetText(B.name)
+    f.count = W.Label(f, 16, 0, 208, 26, W.font.small, W.muted)
+    f.sort = W.Action(f, 0, 4, 138, 32, "order", L.sortNow, manualSort)
     f.sort:ClearAllPoints()
-    f.sort:SetPoint("TOPRIGHT", -50, -5)
+    f.sort:SetPoint("TOPRIGHT", -54, -6)
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
-    f.close:SetPoint("TOPRIGHT", -10, -4)
+    f.close:SetPoint("TOPRIGHT", -16, -6)
     f.summary = W.Label(f, 16, 0, 360, 28, nil, W.accent)
     f.labels = {}
     return f
@@ -300,7 +325,7 @@ local function draw()
     local groups, total, free = collect(settings)
     local columns = math.max(10, math.ceil(total/12))
     local width = columns * 42 + 32
-    local y, labels = 72, 0
+    local y, labels = 90, 0
     cover.rule:SetSize(width, 2)
     cover.count:SetText(L.free:format(free, total))
     cover.count:SetShown(settings.count and settings.empty == "slots")
@@ -309,8 +334,9 @@ local function draw()
         if original.upgrade == nil then original.upgrade = host.AddSlotsButton:IsShown() end
         host.AddSlotsButton:SetShown(original.upgrade and not settings.hideUpgrade)
         host.AddSlotsButton:ClearAllPoints()
-        host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -38)
+        host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -48)
     end
+    fitSearch(width)
     for _, group in ipairs(groups) do
         if group.title and (#group > 0 or settings.empty == "slots") then
             labels = labels + 1
@@ -337,6 +363,11 @@ local function draw()
         cover.summary:SetText(L.openSlots:format(free))
         y = y + 28
     end
+    cover.footerRule:ClearAllPoints()
+    cover.footerRule:SetPoint("TOPLEFT", 16, -y-4)
+    cover.footerRule:SetSize(width-32, 1)
+    cover.count:ClearAllPoints()
+    cover.count:SetPoint("TOPLEFT", 16, -y-9)
     local height = y + 12 + host:CalculateExtraHeight()
     if host:GetHeight() ~= height or host:GetWidth() ~= width then
         host:SetSize(width, height)
