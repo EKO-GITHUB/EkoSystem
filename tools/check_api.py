@@ -23,7 +23,8 @@ SYSTEMS = {
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
-    "Item": "GetItemInfo GetItemIconByID",
+    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant",
+    "ItemConstants": "ItemClass ItemQuiverSubclass",
     "SimpleRegionAPI": "SetVertexColor",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
@@ -51,6 +52,7 @@ SYSTEMS = {
 }
 FRAME_FILES = [
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
+    "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",
     "Blizzard_FrameXMLUtil/NameUtil.lua",
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",

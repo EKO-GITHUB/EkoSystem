@@ -86,7 +86,8 @@ for id = 0, last do V.defaultOrder = V.defaultOrder .. id end
 local function bagName(id)
     if id > regular then return L.reagents end
     if id == 0 then return L.backpack end
-    return C and C.GetBagName and C.GetBagName(id) or L.bag:format(id)
+    local name = C and C.GetBagName and C.GetBagName(id)
+    return not secret(name) and name or L.bag:format(id)
 end
 
 function V.sequence(value)
@@ -203,6 +204,20 @@ local function bagIcon(bag)
     if ok and not (issecretvalue and issecretvalue(icon)) then return icon end
 end
 
+-- Blizzard classifies both quivers and ammo pouches by the equipped item.
+-- Contents, free space and localized bag names cannot identify an empty quiver.
+local function ammunitionBag(id)
+    local quiver = Enum and Enum.ItemClass and Enum.ItemClass.Quiver
+    if id == 0 or id > regular or not quiver or not C.ContainerIDToInventoryID
+        or not GetInventoryItemID or not C_Item or not C_Item.GetItemInfoInstant then return false end
+    local slot = C.ContainerIDToInventoryID(id)
+    if secret(slot) or not slot then return false end
+    local item = GetInventoryItemID("player", slot)
+    if secret(item) or not item then return false end
+    local class = select(6, C_Item.GetItemInfoInstant(item))
+    return not secret(class) and class == quiver
+end
+
 local function collect(settings)
     local bags, groups = {}, {}
     indexButtons(host, bags)
@@ -239,17 +254,14 @@ local function collect(settings)
         local bag = bags[id]
         if bag then
             local group
-            if settings.mode == "separate" then
+            if settings.mode == "separate" or (settings.mode == "regular" and ammunitionBag(id)) then
                 group = { title = entry.name }
                 groups[#groups+1] = group
             elseif settings.mode == "regular" and id > regular then
                 reagents = reagents or { title = L.reagents }
                 group = reagents
             else
-                if not main then
-                    main = {}
-                    groups[#groups+1] = main
-                end
+                main = main or {}
                 group = main
             end
             append(group, bag, id)
@@ -259,6 +271,7 @@ local function collect(settings)
             end
         end
     end
+    if main then table.insert(groups, 1, main) end
     if reagents then groups[#groups+1] = reagents end
     local ring = bags[keyring]
     if ring then

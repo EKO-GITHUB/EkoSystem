@@ -39,7 +39,7 @@ Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to ret
 
 In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
 
-- **Combine bags** offers one continuous grid, regular bags together with a labeled reagent section in the same window, or separate labeled groups. Each group heading shows its bag icon when available. Reagent controls only affect clients with a reagent slot.
+- **Combine bags** offers one continuous grid, **Regular** or **By bag**. Regular groups ordinary bags together, then shows each quiver and ammo pouch in bag order, followed by the reagent bag when equipped. By bag gives every bag its own section. Headings show the equipped bag icon when available.
 - **Slots per row** applies to the whole window. Drag the slider or scroll over it to choose 6–20 slots. The leftmost position, **Automatic**, keeps the original adaptive width. On a small screen the window can shrink to keep the chosen grid visible. Changing the width never moves items.
 - **Keyring** appears in a labeled section at the bottom when enabled in the client and holding at least one key. Its button opens the full inventory even when the keyring is empty. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
