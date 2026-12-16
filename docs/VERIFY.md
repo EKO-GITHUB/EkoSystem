@@ -2,6 +2,14 @@
 
 The addon can only use interfaces exposed to third-party UI code. A function existing in the client or appearing in Blizzard’s own UI does not establish that an addon can call it in every context. Blizzard can run trusted code with different permissions. Server-side changes can alter behavior without changing a signature.
 
+## Where to look
+
+**In the client**, enter `/api` in chat to print the built-in help. Try `/api search SortBags` to find sorting APIs, `/api system list` to list systems or `/api container list` to inspect the Container system. These are documentation queries. They do not sort anything. See the [chat command handler](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentation/Blizzard_APIDocumentation.lua#L24-L44).
+
+**In the source**, use Blizzard’s generated Lua API descriptions from the client export or compare the public mirror’s [Forever](https://github.com/Gethe/wow-ui-source/tree/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/live/Interface/AddOns/Blizzard_APIDocumentationGenerated) branches. The mirror is maintained outside Blizzard. The [Warcraft Wiki](https://warcraft.wiki.gg/wiki/World_of_Warcraft_API) is useful for examples and historical notes. Prefer the installed build when sources disagree.
+
+**Check actual callers** for behavior the signatures leave out. Both clients label the second result from UnitName as unitServer. The [Forever name helper](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_FrameXMLUtil/Camelot/NameUtil.lua) joins a surname, while the [Retail helper](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_FrameXMLUtil/NameUtil.lua) can append a realm. EkoUI keeps the surname on Forever and uses the GUID to identify each character.
+
 ## Before relying on an action
 
 1. Record the version and interface from **/eko status** or **/dump GetBuildInfo()**. Check **/api** in the relevant client and [its generated documentation](https://warcraft.wiki.gg/wiki/World_of_Warcraft_API). [Exported interface files](https://warcraft.wiki.gg/wiki/Viewing_Blizzard%27s_interface_code) from that build are preferable if a mirror lags.
