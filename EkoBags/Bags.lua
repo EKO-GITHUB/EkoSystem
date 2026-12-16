@@ -36,6 +36,7 @@ B.options = {
         { false, L.forward }, { true, L.reverse },
     } },
     { key = "sort", label = L.sort, default = true },
+    { key = "hideUpgrade", label = L.upgrade, default = false, help = L.upgradeHint },
     { key = "count", label = L.count, default = true },
 }
 

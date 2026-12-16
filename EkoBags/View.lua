@@ -102,7 +102,8 @@ local function collect(settings)
                 end
             end
             for _, button in ipairs(bag.locked) do
-                group[#group+1] = button
+                button:SetShown(not settings.hideUpgrade)
+                if not settings.hideUpgrade then group[#group+1] = button end
             end
         end
     end
@@ -214,6 +215,8 @@ local function draw()
     cover.count:SetShown(settings.count and settings.empty == "slots")
     cover.sort:SetState(false, C.SortBags ~= nil and not I.sortBlocked)
     if host.AddSlotsButton then
+        if original.upgrade == nil then original.upgrade = host.AddSlotsButton:IsShown() end
+        host.AddSlotsButton:SetShown(original.upgrade and not settings.hideUpgrade)
         host.AddSlotsButton:ClearAllPoints()
         host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -38)
     end
