@@ -15,7 +15,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Unit": "UnitName UnitGUID",
+    "Unit": "UnitName UnitGUID UnitClass",
+    "ClassColor": "GetClassColor",
+    "ColorUtil": "WrapTextInColor",
     "Connection": "GetRealmName",
     "PlayerScript": "GetMoney IsInGuild",
     "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage InChatMessagingLockdown",

@@ -977,7 +977,9 @@ local function exerciseBagMoney(forever)
     eq(s.coinEntered, gold)
     eq(tip.lines[1][1], bags.L.totalGold)
     eq(tip.lines[1][2], "45001")
-    eq(tip.lines[2][1], (forever and "Iris Stone" or "Iris") .. " – Moon")
+    local name = forever and "Iris Stone" or "Iris"
+    eq(tip.lines[2][1], "|cffffffff" .. name .. "|r – Moon")
+    eq(core.db.bagMoney["Player-1"].class, "PRIEST")
     eq(tip.lines[2][2], "45001")
     eq(tip.hint, nil)
     gold.handlers.OnClick(gold)
@@ -999,6 +1001,7 @@ local function exerciseBagMoney(forever)
     a.EkoUIDB = core.db
     a.UnitGUID = function() return "Player-2" end
     a.UnitName = g.UnitName
+    a.UnitClass = function() return "Mage", "MAGE" end
     alt.money = 1901
     local suite, mod = alt.load(false, "EkoMerchant")
     alt.fire("PLAYER_LOGIN")
@@ -1011,9 +1014,23 @@ local function exerciseBagMoney(forever)
     eq(#tip.lines, 3)
     eq(tip.hint, nil)
     eq(tip.lines[1][2], "82000")
-    eq(tip.lines[2][1], (forever and "Iris Stone" or "Iris") .. " – Haven")
+    eq(tip.lines[2][1], "|cff3fc7eb" .. name .. "|r – Haven")
     eq(tip.lines[2][2], "1901")
+    eq(tip.lines[3][1], "|cffffffff" .. name .. "|r – Moon")
     eq(tip.lines[3][2], "80099")
+    suite.db.bagMoney.legacy = { name = "Poppy – Vale", copper = 0 }
+    silver.handlers.OnEnter(silver)
+    eq(tip.lines[4][1], "Poppy – Vale")
+    suite.db.bagMoney.legacy.class = "UNKNOWN"
+    silver.handlers.OnEnter(silver)
+    eq(tip.lines[4][1], "Poppy – Vale")
+    suite.db.bagMoney.legacy = nil
+    local colors = a.C_ClassColor
+    a.C_ClassColor = nil
+    silver.handlers.OnEnter(silver)
+    eq(tip.lines[2][1], name .. " – Haven")
+    eq(tip.lines[3][1], name .. " – Moon")
+    a.C_ClassColor = colors
     silver.handlers.OnLeave(silver)
     eq(tip:IsShown(), false)
     copper.handlers.OnEnter(copper)
@@ -1030,7 +1047,7 @@ local function exerciseBagMoney(forever)
     alt.tick()
     copper.handlers.OnEnter(copper)
     eq(#tip.lines, 3)
-    eq(tip.lines[2][1], "Rose – Haven")
+    eq(tip.lines[2][1], "|cff3fc7ebRose|r – Haven")
     eq(tip.lines[1][2], "80111")
     a.issecretvalue = function(value) return value == 12345 end
     alt.money = 12345

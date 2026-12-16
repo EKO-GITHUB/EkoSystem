@@ -21,9 +21,11 @@ local function current()
     if not validName(id) or not validName(name) then return end
     local copper = GetMoney()
     if not validAmount(copper) then return end
-    local realm = GetRealmName and GetRealmName()
-    if validName(realm) then name = name .. " – " .. realm end
-    return id, { name = name, copper = copper }
+    local realm, class = GetRealmName and GetRealmName(), E.context.keys.class
+    local player = { name = name, copper = copper }
+    if validName(realm) then player.realm = realm end
+    if validName(class) then player.class = class end
+    return id, player
 end
 
 local function hide(button)
@@ -34,8 +36,9 @@ local function hide(button)
 end
 
 local function byBalance(a, b)
-    if a.copper == b.copper then return a.name < b.name end
-    return a.copper > b.copper
+    if a.copper ~= b.copper then return a.copper > b.copper end
+    if a.name ~= b.name then return a.name < b.name end
+    return (validName(a.realm) and a.realm or "") < (validName(b.realm) and b.realm or "")
 end
 
 local function show(button, id, player)

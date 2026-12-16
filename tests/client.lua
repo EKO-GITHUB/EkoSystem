@@ -245,6 +245,9 @@ local function newClient(forever, locale)
     env.GetRealmName = function() return s.realm or "Haven" end
     env.GetMoney = function() return s.money or 0 end
     env.UnitClass = function() return "Priest", "PRIEST" end
+    local colors = { PRIEST = "ffffffff", MAGE = "ff3fc7eb" }
+    env.C_ClassColor = { GetClassColor = function(class) return colors[class] end }
+    env.C_ColorUtil = { WrapTextInColor = function(name, color) return "|c" .. color .. name .. "|r" end }
     env.InCombatLockdown = function() return s.combat end
     env.GetCursorInfo = function() return s.cursor end
     env.GetMoneyString = function(value) return tostring(value) end

@@ -43,7 +43,7 @@ Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to ret
 
 **Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** or type **/eko bags reset** to return to Blizzard’s default position, even if the bags are closed or off-screen. You can Undo either change in settings.
 
-**Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Log in with EkoBags enabled on each character to record their gold. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
+**Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
 In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
 

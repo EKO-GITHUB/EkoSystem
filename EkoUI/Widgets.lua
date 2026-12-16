@@ -347,6 +347,17 @@ function W.HideTooltip(owner)
     if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
 end
 
+-- Saved characters can predate class tracking or belong to an unavailable class.
+function W.CharacterName(name, class)
+    if (issecretvalue and issecretvalue(class)) or type(class) ~= "string"
+        or not C_ClassColor or not C_ClassColor.GetClassColor or not C_ColorUtil or not C_ColorUtil.WrapTextInColor then
+        return name
+    end
+    local ok, color = pcall(C_ClassColor.GetClassColor, class)
+    if not ok or (issecretvalue and issecretvalue(color)) or not color then return name end
+    return C_ColorUtil.WrapTextInColor(name, color)
+end
+
 -- Put the total first so it remains visible on accounts with many characters.
 function W.ShowMoneyTooltip(owner, title, total, rows)
     local tip = GameTooltip
@@ -358,7 +369,11 @@ function W.ShowMoneyTooltip(owner, title, total, rows)
     tip:SetOwner(owner, "ANCHOR_TOP")
     tip:ClearLines()
     line(title, total, W.white)
-    for i, row in ipairs(rows) do line(row.name, row.copper, i == 1 and W.accent or W.muted) end
+    for i, row in ipairs(rows) do
+        local label = W.CharacterName(row.name, row.class)
+        if type(row.realm) == "string" then label = label .. " – " .. row.realm end
+        line(label, row.copper, i == 1 and W.accent or W.muted)
+    end
     tip:Show()
     return true
 end
