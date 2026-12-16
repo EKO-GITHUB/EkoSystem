@@ -98,7 +98,7 @@ local function exercise(forever, locale)
     window.results[1].handlers.OnClick(window.results[1])
     eq(window.content:IsVisible(), true)
     eq(window.roles:IsVisible(), false)
-    eq(window.rows.EkoBags[3].focus:IsVisible(), true)
+    eq(window.rows.EkoBags[4].focus:IsVisible(), true)
     window.search:SetText("EkoMerchant " .. M.L.limit)
     eq(window.results[1].result.key, "limit")
     window.search:SetText("a_nonexistent_string[")
@@ -309,6 +309,74 @@ local function exercise(forever, locale)
     runs = runs+1
 end
 
+-- Exercise actual button positioning, including hidden slots, locked extensions and the separate Retail host.
+local function exerciseLayout(forever, locale)
+    local s = newClient(forever, locale)
+    local g = s.env
+    local host = g.ContainerFrameCombinedBags
+    local a, b = s.addBag(0, 3, 4), s.addBag(1, 2)
+    local reagents
+    if not forever then reagents = s.addBag(5, 2) end
+    s.item(1, 100, 1, 20)
+    s.contents[1][2] = { itemID = 200 }
+    if reagents then s.contents[5][1] = { itemID = 300 } end
+    g.EkoUIDB = { values = {
+        account = { account = { EkoBags = { combined = true, sort = false, hideUpgrade = true } } },
+        class = { PRIEST = { EkoBags = { combined = false, sort = true } } },
+        slot = { ["Player-1/group/1"] = { EkoBags = { combined = false } } },
+    } }
+    local core, bags = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    eq(#core.modules, 1)
+    eq(bags.settings.combined, true)
+    eq(g.SlashCmdList.EKOMERCHANT, nil)
+    core.Toggle()
+    local window = g.EkoSystemOptions
+    eq(window.tabs.EkoMerchant.icon.gray, true)
+    eq(window.tabs.EkoBags.icon.gray, nil)
+    eq(window.scale, 1.15)
+    g.UIParent:SetSize(800, 600)
+    s.fire("DISPLAY_SIZE_CHANGED")
+    eq(window.scale*1032 <= 769, true)
+    eq(window.scale*704 <= 569, true)
+    s.click("EkoBags")
+    local order = window.rows.EkoBags[3].controls
+    order[2].handlers.OnClick(order[2])
+    order[1].handlers.OnClick(order[1])
+    eq(bags.settings.order:sub(1, 2), "10")
+    s.click(bags.L.reverse)
+    host:Show()
+    s.tick()
+    eq(s.sorts, 0)
+    eq(host.Bg:IsShown(), false)
+    eq(b[2].point[4], 18)
+    eq(a[3].point[4], 102)
+    eq(b[2]:GetID(), 2)
+    eq(b[2]:GetBagID(), 1)
+    local view = bags.View.panel
+    eq(view:IsVisible(), true)
+    if reagents then
+        eq(#view.labels, 0)
+        eq(reagents[1].point[2], host)
+        eq(g.ContainerFrame6.Bg:IsShown(), false)
+    end
+    s.click(bags.L.regular)
+    s.tick()
+    if reagents then
+        eq(view.labels[1].text, bags.L.reagents)
+        eq(reagents[1].point[5] < a[1].point[5], true)
+    end
+    core.Edit(bags, "account", "combined", false)
+    eq(host.Bg:IsShown(), true)
+    eq(a[3]:IsShown(), true)
+    eq(a[3].point[1], "BOTTOMRIGHT")
+    eq(g.BagItemAutoSortButton:GetAlpha(), 1)
+    if reagents then eq(g.ContainerFrame6:IsMouseEnabled(), true) end
+    window.close.handlers.OnClick(window.close)
+    eq(window:IsVisible(), false)
+    eq(#s.errors, 0)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -375,6 +443,7 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
     exercise(false, locale)
     exercise(true, locale)
     for _, forever in ipairs({ true, false }) do
+        exerciseLayout(forever, locale)
         exerciseVendor(forever, locale)
     end
 end

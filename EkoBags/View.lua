@@ -72,12 +72,25 @@ local function collect(settings)
     end
     dragging = GetCursorInfo() == "item"
     local total, free = 0, 0
-    local group = {}
-    groups[1] = group
+    local main, reagents
     for _, entry in ipairs(V.sequence(settings.order)) do
         local id = entry.id
         local bag = bags[id]
         if bag then
+            local group
+            if settings.mode == "separate" then
+                group = { title = entry.name }
+                groups[#groups+1] = group
+            elseif settings.mode == "regular" and id > regular then
+                reagents = reagents or { title = L.reagents }
+                group = reagents
+            else
+                if not main then
+                    main = {}
+                    groups[#groups+1] = main
+                end
+                group = main
+            end
             for n = 1, bag.size do
                 local slot = settings.reverse and bag.size - n + 1 or n
                 local button = bag[slot]
@@ -93,6 +106,7 @@ local function collect(settings)
             end
         end
     end
+    if reagents then groups[#groups+1] = reagents end
     return groups, total, free
 end
 
@@ -173,6 +187,7 @@ local function makeCover()
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -10, -4)
+    f.labels = {}
     return f
 end
 
@@ -193,7 +208,7 @@ local function draw()
     local groups, total, free = collect(settings)
     local columns = math.max(10, math.ceil(total/12))
     local width = columns * 42 + 32
-    local y = 72
+    local y, labels = 72, 0
     cover.rule:SetSize(width, 2)
     cover.count:SetText(L.free:format(free, total))
     cover.count:SetShown(settings.count and settings.empty == "slots")
@@ -203,12 +218,23 @@ local function draw()
         host.AddSlotsButton:SetPoint("TOPRIGHT", host, "TOPRIGHT", -16, -38)
     end
     for _, group in ipairs(groups) do
+        if group.title and (#group > 0 or settings.empty == "slots") then
+            labels = labels + 1
+            local label = cover.labels[labels] or W.Label(cover, 16, 0, 410, 28, nil, W.accent)
+            cover.labels[labels] = label
+            label:ClearAllPoints()
+            label:SetPoint("TOPLEFT", 16, -y)
+            label:SetText(group.title)
+            label:Show()
+            y = y + 30
+        end
         for n, button in ipairs(group) do
             button:ClearAllPoints()
             button:SetPoint("TOPLEFT", host, "TOPLEFT", 18 + ((n-1)%columns)*42, -y - math.floor((n-1)/columns)*42)
         end
         y = y + math.ceil(#group/columns)*42
     end
+    for i = labels+1, #cover.labels do cover.labels[i]:Hide() end
     local height = y + 12 + host:CalculateExtraHeight()
     if host:GetHeight() ~= height or host:GetWidth() ~= width then
         host:SetSize(width, height)
