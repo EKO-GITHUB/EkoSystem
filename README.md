@@ -1,6 +1,6 @@
 # EkoSystem
 
-<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant"> <img src="art/Minimap.png" width="64" alt="Minimap">
+<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
 EKO’s modular interface for **WoW Forever** and **WoW Retail**. Local **0.1.0-alpha.4** ships EkoUI, EkoBags and EkoMerchant in one ZIP. Live client verification is outstanding.
 

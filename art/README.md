@@ -1,14 +1,15 @@
 # EkoSystem artwork
 
-The silver E, satchel and coins share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. Only the small TGA exports ship in the ZIP.
+The silver E, satchel and coins share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. The settings sheet is an original hand-authored SVG. Only TGA exports ship in the ZIP. The previous Minimap.png and Modules.png remain here for reference.
 
 | Source | In-game use | Export |
 | --- | --- | --- |
 | [<img src="EkoSystem.png" width="72" alt="Silver E and star">](EkoSystem.png) | AddOns parent, settings and minimap | [EkoSystem.tga](../EkoUI/Media/EkoSystem.tga) |
-| [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child, module tab and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
-| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, sidebar, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
-| [<img src="Minimap.png" width="72" alt="Compass">](Minimap.png) | General minimap control | [Minimap.tga](../EkoUI/Media/Minimap.tga) |
-| [<img src="Modules.png" width="72" alt="Module glyphs">](Modules.png) | General and unloaded sidebar entries | [Modules.tga](../EkoUI/Media/Modules.tga) |
+| [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
+| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
+| [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
+
+The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
 ## Export
 
@@ -18,8 +19,7 @@ From the repository root with ImageMagick 7, repeat the following for the desire
 magick art/EkoSystem.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoSystem.tga
 magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/EkoBags.tga
 magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
-magick art/Minimap.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/Minimap.tga
-magick art/Modules.png -strip -resize 256x256 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/Modules.tga
+magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
 ```
 
 See the [design language](../docs/DESIGN_LANGUAGE.md) for sizing and usage. Native item icons are requested from the running game. No Blizzard or third-party addon artwork is bundled.

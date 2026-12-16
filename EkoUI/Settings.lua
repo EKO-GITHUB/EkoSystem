@@ -4,10 +4,9 @@ local window, selected, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
-    { "EkoBags", { cell = 5 }, true }, { "EkoMerchant", W.merchant, true },
-    { "EkoFrames", { cell = 1 } }, { "EkoPlates", { cell = 2 } }, { "EkoBars", { cell = 3 } },
-    { "EkoAuras", { cell = 4 } }, { "EkoCooldowns", { cell = 6 } },
-    { "EkoChat", { cell = 7 } }, { "EkoTools", { cell = 8 } },
+    { "EkoBags", true }, { "EkoMerchant", true },
+    { "EkoFrames" }, { "EkoPlates" }, { "EkoBars" }, { "EkoAuras" },
+    { "EkoCooldowns" }, { "EkoChat" }, { "EkoTools" },
 }
 
 local function title(ctx, key)
@@ -320,24 +319,36 @@ local function build()
     end)
     W.Block(f, 16, 58, 1000, 1, W.raised)
     W.Block(f, 225, 72, 1, 612, W.raised)
-    f.generalTab = W.Nav(f, 72, L.general, { cell = 9 }, nil, function() selectTab(nil) end)
+    f.generalTab = W.Nav(f, 72, L.general, "general", nil, function() selectTab(nil) end)
     f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
-    local known = {}
-    local function add(name, icon, module, status)
-        local entry = { name = name, status = status, module = module }
-        f.entries[#f.entries+1] = entry
-        local b = W.Nav(f, 72+#f.entries*61, name, icon, status, function() selectTab(module) end)
-        f.tabs[name] = b
+    local known, top = {}, 128
+    local function add(name, module, status)
+        f.entries[#f.entries+1] = { name = name, status = status, module = module }
+        f.tabs[name] = W.Nav(f, top, name, name, status, function() selectTab(module) end)
+        top = top + (status and 46 or 56)
     end
     for _, m in ipairs(E.modules) do
         known[m.name] = true
-        add(m.name, m.icon or W.logo, m)
+        add(m.name, m)
     end
+    -- Group inactive modules once per status, even with either or both children absent.
+    local inactive = { {}, {}, {} }
     for _, item in ipairs(catalog) do
-        local name, asset, shipped = unpack(item)
+        local name, shipped = unpack(item)
         if not known[name] then
             local installed = C_AddOns and C_AddOns.DoesAddOnExist and C_AddOns.DoesAddOnExist(name)
-            add(name, asset, nil, installed and L.unloaded or shipped and L.absent or L.planned)
+            table.insert(inactive[installed and 1 or shipped and 2 or 3], name)
+        end
+    end
+    f.statusLabels = {}
+    for i, status in ipairs({ L.unloaded, L.absent, L.planned }) do
+        if #inactive[i] > 0 then
+            W.Block(f, 24, top+6, 180, 1, W.raised)
+            local heading = W.Label(f, 28, top+10, 182, 30, W.font.small, W.muted)
+            heading:SetText(status)
+            f.statusLabels[i] = heading
+            top = top+40
+            for _, name in ipairs(inactive[i]) do add(name, nil, status) end
         end
     end
 
@@ -350,14 +361,14 @@ local function build()
     f.heading = W.Label(f.general, left+12, 72, 520, 40, W.font.title)
     f.heading:SetText(L.general .. "   /   " .. L.account)
     W.Block(f.general, left, 126, 780, 112, W.surface)
-    f.mapIcon = W.Icon(f.general, left+16, 144, 44, W.compass)
+    f.mapIcon = W.Glyph(f.general, left+18, 152, 32, "compass")
     W.Label(f.general, left+76, 136, 520, 36, W.font.title):SetText(L.minimap)
     f.mapHint = W.Label(f.general, left+76, 172, 532, 58, nil, W.muted)
     f.mapToggle = W.Switch(f.general, 874, 166, E.ToggleMinimap)
     buildFonts(f)
     f.empty = W.Label(f.general, left+12, 636, 744, 64, W.font.small, W.muted)
     f.empty:SetText(L.empty)
-    f.undo = W.Button(f, 882, 76, 134, 34, L.undo, E.Undo)
+    f.undo = W.Action(f, 882, 76, 134, 34, "undo", L.undo, E.Undo)
     f.scopeLabel = W.Label(f.content, left+10, 68, 274, 50)
     for i = 1, 2 do
         local index = i

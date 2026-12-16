@@ -22,6 +22,7 @@ SYSTEMS = {
                  "GetContainerItemQuestInfo GetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "Item": "GetItemInfo GetItemIconByID",
+    "SimpleRegionAPI": "SetVertexColor",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset",
     "SimpleFontStringAPI": "GetFont SetFont SetShadowOffset",

@@ -54,10 +54,13 @@ def validate_style(path):
 
 def validate_texture(path):
     data = path.read_bytes()
-    # Opaque, uncompressed BGR with a bottom-left origin and no ID or palette.
-    side = 256 if path.name == "Modules.tga" else 64
-    header = bytes([0, 0, 2] + [0] * 9) + side.to_bytes(2, "little") * 2 + bytes([24, 0])
-    require(data.startswith(header) and len(data) == 18 + side * side * 3, f"{path}: invalid TGA export")
+    # The settings symbols use a tintable alpha mask. AddOns icons remain opaque.
+    width, height, bits, alpha = (512, 256, 32, 8) if path.name == "Settings.tga" else (64, 64, 24, 0)
+    header = bytes([0, 0, 2] + [0] * 9) + width.to_bytes(2, "little") + height.to_bytes(2, "little") + bytes([bits, alpha])
+    require(data.startswith(header) and len(data) == 18 + width * height * (bits // 8), f"{path}: invalid TGA export")
+    if alpha:
+        mask = data[21::4]
+        require(min(mask) == 0 and max(mask) == 255, f"{path}: missing transparency")
 
 
 def manifest(module):

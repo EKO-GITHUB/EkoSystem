@@ -38,6 +38,8 @@ local function newClient(forever, locale)
     function Frame:SetPoint(...) self.point = { ... } end
     function Frame:GetCenter() return 500, 300 end
     function Frame:GetEffectiveScale() return 0.75 end
+    function Frame:SetVertexColor(...) self.vertex = { ... } end
+    function Frame:SetTexCoord(...) self.coords = { ... } end
     function Frame:SetTexture(asset) self.texture = asset return true end
     function Frame:SetText(text)
         assert(text ~= nil)
@@ -68,7 +70,7 @@ local function newClient(forever, locale)
     function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
     for _, key in ipairs({ "SetFrameStrata", "SetTextColor", "SetFrameLevel", "SetFontObject",
-        "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetTexCoord", "SetThickness",
+        "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints", "SetColorTexture", "ClearAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing",

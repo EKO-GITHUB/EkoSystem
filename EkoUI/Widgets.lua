@@ -18,8 +18,20 @@ W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA"
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
-W.compass = [[Interface\AddOns\EkoSystem\EkoUI\Media\Minimap.tga]]
-local sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Modules.tga]]
+W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
+-- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
+local glyphs = {
+    general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,
+    EkoPlates = 4, EkoBars = 5, EkoAuras = 6, EkoCooldowns = 7,
+    EkoChat = 8, EkoTools = 9, search = 10, reset = 11,
+    undo = 12, account = 13, character = 14, layout = 15,
+    order = 16, eye = 17, review = 18, bolt = 19,
+    font = 20, compass = 21, info = 22, down = 23,
+    check = 24, next = 25, prev = 26, warning = 27,
+    key = 28, sliders = 29, star = 30, up = 31,
+}
+W.panel = rgb("10203A")
+W.override = rgb("92CBFF")
 
 function W.Message(source, message)
     print("|cff" .. silver .. source .. "|r  " .. message)
@@ -31,14 +43,23 @@ function W.Tint(stripe, label, tone)
 end
 
 function W.SetIcon(region, asset)
-    if type(asset) == "table" then
-        local cell = asset.cell - 1
-        local x, y = cell % 3, math.floor(cell / 3)
-        region:SetTexture(sheet)
-        region:SetTexCoord(x/3, (x+1)/3, y/3, (y+1)/3)
-    else
-        region:SetTexture(asset)
-    end
+    region:SetTexture(asset)
+end
+
+function W.SetGlyph(region, name, tint)
+    local cell = glyphs[name] or glyphs.star
+    local x, y = cell % 8, math.floor(cell / 8)
+    region:SetTexture(W.sheet)
+    region:SetTexCoord(x/8, (x+1)/8, y/4, (y+1)/4)
+    region:SetVertexColor(unpack(tint or W.accent))
+end
+
+function W.Glyph(parent, x, y, size, name, tint)
+    local region = parent:CreateTexture(nil, "OVERLAY")
+    region:SetPoint("TOPLEFT", x, -y)
+    region:SetSize(size, size)
+    W.SetGlyph(region, name, tint)
+    return region
 end
 
 function W.Icon(parent, x, y, size, asset)
@@ -155,9 +176,12 @@ end
 
 local function paint(button)
     local active, enabled = button.selected, button:IsEnabled()
-    local bg = active and (button.tint or W.accent) or (button.hover and W.raised or W.surface)
+    local bg = active and (button.tint or W.accent) or (button.hover and W.raised or button.rest or W.surface)
+    local fg = active and W.ink or W.white
+    if button.nav and active then bg, fg = W.surface, W.white end
     button.bg:SetColorTexture(unpack(bg))
-    button.label:SetTextColor(unpack(active and W.ink or W.white))
+    button.label:SetTextColor(unpack(fg))
+    if button.glyph then button.glyph:SetVertexColor(unpack(active and fg or button.color or W.accent)) end
     button.marker:SetShown(active == true and not button.thumb)
     button:SetAlpha(enabled and 1 or 0.72)
 end
@@ -181,6 +205,20 @@ function W.Button(parent, x, y, width, height, text, click, icon)
         self:SetEnabled(enabled ~= false)
         paint(self)
     end
+    return b
+end
+
+function W.Action(parent, x, y, width, height, symbol, label, action, rest, tint)
+    local b = W.Button(parent, x, y, width, height, label or "", action)
+    b.rest, b.color = rest, tint
+    local inset = label and 10 or (width-20)/2
+    b.glyph = W.Glyph(b, inset, (height-20)/2, 20, symbol, tint)
+    if label then
+        b.label:ClearAllPoints()
+        b.label:SetPoint("TOPLEFT", 30, 0)
+        b.label:SetSize(width-34, height)
+    end
+    paint(b)
     return b
 end
 
@@ -267,10 +305,11 @@ function W.Search(parent, x, y, width, changed)
     box:SetFontObject(GameFontHighlight)
     readable(box, W.font.body)
     box:SetTextColor(unpack(W.white))
-    box:SetTextInsets(12, 42, 0, 0)
+    box:SetTextInsets(40, 42, 0, 0)
     box:SetMaxLetters(120)
     W.Fill(box, W.surface)
-    local hint = W.Label(box, 12, 0, width-54, 38, nil, W.muted)
+    box.icon = W.Glyph(box, 10, 9, 20, "search")
+    local hint = W.Label(box, 40, 0, width-82, 38, nil, W.muted)
     hint:SetText(E.L.search)
     local function clear() box:SetText("") box:ClearFocus() end
     box.clear = W.Close(box, width-35, 3, clear, E.L.clear)
@@ -285,19 +324,21 @@ function W.Search(parent, x, y, width, changed)
     return box
 end
 
-function W.Nav(parent, y, label, asset, status, click)
-    local b = W.Button(parent, 16, y, 200, 54, label, click)
-    b.icon = W.Icon(b, 10, 11, 32, asset)
+function W.Nav(parent, y, label, symbol, status, click)
+    local height = status and 44 or 52
+    local b = W.Button(parent, 16, y, 200, height, label, click)
+    b.nav, b.rest = true, W.ink
+    b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)
+    b.marker:SetColorTexture(unpack(W.accent))
     b.label:ClearAllPoints()
-    b.label:SetPoint("TOPLEFT", 52, status and -4 or 0)
-    b.label:SetSize(144, status and 24 or 54)
+    b.label:SetPoint("TOPLEFT", 48, 0)
+    b.label:SetSize(150, height)
     b.label:SetJustifyH("LEFT")
     if status then
         b.icon:SetDesaturated(true)
-        b.icon:SetAlpha(0.65)
-        W.Label(b, 52, 26, 144, 24, W.font.small, W.muted):SetText(status)
-        b:SetState(false, false)
+        b.icon:SetAlpha(0.75)
     end
+    b:SetState(false, not status)
     return b
 end
 

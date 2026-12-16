@@ -17,16 +17,17 @@ Use **EkoSystem** for the suite and **EKO** for the creator. Use the exact stabl
 | AddOns | One 64 × 64 TGA per entry, inspected at 20 × 20. Use the exact parent group `EkoSystem` and a searchable, unbroken silver title. |
 | Minimap | One suite launcher. A 22-unit E within a 24-unit square target with a 1-unit rim. No extra minimap buttons per module. |
 | Dialog | One 32-unit icon at (16, 12). Use the task symbol for a focused dialog. |
-| Navigation and launcher buttons | Sidebar uses 32-unit glyphs in 54-unit rows. Other text buttons use 20-unit icons and reserve 30 units before the label. |
+| Navigation and launcher buttons | Sidebar uses 24-unit glyphs in 52-unit rows, or 44 units for inactive entries. Other text buttons use 20-unit icons and reserve 30 units before the label. |
 | Inventory strip and item rows | 24-unit icon. Keep the item name, count and price readable without the image. |
 
-For a new glyph, center one bold silver silhouette on midnight, occupy about 80% of the square and leave open gaps between strokes. Use one star motif and minimal shading. Check it at actual size before adding detail. Keep originals and provenance in [art](../art/README.md). Ship opaque, square, uncompressed 24-bit TGA exports only.
+For a new glyph, center one bold silver silhouette on midnight, occupy about 80% of the square and leave open gaps between strokes. Use one star motif and minimal shading. Check it at actual size before adding detail. Keep originals and provenance in [art](../art/README.md). Use opaque 24-bit TGA exports for AddOns and launcher artwork. For settings, draw every symbol on a 24-unit grid using the same 1.85-unit stroke and round joins. The shared uncompressed 32-bit TGA sheet carries a white mask with an alpha channel so symbols blend into any control.
 
 ## 2. Color, text and accessibility
 
 | Shared token | sRGB | Required use |
 | --- | --- | --- |
 | `W.ink` | `#081427` | Opaque dialog background and type on bright fills |
+| `W.panel` | `#10203A` | Shared setting groups and inset panels |
 | `W.surface` | `#142746` | Resting controls and alternating rows |
 | `W.raised` | `#284367` | Hovered controls and single dividers |
 | `W.accent` | `#CFDEEF` | Silver rule, selection, primary action and brand |
@@ -52,7 +53,7 @@ Every player-facing phrase lives in its owner’s locale table. Translate the wh
 Use UIParent logical units. Start with a 4-unit rhythm, 8 between related groups, 16–18 at the panel edge and 1-unit dividers. Optical centering and tight repeated rows may use 2-unit adjustments. Use square edges, opaque fills and one 2-unit silver rule at the top. Avoid stacking outlined boxes. Align content to columns, including empty and error states.
 
 - **Dialogs** use `W.Panel` at DIALOG strata. Start centered, clamp to screen, allow left dragging, scale down to leave a 16-unit screen margin and register Escape. The top 52 units hold the icon, title at x = 56, optional right-aligned context and a 32-unit X with a localized Close tooltip at the right edge. Close cancels pending previews. Never hide a consequence behind a tooltip.
-- **Settings** follow the 1032 × 704 reference in [Settings.lua](../EkoUI/Settings.lua). Fit within UIParent with 16-unit margins and up to 115% scale. Recalculate for display and UI scale changes. Keep the title, client context, global search and X in the header. Start the sidebar at (16, 72) with General followed by loaded modules, then gray inactive entries with a status. Sidebar glyphs come from core assets so they survive a missing module. Use a 256 × 256 sheet with a three-by-three grid for shared symbols.
+- **Settings** follow the 1032 × 704 reference in [Settings.lua](../EkoUI/Settings.lua). Fit within UIParent with 16-unit margins and up to 115% scale. Recalculate for display and UI scale changes. Keep the title, client context, global search and X in the header. Start the sidebar at (16, 72) with General followed by loaded modules, then gray inactive entries with a status. Sidebar glyphs come from core assets so they survive a missing module. Group unavailable items by status under a single heading each. Use the shared 512 × 256 sheet with eight columns and four rows through `W.Glyph`.
 - **Content** starts at x = 236. Put scope selection and Undo above up to eight 56-unit rows. Use a bright label over its source on the left, effective value in the middle and Inherit on the right. Boolean switches show the translated state and move the thumb from left to right. The General launcher switch uses the compass symbol and remains available with no feature modules.
 - **Search** indexes the active locale’s module labels, scope names, options, possible choices, hints and availability. Match literal terms case-insensitively and prioritize direct label matches. Page results, support Enter to jump and Escape to clear, and highlight the destination. Never run a gameplay action from search.
 - **Review lists** follow the 560 × 482 [merchant dialog](../EkoMerchant/Merchant.lua). Keep the heading, tabs, total, row actions, pagination, primary action and status line in fixed positions. Use up to eight 32-unit rows with 2-unit gaps. Page totals must be distinguishable from inventory totals. Empty and loading text occupy the list area.
