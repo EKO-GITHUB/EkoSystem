@@ -85,6 +85,19 @@ function W.Block(parent, x, y, width, height, color)
     return t
 end
 
+-- Two quiet layers behind the native item and its drag, search and highlight regions.
+function W.Slot(button)
+    local rim = W.Fill(button, W.raised)
+    local tile = button:CreateTexture(nil, "BACKGROUND", nil, 1)
+    tile:SetPoint("TOPLEFT", 1, -1)
+    tile:SetPoint("BOTTOMRIGHT", -1, 1)
+    tile:SetColorTexture(unpack(W.surface))
+    return function(shown)
+        rim:SetShown(shown)
+        tile:SetShown(shown)
+    end
+end
+
 local textStyles = setmetatable({}, { __mode = "k" })
 
 local function setFace(region, path, height)

@@ -275,6 +275,10 @@ local function newClient(forever, locale)
         local buttons = {}
         for slot = 1, size+(locked or 0) do
             local b = env.CreateFrame("ItemButton", nil, frame)
+            b.icon = b:CreateTexture()
+            b.EmptyBagIcon = b:CreateTexture()
+            b.EmptyBagIcon:Hide()
+            b.NormalTexture = b:CreateTexture()
             function b:GetID() return slot end
             function b:GetBagID() return id end
             buttons[slot] = b

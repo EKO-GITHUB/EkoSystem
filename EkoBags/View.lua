@@ -85,6 +85,36 @@ local function indexButtons(frame, bags)
 end
 
 -- Separate the visual order from the original button IDs, secure click handlers and native sort.
+local tiles = {}
+local function clearSlot(button, state)
+    tiles[button](false)
+    for region, shown in pairs(state) do region:SetShown(shown) end
+    original.empty[button] = nil
+end
+
+-- Keep the native button, scripts and search overlay. Never replace an item texture.
+local function styleSlot(button, empty)
+    local state = original.empty[button]
+    if not empty then
+        if state then clearSlot(button, state) end
+        return
+    end
+    if not state then
+        state = {}
+        original.empty[button] = state
+        tiles[button] = tiles[button] or W.Slot(button)
+        tiles[button](true)
+    end
+    local function hide(region)
+        if not region then return end
+        if state[region] == nil then state[region] = region:IsShown() end
+        region:Hide()
+    end
+    hide(button.Icon or button.icon)
+    hide(button.EmptyBagIcon)
+    hide(button.NormalTexture)
+end
+
 local function collect(settings)
     local bags, groups = {}, {}
     indexButtons(host, bags)
@@ -93,6 +123,7 @@ local function collect(settings)
     local showEmpty = settings.empty == "slots" or dragging
     local total, free = 0, 0
     local main, reagents
+    local styled = {}
     local function append(group, bag, id)
         for n = 1, bag.size do
             local slot = settings.reverse and bag.size - n + 1 or n
@@ -104,6 +135,8 @@ local function collect(settings)
                     if empty then free = free + 1 end
                 end
                 local visible = showEmpty or not empty
+                if visible and empty then styled[button] = true end
+                styleSlot(button, visible and empty)
                 button:SetShown(visible)
                 if visible then group[#group+1] = button end
             end
@@ -139,6 +172,10 @@ local function collect(settings)
         local keys = { title = KEYRING or L.keyring }
         append(keys, bags[keyring], keyring)
         groups[#groups+1] = keys
+    end
+    -- Releasing a pooled button can remove it from this enumeration entirely.
+    for button, state in pairs(original.empty) do
+        if not styled[button] then clearSlot(button, state) end
     end
     return groups, total, free
 end
@@ -198,6 +235,7 @@ local function restore()
     if not original then return end
     cover:Hide()
     cover.backdrop:Hide()
+    for button, state in pairs(original.empty) do clearSlot(button, state) end
     for frame, shown in pairs(original.hidden) do frame:SetShown(shown) end
     if original.sort then
         BagItemAutoSortButton:SetAlpha(original.sort.alpha)
@@ -243,7 +281,7 @@ local function draw()
     if InCombatLockdown() then return end
     if gamepad() then restore() V.unavailable = true return end
     V.unavailable = nil
-    original = original or { hidden = {}, extras = {} }
+    original = original or { hidden = {}, extras = {}, empty = {} }
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
@@ -424,7 +462,7 @@ function V.enable()
     if not observer then setup() end
     if not B.active then
         for _, event in ipairs({ "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED",
-            "BAG_CONTAINER_UPDATE", "DISPLAY_SIZE_CHANGED" }) do E.Listen(observer, event) end
+            "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
         for _, watcher in ipairs(observer.watchers) do watcher:Show() end
