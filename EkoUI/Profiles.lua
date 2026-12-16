@@ -3,6 +3,18 @@ local L = E.L
 local Profiles = {}
 E.Profiles = Profiles
 Profiles.order = { "account", "role", "class", "spec", "character", "slot", "build" }
+local scopes = {}
+function Profiles.configure(module)
+    scopes[module.name] = module.scopes or Profiles.order
+end
+
+function Profiles.allows(module, scope)
+    for _, allowed in ipairs(scopes[module] or Profiles.order) do
+        if allowed == scope then return true end
+    end
+    return false
+end
+
 Profiles.roles = { "auto", "TANK", "HEALER", "DAMAGER" }
 
 -- A client can expose a function even when its data is unavailable for this character.
@@ -77,17 +89,20 @@ function Profiles.new(db)
 end
 
 function Profiles.binding(db, ctx, module)
+    if not Profiles.allows(module, "role") then return "auto" end
     local bindings = db.roles[ctx.binding]
     return (bindings and bindings[module]) or "auto"
 end
 
 function Profiles.role(db, ctx, module, preview)
+    if not Profiles.allows(module, "role") then return end
     local selected = preview or Profiles.binding(db, ctx, module)
     if selected == "auto" then return ctx.role end
     return selected
 end
 
 function Profiles.key(db, ctx, module, scope, preview)
+    if not Profiles.allows(module, scope) then return end
     if scope == "role" then return Profiles.role(db, ctx, module, preview) end
     return ctx.keys[scope]
 end
@@ -126,7 +141,7 @@ function Profiles.set(db, ctx, module, scope, option, value)
 end
 
 function Profiles.bind(db, ctx, module, role)
-    if not ctx.binding then return end
+    if not ctx.binding or not Profiles.allows(module, "role") then return end
     db.roles[ctx.binding] = db.roles[ctx.binding] or {}
     if role == "auto" then role = nil end
     return write(db.roles[ctx.binding], module, role)

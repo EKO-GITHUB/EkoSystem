@@ -48,6 +48,7 @@ end
 function E.Register(module)
     assert(type(module.name) == "string" and module.Apply and module.Disable and module.options)
     for _, current in ipairs(E.modules) do assert(current.name ~= module.name) end
+    P.configure(module)
     table.insert(E.modules, module)
     if E.context then E.Refresh() end
 end

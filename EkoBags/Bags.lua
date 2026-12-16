@@ -90,6 +90,7 @@ local function disableBags()
     end
 end
 
+B.scopes = { "account", "character" }
 B.options = {
     { key = "combined", label = L.combined, default = false },
     { key = "sort", label = L.sort, default = true },

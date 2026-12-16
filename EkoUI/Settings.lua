@@ -61,7 +61,8 @@ local function build()
     end
     f.hint = W.Label(c, 190, 313, 540, 56, nil, W.warning)
     W.Block(c, 18, 383, 714, 1, W.raised)
-    W.Label(c, 18, 390, 168, 35, nil, W.muted):SetText(L.preset)
+    f.preset = W.Label(c, 18, 390, 168, 35, nil, W.muted)
+    f.preset:SetText(L.preset)
     f.role = W.Button(c, 190, 395, 230, 29, "", previewRole)
     f.apply = W.Button(c, 427, 395, 106, 29, L.apply, function()
         local role = preview
@@ -110,6 +111,7 @@ function E.Redraw()
     f.editing:SetText(available and caption or L.unavailable)
     for _, key in ipairs(P.order) do
         local b = f.scopes[key]
+        b:SetShown(P.allows(name, key))
         b.label:SetText(title(ctx, key))
         b:SetState(scope == key, P.key(db, ctx, name, key, preview) ~= nil)
     end
@@ -132,6 +134,8 @@ function E.Redraw()
     for i = #selected.options+1, #f.rows do f.rows[i]:Hide() end
 
     f.hint:SetText(selected.failed and L.failed or (selected.Hint and selected:Hint()) or "")
+    local hasRole = P.allows(name, "role")
+    for _, control in ipairs({ f.role, f.preset, f.apply, f.cancel, f.note }) do control:SetShown(hasRole) end
     local binding = preview or P.binding(db, ctx, name)
     f.role.label:SetText(L.preview .. "   /   " .. L[binding] .. "   >")
     f.role:SetState(preview ~= nil, editable and ctx.binding ~= nil, W.roles[role])
@@ -140,7 +144,7 @@ function E.Redraw()
     f.undo:SetState(false, editable and not preview and E.undo ~= nil)
     local location = ctx.bindingName or L.unavailable
     f.note:SetText(preview and L.previewNote:format(name, location) or L.binding:format(location))
-    f.footer:SetText(locked and L.locked or L.priority .. "   " .. L.active .. " · " .. (L[role] or L.auto))
+    f.footer:SetText(locked and L.locked or L.priority .. (hasRole and ("   " .. L.active .. " · " .. (L[role] or L.auto)) or ""))
 end
 
 function E.Toggle()
