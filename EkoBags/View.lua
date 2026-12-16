@@ -267,7 +267,14 @@ local function reset(frame)
     frame:UpdateItemLayout()
 end
 
+local function restoreScale(frame, state)
+    if not state.scale then return end
+    frame:SetScale(state.scale)
+    state.scale = nil
+end
+
 local function releaseExtra(frame, state)
+    restoreScale(frame, state)
     for part, shown in pairs(state.hidden) do part:SetShown(shown) end
     frame:EnableMouse(state.mouse)
     original.extras[frame] = nil
@@ -334,6 +341,7 @@ local function restore()
         BagItemAutoSortButton:EnableMouse(original.sort.mouse)
     end
     restoreLayers()
+    restoreScale(host, original)
     for frame, state in pairs(original.extras) do releaseExtra(frame, state) end
     original = nil
     reset(host)
@@ -377,6 +385,32 @@ local function makeCover()
     f.summaries = {}
     f.labels = {}
     return f
+end
+
+-- Blizzard stops shrinking containers at its scale floor. Fit any remaining
+-- overflow relative to the native bottom-right anchor, keeping all grids aligned.
+local function fitGrid(width, height)
+    if not host.GetScale or not host.GetRight or not host.GetBottom then return end
+    local scale, right, bottom = host:GetScale(), host:GetRight(), host:GetBottom()
+    local screen = UIParent:GetHeight()
+    if issecretvalue and (issecretvalue(scale) or issecretvalue(right)
+        or issecretvalue(bottom) or issecretvalue(screen)) then return end
+    if not right or not bottom then return end
+    local fit = math.min(scale, (right*scale-12)/width, (screen-bottom*scale-12)/height)
+    if fit <= 0 or (fit == scale and not original.scale) then return end
+    local scales = {}
+    for frame in pairs(original.extras) do
+        local current = frame:GetScale()
+        if issecretvalue and issecretvalue(current) then return end
+        scales[frame] = current
+    end
+    original.scale = original.scale or scale
+    if fit ~= scale then host:SetScale(fit) end
+    for frame, current in pairs(scales) do
+        local state = original.extras[frame]
+        state.scale = state.scale or current
+        if current ~= fit then frame:SetScale(fit) end
+    end
 end
 
 local function draw()
@@ -462,10 +496,14 @@ local function draw()
     -- Reserve a separate line for Blizzard's money display on narrow grids.
     local stacked = columns < 10 and (cover.count:IsShown() or cover.sort:IsShown())
     local height = y + (settings.sort and 12 or 16) + (stacked and 30 or 0) + host:CalculateExtraHeight()
-    if host:GetHeight() ~= height or host:GetWidth() ~= width then
+    if original.refit or host:GetHeight() ~= height or host:GetWidth() ~= width then
+        original.refit = nil
+        restoreScale(host, original)
+        for frame, state in pairs(original.extras) do restoreScale(frame, state) end
         host:SetSize(width, height)
         if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end
     end
+    fitGrid(width, height)
     alignLayers()
     cover.backdrop:Show()
     cover:Show()
@@ -573,6 +611,9 @@ local function setup()
     observer:SetScript("OnEvent", function(_, event)
         if (event == "BAG_UPDATE_COOLDOWN" or event == "ITEM_DATA_LOAD_RESULT")
             and not (original and (next(original.empty) or (event == "ITEM_DATA_LOAD_RESULT" and original.missingIcon))) then return end
+        if original and (event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED") then
+            original.refit = true
+        end
         if event == "CURSOR_CHANGED" and dragging == (GetCursorInfo() == "item") then return end
         if event == "PLAYER_REGEN_ENABLED" and not host:IsShown() then restore() return end
         schedule()
@@ -594,7 +635,7 @@ function V.enable()
     if not observer then setup() end
     if not B.active then
         for _, event in ipairs({ "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED",
-            "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED" }) do E.Listen(observer, event) end
+            "BAG_CONTAINER_UPDATE", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
         for _, watcher in ipairs(observer.watchers) do watcher:Show() end

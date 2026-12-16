@@ -49,6 +49,9 @@ local function newClient(forever, locale)
     function Frame:SetPoint(...) self.point = { ... } end
     function Frame:GetCenter() return 500, 300 end
     function Frame:GetEffectiveScale() return 0.75 end
+    function Frame:GetScale() return self.scale or 1 end
+    function Frame:GetRight() return (env.UIParent:GetWidth()-10) / self:GetScale() end
+    function Frame:GetBottom() return 85 / self:GetScale() end
     function Frame:SetVertexColor(...) self.vertex = { ... } end
     function Frame:SetTexCoord(...) self.coords = { ... } end
     function Frame:SetTexture(asset) self.texture = asset return true end
