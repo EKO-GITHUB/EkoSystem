@@ -44,7 +44,7 @@ end
 local function footer()
     local f = window
     if not f or not f.content:IsVisible() then return end
-    local text = f.notice or f.hoverHint or f.guidance
+    local text = f.notice or (f.hoverHint and f.hoverHint(f.hoverOwner)) or f.guidance
     f.hint:SetText(text or "")
     f.hintIcon:SetShown(text ~= nil and text ~= "")
     W.SetGlyph(f.hintIcon, f.notice and "warning" or "info", f.notice and W.warning or W.muted)
@@ -58,7 +58,7 @@ local function inspect(button, hint)
         end
     end
     button:HookScript("OnEnter", function(self)
-        window.hoverOwner, window.hoverHint = self, hint(self)
+        window.hoverOwner, window.hoverHint = self, hint
         footer()
     end)
     button:HookScript("OnLeave", clear)
@@ -85,7 +85,7 @@ local function makeRow(parent, y, height, opt)
     row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
     inspect(row.reset, function() return L.removeOverride .. "   ·   " .. row.clearPath end)
     local function details()
-        return opt.help or (opt.label .. "   /   " .. row.detail)
+        return opt.help or (row.detail and (opt.label .. "   /   " .. row.detail)) or opt.label
     end
     row.controls = {}
     local function choice(i, count, label, action)
@@ -114,7 +114,7 @@ local function makeRow(parent, y, height, opt)
                 table.insert(keys, indexInRow, table.remove(keys, from))
                 edit(table.concat(keys))
             end)
-            inspect(button, function(self) return self.description .. "    /    " .. opt.help end)
+            inspect(button, function(self) return (self.description or opt.label) .. "    /    " .. (opt.help or "") end)
         end
     elseif opt.choices then
         for i, item in ipairs(opt.choices) do
