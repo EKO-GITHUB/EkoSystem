@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "Avvisi di aggiornamento"
+L.updateHint = "Condividi la versione con gilda, gruppo e incursione per rilevare gli aggiornamenti."
+L.updateAvailable = "È disponibile una nuova versione (%s)."
 L.general = "Generale"
 L.search = "Cerca nelle impostazioni"
 L.clear = "Cancella ricerca"

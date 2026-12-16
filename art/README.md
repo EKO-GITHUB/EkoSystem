@@ -11,6 +11,8 @@ The silver E, satchel and coins share a four-point star and midnight background.
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
+The settings update indicator combines the existing `down` chevron with a stem and baseline drawn by `W.UpdateIcon`. It reuses Settings.tga without a separate export.
+
 Inventory section icons come from the game at runtime. The native bag button’s `GetBagIcon` supplies the equipped bag texture and the client’s backpack and keyring icons. No game art is exported or bundled.
 
 ## Export

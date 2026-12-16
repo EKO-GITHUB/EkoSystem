@@ -23,6 +23,12 @@ Search across modules in your current language. Use one or more words from a lab
 
 Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only for an override in the selected tab and clears just that override. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
 
+### Update notifications
+
+Turn on **General → Update notifications** to compare EkoSystem versions with other players in your guild, party or raid who also enabled it. This account setting starts off. Only your installed version is shared through WoW’s addon messages. There is no public chat post or online release check.
+
+When a higher version is reported, a download arrow appears immediately after **EkoSystem** in the settings title. Hover over it to see the version. A local chat notice appears outside combat at most once every 24 hours, including at login if a newer version is still known. Installing that version or later clears the arrow. Switching notifications off stops sharing and forgets the report. Reports come from other players and may be incomplete or incorrect. Updates still require a separate installation.
+
 ### Fonts
 
 Open **General → Typography → Font** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Each name uses its own font. Use the mouse wheel or page arrows for longer lists. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.

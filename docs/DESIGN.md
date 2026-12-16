@@ -55,6 +55,14 @@ EkoBags records carried money in copper by character GUID in the client’s acco
 
 EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. No migration enables quick sell.
 
+### Version checks
+
+EkoUI owns the account switch and highest reported suite version. Compare the parent manifest using numeric major, minor and patch, then alpha, beta and final, with numeric prerelease counters. A report is an unverified hint. Only the installed version may be sent. Disabling clears the report and detaches the listeners. WoW has no individual prefix unregister operation.
+
+On login, opt-in and joining a guild or home group, send `?version` under `EkoSystemVer1` on GUILD, PARTY or RAID. A newer installation answers with its own version after a short jitter, unless it has heard an equal or newer peer. Replies never request replies. Limit each kind to once per channel per 15 seconds. Use no player identifiers, links or free text in payloads. Respect chat lockdown, trial restrictions, combat and blocked actions. Print at most one local notice per 24 hours.
+
+The reviewed Forever and Retail snapshots above agree on ChatInfo, ChatConstants and the watched events. Both use home group membership in `Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua`. Watch that caller because the global IsInGroup and IsInRaid lack generated declarations. Delivery and the accuracy of reports cannot be established from the send result.
+
 ## Long-term coverage
 
 1. Stabilize the small core and inventory with both clients, languages and existing bag addons. Add bank and alt indexes as separate opt-ins. Show last-seen timestamps for caches.

@@ -17,7 +17,12 @@ BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
     "Unit": "UnitName UnitGUID",
     "Connection": "GetRealmName",
-    "PlayerScript": "GetMoney",
+    "PlayerScript": "GetMoney IsInGuild",
+    "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage InChatMessagingLockdown",
+    "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
+    "Expansion": "IsTrialAccount IsVeteranTrialAccount",
+    "SystemTime": "GetServerTime",
+    "UITimer": "After",
     "FrameScript": "issecretvalue",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
@@ -51,6 +56,7 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",

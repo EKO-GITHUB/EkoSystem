@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "Alertes de mise à jour"
+L.updateHint = "Partagez votre version avec votre guilde, groupe et raid pour détecter les mises à jour."
+L.updateAvailable = "Une nouvelle version est disponible (%s)."
 L.general = "Général"
 L.search = "Rechercher dans les réglages"
 L.clear = "Effacer la recherche"

@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "更新提醒"
+L.updateHint = "與公會、隊伍和團隊成員分享版本號，檢查是否有新版本。"
+L.updateAvailable = "有新版本可用（%s）。"
 L.general = "一般"
 L.search = "搜尋所有設定"
 L.clear = "清除搜尋"

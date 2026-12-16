@@ -45,6 +45,8 @@ The [Forever AddOns list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411e
 
 EKO can use these checks on Forever and Retail when reviewing changes or investigating bugs. Publishing runs independently.
 
+- [ ] With two versions of the core, verify that fresh installs stay silent. Enable Update notifications on both. Join a party, convert to raid and test guild login in both orders. Check one local notice outside combat, the arrow and tooltip after the settings title across tabs and fonts, and no public chat. Check reload, disabling, Undo and upgrading to the reported version.
+
 - [ ] Visit two characters on different realms with EkoBags enabled. Hover the gold, silver and copper buttons. Verify the total, character names, zero balance, changes with the bags closed, native pickup and dismissal.
 - [ ] In Regular mode, equip an empty quiver and an ammo pouch. Check their headings, display order, + Count tiles and drop targets. Swap one for a normal bag. Check All bags and By bag independently.
 - [ ] With keyring and reagent slots showing, close with the X, Toggle All Bags and Toggle Backpack. Watch for stray slots or a flash of Blizzard’s bags, including when reopening immediately.

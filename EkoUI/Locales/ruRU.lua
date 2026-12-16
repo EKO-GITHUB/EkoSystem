@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "Уведомления об обновлениях"
+L.updateHint = "Сравнивать свою версию с версиями участников гильдии, группы и рейда."
+L.updateAvailable = "Доступна новая версия (%s)."
 L.general = "Общие"
 L.search = "Поиск по всем настройкам"
 L.clear = "Очистить поиск"

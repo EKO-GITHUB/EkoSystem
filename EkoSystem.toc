@@ -35,5 +35,6 @@ EkoUI\Profiles.lua
 EkoUI\Core.lua
 EkoUI\Inventory.lua
 EkoUI\Widgets.lua
+EkoUI\Updates.lua
 EkoUI\Settings.lua
 EkoUI\Minimap.lua

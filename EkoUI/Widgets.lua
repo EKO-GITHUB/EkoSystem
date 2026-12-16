@@ -85,6 +85,17 @@ function W.Block(parent, x, y, width, height, color)
     return t
 end
 
+-- A download arrow, using the sheet's downward chevron for the arrowhead.
+function W.UpdateIcon(parent, x, y)
+    local icon = CreateFrame("Frame", nil, parent)
+    icon:SetSize(24, 24)
+    icon:SetPoint("TOPLEFT", x, -y)
+    W.Glyph(icon, 0, 0, 24, "down", W.override)
+    W.Block(icon, 11, 3, 2, 12, W.override)
+    W.Block(icon, 4, 20, 16, 2, W.override)
+    return icon
+end
+
 -- Two quiet layers behind the native item and its drag, search and highlight regions.
 function W.Slot(button)
     local rim = W.Fill(button, W.raised)
@@ -601,7 +612,8 @@ function W.Panel(name, width, height, title, icon, maxScale)
     W.Fill(panel, W.ink)
     W.Block(panel, 0, 0, width, 2, W.accent)
     panel.icon = W.Icon(panel, 16, 12, 32, icon or W.logo)
-    W.Label(panel, 56, 12, width - 176, 32, W.font.title):SetText(title)
+    panel.title = W.Label(panel, 56, 12, width - 176, 32, W.font.title)
+    panel.title:SetText(title)
     panel.close = W.Close(panel, width - 48, 12, function() panel:Hide() end)
     table.insert(UISpecialFrames, name)
     return panel

@@ -148,6 +148,7 @@ events:SetScript("OnEvent", function(self, event, unit)
         updateContext()
         E.AddSettingsEntry()
         E.SetupMinimap()
+        E.SetupUpdates()
     elseif event == "PLAYER_REGEN_DISABLED" then
         E.CancelPreview()
         E.Redraw()

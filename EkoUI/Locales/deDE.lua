@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "Update-Hinweise"
+L.updateHint = "Teile deine Version mit Gilde, Gruppe und Schlachtzug, um neuere Versionen zu erkennen."
+L.updateAvailable = "Eine neue Version ist verfügbar (%s)."
 L.general = "Allgemein"
 L.search = "Alle Einstellungen durchsuchen"
 L.clear = "Suche löschen"

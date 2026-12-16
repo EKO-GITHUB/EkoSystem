@@ -3,6 +3,9 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.updates = "업데이트 알림"
+L.updateHint = "길드, 파티 및 공격대와 버전 정보를 공유하여 새 버전을 확인합니다."
+L.updateAvailable = "새 버전이 있습니다(%s)."
 L.general = "일반"
 L.search = "전체 설정 검색"
 L.clear = "검색 지우기"

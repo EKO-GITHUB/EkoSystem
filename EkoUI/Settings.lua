@@ -222,13 +222,16 @@ local function searchResults(f)
         if matches(label .. " " .. text) then
             local list = matches(label) and results or other
             list[#list+1] = { label = label, module = module, key = key, status = status,
-                symbol = (module and module.name) or (status and label) or (key and "font" or "compass") }
+                symbol = (module and module.name) or (status and label) or (key == "updates" and "info")
+                    or (key and "font" or "compass") }
         end
     end
     local common = table.concat({ L.title, L.close, L.search, L.clear, L.undo, L.account,
         L.locked, L.unavailable, ctx.client, ctx.labels.character or "" }, " ")
     add(L.general .. "   /   " .. L.minimap,
         common .. " " .. L.interface .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""))
+    add(L.general .. "   /   " .. L.updates,
+        common .. " " .. L.interface .. " " .. L.updateHint .. " " .. L.yes .. " " .. L.no, nil, "updates")
     add(L.general .. "   /   " .. L.fontSize, common .. " " .. L.typography .. " " .. L.font .. " 12 13 14 15 16 17 18 19 20", nil, "fontSize")
     add(L.general .. "   /   " .. L.font, common .. " " .. L.typography .. " " .. L.sample .. " " .. L.preview .. " " .. L.apply .. " " .. L.back .. " " .. L.default, nil, "font")
     for _, item in ipairs(f.fonts) do
@@ -324,7 +327,7 @@ local function redrawFonts(f)
     W.PreviewFont(f.face.label, draft.typeface, E.db.fontSize)
     if f.fontMenu:IsShown() then
         local count = math.min(8, #f.fonts - (f.fontPage-1)*8)
-        f.fontMenu:SetSize(464, count*36+4+(pages > 1 and 38 or 0))
+        f.fontMenu:SetSize(464, count*32+4+(pages > 1 and 38 or 0))
         for i, b in ipairs(f.fontChoices) do
             local item = f.fonts[(f.fontPage-1)*8+i]
             b.item = item
@@ -358,14 +361,14 @@ local function buildFonts(f)
         f.draft = { typeface = d.typeface, fontSize = math.min(20, math.max(12, (d.fontSize or 15) + delta)) }
         redrawFonts(f)
     end
-    W.Section(parent, left, 252, 780, "font", L.typography)
-    W.Block(parent, left, 288, 780, 124, W.panel)
-    W.Block(parent, left+16, 350, 748, 1, W.raised)
-    W.Label(parent, left+16, 288, 266, 62):SetText(L.font)
-    W.Label(parent, left+16, 350, 266, 62):SetText(L.fontSize)
-    f.fontSmaller = W.Button(parent, 802, 364, 54, 34, "−", function() step(-1) end)
-    f.fontSize = W.Label(parent, 856, 364, 90, 34, nil, W.white, "CENTER")
-    f.fontLarger = W.Button(parent, 946, 364, 54, 34, "+", function() step(1) end)
+    W.Section(parent, left, 312, 780, "font", L.typography)
+    W.Block(parent, left, 348, 780, 96, W.panel)
+    W.Block(parent, left+16, 396, 748, 1, W.raised)
+    W.Label(parent, left+16, 348, 266, 48):SetText(L.font)
+    W.Label(parent, left+16, 396, 266, 48):SetText(L.fontSize)
+    f.fontSmaller = W.Button(parent, 802, 403, 54, 34, "−", function() step(-1) end)
+    f.fontSize = W.Label(parent, 856, 403, 90, 34, nil, W.white, "CENTER")
+    f.fontLarger = W.Button(parent, 946, 403, 54, 34, "+", function() step(1) end)
     f.fontSmaller.rest, f.fontLarger.rest = W.ink, W.ink
     -- Catch outside clicks only while the list is visible, below the field and the list.
     f.dismissFonts = CreateFrame("Frame", nil, parent)
@@ -375,7 +378,7 @@ local function buildFonts(f)
     f.dismissFonts:SetFrameLevel(parent:GetFrameLevel()+6)
     f.dismissFonts:EnableMouse(true)
     f.dismissFonts:SetScript("OnMouseDown", function() closeFonts(f) end)
-    f.face, f.fontMenu = W.Dropdown(parent, 536, 300, 464, function()
+    f.face, f.fontMenu = W.Dropdown(parent, 536, 353, 464, function()
         if f.fontMenu:IsShown() then closeFonts(f) return end
         fontPage(f, (f.draft or E.db).typeface)
         f.dismissFonts:Show()
@@ -395,10 +398,10 @@ local function buildFonts(f)
         redrawFonts(f)
     end
     for i = 1, 8 do
-        local b = W.Button(f.fontMenu, 2, 2+(i-1)*36, 460, 36, "", choose)
+        local b = W.Button(f.fontMenu, 2, 2+(i-1)*32, 460, 32, "", choose)
         b.label:ClearAllPoints()
         b.label:SetPoint("TOPLEFT", 12, 0)
-        b.label:SetSize(436, 36)
+        b.label:SetSize(436, 32)
         b.label:SetJustifyH("LEFT")
         b:HookScript("OnEnter", function(self) W.ShowTooltip(self, self.item.name, self.item.path) end)
         b:HookScript("OnLeave", W.HideTooltip)
@@ -416,9 +419,9 @@ local function buildFonts(f)
     f.fontPrev = W.Action(f.fontPager, 0, 0, 72, 34, "prev", nil, function() turn(-1) end)
     f.fontPages = W.Label(f.fontPager, 80, 0, 300, 34, nil, W.white, "CENTER")
     f.fontNext = W.Action(f.fontPager, 388, 0, 72, 34, "next", nil, function() turn(1) end)
-    W.Section(parent, left, 428, 780, "eye", L.preview)
-    W.Block(parent, left, 464, 780, 94, W.panel)
-    f.sample = W.Label(parent, left+16, 464, 748, 94, nil, W.white, "CENTER")
+    W.Section(parent, left, 456, 780, "eye", L.preview)
+    W.Block(parent, left, 492, 780, 66, W.panel)
+    f.sample = W.Label(parent, left+16, 492, 748, 66, nil, W.white, "CENTER")
     f.fontApply = W.Button(parent, 846, 578, 170, 38, L.apply, function()
         if not f.draft then return end
         local draft = f.draft
@@ -445,6 +448,15 @@ local function build()
         f.search:ClearFocus()
         f.search:SetText("")
     end
+    f.updateIcon = W.UpdateIcon(f, 0, 0)
+    f.updateIcon:ClearAllPoints()
+    f.updateIcon:SetPoint("LEFT", f.title, "RIGHT", 6, 0)
+    f.updateIcon:EnableMouse(true)
+    f.updateIcon:SetScript("OnEnter", function(self)
+        if E.db.newerVersion then W.ShowTooltip(self, L.updateAvailable:format(E.db.newerVersion)) end
+    end)
+    f.updateIcon:SetScript("OnLeave", W.HideTooltip)
+    f.updateIcon:SetScript("OnHide", W.HideTooltip)
     f.client = W.Label(f, 204, 6, 336, 46, W.font.small, W.muted)
     f.search = W.Search(f, 548, 9, 414, function(text)
         query, page = text, 1
@@ -497,11 +509,17 @@ local function build()
     W.Glyph(f.general, 612, 83, 20, "account")
     W.Label(f.general, 640, 76, 182, 34, nil, W.muted):SetText(L.account)
     W.Section(f.general, left, 116, 780, "sliders", L.interface)
-    W.Block(f.general, left, 152, 780, 88, W.panel)
-    f.mapIcon = W.Glyph(f.general, left+16, 182, 28, "compass")
-    W.Label(f.general, left+60, 156, 520, 32):SetText(L.minimap)
-    f.mapHint = W.Label(f.general, left+60, 186, 550, 50, W.font.small, W.muted)
-    f.mapToggle = W.Switch(f.general, 876, 180, E.ToggleMinimap)
+    W.Block(f.general, left, 152, 780, 152, W.panel)
+    W.Block(f.general, left+16, 228, 748, 1, W.raised)
+    f.mapIcon = W.Glyph(f.general, left+16, 176, 28, "compass")
+    W.Label(f.general, left+60, 154, 560, 26):SetText(L.minimap)
+    f.mapHint = W.Label(f.general, left+60, 180, 564, 46, W.font.small, W.muted)
+    f.mapToggle = W.Switch(f.general, 876, 174, E.ToggleMinimap)
+    f.updateFocus = W.Block(f.general, left, 229, 3, 75, W.accent)
+    W.Glyph(f.general, left+18, 254, 24, "info")
+    W.Label(f.general, left+60, 230, 560, 26):SetText(L.updates)
+    f.updateHint = W.Label(f.general, left+60, 256, 564, 46, W.font.small, W.muted)
+    f.updateToggle = W.Switch(f.general, 876, 250, E.ToggleUpdates)
     buildFonts(f)
     f.empty = W.Label(f.general, left+12, 636, 744, 64, W.font.small, W.muted)
     f.empty:SetText(L.empty)
@@ -574,6 +592,15 @@ function E.Redraw()
     local locked = InCombatLockdown()
     local searching = query:find("%S") ~= nil
     local roles = selected and P.allows(selected.name, "role")
+    local titleWidth = f.title:GetUnboundedStringWidth()
+    if not (issecretvalue and issecretvalue(titleWidth)) then
+        f.title:SetSize(math.ceil(titleWidth), 32)
+        local x = math.max(204, 56 + math.ceil(titleWidth) + (db.newerVersion and 44 or 14))
+        f.client:ClearAllPoints()
+        f.client:SetPoint("TOPLEFT", x, -6)
+        f.client:SetSize(540-x, 46)
+    end
+    f.updateIcon:SetShown(db.newerVersion ~= nil)
     f.client:SetText(ctx.client .. "  /  " .. (ctx.labels.character or ""))
     f.empty:SetShown(#E.modules == 0)
     if searching or selected then closeFonts(f) end
@@ -590,6 +617,9 @@ function E.Redraw()
     f.undo:SetState(false, not locked and not preview and not f.draft and E.undo ~= nil)
     f.mapToggle:SetValue(E.mapButton and not db.mapHidden, E.mapButton ~= nil and not locked)
     f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.mapHint)
+    f.updateFocus:SetShown(highlight == "updates")
+    f.updateToggle:SetValue(db.shareVersions == true, not locked and (E.canShareVersions or db.shareVersions == true))
+    f.updateHint:SetText(not E.canShareVersions and L.unavailable or locked and L.locked or L.updateHint)
     if searching then showResults(f) return end
     if not selected then redrawFonts(f) return end
 
