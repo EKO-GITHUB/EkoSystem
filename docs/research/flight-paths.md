@@ -22,7 +22,9 @@ The [import tool](../../tools/import_timings.py) reads positive integer seconds 
 | Forever | 449 | 478 | 0 | 927 |
 | Retail | 7,991 | 7,955 | 2,195 | 18,141 |
 
-Each entry covers one direction in one faction group. The counts include multi-stop journeys. For Forever, the importer starts with Classic Era entries and replaces a pair when a Forever measurement exists. Retail uses the post-Cataclysm table and its faction-independent group. For example, Alliance node 2 to node 6 takes 259 seconds in the Forever data and 216 seconds in Retail. The opposite direction has its own entry. An endpoint pair cannot identify which intermediate stops the player has unlocked. A speed bonus, altered path or older observation can also affect the estimate.
+Each entry covers one direction in one faction group. The counts include multi-stop journeys. For Forever, the importer starts with Classic Era entries and replaces a pair when a Forever measurement exists. Retail uses the post-Cataclysm table and its faction-independent group. Fourteen faction records overlap shared records. Their values differ by at most one second. Prefer the player's faction when both match.
+
+For example, Alliance node 2 to node 6 takes 259 seconds in the Forever data and 216 seconds in Retail. The opposite direction has its own entry. An endpoint pair cannot identify which intermediate stops the player has unlocked. A speed bonus, altered path or older observation can also affect the estimate. The [route tests](../../tests/tools/community.lua) exercise every imported pair, including the boosted Forever estimates.
 
 ## Reproduce the import
 
