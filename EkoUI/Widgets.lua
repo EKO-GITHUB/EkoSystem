@@ -77,6 +77,17 @@ function W.Fill(parent, color)
     return t
 end
 
+-- Stage a mouse-transparent surface below native BACKGROUND labels. The host
+-- controls visibility and size, including when Blizzard recycles an item row.
+function W.Underlay(parent, color, level, insetX, insetY)
+    local t = parent:CreateTexture(nil, "BACKGROUND", nil, level)
+    t:Hide()
+    t:SetPoint("TOPLEFT", insetX or 0, -(insetY or 0))
+    t:SetPoint("BOTTOMRIGHT", -(insetX or 0), insetY or 0)
+    t:SetColorTexture(unpack(color))
+    return t
+end
+
 function W.Block(parent, x, y, width, height, color)
     local t = parent:CreateTexture(nil, "ARTWORK")
     t:SetPoint("TOPLEFT", x, -y)

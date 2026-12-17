@@ -2,6 +2,9 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "Aussehen"
+L.skin = "Händlerfenster gestalten"
+L.skinHint = "Verwende EkoSystem-Farben für Blizzards Händlerfenster und den Rückkauf. Alle Bedienelemente bleiben an ihrem Platz. Die Verkaufseinstellungen sind unabhängig davon."
 L.quick = "Plunder automatisch verkaufen"
 L.gear = "Ausrüstung im Schnellverkauf"
 L.limit = "Stapel pro Besuch"

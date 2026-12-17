@@ -2,6 +2,9 @@ if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "Apparence"
+L.skin = "Personnaliser la fenêtre du marchand"
+L.skinHint = "Applique les couleurs d’EkoSystem aux onglets de vente et de rachat de Blizzard. Les commandes restent en place. Les ventes se règlent séparément."
 L.quick = "Vente automatique de camelote"
 L.gear = "Inclure l’équipement en vente rapide"
 L.limit = "Piles par visite"

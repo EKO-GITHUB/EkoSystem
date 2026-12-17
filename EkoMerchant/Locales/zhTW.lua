@@ -2,6 +2,9 @@ if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "外觀"
+L.skin = "美化商人視窗"
+L.skinHint = "為暴雪的商人與買回介面套用 EkoSystem 配色。所有控制項維持原位，出售功能需另外設定。"
 L.quick = "自動販售垃圾物品"
 L.gear = "快速販售時包含裝備"
 L.limit = "每次造訪可出售的組數"

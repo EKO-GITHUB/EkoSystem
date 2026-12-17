@@ -270,6 +270,8 @@ local function exercise(forever, locale)
     eq(window.results[1].result.key, "slotSize")
     window.search:SetText("EkoMerchant " .. M.L.limit)
     eq(window.results[1].result.key, "limit")
+    window.search:SetText("EkoMerchant " .. M.L.skin)
+    eq(window.results[1].result.key, "skin")
     window.search:SetText("a_nonexistent_string[")
     eq(window.resultTitle.text, E.L.noResults)
     window.search.handlers.OnEscapePressed(window.search)
@@ -304,6 +306,11 @@ local function exercise(forever, locale)
     eq(rows[1].section:IsVisible(), false)
     eq(window.rows.EkoMerchant[1].section.label.text, M.L.trash)
     eq(window.rows.EkoMerchant[2].section, nil)
+    local appearance = window.rows.EkoMerchant[#M.options]
+    eq(appearance.section.label.text, M.L.appearance)
+    appearance.handlers.OnEnter(appearance)
+    eq(window.hint.text, M.L.skinHint)
+    appearance.handlers.OnLeave(appearance)
     s.click(B.name)
     local row = window.rows.EkoBags[6]
     eq(row.path:IsShown(), false)
@@ -2989,6 +2996,236 @@ local function exerciseSalePages(forever)
     eq(#s.errors, 0)
 end
 
+-- The two Mainline MerchantFrame templates reuse the same twelve native rows.
+local function nativeMerchant(g)
+    local host = g.MerchantFrame
+    local function frame(name, parent) return g.CreateFrame("Frame", name, parent or host) end
+    local function art(name, parent) return g.CreateFrame("Texture", name, parent or host) end
+    local function inset(name)
+        local f = frame(name)
+        f.Bg, f.NineSlice = art(nil, f), frame(nil, f)
+        return f
+    end
+    host:SetSize(336, 444)
+    host:SetPoint("TOPLEFT", 10, -20)
+    host.NineSlice, host.Bg, host.TopTileStreaks = frame(), art(), art()
+    host.NineSlice:SetAlpha(0.7)
+    host.TitleContainer, host.Inset, host.FilterDropdown = frame(), inset(), frame()
+    host.FilterDropdown.Background = art(nil, host.FilterDropdown)
+    art("MerchantFrameBottomLeftBorder")
+    art("BuybackBG"):Hide()
+    for _, name in ipairs({ "MerchantMoney", "MerchantExtraCurrency" }) do
+        inset(name.."Inset")
+        frame(name.."Bg")
+    end
+    for i = 1, 2 do
+        local tab = frame("MerchantFrameTab"..i)
+        tab.Left, tab.Middle, tab.Right = art(nil, tab), art(nil, tab), art(nil, tab)
+        tab.MiddleActive = art(nil, tab)
+        tab.MiddleActive:SetShown(i == 1)
+    end
+    for i = 1, 12 do
+        local name = "MerchantItem"..i
+        local row = frame(name)
+        row.SlotTexture = art(name.."SlotTexture", row)
+        art(name.."NameFrame", row)
+        row.Name = g.CreateFrame("FontString", name.."Name", row)
+        row.ItemButton = frame(name.."ItemButton", row)
+        frame(name.."MoneyFrame", row)
+        frame(name.."AltCurrencyFrame", row)
+        row:SetShown(i <= 10)
+    end
+    local last = frame("MerchantBuyBackItem")
+    last.SlotTexture = art(nil, last)
+    last.ItemButton = frame("MerchantBuyBackItemItemButton", last)
+    local controls = { host, host.FilterDropdown, g.MerchantFrameTab1, g.MerchantFrameTab2,
+        g.MerchantItem1.ItemButton, last.ItemButton, g.MerchantItem1AltCurrencyFrame, g.MerchantItem1MoneyFrame }
+    for _, name in ipairs({ "MerchantFrameCloseButton", "MerchantRepairAllButton", "MerchantRepairItemButton",
+        "MerchantGuildBankRepairButton", "MerchantSellAllJunkButton", "MerchantMoneyFrame", "MerchantToken1",
+        "MerchantPrevPageButton", "MerchantNextPageButton", "MerchantPageTurnIndicatorLeft" }) do
+        controls[#controls+1] = g.CreateFrame("Button", name, host)
+    end
+    local function nativeHandler() end
+    for _, control in ipairs(controls) do
+        control:EnableMouse(true)
+        for _, key in ipairs({ "OnClick", "OnEnter", "OnKeyDown", "OnMouseWheel", "OnDragStart" }) do
+            control:SetScript(key, nativeHandler)
+        end
+    end
+    return host, function()
+        for _, control in ipairs(controls) do
+            eq(control:IsMouseEnabled(), true)
+            eq(control:GetAlpha(), 1)
+            eq(control:IsEnabled(), true)
+            for _, key in ipairs({ "OnClick", "OnEnter", "OnKeyDown", "OnMouseWheel", "OnDragStart" }) do
+                eq(control.handlers[key], nativeHandler)
+            end
+        end
+    end
+end
+
+local function exerciseMerchantSkin(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local host, checkControls = nativeMerchant(g)
+    local anchor = host.point
+    g.C_Container = nil -- Styling must not require either sale workflow.
+    local E, _, M = s.load(false, "EkoBags")
+    s.fire("PLAYER_LOGIN")
+    eq(M.settings.skin, false)
+    eq(next(M.Skin.events), nil)
+    host:Show()
+    s.fire("MERCHANT_SHOW")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    local start = #s.frames
+    E.Edit(M, "account", "skin", true)
+    eq(M.Merchant.active, false)
+    eq(g.EkoBagsDB, nil)
+    eq(host.NineSlice:GetAlpha(), 0)
+    eq(host.Inset.Bg:GetAlpha(), 0)
+    eq(host.FilterDropdown.Background:GetAlpha(), 0)
+    eq(g.MerchantMoneyBg:GetAlpha(), 0)
+    eq(g.MerchantExtraCurrencyInset.NineSlice:GetAlpha(), 0)
+    eq(g.MerchantFrameTab1.Middle:GetAlpha(), 0)
+    eq(g.MerchantBuyBackItem.SlotTexture:GetAlpha(), 0.5)
+    eq(g.MerchantItem1NameFrame:GetAlpha(), 0.5)
+    local count, fills = #s.frames, {}
+    for i = start+1, count do
+        local t = s.frames[i]
+        eq(t.kind, "Texture")
+        eq(t.layer, "BACKGROUND")
+        eq(t.sublevel < 0, true)
+        eq(t:IsMouseEnabled(), nil)
+        fills[t.parent] = t
+    end
+    for parent, color in pairs({ [host] = E.Widgets.ink, [host.Inset] = E.Widgets.panel,
+        [host.TitleContainer] = E.Widgets.accent, [g.MerchantItem1] = E.Widgets.surface }) do
+        for i = 1, 4 do eq(fills[parent].color[i], color[i]) end
+    end
+    checkControls()
+    eq(fills[g.MerchantItem12]:IsVisible(), false)
+    -- Simulate native buyback, filter, currency, sizing and availability updates.
+    g.MerchantItem12:Show()
+    g.MerchantItem1NameFrame:SetVertexColor(1, 0, 0)
+    g.MerchantFrameTab1.MiddleActive:Hide()
+    g.MerchantFrameTab2.MiddleActive:Show()
+    g.MerchantFrameBottomLeftBorder:Hide()
+    g.BuybackBG:Show()
+    g.MerchantExtraCurrencyInset:Hide()
+    host.FilterDropdown:Hide()
+    host:SetSize(410, 500)
+    E.Refresh()
+    s.fire("MERCHANT_SHOW")
+    eq(#s.frames, count)
+    eq(host.point, anchor)
+    eq(host:GetWidth(), 410)
+    eq(g.MerchantFrameTab2.MiddleActive:IsVisible(), true)
+    eq(fills[g.MerchantItem12]:IsVisible(), true)
+    eq(fills[g.MerchantExtraCurrencyInset]:IsVisible(), false)
+    eq(fills[host.FilterDropdown]:IsVisible(), false)
+    E.Edit(M, "character", "skin", false)
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    eq(g.MerchantItem1NameFrame:GetAlpha(), 1)
+    eq(g.MerchantItem1NameFrame.vertex[2], 0)
+    eq(g.MerchantFrameBottomLeftBorder:IsShown(), false)
+    eq(g.BuybackBG:IsShown(), true)
+    eq(next(M.Skin.events), nil)
+    for i = start+1, count do eq(s.frames[i]:IsShown(), false) end
+    E.Undo()
+    eq(host.NineSlice:GetAlpha(), 0)
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    E.Undo()
+    eq(host.NineSlice:GetAlpha(), 0)
+    host:Hide()
+    s.fire("MERCHANT_CLOSED")
+    eq(host.Bg:GetAlpha(), 1)
+    s.fire("MERCHANT_SHOW") -- delivered before the native Show
+    host:Show()
+    eq(host.NineSlice:GetAlpha(), 0)
+    eq(#s.frames, count)
+    s.combat = true
+    M:Disable()
+    eq(host.NineSlice:GetAlpha(), 0)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    eq(next(M.Skin.events), nil)
+    checkControls()
+    eq(#s.errors, 0)
+    eq(#s.sold, 0)
+end
+
+local function exerciseMerchantFallback(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local host = nativeMerchant(g)
+    local E, _, M = s.load(false, "EkoBags")
+    s.fire("PLAYER_LOGIN")
+    g.MerchantFrame = nil
+    E.Edit(M, "account", "skin", true)
+    s.fire("MERCHANT_SHOW")
+    eq(M:Hint(), M.L.skin .. "   /   " .. E.L.unavailable)
+    g.MerchantFrame = host
+    host:Show()
+    host.forbidden = true
+    host.IsShown = function() error("forbidden merchant") end
+    E.Refresh()
+    s.fire("MERCHANT_SHOW")
+    eq(host.Bg:GetAlpha(), 1)
+    host.IsShown = nil
+    host.forbidden = false
+    local last = g.MerchantItem12
+    last.restricted = true
+    s.fire("MERCHANT_SHOW")
+    eq(host.Bg:GetAlpha(), 1)
+    last.restricted = false
+    last.SlotTexture.protected = true
+    s.fire("MERCHANT_SHOW")
+    eq(host.Bg:GetAlpha(), 1)
+    last.SlotTexture.protected = false
+    g.issecretvalue = function(value) return value == "secret" end
+    last.SlotTexture.GetAlpha = function() return "secret" end
+    s.fire("MERCHANT_SHOW")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    last.SlotTexture.GetAlpha = nil
+    last.SlotTexture.SetAlpha = function() error("blocked") end
+    s.fire("MERCHANT_SHOW")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    eq(g.MerchantFrameTab1.Left:GetAlpha(), 1)
+    last.SlotTexture.SetAlpha = nil
+    s.combat = true
+    s.fire("MERCHANT_SHOW")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(host.NineSlice:GetAlpha(), 0)
+    last.SlotTexture.forbidden = true
+    E.Edit(M, "account", "skin", false)
+    eq(M:Hint(), M.guidance)
+    eq(last.SlotTexture:GetAlpha(), 0.5)
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    last.SlotTexture.forbidden = false
+    E.Refresh()
+    eq(last.SlotTexture:GetAlpha(), 1)
+    E.Undo()
+    eq(host.NineSlice:GetAlpha(), 0)
+    E.Edit(M, "account", "junk", true)
+    eq(M.Merchant.active, true)
+    host.Bg:SetAlpha(0.2) -- Another addon has taken over this region.
+    s.fire("ADDON_ACTION_BLOCKED", "EkoMerchant", "Texture:SetAlpha()")
+    eq(host.Bg:GetAlpha(), 0.2)
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    eq(next(M.Skin.events), nil)
+    eq(M:Hint(), M.L.skin .. "   /   " .. E.L.unavailable)
+    E.Refresh()
+    s.fire("MERCHANT_SHOW")
+    eq(host.NineSlice:GetAlpha(), 0.7)
+    eq(M.Merchant.active, true)
+    eq(#s.errors, 0)
+    eq(#s.sold, 0)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -3082,6 +3319,8 @@ for _, forever in ipairs({ true, false }) do
     exerciseQuickStops(forever)
     exerciseMarkedSales(forever)
     exerciseSalePages(forever)
+    exerciseMerchantSkin(forever)
+    exerciseMerchantFallback(forever)
     exerciseResetProtection(forever)
     exerciseResetModules(forever)
     exerciseResetModules(forever, "EkoBags")

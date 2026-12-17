@@ -210,6 +210,7 @@ B.options = {
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = function() V.open(true) end },
+    { key = "skin", section = L.appearance, symbol = "eye", label = L.skin, default = false, help = L.skinHint },
 }
 
 function B:Apply(settings)
@@ -221,6 +222,7 @@ function B:Apply(settings)
         self.database = E.db
     end
     self.settings = settings
+    self.Skin.Apply(settings.skin)
     local active = settings.junk or settings.quick
     I.watch(active)
     if active then
@@ -232,6 +234,7 @@ end
 
 function B:Disable()
     self.settings = nil
+    self.Skin.Apply(false)
     I.watch(false)
     M.Disable()
 end
@@ -241,6 +244,7 @@ function B:Hint()
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable
     end
+    if self.Skin.unavailable then return L.skin .. "   /   " .. E.L.unavailable end
     if C_AddOns and C_AddOns.IsAddOnLoaded then
         for _, name in ipairs({ "Scrap", "Dejunk" }) do
             if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.quick) end

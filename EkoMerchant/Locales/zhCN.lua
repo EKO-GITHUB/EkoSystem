@@ -2,6 +2,9 @@ if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "外观"
+L.skin = "美化商人窗口"
+L.skinHint = "为暴雪的商人和购回界面应用 EkoSystem 配色。所有控件保持原位，出售功能需单独设置。"
 L.quick = "自动出售垃圾物品"
 L.gear = "快速出售时包含装备"
 L.limit = "每次访问可出售的组数"
