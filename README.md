@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.15** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.16** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.15.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.16.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -76,6 +76,12 @@ Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat
 - **Bags** shows your carried stacks. **Keep** protects all copies of that item ID. **Mark junk** puts an item of any quality on the Sell list. Each rule applies to every character on this account in this client, even when you edit from the Character tab. Selecting a highlighted choice again removes the rule.
 - **Keep list** and **Sell list** include items you no longer carry. Switch a rule or choose **Remove** to restore the default. By default, gray items count as junk and higher qualities do not. Use **Keep** to protect a gray item. **Undo** in settings reverses the last rule edit.
 - **To sell** shows eligible junk, including marked items. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
+
+**Junk shortcut** starts Off under **Trash**. Click the current value and press an unused key, optionally with modifiers such as Ctrl or Shift. Choose **Cancel** to keep your old key or **Clear** to turn it off. A character can override the account shortcut. Existing WoW bindings always take priority.
+
+Hover over an item of any quality in Blizzard’s bags or EkoBags and press the shortcut to mark it as junk. Press again to unmark it. The rule applies to all copies across the account. Unmarking a gray item adds it to **Keep**. You’ll see the change in local chat. The shortcut pauses during combat and typing and never sells anything.
+
+A tiny bin in the top right of a slot marks junk, including gray items you haven’t protected. It works away from merchants and with the shortcut off. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
 
 Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchant** and the legacy **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
 

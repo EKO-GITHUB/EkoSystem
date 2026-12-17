@@ -13,6 +13,8 @@ The 32 line symbols are drawn in source order. Each occupies a 64-pixel square w
 
 The settings update indicator combines the existing `down` chevron with a stem and baseline drawn by `W.UpdateIcon`. It reuses Settings.tga without a separate export.
 
+The junk badge is an original 13-unit bin silhouette drawn with silver and midnight rectangles by `W.JunkBadge` in [Widgets.lua](../EkoUI/Widgets.lua). It needs no texture export.
+
 Inventory section icons come from the game at runtime. The native bag button’s `GetBagIcon` supplies the equipped bag texture and the client’s backpack and keyring icons. No game art is exported or bundled.
 
 ## Export

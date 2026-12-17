@@ -3374,6 +3374,369 @@ local function exerciseQuickStops(forever)
     eq(merchant.Merchant.quick.label.text, merchant.L.limitReached)
 end
 
+local function junkBadge(button)
+    for _, child in ipairs(button.children) do
+        if child.kind == "Frame" and child.point and child.point[1] == "TOPRIGHT" then return child end
+    end
+end
+
+local function exerciseJunkShortcut(forever, locale)
+    local s = newClient(forever, locale)
+    local g = s.env
+    local host = s.separateBag(0)
+    local buttons = s.addBag(0, 3, 1, host)
+    local gray = s.item(1, 21, 2, 8)
+    local rare = s.item(2, 22, 3, 5)
+    rare.quality, rare.itemName = 4, "Shard"
+    s.item(3, 22, 1, 5).quality = 4
+    local coin = buttons[1]:CreateTexture()
+    coin:SetPoint("TOPLEFT", 0, 0)
+    buttons[1].JunkIcon = coin
+    local E, _, M = s.load(false, "EkoBags")
+    local L, R = M.L, M.Rules
+    s.fire("PLAYER_LOGIN")
+    eq(M.settings.junkKey, false)
+    eq(s.keyboard, nil)
+    host:Show()
+    host:UpdateItems()
+    local badge = junkBadge(buttons[1])
+    eq(badge:IsVisible(), true)
+    eq(badge:IsMouseEnabled(), false)
+    eq(badge:GetWidth(), 13)
+    eq(junkBadge(buttons[2]), nil)
+    eq(coin:IsVisible(), true)
+    eq(coin.point[1], "TOPLEFT")
+    s.mouseFocus = buttons[2]
+    s.key("J")
+    eq(g.EkoBagsDB, nil)
+    E.Toggle()
+    local f = g.EkoSystemOptions
+    f.search:SetText(L.trash .. " " .. L.junkKey)
+    eq(f.results[1].result.key, "junkKey")
+    f.search.handlers.OnEnterPressed(f.search)
+    local rows = f.rows.EkoMerchant
+    local row = rows[6]
+    local key = row.shortcut
+    local function click(button) button.handlers.OnClick(button) end
+    eq(row.focus:IsVisible(), true)
+    eq(row.title.text, L.junkKey)
+    eq(f.hint.text, L.junkKeyHint)
+    eq(key.label.text, E.L.no)
+    eq(s.keyboard:IsVisible(), false)
+    click(key)
+    eq(key.label.text, E.L.pressKey)
+    eq(key.clear.label.text, E.L.back)
+    s.bindings.B, s.overrides.K = "OPENALLBAGS", "OTHER"
+    s.key("B")
+    eq(key.label.text, E.L.keyConflict)
+    s.key("K")
+    eq(M.settings.junkKey, false)
+    s.key("ESCAPE")
+    eq(s.keyboard:IsVisible(), false)
+    click(key)
+    click(key.clear)
+    eq(E.undo, nil)
+    click(key)
+    s.ctrl, s.alt, s.shift = true, true, true
+    s.key("LCTRL")
+    eq(key.selected, true)
+    s.typing = f.search
+    s.key("J")
+    eq(M.settings.junkKey, false)
+    s.typing = nil
+    s.key("J", 2)
+    eq(M.settings.junkKey, "ALT-CTRL-SHIFT-J")
+    eq(R.get(22), nil)
+    eq(row.reset:IsShown(), true)
+    click(f.scopes[2])
+    eq(key.label.text, "ALT-CTRL-SHIFT-J")
+    eq(row.reset:IsShown(), false)
+    click(key)
+    s.key("U")
+    eq(M.settings.junkKey, "ALT-CTRL-SHIFT-U")
+    click(row.reset)
+    eq(M.settings.junkKey, "ALT-CTRL-SHIFT-J")
+    click(key.clear)
+    eq(M.settings.junkKey, false)
+    eq(row.mark:IsShown(), true)
+    eq(row.reset:IsShown(), true)
+    click(f.scopes[1])
+    eq(key.label.text, "ALT-CTRL-SHIFT-J")
+    eq(row.path.to.text:find(E.L.no, 1, true) ~= nil, true)
+    eq(s.keyboard:IsVisible(), false)
+    local reload = newClient(forever, locale)
+    reload.env.EkoUIDB = g.EkoUIDB
+    local _, _, restored = reload.load(false, "EkoBags")
+    reload.fire("PLAYER_LOGIN")
+    eq(restored.settings.junkKey, false)
+    E.Undo()
+    eq(M.settings.junkKey, "ALT-CTRL-SHIFT-J")
+    s.shift = false
+    s.key("J")
+    eq(R.get(22), nil)
+    s.shift = true
+    s.key("J", 3)
+    eq(R.get(22), "sell")
+    eq(g.EkoBagsDB.sell[22], rare.itemName)
+    eq(s.messages[#s.messages]:find(L.setJunk:format(rare.hyperlink), 1, true) ~= nil, true)
+    eq(junkBadge(buttons[2]):IsVisible(), true)
+    eq(junkBadge(buttons[3]):IsVisible(), true)
+    s.key("J")
+    eq(R.get(22), nil)
+    eq(s.messages[#s.messages]:find(L.unsetJunk:format(rare.hyperlink), 1, true) ~= nil, true)
+    eq(junkBadge(buttons[3]):IsVisible(), false)
+    s.mouseFocus = buttons[1]
+    s.key("J")
+    eq(R.get(21), "keep")
+    eq(badge:IsVisible(), false)
+    eq(coin:IsVisible(), true)
+    E.Undo()
+    eq(badge:IsVisible(), true)
+    click(rows[5].action)
+    local panel = g.EkoMerchantReview
+    click(panel.rows[2].other)
+    eq(junkBadge(buttons[3]):IsVisible(), true)
+    click(panel.rows[1].action)
+    eq(badge:IsVisible(), false)
+    eq(R.get(21), "keep")
+    s.key("J")
+    eq(R.get(21), "sell")
+    eq(panel.rows[1].other.selected, true)
+    eq(badge:IsVisible(), true)
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    eq(s.keyboard:IsVisible(), false)
+    eq(junkBadge(buttons[2]):IsVisible(), false)
+    eq(badge:IsVisible(), true)
+    E.Undo()
+    eq(s.keyboard:IsVisible(), true)
+    eq(junkBadge(buttons[2]):IsVisible(), true)
+    host:Hide()
+    eq(s.keyboard:IsVisible(), false)
+    host:Show()
+    host:UpdateItems()
+    eq(junkBadge(buttons[2]):IsVisible(), true)
+    eq(s.keyboard:IsVisible(), true)
+    click(row.reset)
+    eq(M.settings.junkKey, false)
+    click(key)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(s.keyboard:IsVisible(), false)
+    eq(key:IsEnabled(), false)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    click(key)
+    click(f.scopes[2])
+    eq(s.keyboard:IsVisible(), false)
+    click(key)
+    f.search:SetText("x")
+    eq(s.keyboard:IsVisible(), false)
+    f.search:SetText("")
+    click(key)
+    E.Toggle()
+    eq(s.keyboard:IsVisible(), false)
+    M:Disable()
+    eq(next(M.BagItems.events), nil)
+    eq(badge:IsVisible(), false)
+    eq(junkBadge(buttons[3]):IsVisible(), false)
+    host:UpdateItems()
+    eq(badge:IsVisible(), false)
+    eq(coin:IsVisible(), true)
+    eq(M.Merchant.active, false)
+    eq(#s.sold, 0)
+    eq(#s.errors, 0)
+end
+
+local function exerciseJunkGuards(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local host = g.ContainerFrameCombinedBags
+    local buttons = s.addBag(0, 3, 1)
+    local button = buttons[1]
+    local item = s.item(1, 200, 1, 7)
+    item.quality, item.hyperlink, item.itemName = 5, nil, "Charm"
+    local other = s.item(2, 201, 2, 6)
+    local extra
+    if not forever then
+        extra = s.addBag(5, 1)[1]
+        s.contents[5][1] = other
+    end
+    local click, drag = function() end, function() end
+    button:SetScript("OnClick", click)
+    button:SetScript("OnDragStart", drag)
+    g.EkoUIDB = { values = { account = { account = {
+        EkoBags = { sort = false }, EkoMerchant = { junkKey = "J" },
+    } } } }
+    local E, B, M = s.load()
+    local R = M.Rules
+    s.fire("PLAYER_LOGIN")
+    g.ContainerFrame_GenerateFrame(host)
+    s.tick()
+    if extra then g.ContainerFrame6:UpdateItems() end
+    eq(B.active, true)
+    eq(button.handlers.OnClick, click)
+    eq(button.handlers.OnDragStart, drag)
+    eq(button.handlers.OnKeyDown, nil)
+    eq(s.keyboard.handlers.OnUpdate, nil)
+    eq(s.keyboard:IsVisible(), true)
+    eq(junkBadge(buttons[2]):IsVisible(), true)
+    if extra then eq(junkBadge(extra):IsVisible(), true) end
+    local fake = g.CreateFrame("ItemButton", nil, host)
+    fake.GetBagID, fake.GetID = button.GetBagID, button.GetID
+    local child = g.CreateFrame("Button", nil, button)
+    for _, target in ipairs({ fake, child, g.BankFrame, g.TradeFrame, g.UIParent, s.forbidden,
+        g.BagItemSearchBox, buttons[3], buttons[4] }) do
+        s.mouseFocus = target
+        s.key("J")
+    end
+    s.mouseFocus = button
+    local function blocked(t, field, value)
+        local before = t[field]
+        t[field] = value
+        s.key("J")
+        t[field] = before
+        eq(g.EkoBagsDB, nil)
+        eq(#s.messages, 0)
+    end
+    blocked(s, "covered", true)
+    blocked(s, "typing", g.BagItemSearchBox)
+    blocked(s, "combat", true)
+    blocked(s, "cursor", "item")
+    blocked(s, "ctrl", true)
+    blocked(s, "meta", true)
+    blocked(s.bindings, "J", "TOGGLECHARACTER0")
+    blocked(s.overrides, "J", "CLICK Addon")
+    blocked(item, "isLocked", true)
+    blocked(item, "isFiltered", true)
+    blocked(item, "quality", nil)
+    blocked(button, "shown", false)
+    blocked(button, "forbidden", true)
+    blocked(host, "forbidden", true)
+    blocked(button, "HasItem", function() return nil end)
+    blocked(button, "GetBagID", function() return -1 end)
+    blocked(button, "GetBagID", function() return 12 end)
+    blocked(button, "GetID", function() return 0 end)
+    blocked(s.sizes, 0, 0)
+    blocked(g, "ContainerFrameUtil_GetItemButtonAndContainer", function() return fake, host end)
+    blocked(g, "ContainerFrameUtil_GetItemButtonAndContainer", function() return button, fake end)
+    blocked(g.C_Container, "GetContainerItemID", function() return 333 end)
+    blocked(g, "GetMouseFoci", function() return { child, button } end)
+    blocked(g, "GetBindingAction", function() return nil end)
+    local restricted = {}
+    g.issecretvalue = function(value) return value == restricted end
+    for _, field in ipairs({ "itemID", "quality", "hyperlink", "itemName", "isFiltered", "isLocked", "stackCount" }) do
+        blocked(item, field, restricted)
+    end
+    for _, field in ipairs({ "GetCurrentKeyBoardFocus", "GetBindingAction", "IsControlKeyDown", "GetMouseFoci" }) do
+        blocked(g, field, function() return restricted end)
+    end
+    blocked(s, "mouseFocus", restricted)
+    blocked(s.slots, 1, restricted)
+    blocked(button, "GetID", function() return restricted end)
+    blocked(button, "GetBagID", function() return restricted end)
+    blocked(g.C_Container, "GetContainerItemID", function() return restricted end)
+    s.key(restricted)
+    g.issecretvalue = nil
+    eq(g.EkoBagsDB, nil)
+    s.key("J")
+    eq(s.messages[1]:find("Charm was set as junk", 1, true) ~= nil, true)
+    eq(R.get(200), "sell")
+    local badge = junkBadge(button)
+    eq(badge:IsVisible(), true)
+    item.hyperlink = "|cffa335ee|Hitem:200:0:0:0|h[Charm]|h|r"
+    item.isFiltered = true
+    host:UpdateSearchResults()
+    eq(badge:IsVisible(), false)
+    s.key("J")
+    eq(R.get(200), "sell")
+    item.isFiltered = false
+    host:UpdateSearchResults()
+    eq(badge:IsVisible(), true)
+    s.key("J")
+    eq(R.get(200), nil)
+    eq(s.messages[2]:find(item.hyperlink .. " was set as NOT junk", 1, true) ~= nil, true)
+    eq(badge:IsVisible(), false)
+    -- Bag data can change before Blizzard repaints the button.
+    s.slots[1] = other
+    s.key("J")
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(badge:IsVisible(), true)
+    s.key("J")
+    eq(R.get(201), nil)
+    host:UpdateItems()
+    s.key("J")
+    eq(R.get(201), "keep")
+    eq(badge:IsVisible(), false)
+    eq(junkBadge(buttons[2]):IsVisible(), false)
+    if extra then eq(junkBadge(extra):IsVisible(), false) end
+    E.Undo()
+    eq(badge:IsVisible(), true)
+    local id = button.GetID
+    button.GetID = function() return 2 end
+    s.key("J")
+    eq(R.get(201), nil)
+    button.GetID = id
+    table.remove(host.buttons, 1)
+    s.key("J")
+    eq(R.get(201), nil)
+    host:UpdateItemSlots()
+    eq(badge:IsVisible(), false)
+    table.insert(host.buttons, 1, button)
+    s.slots[1] = item
+    host:UpdateItems()
+    eq(badge:IsVisible(), false)
+    for quality = 1, 8 do
+        item.quality = quality
+        s.key("J")
+        eq(R.get(200), "sell")
+        eq(junkBadge(button), badge)
+        s.key("J")
+        eq(R.get(200), nil)
+    end
+    if extra then
+        s.mouseFocus = extra
+        s.key("J")
+        eq(R.get(201), "keep")
+        E.Undo()
+    end
+    -- An edit at an open merchant invalidates the displayed selection.
+    -- A new mark must never initiate an additional quick-sale batch.
+    R.set(201, "Item", "keep")
+    E.Edit(M, "account", "quick", true)
+    s.merchant = true
+    g.MerchantFrame:Show()
+    s.fire("MERCHANT_SHOW")
+    eq(M.Merchant.quick:IsEnabled(), false)
+    s.mouseFocus = buttons[2]
+    s.key("J")
+    eq(M.Merchant.quick:IsEnabled(), true)
+    s.key("J")
+    eq(M.Merchant.quick:IsEnabled(), false)
+    M:Disable()
+    eq(s.keyboard:IsVisible(), false)
+    eq(junkBadge(buttons[2]):IsVisible(), false)
+    eq(button.handlers.OnClick, click)
+    eq(button.handlers.OnDragStart, drag)
+    eq(#s.errors, 0)
+    eq(#s.sold, 0)
+    eq(s.sorts, 0)
+
+    for _, missing in ipairs({ "GetBindingAction", "GetCurrentKeyBoardFocus", "GetMouseFoci",
+        "ContainerFrameUtil_GetItemButtonAndContainer", "noPropagation" }) do
+        local solo = newClient(forever, "enUS")
+        solo.env[missing] = nil
+        solo.noPropagation = missing == "noPropagation"
+        local core, _, merchant = solo.load(false, "EkoBags")
+        solo.fire("PLAYER_LOGIN")
+        core.OpenModule(merchant)
+        local key = solo.env.EkoSystemOptions.rows.EkoMerchant[6].shortcut
+        eq(key:IsEnabled(), false)
+        eq(key.label.text, core.L.unavailable)
+        eq(merchant.failed, nil)
+        eq(#solo.errors, 0)
+    end
+end
+
 local function exerciseRules(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -4000,6 +4363,7 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
         exerciseLayout(forever, locale)
         exerciseKeys(forever, locale)
         exerciseVendor(forever, locale)
+        exerciseJunkShortcut(forever, locale)
         exerciseRules(forever, locale)
         exerciseResetAll(forever, locale)
     end
@@ -4011,6 +4375,7 @@ for _, forever in ipairs({ true, false }) do
     exerciseMarkedSales(forever)
     exerciseSalePages(forever)
     exerciseMerchantSkin(forever)
+    exerciseJunkGuards(forever)
     exerciseMerchantFallback(forever)
     exerciseResetProtection(forever)
     exerciseResetModules(forever)

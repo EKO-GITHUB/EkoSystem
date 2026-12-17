@@ -29,7 +29,7 @@ SYSTEMS = {
     "GameCursor": "GetCursorInfo ClearCursor",
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
-    "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
+    "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
                  "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags PickupContainerItem UseContainerItem ContainerItemInfo ItemQuestInfo",
@@ -45,18 +45,19 @@ SYSTEMS = {
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition GetMouseFoci",
+    "Input": "GetCursorPosition GetMouseFoci IsAltKeyDown IsControlKeyDown IsShiftKeyDown IsMetaKeyDown",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
+                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible "
+                      "GetPropagateKeyboardInput IsKeyboardEnabled",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted HookScript Show Hide",
+                             "IsProtected IsAnchoringRestricted HookScript Show Hide EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
@@ -68,6 +69,11 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    "Blizzard_FrameXML/SecureTemplatesBase.xml",
+    "Blizzard_Game/Mainline/EventImplementation.lua",
+    "Blizzard_Settings_Shared/Blizzard_Keybindings.lua",
+    "Blizzard_SharedXML/BindingUtil.lua",
+    "Blizzard_Kiosk/BlizzCon2026/ColdSwap.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",

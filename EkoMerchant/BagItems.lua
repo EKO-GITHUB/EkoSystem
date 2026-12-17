@@ -1,0 +1,189 @@
+local _, B = ...
+local E, C, R = EkoSystem, C_Container, B.Rules
+local bags = CreateFrame("Frame")
+B.BagItems = bags
+local containers, badges = {}, {}
+
+local function secret(value)
+    return issecretvalue and issecretvalue(value)
+end
+
+local function accessible(frame)
+    if secret(frame) or not frame or not frame.IsForbidden then return false end
+    local forbidden = frame:IsForbidden()
+    return not secret(forbidden) and forbidden == false
+end
+
+local function visible(frame)
+    if not accessible(frame) then return false end
+    local shown = frame:IsVisible()
+    return not secret(shown) and shown
+end
+
+local function integer(value, minimum)
+    return not secret(value) and type(value) == "number" and value >= minimum and value % 1 == 0
+end
+
+-- Only ordinary carried inventory and the equipped reagent bag. Never treat a
+-- bank slot, the keyring or a locked backpack expansion as a carried item.
+local function read(button)
+    if not button.GetBagID or not button.GetID then return end
+    local bag, slot = button:GetBagID(), button:GetID()
+    if not integer(bag, 0) or bag > E.LastBag() or not integer(slot, 1) then return end
+    local size = C.GetContainerNumSlots(bag)
+    if not integer(size, 1) or slot > size then return end
+    local item = C.GetContainerItemInfo(bag, slot)
+    if secret(item) or not item or not integer(item.itemID, 1) or not integer(item.stackCount, 1)
+        or secret(item.quality) or secret(item.isFiltered) then return end
+    return item, bag, slot
+end
+
+local function available()
+    return bags.active and next(containers) and GetMouseFoci and ContainerFrameUtil_GetItemButtonAndContainer
+        and C.GetContainerItemID
+end
+
+local function toggle()
+    if not available() or E.InventoryBusy() then return end
+    local foci = GetMouseFoci()
+    if secret(foci) or not foci then return end
+    local button = foci[1]
+    if secret(button) or not button then return end
+    -- Check membership before calling any methods on a mouse target. A sibling
+    -- addon can expose the same methods or cover the real slot with a child.
+    for frame, slots in pairs(containers) do
+        local painted = slots[button]
+        if painted and visible(frame) and visible(button) and button.IsMouseMotionFocus and button.HasItem then
+            local focus, occupied = button:IsMouseMotionFocus(), button:HasItem()
+            if secret(focus) or not focus or secret(occupied) or not occupied then return end
+            local item, bag, slot = read(button)
+            if not item or item.isFiltered or painted.id ~= item.itemID or painted.bag ~= bag or painted.slot ~= slot
+                or not integer(item.quality, 0) or secret(item.isLocked) or item.isLocked ~= false
+                or secret(item.hyperlink) or secret(item.itemName) then return end
+            local live, owner = ContainerFrameUtil_GetItemButtonAndContainer(bag, slot)
+            local parent = button:GetParent()
+            if secret(live) or live ~= button or secret(owner) or owner ~= frame
+                or secret(parent) or parent ~= frame then return end
+            local id = C.GetContainerItemID(bag, slot)
+            if secret(id) or id ~= item.itemID then return end
+            local link, name = item.hyperlink, item.itemName
+            if type(name) ~= "string" or name == "" then
+                name = type(link) == "string" and link:match("%[(.-)%]") or "#" .. id
+            end
+            if type(link) ~= "string" or link == "" then link = name end
+            if R.toggle(id, item.quality, name) then
+                local message = R.isJunk(id, item.quality) and B.L.setJunk or B.L.unsetJunk
+                E.Widgets.Message(B.name, message:format(link))
+            end
+            return
+        end
+    end
+end
+bags.shortcut = E.NewShortcut(toggle, available)
+
+local function updateListener()
+    if not bags.active then return end
+    for _, slots in pairs(containers) do
+        if next(slots) then
+            bags.shortcut:Watch(B.settings.junkKey)
+            return
+        end
+    end
+    bags.shortcut:Watch(nil)
+end
+
+local function showBadge(button, show)
+    local badge = badges[button]
+    if show and not badge then
+        local restricted, protected = button:IsAnchoringRestricted(), button:IsProtected()
+        if secret(restricted) or restricted or secret(protected) or (protected and InCombatLockdown()) then return end
+        badge = E.Widgets.JunkBadge(button)
+        badges[button] = badge
+    end
+    if accessible(badge) then
+        local shown = badge:IsShown()
+        if not secret(shown) and shown ~= show then badge:SetShown(show) end
+    end
+end
+
+-- Blizzard loads item data asynchronously. Only a native paint can vouch for
+-- a button's new identity. Rule edits and bag events can invalidate it sooner.
+local function refresh(frame, painted)
+    local slots = containers[frame]
+    if not slots then return end
+    if bags.active and visible(frame) then
+        for _, button in frame:EnumerateValidItems() do
+            if accessible(button) then
+                local item, bag, slot = read(button)
+                if item then
+                    local state = slots[button] or {}
+                    slots[button] = state
+                    state.seen = true
+                    if painted then
+                        state.bag, state.slot, state.id = bag, slot, item.itemID
+                    elseif bag ~= state.bag or slot ~= state.slot or item.itemID ~= state.id then
+                        state.id = nil
+                    end
+                    showBadge(button, not item.isFiltered and R.isJunk(item.itemID, item.quality))
+                end
+            end
+        end
+    end
+    for button, state in pairs(slots) do
+        if not state.seen then
+            showBadge(button, false)
+            slots[button] = nil
+        end
+        state.seen = nil
+    end
+end
+
+local function updated(frame)
+    if not bags.active then return end
+    refresh(frame, true)
+    updateListener()
+end
+
+local function changed(frame)
+    if not bags.active then return end
+    refresh(frame, false)
+    updateListener()
+end
+
+local function watch(frame)
+    if not accessible(frame) or containers[frame] or not frame.EnumerateValidItems then return end
+    containers[frame] = {}
+    frame:HookScript("OnShow", changed)
+    frame:HookScript("OnHide", changed)
+    if frame.UpdateItemSlots then hooksecurefunc(frame, "UpdateItemSlots", changed) end
+    if frame.UpdateItems then hooksecurefunc(frame, "UpdateItems", updated) end
+    if frame.UpdateSearchResults then hooksecurefunc(frame, "UpdateSearchResults", changed) end
+end
+
+function bags.Refresh()
+    if not bags.active then return end
+    for frame in pairs(containers) do refresh(frame, false) end
+    updateListener()
+end
+bags:SetScript("OnEvent", bags.Refresh)
+
+function bags.Apply()
+    if bags.active then return bags.Refresh() end
+    if not (C and C.GetContainerNumSlots and C.GetContainerItemInfo and hooksecurefunc) then return end
+    bags.active = true
+    watch(ContainerFrameCombinedBags)
+    if accessible(ContainerFrameContainer) then
+        for _, frame in ipairs(ContainerFrameContainer.ContainerFrames or {}) do watch(frame) end
+    end
+    E.Listen(bags, "BAG_UPDATE_DELAYED")
+    E.Listen(bags, "PLAYER_REGEN_ENABLED")
+    for frame in pairs(containers) do refresh(frame, true) end
+    updateListener()
+end
+
+function bags.Disable()
+    bags.active = false
+    bags:UnregisterAllEvents()
+    for frame in pairs(containers) do refresh(frame, false) end
+    bags.shortcut:Disable()
+end

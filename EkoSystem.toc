@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga
 ## Author: EKO
-## Version: 0.1.15
+## Version: 0.1.16
 ## Notes: Profiles and module controls. Open with /eko.
 ## Notes-deDE: Profile und Module. Öffnen mit /eko.
 ## Notes-esES: Perfiles y módulos. Abre con /eko.
@@ -35,6 +35,7 @@ EkoUI\Profiles.lua
 EkoUI\Core.lua
 EkoUI\Inventory.lua
 EkoUI\Widgets.lua
+EkoUI\Shortcut.lua
 EkoUI\Updates.lua
 EkoUI\Settings.lua
 EkoUI\Minimap.lua
