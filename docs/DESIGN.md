@@ -65,6 +65,10 @@ EkoBags records carried money in copper by character GUID in the client’s acco
 
 EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. No migration enables quick sell.
 
+### Reset and Undo
+
+The parent handles `/eko reset all` outside combat. Check both SavedVariables versions before replacing either database. Keep both original tables in the single session Undo action so unloaded modules, other characters and older profile fields are covered. Cancel previews and reapply General and loaded modules on reset and Undo. The default merchant settings close review and discard sale selections. EkoBags cancels pending sorts and drags and samples the current balance on refresh. The reset never changes native preferences, bag assignments or module loading.
+
 ### Version checks
 
 EkoUI owns the account switch and highest reported suite version. Enable notifications when no preference is saved. Preserve explicit Off on upgrade. Compare the parent manifest using numeric major, minor and patch, then alpha, beta and final, with numeric prerelease counters. A report is an unverified hint. Only the installed version may be sent. Disabling clears the report and detaches the listeners. WoW has no individual prefix unregister operation.

@@ -89,8 +89,13 @@ function Profiles.capture()
     return ctx
 end
 
+function Profiles.supported(db)
+    return db == nil or (type(db) == "table" and
+        (db.version == nil or (type(db.version) == "number" and db.version <= 1)))
+end
+
 function Profiles.new(db)
-    if db and db.version and db.version > 1 then return nil end
+    if not Profiles.supported(db) then return nil end
     db = db or {}
     db.version = 1
     db.values = db.values or {}

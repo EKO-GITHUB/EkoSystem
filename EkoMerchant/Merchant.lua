@@ -263,9 +263,7 @@ function M.Enable()
         return
     end
     if not I.canReview() then return end
-    if EkoBagsDB and EkoBagsDB.version and EkoBagsDB.version > 1 then
-        error(E.L.versionError)
-    end
+    if not E.Profiles.supported(EkoBagsDB) then error(E.L.versionError) end
     EkoBagsDB = EkoBagsDB or { version = 1 }
     EkoBagsDB.keep = EkoBagsDB.keep or {}
     keep = EkoBagsDB.keep

@@ -145,12 +145,16 @@ function W.PreviewFont(region, face, size)
     return applyFont(region, textStyles[region], face, size)
 end
 
+function W.RefreshFonts()
+    for region, style in pairs(textStyles) do applyFont(region, style, E.db.typeface, E.db.fontSize) end
+end
+
 function W.ApplyFont(face, size)
     if not E.db or InCombatLockdown() then return end
     local db = E.db
     local function commit(path, height)
         db.typeface, db.fontSize = path, height
-        for region, style in pairs(textStyles) do applyFont(region, style, path, height) end
+        W.RefreshFonts()
     end
     local oldFace, oldSize = db.typeface, db.fontSize
     E.undo = function() commit(oldFace, oldSize) end

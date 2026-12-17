@@ -29,8 +29,7 @@ local function drag(self)
     anchor()
 end
 
-function E.SetupMinimap()
-    if not Minimap or button then return end
+local function create()
     local track = CreateFrame("Frame", nil, Minimap)
     track:SetAllPoints()
     button = W.IconButton(track, W.logo, E.Toggle, L.title, L.mapHint)
@@ -46,9 +45,14 @@ function E.SetupMinimap()
     button:SetScript("OnDragStop", stop)
     button:SetScript("OnHide", stop)
     track:SetScript("OnSizeChanged", anchor)
+    E.mapButton = button
+end
+
+function E.SetupMinimap()
+    if not Minimap then return end
+    if button then stop(button) else create() end
     anchor()
     button:SetShown(not E.db.mapHidden)
-    E.mapButton = button
 end
 
 function E.ToggleMinimap(visible)

@@ -11,7 +11,7 @@ local regular = inventory and inventory.NumBagSlots or NUM_BAG_SLOTS or 4
 local last = regular + (inventory and inventory.NumReagentBagSlots or 0)
 local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
-local host, cover, observer
+local host, cover, observer, activeDB
 local extras = {}
 local original, pending, opening, closing, joining, dragging, deferredDisable, drawing
 
@@ -829,8 +829,11 @@ local function watchExtra(frame)
         if not B.active or joining or not extraID(frame) or gamepad() then return end
         if host:IsShown() then schedule() return end
         if not OpenBackpack or InCombatLockdown() then return end
+        -- Opening the backpack can itself queue a sort. Cancel both stages together.
+        opening = opening or {}
+        local token = opening
         C_Timer.After(0, function()
-            if B.active and frame:IsShown() and extraID(frame) and not host:IsShown()
+            if opening == token and B.active and frame:IsShown() and extraID(frame) and not host:IsShown()
                 and not InCombatLockdown() and not gamepad() then OpenBackpack() end
         end)
     end)
@@ -948,6 +951,11 @@ end
 
 function V.enable()
     if not observer then setup() end
+    -- Reset and Undo replace the profiles. Never carry a queued sort or drag across them.
+    if activeDB ~= E.db then
+        activeDB, opening = E.db, nil
+        P.stop()
+    end
     local name = E.context.labels.character
     local title = B.name
     if name and name ~= "" then title = title .. " - " .. W.CharacterName(name, E.context.keys.class) end
@@ -966,7 +974,7 @@ function V.enable()
 end
 
 function V.disable()
-    deferredDisable = nil
+    deferredDisable, activeDB = nil, nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()

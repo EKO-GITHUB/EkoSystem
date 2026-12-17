@@ -17,6 +17,7 @@ local function help()
     message("/eko help", L.helpCommands)
     message("/eko status", L.helpStatus)
     message("/eko font reset", L.helpFont)
+    message("/eko reset all", L.helpResetAll:format(L.undo))
     for _, module in ipairs(E.modules) do
         for _, entry in ipairs(module.commands or {}) do message(entry[1], entry[2]) end
     end
@@ -90,6 +91,29 @@ function E.Undo()
     end
 end
 
+local function replaceData(db, bags)
+    E.CancelPreview()
+    E.db, EkoUIDB, EkoBagsDB = db, db, bags
+    E.Widgets.RefreshFonts()
+    E.SetupMinimap()
+    E.SetupUpdates()
+end
+
+local function resetAll()
+    if InCombatLockdown() then E.Widgets.Message(addon, L.locked) return end
+    if not E.context then return end
+    if not P.supported(EkoUIDB) or not P.supported(EkoBagsDB) then
+        E.Widgets.Message(addon, L.versionError)
+        return
+    end
+    -- Keep both original roots for one Undo, including data for unloaded modules.
+    local db, bags = E.db, EkoBagsDB
+    E.undo = function() replaceData(db, bags) end
+    replaceData(P.new(), nil)
+    E.Refresh()
+    E.Widgets.Message(addon, L.resetAllDone:format(L.undo))
+end
+
 local function updateContext()
     queued = nil
     if InCombatLockdown() then deferred = true return end
@@ -128,6 +152,8 @@ events:SetScript("OnEvent", function(self, event, unit)
                 help()
             elseif command == "font reset" then
                 E.Widgets.ApplyFont(nil, nil)
+            elseif command == "reset all" then
+                resetAll()
             elseif command == "status" then
                 showVersion(addon)
                 for _, module in ipairs(E.modules) do showVersion(module.name) end
