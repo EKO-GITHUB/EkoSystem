@@ -14,6 +14,7 @@ local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer, activeDB
 local extras = {}
 local original, pending, opening, closing, joining, dragging, deferredDisable, drawing
+local deferOpen, openBlocked
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -43,11 +44,22 @@ end
 
 -- Check the whole native grid before changing any part of it in lockdown.
 -- Protection can propagate from a child or an anchor, including other addons.
-local function unrestricted(frame)
-    if not frame then return true end
-    if not frame.IsForbidden then return false end
+local function accessible(frame)
+    if secret(frame) or not frame or not frame.IsForbidden then return false end
     local forbidden = frame:IsForbidden()
-    if secret(forbidden) or forbidden then return false end
+    return not secret(forbidden) and not forbidden
+end
+
+local function visibility(frame)
+    if not accessible(frame) then return end
+    local visible = frame:IsShown()
+    if not secret(visible) then return visible end
+end
+
+local function unrestricted(frame)
+    if secret(frame) then return false end
+    if not frame then return true end
+    if not accessible(frame) then return false end
     if not frame.IsProtected or not frame.IsAnchoringRestricted then return false end
     local protected = frame:IsProtected()
     if secret(protected) or protected then return false end
@@ -56,8 +68,10 @@ local function unrestricted(frame)
 end
 
 local function slotReady(button)
-    if not unrestricted(button) then return false end
+    if not unrestricted(button) or not button then return false end
+    if not button.GetBagID then return true end -- Other children of a pooled frame.
     local count = button.Count
+    if secret(count) then return false end
     if count and (B.settings.slotSize ~= 100 or (original and original.scaled[button])) then
         local forbidden = count.IsForbidden and count:IsForbidden()
         if secret(forbidden) or forbidden then return false end
@@ -70,7 +84,7 @@ end
 local function canLayout(frame)
     if not unrestricted(frame) then return false end
     for _, button in frame:EnumerateValidItems() do
-        if not slotReady(button) then return false end
+        if not slotReady(button) or secret(button:GetBagID()) or secret(button:GetID()) then return false end
     end
     return true
 end
@@ -79,8 +93,10 @@ local function combatReady()
     if not canLayout(host) or not unrestricted(BagItemSearchBox) or not unrestricted(BagItemAutoSortButton)
         or not unrestricted(host.AddSlotsButton) then return false end
     for _, frame in ipairs(extras) do
-        if frame:IsShown() or (original and original.extras[frame]) then
-            if not unrestricted(ContainerFrameContainer) or not canLayout(frame) then return false end
+        local visible = visibility(frame)
+        if visible == nil then return false end
+        if visible or (original and original.extras[frame]) then
+            if not unrestricted(ContainerFrameContainer) or not canLayout(frame) or secret(frame:GetBagID()) then return false end
         end
     end
     if original then
@@ -132,12 +148,16 @@ end
 
 -- Individual container frames come from a pool. A frame number does not identify a keyring.
 local function hasKeysBag()
-    return keyring and C_ActionBar and C_ActionBar.ShouldShowKeyring and C_ActionBar.ShouldShowKeyring()
-        and GetKeyRingSize and C_CVar.GetCVarBool("showKeyring")
+    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring or not GetKeyRingSize then return false end
+    local enabled = C_ActionBar.ShouldShowKeyring()
+    if secret(enabled) or not enabled then return false end
+    local visible = C_CVar.GetCVarBool("showKeyring")
+    return not secret(visible) and visible
 end
 
 local function extraID(frame)
     local id = frame:GetBagID()
+    if secret(id) then return end
     if (reagent and id == reagent) or (id == keyring and hasKeysBag()) then return id end
 end
 
@@ -145,6 +165,51 @@ local function shownExtra(id)
     for _, frame in ipairs(extras) do
         if frame:IsShown() and frame:GetBagID() == id then return frame end
     end
+end
+
+-- Match Blizzard's first compatible free frame without calling GetOpenFrame.
+-- That function hides the last container if the pool is exhausted.
+local function combatCandidate(id)
+    if not ContainerFrameUtil_EnumerateContainerFrames or not unrestricted(ContainerFrameContainer)
+        or not ContainerFrameContainer then return end
+    for _, frame in ContainerFrameUtil_EnumerateContainerFrames() do
+        local visible = visibility(frame)
+        if visible == nil then return end
+        if not visible then
+            if not frame.CanUseForBagID then return end
+            local eligible = frame:CanUseForBagID(id)
+            if secret(eligible) then return end
+            if eligible then
+                if not unrestricted(frame) or not frame.GetChildren or not frame.EnumerateValidItems then return end
+                -- Generation reuses released buttons outside EnumerateValidItems.
+                -- Enumerating a never-opened bag can also initialize its size.
+                for _, child in ipairs({ frame:GetChildren() }) do
+                    if not slotReady(child) then return end
+                end
+                -- Only a watched container can be paired and closed again.
+                for _, watched in ipairs(extras) do
+                    if watched == frame then return frame end
+                end
+                return
+            end
+        end
+    end
+end
+
+local function joinExtra(id, size, combat)
+    if openBlocked or deferOpen or secret(size) or type(size) ~= "number" or size <= 0 or shownExtra(id) then return true end
+    if combat then
+        local ok, candidate = pcall(combatCandidate, id)
+        if not ok or not candidate then return true end
+    end
+    joining = true
+    local ok = pcall(OpenBag, id)
+    joining = nil
+    -- OpenBag generates and anchors synchronously. Its hooks can replace the
+    -- buttons, change protection or even close the combined bag.
+    if not B.active or gamepad() or not visibility(host) or (combat and not combatReady()) then return false end
+    if combat and (not ok or not shownExtra(id)) then deferOpen = true end
+    return true
 end
 
 local function indexButtons(frame, bags)
@@ -601,7 +666,7 @@ local function gridScale(size, position, columns, rows, fixed, footer)
 end
 
 local function draw(fromNative)
-    if not B.active or not host:IsShown() then return end
+    if not B.active or not visibility(host) then return end
     local combat = InCombatLockdown()
     if combat and (gamepad() or not combatReady()) then return end
     if gamepad() then restore() V.unavailable = true return end
@@ -610,11 +675,9 @@ local function draw(fromNative)
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
     end
-    if not combat and not fromNative and #extras > 0 then
-        joining = true
-        if reagent and C.GetContainerNumSlots(reagent) > 0 and not shownExtra(reagent) then OpenBag(reagent) end
-        if hasKeysBag() and not shownExtra(keyring) and GetKeyRingSize() > 0 then OpenBag(keyring) end
-        joining = nil
+    if not fromNative and #extras > 0 and OpenBag and CloseBag then
+        if reagent and not joinExtra(reagent, C.GetContainerNumSlots(reagent), combat) then return end
+        if hasKeysBag() and not joinExtra(keyring, GetKeyRingSize(), combat) then return end
     end
     skin(host)
     for _, frame in ipairs(extras) do
@@ -751,7 +814,7 @@ local function safeDraw(update, arg)
 end
 
 local function schedule(artOnly)
-    if not B.active or deferredDisable or drawing or not host:IsShown() then return end
+    if not B.active or deferredDisable or drawing or not visibility(host) then return end
     if pending then
         if not artOnly then pending.update = draw end
         return
@@ -808,8 +871,11 @@ local function closed()
             ids[frame] = state.id
             -- ToggleBackpack hides only the combined parent. Slots on the
             -- separate container stack otherwise keep rendering on their own.
-            if frame:IsShown() and frame:GetBagID() == state.id and (not InCombatLockdown() or canLayout(frame)) then
-                for _, button in frame:EnumerateValidItems() do shown(button, false) end
+            if visibility(frame) and (not InCombatLockdown() or canLayout(frame)) then
+                local id = frame:GetBagID()
+                if not secret(id) and id == state.id then
+                    for _, button in frame:EnumerateValidItems() do shown(button, false) end
+                end
             end
         end
     end
@@ -826,7 +892,7 @@ local function watchExtra(frame)
     watcher:Hide()
     watcher:SetScript("OnShow", function()
         if closing then closing[frame] = nil end
-        if not B.active or joining or not extraID(frame) or gamepad() then return end
+        if not B.active or joining or not accessible(frame) or not extraID(frame) or gamepad() then return end
         if host:IsShown() then schedule() return end
         if not OpenBackpack or InCombatLockdown() then return end
         -- Opening the backpack can itself queue a sort. Cancel both stages together.
@@ -856,7 +922,7 @@ end
 -- Blizzard updates these from its own OnUpdate, sometimes after our queued work.
 -- Post-hooks run before paint and stay inert when the view is closed or disabled.
 local function watching()
-    return B.active and original and host:IsShown() and not drawing and not gamepad()
+    return B.active and original and not drawing and visibility(host) and not gamepad()
 end
 
 local function watchNative()
@@ -904,7 +970,14 @@ local function setup()
     observer:Hide()
     observer:SetScript("OnShow", opened)
     observer:SetScript("OnHide", closed)
-    observer:SetScript("OnEvent", function(_, event)
+    observer:SetScript("OnEvent", function(_, event, source, action)
+        if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+            if not secret(source) and source == B.name and (joining or
+                (not secret(action) and type(action) == "string" and action:find("OpenBag", 1, true))) then
+                openBlocked = true
+            end
+            return
+        end
         if event == "BAG_SLOT_FLAGS_UPDATED" and B.settings.mode ~= "separate" then return end
         I.observe(event)
         if event == "PLAYER_MONEY" then B.Money.update() return end
@@ -915,6 +988,7 @@ local function setup()
             return
         end
         if event == "PLAYER_REGEN_ENABLED" then
+            deferOpen = nil
             if deferredDisable then V.disable() return end
             if not host:IsShown() then finishClose() return end
             if original and original.refitAfterCombat then
@@ -938,7 +1012,7 @@ local function setup()
     cover:SetScript("OnSizeChanged", function() schedule() end)
     V.panel = cover
     observer.watchers = {}
-    if OpenBag and CloseBag then
+    if CloseBag then
         local frames = ContainerFrameContainer and ContainerFrameContainer.ContainerFrames
         if frames then
             for _, frame in ipairs(frames) do watchExtra(frame) end
@@ -963,6 +1037,7 @@ function V.enable()
     if B.settings.mode ~= "separate" then A.close() end
     if not B.active then
         for _, event in ipairs({ "PLAYER_MONEY", "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
+            "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN",
             "BAG_CONTAINER_UPDATE", "BAG_SLOT_FLAGS_UPDATED", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
@@ -974,7 +1049,7 @@ function V.enable()
 end
 
 function V.disable()
-    deferredDisable, activeDB = nil, nil
+    deferredDisable, activeDB, deferOpen = nil, nil, nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()

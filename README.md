@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.12** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.13** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.12.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.13.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -55,7 +55,7 @@ The title bar shows **EkoBags** followed by your character’s name in their cla
 
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
-In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sorting and uses only the bags already open in the game. If WoW protects a frame, layout changes wait until combat ends.
+Opening your backpack in combat also shows your equipped reagent bag and any keys when the keyring is enabled and visible. If WoW restricts a bag or its slots, EkoBags waits until combat ends to update the layout. It skips sorting for that opening, even after combat ends.
 
 - **Combine bags** offers one continuous grid, **Regular** or **By bag**. Regular groups ordinary bags together, then shows each quiver and ammo pouch in bag order, followed by the reagent bag when equipped. By bag gives every bag its own section. Headings show the equipped bag icon when available.
 - **Bag assignments** are available only in **By bag**. Click the sliders beside an ordinary equipped bag’s name to choose one or more item types for Blizzard’s sort. Switch them all off to clear the assignment. A silver button marks an assigned bag. Hover to see its types. Changing assignments leaves items in place. Switching to **All bags** or **Regular** hides the controls and keeps WoW’s assignments. The backpack, keyring, reagent bag and specialty bags have no sliders.

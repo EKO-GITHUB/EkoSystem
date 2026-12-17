@@ -364,6 +364,7 @@ local function newClient(forever, locale)
         frame.CloseButton = env.CreateFrame("Button", nil, frame)
         frame:EnableMouse(true)
         function frame:GetBagID() return id end
+        function frame:CanUseForBagID(bag) return bag ~= 5 or id == 5 end
         function frame:EnumerateValidItems() return ipairs(self.buttons) end
         function frame:CalculateExtraHeight() return 28 end
         function frame:UpdateFrameSize() self:SetSize(430, 200) end
@@ -383,8 +384,9 @@ local function newClient(forever, locale)
         coin:SetScript("OnClick", function() s.coinClicked = coin end)
         coin:SetScript("OnEnter", function() s.coinEntered = coin end)
     end
+    local generating
     function env.UpdateContainerFrameAnchors()
-        assert(not s.combat, "global container layout during combat")
+        assert(not s.combat or generating, "global container layout during combat")
         if host:IsShown() then
             host:ClearAllPoints()
             host:SetPoint("BOTTOMRIGHT", env.UIParent, "BOTTOMRIGHT", -10, 85)
@@ -401,6 +403,11 @@ local function newClient(forever, locale)
     local stack = env.CreateFrame("Frame", "ContainerFrameContainer", env.UIParent)
     stack:SetToplevel(true)
     stack.ContainerFrames = {}
+    function env.ContainerFrameUtil_EnumerateContainerFrames()
+        local frames = { host }
+        for _, frame in ipairs(stack.ContainerFrames) do frames[#frames+1] = frame end
+        return ipairs(frames)
+    end
     function s.reagentBag()
         container(env.CreateFrame("Frame", "ContainerFrame6", stack), 5):Hide()
         table.insert(stack.ContainerFrames, env.ContainerFrame6)
@@ -420,9 +427,13 @@ local function newClient(forever, locale)
         frame:Show()
         frame:UpdateFrameSize()
         frame:UpdateItemLayout()
-        frame:UpdateSearchBox()
-        frame:UpdateItems()
-        frame:SetPoint("BOTTOMRIGHT", env.UIParent, "BOTTOMRIGHT", -10, 85)
+        if frame == host then
+            frame:UpdateSearchBox()
+            frame:UpdateItems()
+        end
+        generating = true
+        env.UpdateContainerFrameAnchors()
+        generating = nil
     end
     box:SetSize(330, 18)
     host:SetSearchBoxPoint(box)
@@ -432,9 +443,19 @@ local function newClient(forever, locale)
     box:SetScript("OnTextChanged", function(self) s.filter = self:GetText() end)
     env.BagItemAutoSortButton = env.CreateFrame("Button", nil, host)
     env.BagItemAutoSortButton:EnableMouse(true)
-    env.OpenBag = function(id) assert(id == 5) env.ContainerFrame6:Show() end
-    env.CloseBag = function(id) assert(id == 5) env.ContainerFrame6:Hide() end
-    env.CloseAllBags = function() host:Hide() if env.ContainerFrame6 then env.ContainerFrame6:Hide() end end
+    s.opens = {}
+    function env.OpenBag(id)
+        s.opens[id] = (s.opens[id] or 0) + 1
+        local frame = id == -1 and env.ContainerFrame2 or env.ContainerFrame6
+        if not frame:IsShown() then env.ContainerFrame_GenerateFrame(frame) end
+    end
+    function env.CloseBag(id)
+        (id == -1 and env.ContainerFrame2 or env.ContainerFrame6):Hide()
+    end
+    function env.CloseAllBags()
+        host:Hide()
+        for _, frame in ipairs(stack.ContainerFrames) do frame:Hide() end
+    end
     function s.keyring()
         local ring = container(env.CreateFrame("Frame", "ContainerFrame2", stack), -1)
         ring:Hide()
@@ -445,8 +466,6 @@ local function newClient(forever, locale)
         env.C_CVar.GetCVarBool = function(key) return key == "showKeyring" and s.showKeys end
         env.OpenBackpack = function() host:Show() end
         env.CloseBackpack = function() host:Hide() end
-        env.OpenBag = function(id) (id == -1 and ring or env.ContainerFrame6):Show() end
-        env.CloseBag = function(id) (id == -1 and ring or env.ContainerFrame6):Hide() end
         return ring
     end
     function s.addBag(id, size, locked)
