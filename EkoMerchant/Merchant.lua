@@ -206,14 +206,20 @@ function M.Disable()
     end
 end
 
+local function openRules()
+    V.open(true)
+end
+
+BINDING_NAME_EKOMERCHANT_REVIEW = L.bindReview
+E.Bindings.OpenReview = E.KeyBinding(openRules, B)
+
 B.scopes = { "account", "character" }
 B.options = {
     { key = "junk", section = L.trash, symbol = "review", label = L.junk, default = false, help = L.junkHint },
     { key = "quick", label = L.quick, default = false, help = L.quickHint },
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
-    { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = function() V.open(true) end },
-    { key = "junkKey", label = L.junkKey, default = false, shortcut = B.BagItems.shortcut, help = L.junkKeyHint },
+    { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "skin", section = L.appearance, symbol = "eye", label = L.skin, default = false, help = L.skinHint },
 }

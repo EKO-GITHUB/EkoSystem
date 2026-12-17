@@ -47,7 +47,7 @@ return function(newClient, eq)
     E.Edit(M, "account", "quick", true)
     E.Edit(M, "account", "learn", true)
     E.Edit(M, "account", "limit", 1)
-    E.Edit(M, "account", "junkKey", "J")
+    s.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
     local buttons = s.addBag(0, 2)
     s.gear["item:501"] = true
     for i = 1, 5 do

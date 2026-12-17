@@ -2,11 +2,14 @@
 import argparse
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = "EkoSystem"
 MODULES = ("EkoUI", "EkoBags", "EkoMerchant")
+# WoW discovers these at the addon roots, outside the TOC file lists.
+BINDINGS = {"EkoUI": "Bindings.xml", "EkoMerchant": "EkoMerchant/Bindings.xml"}
 LANGUAGES = "enUS deDE esES esMX frFR itIT koKR ptBR ptPT ruRU zhCN zhTW".split()
 
 
@@ -35,7 +38,7 @@ def translations(module):
 
 def installed_name(path):
     relative = path.relative_to(ROOT)
-    if relative.parts[0] in ("EkoUI", ADDON + ".toc"):
+    if relative.parts[0] == "EkoUI" or len(relative.parts) == 1:
         relative = ADDON / relative
     return relative.as_posix()
 
@@ -61,6 +64,22 @@ def validate_texture(path):
     if alpha:
         mask = data[21::4]
         require(min(mask) == 0 and max(mask) == 255, f"{path}: missing transparency")
+
+
+def validate_bindings(path):
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as error:
+        raise ValueError(f"{path}: invalid bindings XML") from error
+    require(root.tag == "Bindings" and len(root), f"{path}: missing bindings")
+    seen = set()
+    for entry in root:
+        name = entry.get("name")
+        require(entry.tag == "Binding" and name and name not in seen and not len(entry)
+                and entry.attrib == {"name": name, "category": "BINDING_HEADER_EKOSYSTEM"}
+                and re.fullmatch(r"EkoSystem\.Bindings\.\w+\(\)", (entry.text or "").strip()),
+                f"{path}: expected a unique, unassigned EkoSystem binding")
+        seen.add(name)
 
 
 def manifest(module):
@@ -91,6 +110,11 @@ def manifest(module):
     translations(module)
     for path in files:
         validate_style(path)
+    if module in BINDINGS:
+        bindings = ROOT / BINDINGS[module]
+        require(bindings.name in {p.name for p in folder.iterdir()}, f"{name}: missing or mis-cased Bindings.xml")
+        validate_bindings(bindings)
+        files.append(bindings)
     media = sorted((ROOT / module / "Media").glob("*.tga"))
     for texture in media:
         validate_texture(texture)
@@ -106,7 +130,7 @@ def manifest(module):
 
 def payload(path):
     data = path.read_bytes()
-    if path.suffix in (".lua", ".toc"):
+    if path.suffix in (".lua", ".toc", ".xml"):
         return data.replace(b"\r\n", b"\n")
     return data
 

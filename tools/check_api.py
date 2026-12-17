@@ -45,12 +45,12 @@ SYSTEMS = {
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition GetMouseFoci IsAltKeyDown IsControlKeyDown IsShiftKeyDown IsMetaKeyDown",
+    "Input": "GetCursorPosition GetMouseFoci",
+    "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible "
-                      "GetPropagateKeyboardInput IsKeyboardEnabled",
+                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
@@ -72,11 +72,11 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
-    "Blizzard_FrameXML/SecureTemplatesBase.xml",
+    # GetCurrentKeyBoardFocus and GetBinding lack generated declarations.
     "Blizzard_Game/Mainline/EventImplementation.lua",
+    "Blizzard_SettingsDefinitions_Frame/Keybindings.lua",
     "Blizzard_Settings_Shared/Blizzard_Keybindings.lua",
     "Blizzard_SharedXML/BindingUtil.lua",
-    "Blizzard_Kiosk/BlizzCon2026/ColdSwap.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",

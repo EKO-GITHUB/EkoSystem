@@ -44,6 +44,17 @@ class CurseForge(unittest.TestCase):
         self.commit("EkoBags/Bags.lua", "Change a bag setting")
         self.assertIsNone(curseforge.prepare(self.before))
 
+    def test_only_shipped_binding_files_count(self):
+        self.commit("Bindings.xml", "Add settings binding")
+        self.commit("EkoMerchant/Bindings.xml", "Add review binding")
+        self.commit("EkoBags/Bindings.xml", "Unused bag bindings")
+        self.commit("EkoMerchant/Example.xml", "Unused XML")
+        self.bump("0.1.0")
+        _, metadata = curseforge.prepare(self.before)
+        self.assertIn("Add settings binding", metadata["changelog"])
+        self.assertIn("Add review binding", metadata["changelog"])
+        self.assertNotIn("Unused", metadata["changelog"])
+
     def test_multi_commit_push_and_titles_from_earlier_pushes(self):
         self.commit("EkoUI/Locales/deDE.lua", 'Translate "Größe"')
         self.commit("tests/run.lua", "Test only")

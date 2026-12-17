@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="EKOMERCHANT_REVIEW" category="BINDING_HEADER_EKOSYSTEM">
+        EkoSystem.Bindings.OpenReview()
+    </Binding>
+    <Binding name="EKOMERCHANT_TOGGLE_JUNK" category="BINDING_HEADER_EKOSYSTEM">
+        EkoSystem.Bindings.ToggleJunk()
+    </Binding>
+</Bindings>

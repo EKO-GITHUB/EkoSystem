@@ -3,7 +3,25 @@ local root = os.getenv("EKOSYSTEM_ADDONS_DIR")
 
 return function(s)
     local env = s.env
-    s.loaded = {}
+    s.loaded, s.actions = {}, {}
+
+    -- Bindings.xml loads outside the TOC. Run the shipped Lua bodies in the
+    -- client environment. The package checks validate the XML structure.
+    local function loadBindings(dir)
+        local path = dir .. "/Bindings.xml"
+        local file = io.open(path)
+        if not file then return false end
+        local xml = file:read("*a")
+        file:close()
+        for attributes, code in xml:gmatch("<Binding%s+([^>]+)>(.-)</Binding>") do
+            local name = assert(attributes:match('name="([^"]+)"'))
+            local category = assert(attributes:match('category="([^"]+)"'))
+            assert(not s.actions[name] and not attributes:find("default="))
+            local run = assert(loadstring(code, "@" .. path))
+            s.actions[name] = { category = category, run = setfenv(run, env) }
+        end
+        return true
+    end
 
     local versions = {}
     local function loadAddon(name)
@@ -18,7 +36,7 @@ return function(s)
             end
         end
         s.loaded[name] = true
-        s.fire("ADDON_LOADED", name)
+        s.fire("ADDON_LOADED", name, loadBindings(dir))
         return ns
     end
 

@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="EKOSYSTEM_SETTINGS" category="BINDING_HEADER_EKOSYSTEM">
+        EkoSystem.Bindings.ToggleSettings()
+    </Binding>
+</Bindings>

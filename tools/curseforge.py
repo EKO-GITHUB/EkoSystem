@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 
-from package import ADDON, MODULES, ROOT
+from package import ADDON, BINDINGS, MODULES, ROOT
 
 TOC = f"{ADDON}.toc"
 LEGACY_TOC = "EkoUI/EkoUI.toc"  # The suite manifest before 0.1.0-alpha.2.
@@ -56,7 +56,7 @@ def changelog(version):
     for name, tip in releases.items():
         revisions = f"{base}..{tip}" if base else tip
         notes = git("log", "--full-history", "--no-merges", "--format=- %s",
-                    revisions, "--", TOC, *paths)
+                    revisions, "--", TOC, *BINDINGS.values(), *paths)
         if not notes:
             raise ValueError(f"No addon commit titles found for {name} in the CurseForge changelog")
         sections.append(f"{ADDON} {name}\n{notes}")

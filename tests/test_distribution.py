@@ -40,6 +40,23 @@ class Distribution(unittest.TestCase):
         self.assertEqual(self.verify(), 1)
         self.assertEqual(self.verify(strict=False), 0)
 
+    def test_auto_loaded_bindings(self):
+        paths = {p.relative_to(self.addons).as_posix() for p in self.addons.rglob("*.xml")}
+        self.assertEqual(paths, {"EkoSystem/Bindings.xml", "EkoMerchant/Bindings.xml"})
+        for path in paths:
+            target = self.addons / path
+            data = target.read_bytes()
+            self.assertNotIn(b"Bindings.xml", target.with_name(target.parent.name + ".toc").read_bytes())
+            target.unlink()
+            self.assertEqual(self.verify(), 1)
+            for change in (b'default="J"', b'category="BINDING_HEADER_OTHER"', b'runOnUp="true"'):
+                target.write_bytes(data.replace(b'category="BINDING_HEADER_EKOSYSTEM"', change, 1))
+                self.assertEqual(self.verify(), 1)
+                with self.assertRaisesRegex(ValueError, "unassigned EkoSystem binding"):
+                    package.validate_bindings(target)
+            target.write_bytes(data)
+            self.assertEqual(self.verify(), 0)
+
     def test_texture_and_legacy_install(self):
         icon = self.addons / "EkoSystem" / "EkoUI" / "Media" / "EkoMerchant.tga"
         data = icon.read_bytes()
