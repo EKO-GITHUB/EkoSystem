@@ -1,0 +1,32 @@
+return function(newClient, eq, g)
+    local disabled = newClient()
+    disabled.env.EkoUIDB, disabled.env.EkoBagsDB = g.EkoUIDB, g.EkoBagsDB
+    local base = disabled.load(true)
+    disabled.fire("PLAYER_LOGIN")
+    eq(#base.modules, 0)
+    disabled.env.SlashCmdList.EKOSYSTEM("status")
+    eq(#disabled.messages, 1)
+    eq(disabled.messages[1]:find("EkoBags"), nil)
+    disabled.env.SlashCmdList.EKOSYSTEM("help")
+    eq(#disabled.messages, 6)
+    eq(table.concat(disabled.messages):find("/eko reset all", 1, true) ~= nil, true)
+    eq(table.concat(disabled.messages):find("/ekomerchant", 1, true), nil)
+    eq(table.concat(disabled.messages):find("/ekobags", 1, true), nil)
+    eq(table.concat(disabled.messages):find("/eko bags reset", 1, true), nil)
+    eq(disabled.env.SlashCmdList.EKOBAGS, nil)
+    eq(base.mapButton.point[4], 100)
+    base.mapButton.handlers.OnClick(base.mapButton)
+    eq(disabled.env.EkoSystemOptions.empty:IsVisible(), true)
+    local hidden = disabled.env.EkoSystemOptions.mapToggle
+    hidden.handlers.OnClick(hidden)
+
+    local reload = newClient()
+    reload.env.EkoUIDB, reload.env.EkoBagsDB = disabled.env.EkoUIDB, disabled.env.EkoBagsDB
+    local restored, loaded, vendor = reload.load()
+    reload.fire("PLAYER_LOGIN")
+    eq(restored.mapButton:IsShown(), false)
+    eq(loaded.settings.sort, false)
+    eq(loaded.active, true)
+    eq(vendor.Merchant.active, false)
+    eq(reload.env.EkoBagsDB.keep[101], "item:101")
+end

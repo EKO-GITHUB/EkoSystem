@@ -1,0 +1,25 @@
+return function(s, eq, core, bags, slots, resize)
+    local g, host = s.env, s.env.ContainerFrameCombinedBags
+    core.Edit(bags, "account", "empty", "slots")
+    core.Edit(bags, "account", "columns", 15)
+    g.UIParent:SetSize(800, 600)
+    s.fire("DISPLAY_SIZE_CHANGED")
+    s.tick()
+    eq(host:GetScale(), 1)
+    eq(host:GetWidth() <= 800-22, true)
+    eq(slots[1]:GetScale() > 1 and slots[1]:GetScale() < 1.5, true)
+    eq(bags.settings.slotSize, 150)
+
+    -- Reserve a second line for money, even when a wider grid would fit.
+    core.Edit(bags, "account", "columns", 8)
+    g.UIParent:SetSize(800, 432)
+    s.fire("DISPLAY_SIZE_CHANGED")
+    resize(120)
+    eq(host:GetScale(), 1)
+    eq(host:GetHeight() <= 432-85-12, true)
+    eq(slots[1]:GetScale() > 1 and slots[1]:GetScale() < 1.2, true)
+    g.UIParent:SetSize(1920, 1080)
+    s.fire("DISPLAY_SIZE_CHANGED")
+    resize(150)
+    eq(slots[1]:GetScale(), 1.5)
+end

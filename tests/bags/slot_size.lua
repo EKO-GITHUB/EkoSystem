@@ -1,0 +1,132 @@
+local checkCombat = dofile("tests/bags/slot_size_combat.lua")
+local checkFit = dofile("tests/bags/slot_size_limits.lua")
+
+return function(newClient, eq, forever)
+    local s = newClient()
+    local g = s.env
+    local host = g.ContainerFrameCombinedBags
+    s.keyring()
+    s.keysEnabled, s.showKeys = true, true
+    local keys = s.addBag(-1, 4)
+    s.contents[-1][1] = { itemID = 200 }
+    local slots = s.addBag(0, 12, 1)
+    local reagents
+    if not forever then reagents = s.addBag(5, 2) end
+    s.item(1, 100, 8, 20)
+    slots[1].Count:SetScale(0.9)
+    local core, bags = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    core.Edit(bags, "account", "sort", false)
+    core.OpenModule(bags)
+    host:Show()
+    s.tick()
+    local row = g.EkoSystemOptions.rows.EkoBags[3]
+    local slider, view = row.slider, bags.View.panel
+    eq(slider.amount.text, "100%")
+    eq(slider.min, 80)
+    eq(slider.max, 150)
+    eq(slider.step, 5)
+    local width, height = host:GetWidth(), host:GetHeight()
+    local labelSize = view.labels[1].label.fontSize
+    local function resize(value)
+        slider:SetValue(value)
+        slider.handlers.OnMouseUp(slider, "LeftButton")
+        s.tick()
+    end
+
+    slider:SetValue(124)
+    eq(slider.amount.text, "125%")
+    eq(bags.settings.slotSize, 100)
+    eq(host:GetWidth(), width)
+    resize(150)
+    eq(bags.settings.slotSize, 150)
+    eq(bags.settings.columns, "auto")
+    eq(host:GetWidth(), 10*63+32)
+    eq(host:GetScale(), 1)
+    eq(slots[1]:GetScale(), 1.5)
+    eq(slots[2]:GetScale(), 1.5)
+    eq(slots[13]:GetScale(), 1.5)
+    eq(slots[1].point[4]*1.5, 18)
+    eq(slots[2].point[4]*1.5, 18+63)
+    eq(slots[11].point[5]*1.5, -90-63)
+    eq(math.abs(slots[1].Count:GetScale()*1.5-0.9) < 0.0001, true)
+    eq(keys[1]:GetScale(), 1.5)
+    if reagents then eq(reagents[2]:GetScale(), 1.5) end
+    eq(view.labels[1].label.fontSize, labelSize)
+    eq(view.labels[1]:GetHeight(), 28)
+    eq(view.settings:GetHeight(), 32)
+    eq(view.sort:GetHeight(), 30)
+    eq(g.BagItemSearchBox:GetHeight(), 32)
+    eq(host.MoneyFrame:GetScale(), 1)
+    local anchor = slots[1].point
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(slots[1].point, anchor)
+    eq(slots[1].Count:GetScale(), 0.9/1.5)
+
+    core.Undo()
+    s.tick()
+    eq(slider.amount.text, "100%")
+    eq(slots[1]:GetScale(), 1)
+    eq(slots[1].Count:GetScale(), 0.9)
+    eq(host:GetHeight(), height)
+    eq(host:GetWidth(), width)
+    slider.handlers.OnMouseWheel(slider, 1)
+    s.tick()
+    eq(bags.settings.slotSize, 105)
+    eq(slots[1]:GetScale(), 1.05)
+
+    s.click(core.L.character)
+    resize(80)
+    eq(row.path:IsShown(), true)
+    eq(slider.amount.text, "80%")
+    eq(host:GetWidth(), 10*34+32)
+    eq(slots[1]:GetScale(), 0.8)
+    core.Edit(bags, "account", "columns", 6)
+    s.tick()
+    eq(host:GetWidth(), 6*42+32)
+    eq(slots[1].point[4]*0.8, 42)
+    eq(slots[7].point[5]*0.8, -90-34)
+    row.reset.handlers.OnClick(row.reset)
+    s.tick()
+    eq(bags.settings.slotSize, 105)
+    eq(row.path:IsShown(), false)
+
+    resize(150)
+    core.Edit(bags, "account", "empty", "summary")
+    s.tick()
+    local tile = view.summaries[1]
+    eq(tile:GetWidth(), 56)
+    eq(tile:GetScale(), 1)
+    eq(tile.number.text, reagents and "+13" or "+11")
+    eq(slots[2]:GetScale(), 1)
+    local numberSize, captionSize = tile.number.fontSize, tile.caption.fontSize
+    resize(80)
+    eq(tile:GetWidth(), 30)
+    eq(tile.number.fontSize, numberSize)
+    eq(tile.caption.fontSize, captionSize)
+    resize(150)
+    s.cursor = "item"
+    s.fire("CURSOR_CHANGED")
+    s.tick()
+    eq(slots[2]:GetScale(), 1.5)
+    eq(tile:IsVisible(), false)
+
+    checkCombat(s, eq, slider, host, slots, bags)
+    s.cursor = nil
+    checkFit(s, eq, core, bags, slots, resize)
+
+    g.CloseAllBags()
+    s.tick()
+    eq(keys[1]:GetScale(), 1)
+    eq(slots[1].Count:GetScale(), 0.9)
+    if reagents then eq(reagents[1]:GetScale(), 1) end
+    host:Show()
+    s.tick()
+    eq(slots[1]:GetScale(), 1.5)
+    bags:Disable()
+    eq(slots[1]:GetScale(), 1)
+    eq(slots[1].Count:GetScale(), 0.9)
+    eq(s.sorts, 0)
+    eq(#s.errors, 0)
+end

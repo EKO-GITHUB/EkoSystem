@@ -1,0 +1,88 @@
+return function(s, eq, core, bags, grid)
+    local g, view, box = s.env, grid.view, grid.box
+    local host = g.ContainerFrameCombinedBags
+    local a, b, reagents = grid.backpack, grid.bag, grid.reagents
+    local window, title = g.EkoSystemOptions, grid.title
+
+    local gear = view.settings
+    eq(gear:IsVisible(), true)
+    eq(gear.glyph.texture, core.Widgets.sheet)
+    eq(gear.point[2], view.close)
+    gear.handlers.OnEnter(gear)
+    eq(g.GameTooltip.text:find("EkoBags", 1, true) ~= nil, true)
+    gear.handlers.OnLeave(gear)
+    s.click(core.L.general)
+    window.search:SetText(core.L.font)
+    gear.handlers.OnClick(gear)
+    eq(window.search:GetText(), "")
+    eq(window.tabs.EkoBags.selected, true)
+    core.Toggle()
+    eq(window:IsVisible(), false)
+    gear.handlers.OnClick(gear)
+    eq(window.tabs.EkoBags.selected, true)
+    eq(window:IsVisible(), true)
+
+    local columns = window.rows.EkoBags[2]
+    local slider = columns.slider
+    eq(slider.kind, "Slider")
+    eq(slider.direction, "HORIZONTAL")
+    eq(slider.obey, true)
+    eq(slider.step, 1)
+    eq(slider.min, 5)
+    eq(slider.max, 20)
+    eq(slider.amount.text, core.L.auto)
+    eq(columns.reset:IsShown(), false)
+    slider:SetValue(12)
+    slider:SetValue(6.1)
+    eq(slider.amount.text, "6")
+    eq(bags.settings.columns, "auto")
+    slider.handlers.OnMouseUp(slider, "LeftButton")
+    s.tick()
+    eq(host:GetWidth(), 6*42+32)
+    eq(title:GetWidth(), host:GetWidth()-144)
+    eq(bags.settings.columns, 6)
+    eq(columns.reset:IsShown(), true)
+    eq(box:GetWidth(), host:GetWidth()-88)
+    eq(a[1].point[5], b[2].point[5])
+    eq(a[4].point[5], b[2].point[5])
+    eq(a[5].point[5], b[2].point[5]-42)
+    if reagents then eq(reagents[2].point[4], 18) end
+
+    core.Undo()
+    s.tick()
+    eq(columns.reset:IsShown(), false)
+    eq(slider.amount.text, core.L.auto)
+    eq(host:GetWidth(), 10*42+32)
+    slider.handlers.OnMouseWheel(slider, 1)
+    s.tick()
+    eq(bags.settings.columns, 6)
+
+    s.click(core.L.character)
+    eq(columns.path:IsVisible(), false)
+    slider:SetValue(22)
+    slider.handlers.OnMouseUp(slider, "LeftButton")
+    s.tick()
+    eq(columns.path:IsVisible(), true)
+    eq(host:GetWidth(), 20*42+32)
+    eq(bags.settings.columns, 20)
+    slider:SetValue(5)
+    slider.handlers.OnMouseUp(slider, "LeftButton")
+    s.tick()
+    eq(slider.amount.text, core.L.auto)
+    eq(host:GetWidth(), 10*42+32)
+    eq(columns.path:IsVisible(), true)
+    eq(columns.reset:IsVisible(), true)
+    columns.reset.handlers.OnClick(columns.reset)
+    s.tick()
+    eq(bags.settings.columns, 6)
+    eq(columns.path:IsVisible(), false)
+
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(slider:IsEnabled(), false)
+    slider.handlers.OnMouseWheel(slider, 1)
+    eq(bags.settings.columns, 6)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(slider:IsEnabled(), true)
+end
