@@ -47,10 +47,19 @@ end
 function R.set(id, name, rule)
     if not validID(id) or secret(name) or secret(rule) or (rule ~= nil and rule ~= "keep" and rule ~= "sell")
         or not B.settings or B.failed or InCombatLockdown() or not E.Profiles.supported(EkoBagsDB) then return false end
-    local db = R.ensure()
+    local db = EkoBagsDB
+    local progress = db and type(db.junkVisits) == "table" and db.junkVisits[id] or nil
+    -- A pickup alone can be forgotten. It has no durable state to restore,
+    -- so leave the previous Undo available and avoid creating empty lists.
+    if not rule and not R.get(id) and not progress then
+        if not B.Learning.ignore(id) then return false end
+        R.revision = R.revision + 1
+        B.Merchant.RulesChanged()
+        return true
+    end
+    db = R.ensure()
     if type(name) ~= "string" or name == "" then name = "#" .. id end
     local oldKeep, oldSell = db.keep[id], db.sell[id]
-    local progress = type(db.junkVisits) == "table" and db.junkVisits[id] or nil
     local function write(keep, sell, visits)
         B.Learning.ignore(id)
         B.Learning.setCount(db, id, visits)
@@ -61,6 +70,13 @@ function R.set(id, name, rule)
     E.undo = function() write(oldKeep, oldSell, progress) end
     write(rule == "keep" and name or nil, rule == "sell" and name or nil)
     E.Redraw()
+    return true
+end
+
+function R.reset(id, label)
+    if not R.set(id, label, nil) then return false end
+    if type(label) ~= "string" or label == "" then label = "#" .. id end
+    E.Widgets.Message(B.name, B.L.itemReset:format(label))
     return true
 end
 

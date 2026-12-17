@@ -35,15 +35,16 @@ function bags.Source(bag, slot)
     if integer(id, 1) then return button, frame, id end
 end
 
--- A key toggles the effective junk state. A drop sets an explicit list,
--- even for an unmarked gray item or an unprotected higher-quality item.
+-- Reset restores the default gray rule. Only the key toggles junk status.
 function bags.Edit(item, rule)
     local id, link, name = item.itemID, item.hyperlink, item.itemName
     if type(name) ~= "string" or name == "" then
         name = type(link) == "string" and link:match("%[(.-)%]") or "#" .. id
     end
     if type(link) ~= "string" or link == "" then link = name end
-    if rule == "toggle" then
+    if rule == "reset" then
+        return R.reset(id, link)
+    elseif rule == "toggle" then
         if not R.toggle(id, item.quality, name) then return end
     elseif R.get(id) == rule or not R.set(id, name, rule) then
         return

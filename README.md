@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.21** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.22** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.21.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.22.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -86,7 +86,8 @@ Under **Appearance**, turn on **Style merchant window** to give Blizzard’s sho
 Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 
 - **Bags** shows your carried stacks. **Keep** protects all copies of that item ID. **Mark junk** puts an item of any quality on the Sell list. Each rule applies to every character on this account in this client, even when you edit from the Character tab. Selecting a highlighted choice again removes the rule.
-- **Keep list** and **Sell list** include items you no longer carry. Switch a rule or choose **Remove** to restore the default. By default, gray items count as junk and higher qualities do not. Use **Keep** to protect a gray item. **Undo** in settings reverses the last rule edit.
+- **Keep list** and **Sell list** include items you no longer carry. Switch a rule or choose **Reset** on that item’s row.
+- **Reset** on any of these three tabs clears only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
 - **To sell** shows eligible junk, including marked items. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
 
 After assigning the [junk binding](#key-bindings), hover over a bag item of any quality and press your key to mark it as junk. Press again to unmark it. The rule applies to all copies across the account. Unmarking a gray item adds it to **Keep**. You’ll see the change in local chat.
@@ -101,18 +102,19 @@ Both paths respect Keep, quest flags, bag exclusions and item checks. They skip 
 
 ### Drag items to set junk rules
 
-With **Auto-sell junk** on, open Blizzard’s bags or EkoBags outside combat. Drag a carried item onto one of the buttons beside the upper-left corner, or pick it up and left-click the button. The buttons move to another edge when space is tight.
+With **Auto-sell junk** on, open Blizzard’s bags or EkoBags outside combat. Drag a carried item onto a button, or pick it up and left-click the button. The two list buttons sit beside the upper-left corner. **Reset** sits beside the lower-left corner. The buttons move to another edge when space is tight.
 
 - **Set as junk** adds all copies to the account **Sell list**, including gray items. The usual sale checks still apply.
 - **Set as NOT Junk** adds all copies to **Keep** at any quality, even if the item was never marked. This also prevents automatic learning for that item.
+- **Reset** clears this item’s rule and learning progress across the account, just like **Reset** in **Manage items**.
 
-The item stays in its slot. Changing a rule never starts a sale. Dropping onto the same button again leaves the rule in place. Use **Undo** in settings to reverse the last edit or **Manage items** to remove a rule.
+The item stays in its slot. Changing a rule never starts a sale. Repeating the same drop preserves **Undo**.
 
 ### Learn which items are junk
 
 This **Trash** switch starts **Off**. It works with Blizzard’s bags and both selling options off. After you pick up an item and sell every carried copy on **five separate merchant visits**, EkoMerchant adds it to the account-wide **Sell list** and prints a local chat notice. Each visit needs a fresh pickup. Equipment and items of any quality can qualify. Keep always wins.
 
-Learning never turns on selling. If **Auto-sell junk** is already on, Quick sell can sell learned items on future visits under the usual equipment, safety and stack limits. Choose **Keep** to protect an item or **Remove** to restore its default. Either starts its learning history over.
+Learning never turns on selling. If **Auto-sell junk** is already on, Quick sell can sell learned items on future visits under the usual equipment, safety and stack limits. Choose **Keep** to protect an item. After **Reset**, learning that item again takes five new qualifying visits.
 
 Only confirmed sales count. Quick sell requests, partial sales, bag moves and purchases from the buyback list do not count. EkoMerchant checks the merchant’s buyback list and your bags through the end of the visit. It skips uncertain results. Disable competing sellers, since other addons’ sales can look like yours.
 

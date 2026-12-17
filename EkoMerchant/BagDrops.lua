@@ -3,6 +3,8 @@ local E, W, bags = EkoSystem, EkoSystem.Widgets, B.BagItems
 local D = CreateFrame("Frame")
 B.BagDrops = D
 local frames, panel, active, blocked, clearing = {}
+local HEIGHT, GAP = 36, 4
+local PAIR = 2*HEIGHT + GAP
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -85,14 +87,15 @@ local function create()
     panel:Hide()
     panel:SetFrameStrata("MEDIUM")
     panel.sell = W.DropTarget(panel, 0, B.L.dropJunk, B.L.dropJunkHint, receive)
-    panel.keep = W.DropTarget(panel, 40, B.L.dropKeep, B.L.dropKeepHint, receive)
-    panel.sell.rule, panel.keep.rule = "sell", "keep"
+    panel.keep = W.DropTarget(panel, HEIGHT+GAP, B.L.dropKeep, B.L.dropKeepHint, receive)
+    panel.reset = W.DropTarget(panel, 0, B.L.reset, B.L.resetHint, receive)
+    panel.sell.rule, panel.keep.rule, panel.reset.rule = "sell", "keep", "reset"
 end
 
 -- Blizzard can wrap its separate bags into several columns. Include the
 -- keyring when reserving space, but never attach to a lone keyring. EkoBags
 -- folds special bags into its combined grid and collapses their empty shells.
-local function bounds(scale, screenHeight, height)
+local function bounds(scale, screenHeight)
     local top, bottom, carried
     for frame, rect in pairs(frames) do
         rect.top = nil
@@ -111,23 +114,44 @@ local function bounds(scale, screenHeight, height)
                 end
                 factor = factor / scale
                 l, t, r, b = l*factor, t*factor, r*factor, b*factor
-                rect.left, rect.top, rect.right = l, t, r
+                rect.left, rect.top, rect.right, rect.bottom = l, t, r, b
                 top, bottom = math.max(top or t, t), math.min(bottom or b, b)
             end
         end
     end
     if not carried or top <= 0 or bottom >= screenHeight then return end
-    -- A short reagent bag in the next column can leave the entire upper
-    -- corner of the combined bag free. Stay beside the topmost visible row.
+    return math.min(screenHeight, top), math.max(0, bottom)
+end
+
+-- A short bag in another column may occupy just one of the two corners.
+-- Reserve the slots and currency area of every frame crossing this band.
+local function edges(top, bottom)
     local left, right
-    local y = math.max(height, math.min(screenHeight, top))
     for _, rect in pairs(frames) do
-        if rect.top and rect.top > y-height-4 then
+        if rect.top and rect.top > bottom-GAP and rect.bottom < top+GAP then
             left = math.min(left or rect.left, rect.left)
             right = math.max(right or rect.right, rect.right)
         end
     end
-    return left, y, right, bottom
+    return left, right
+end
+
+local function placeReset(w, h, width, top, bottom, pairX, pairY)
+    local function place(x, y)
+        if x < 0 or x+width > w or y > h or y < HEIGHT then return end
+        if math.abs(pairX-x) < width+GAP and y > pairY-PAIR-GAP and y-HEIGHT < pairY+GAP then return end
+        panel.reset:ClearAllPoints()
+        panel.reset:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+        return true
+    end
+    local lower = math.min(h, bottom+HEIGHT)
+    local left, right = edges(lower, lower-HEIGHT)
+    if not left or right <= 0 or left >= w then return end
+    local aligned = math.max(0, math.min(w-width, left))
+    local beside = aligned+width+GAP
+    return place(left-width-GAP, lower) or place(right+GAP, lower)
+        or place(aligned, bottom-GAP) or place(beside, bottom-GAP)
+        or place(aligned, top+HEIGHT+GAP) or place(beside, top+HEIGHT+GAP)
 end
 
 local function position()
@@ -135,34 +159,39 @@ local function position()
     if secret(combat) or combat or not available() then return end
     local scale, w, h = UIParent:GetEffectiveScale(), UIParent:GetWidth(), UIParent:GetHeight()
     if not number(scale) or scale <= 0 or not number(w) or not number(h) then return end
-    local height = 76
-    local left, top, right, bottom = bounds(scale, h, height)
+    local top, bottom = bounds(scale, h)
+    if not top then return end
+    top = math.max(PAIR, top)
+    local left, right = edges(top, top-PAIR)
     if not left or right <= 0 or left >= w then return end
     if not panel then create() end
     local sell, keep = panel.sell.label:GetUnboundedStringWidth(), panel.keep.label:GetUnboundedStringWidth()
-    if not number(sell) or not number(keep) then return end
-    local width = math.max(144, math.ceil(math.max(sell, keep)) + 24)
-    if width > w or height > h then return end
+    local reset = panel.reset.label:GetUnboundedStringWidth()
+    if not number(sell) or not number(keep) or not number(reset) then return end
+    local width = math.max(144, math.ceil(math.max(sell, keep, reset)) + 24)
+    if width > w or PAIR > h then return end
     local x = math.max(0, math.min(w-width, left))
     local y = top
-    if left >= width+4 then
-        x = left-width-4
-    elseif right+width+4 <= w then
-        x = right+4
-    elseif top+height+4 <= h then
-        y = top+height+4
-    elseif bottom >= height+4 then
-        y = bottom-4
+    if left >= width+GAP then
+        x = left-width-GAP
+    elseif right+width+GAP <= w then
+        x = right+GAP
+    elseif top+PAIR+GAP <= h then
+        y = top+PAIR+GAP
+    elseif bottom >= PAIR+GAP then
+        y = bottom-GAP
     else
         return
     end
     if panel:GetWidth() ~= width then
-        panel:SetSize(width, height)
+        panel:SetSize(width, PAIR)
         panel.sell:SetDropWidth(width)
         panel.keep:SetDropWidth(width)
+        panel.reset:SetDropWidth(width)
     end
     panel:ClearAllPoints()
     panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+    panel.reset:SetShown(placeReset(w, h, width, top, bottom, x, y) == true)
     return true
 end
 
@@ -178,11 +207,8 @@ local function watch(frame)
     frame:HookScript("OnShow", refresh)
     frame:HookScript("OnHide", refresh)
     frame:HookScript("OnSizeChanged", refresh)
-    -- The combined bag may also move independently during a title-bar drag.
-    if frame == ContainerFrameCombinedBags then
-        hooksecurefunc(frame, "SetPoint", refresh)
-        hooksecurefunc(frame, "SetScale", refresh)
-    end
+    hooksecurefunc(frame, "SetPoint", refresh)
+    hooksecurefunc(frame, "SetScale", refresh)
 end
 
 D:SetScript("OnEvent", function(_, event, owner, action)
