@@ -99,7 +99,9 @@ local function makeRow(parent, y, height, opt)
     if opt.action then
         row.action = choice(1, 1, opt.button, function(self)
             if self:IsVisible() and self:IsEnabled() and not InCombatLockdown() and not preview
-                and not selected.failed then opt.action(self) end
+                and not selected.failed then
+                E.Diagnostics.Call(selected.name, opt.key, "OnClick", opt.action, self)
+            end
         end)
         row.mark:Hide()
         row.reset:Hide()
@@ -240,6 +242,7 @@ local function searchResults(f)
             local list = matches(label) and results or other
             list[#list+1] = { label = label, module = module, key = key, status = status,
                 symbol = (module and module.name) or (status and label) or (key == "updates" and "info")
+                    or (key == "diagnostics" and "review")
                     or (key and "font" or "compass") }
         end
     end
@@ -249,6 +252,8 @@ local function searchResults(f)
         common .. " " .. L.interface .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""))
     add(L.general .. "   /   " .. L.updates,
         common .. " " .. L.interface .. " " .. L.updateHint .. " " .. L.yes .. " " .. L.no, nil, "updates")
+    add(L.general .. "   /   " .. L.diagnostics, table.concat({ common, L.helpErrors, L.debug, L.helpDebug,
+        L.copyReport, L.clearErrors, L.helpClearErrors, L.yes, L.no, "/eko errors clear /eko debug" }, " "), nil, "diagnostics")
     add(L.general .. "   /   " .. L.fontSize, common .. " " .. L.typography .. " " .. L.font .. " 12 13 14 15 16 17 18 19 20", nil, "fontSize")
     add(L.general .. "   /   " .. L.font, common .. " " .. L.typography .. " " .. L.sample .. " " .. L.preview .. " " .. L.apply .. " " .. L.back .. " " .. L.default, nil, "font")
     for _, item in ipairs(f.fonts) do
@@ -372,6 +377,7 @@ local function redrawFonts(f)
     local custom = draft.typeface ~= nil or size ~= 15
     f.fontReset:SetShown(custom)
     f.fontReset:SetState(false, custom and not locked)
+    f.diagnostics:SetState(highlight == "diagnostics", not locked and not f.draft)
     f.undo:SetState(false, not locked and not f.draft and E.undo ~= nil)
 end
 
@@ -539,8 +545,16 @@ local function build()
     f.updateHint = W.Label(f.general, left+60, 256, 564, 46, W.font.small, W.muted)
     f.updateToggle = W.Switch(f.general, 876, 250, E.ToggleUpdates)
     buildFonts(f)
-    f.empty = W.Label(f.general, left+12, 636, 744, 64, W.font.small, W.muted)
+    W.Block(f.general, left, 634, 780, 1, W.raised)
+    f.diagnostics = W.Action(f.general, left, 646, 242, 38, "review", L.diagnostics, function(self)
+        if self:IsVisible() and self:IsEnabled() and not InCombatLockdown() then
+            E.Diagnostics.Call("EkoSystem", "diagnostics", "OnClick", E.Diagnostics.Open)
+        end
+    end)
+    f.empty = W.Label(f.general, left+258, 636, 522, 58, W.font.small, W.muted)
     f.empty:SetText(L.empty)
+    f.diagnosticHint = W.Label(f.general, left+258, 636, 522, 58, W.font.small, W.muted)
+    f.diagnosticHint:SetText(L.helpErrors)
     f.undo = W.Action(f, 846, 76, 170, 34, "undo", L.undo, E.Undo)
     f.scopeLabel = W.Label(f.content, left+2, 70, 206, 46, W.font.title)
     for i = 1, 2 do
@@ -637,6 +651,7 @@ function E.Redraw()
     f.updateFocus:SetShown(highlight == "updates")
     f.updateToggle:SetValue(db.shareVersions == true, not locked and (E.canShareVersions or db.shareVersions == true))
     f.updateHint:SetText(not E.canShareVersions and L.unavailable or locked and L.locked or L.updateHint)
+    f.diagnosticHint:SetShown(not f.empty:IsShown())
     if searching then showResults(f) return end
     if not selected then redrawFonts(f) return end
 

@@ -32,7 +32,7 @@ Run `lua5.1 tests/run.lua` from the repository root with `EKOSYSTEM_ADDONS_DIR` 
 
 | Test location | What belongs there |
 | --- | --- |
-| [core](../tests/core) | EkoUI profiles, settings, launcher, fonts, search and update notifications |
+| [core](../tests/core) | EkoUI profiles, settings, launcher, fonts, search, update notifications, diagnostics and the error viewer |
 | [bags](../tests/bags) | EkoBags layout, assignments, money, sorting and [keyring movement and packing](../tests/bags/keyring) |
 | [merchant](../tests/merchant) | EkoMerchant review, rules, shortcuts, badges, learning, selling, confirmed deletion and appearance |
 | [tools](../tests/tools) | Flight map hover, route estimates, community data, progress, placement and interruption handling |
@@ -64,6 +64,7 @@ When steps need the same state, call them in order from one scenario, as in [the
 
 EKO can use these checks on Forever and Retail when reviewing changes or investigating bugs. Publishing runs independently.
 
+- [ ] With EkoSystem alone, search for Diagnostics and verify that the result highlights the launcher. Open it there and through **/eko errors**. Check empty state, loaded reports, repeat counts, long reports, arrow navigation, scrolling, larger fonts, keyboard focus, Escape and combat. With **Copy report**, use Ctrl+C or Cmd+C and compare pasted text with the full selection. Verify no character or chat text appears. Check **/eko debug**, reload persistence, **/eko errors clear**, **/eko reset all** and Undo separately.
 - [ ] With only EkoTools loaded alongside the core, confirm Flight paths starts Off. Check the InFlight credit, localized search and Character Off override. Turn timing on and check reachable, current and unreachable nodes at a flight master. Compare the fare, destination and estimate on direct, return and multi-stop flights. Check the classic map, the zoomable map where available, a changed layer and a reused pin. On Forever compare characters with and without Frequent Flier.
 - [ ] Cancel at the map, then start a flight. Check that the bar starts only after takeoff, counts down and disappears at landing. Compare the next estimate with the completed trip. Try an early landing, disabled timing, a reload and a competing timer. Check an unknown time and an overrun. Verify clicks pass through the live bar. Use Move bar with timing off, drag the sample, right-click to reset and use Undo. Repeat with long destination names, large fonts, resolution and scale changes, Escape and combat.
 - [ ] With EkoMerchant enabled, EkoBags disabled and both sale options off, check that the shop and buyback tabs use midnight and silver on the first visit. Repeat with old Account and Character styling preferences set to Off. Verify that only Trash appears in EkoMerchant settings and search has no styling switch. Check that styling remains after reset and Undo, waits for combat to end and returns on reopening. Disable EkoMerchant in AddOns and reload to check Blizzard’s artwork. Re-enable it and check that styling returns without enabling sales.

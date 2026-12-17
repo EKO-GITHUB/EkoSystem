@@ -82,6 +82,19 @@ return function(s)
         if self.handlers.OnTextChanged then self.handlers.OnTextChanged(self) end
     end
     function Frame:GetText() return self.text or "" end
+    function Frame:SetMultiLine(value) self.multiline = value end
+    function Frame:SetFocus() s.typing = self end
+    function Frame:ClearFocus()
+        if s.typing ~= self then return end
+        s.typing = nil
+        if self.handlers.OnEditFocusLost then self.handlers.OnEditFocusLost(self) end
+    end
+    function Frame:HighlightText(first, last)
+        self.selectedText = self:GetText():sub((first or 0)+1, last or -1)
+    end
+    function Frame:SetCursorPosition(position) self.cursor = position end
+    function Frame:SetScrollChild(child) self.scrollChild = child end
+    function Frame:SetVerticalScroll(offset) self.offset = offset end
     function Frame:IsTruncated() return self.truncated == true end
     function Frame:SetWordWrap(wrap) self.wordWrap = wrap end
     function Frame:HookScript(key, fn)
@@ -146,7 +159,7 @@ return function(s)
     function Frame:SetColorTexture(...) self.color = { ... } end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
     for _, key in ipairs({ "SetTextColor", "SetFontObject",
-        "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
+        "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "SetJustifyV", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
