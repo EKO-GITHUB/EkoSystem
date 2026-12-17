@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.14** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.15** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.14.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.15.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -63,7 +63,7 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 - **Slot size** adjusts item slots, empty slots and **+ Count** tiles from 80% to 150% in 5% steps. The default is 100%. Text, controls and slots per row stay the same. If space is tight, EkoBags limits enlargement and keeps your choice for when more space is available.
 - **Keyring** appears in a labeled section at the bottom when enabled in the client and holding at least one key. Its button opens the full inventory even when the keyring is empty. Key slots are excluded from free space and merchant scans.
 - **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
-- **Sort on opening** defaults to On when EkoBags is enabled. EkoBags asks Blizzard to sort the first time you safely open your bags after login or a UI reload. After that, a change to a carried slot, stack count or bag capacity triggers one request on the next safe opening. EkoBags remembers a key moving between slots even if the keyring is hidden or the key returns to its previous slot. Blizzard decides which items move and may leave keys in place. Unsafe openings are skipped. Switch it off to show the manual **Sort** icon in the lower-left footer. Use the gear beside the X to open EkoBags settings directly.
+- **Sort on opening** defaults to On when EkoBags is enabled. EkoBags requests Blizzard’s sort the first time you safely open your bags after login or a UI reload and when a carried slot, stack count or bag capacity changes. It also packs keys into the first available slots of an enabled keyring, preserving their physical order even when the keyring is hidden. For example, keys in slots 2 and 4 move to slots 1 and 2. You can still reposition keys while the bags are open. Packing stops if you close the bags or start another interaction. Switch this option off to keep your key placement and show the manual **Sort** icon in the lower-left footer. The icon requests only Blizzard’s sort. Use the gear beside the X to open EkoBags settings directly.
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
 - **Empty slots** can show every slot, hide them entirely or use **+ Count** to show a tile such as **+7 Slots** at the end of each group with free space. All bags share one tile in combined mode. Regular mode counts reagents separately. By bag gives each bag its own tile. Dragging an item temporarily replaces the tiles with real drop targets. The free-space counter applies when all slots are shown.
 

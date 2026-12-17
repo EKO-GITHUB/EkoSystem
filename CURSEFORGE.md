@@ -12,7 +12,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 - In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
 - Replace empty slots with a single free-space count. Drag an item to reveal the available slots.
 - Hover over your coins to see your total gold and each character’s last recorded balance.
-- EkoBags uses Blizzard’s sort when you open your bags. This moves items. Turn off **Sort on opening** if you prefer to sort manually.
+- **Sort on opening** uses Blizzard’s bag sort and moves keys to the first free keyring slots in their current order. Turn it off to keep your key placement and sort bags manually.
 
 ## EkoMerchant
 

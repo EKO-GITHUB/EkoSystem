@@ -1,6 +1,6 @@
 local addon, B = ...
 local E = EkoSystem
-local C = C_Container
+local C, K = C_Container, B.Keyring
 local I = {}
 B.Inventory = I
 local lastLayout, lastKeys, pending
@@ -9,27 +9,35 @@ local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 -- A blocked action may return normally. A successful pcall alone proves nothing.
 local guard = CreateFrame("Frame")
 guard:SetScript("OnEvent", function(_, event, source, action)
-    if issecretvalue and (issecretvalue(source) or issecretvalue(action)) then return end
+    if issecretvalue and (issecretvalue(source) or issecretvalue(action)) then K.cancel() return end
     if event == "BAG_UPDATE" or event == "ITEM_LOCK_CHANGED" then
         if source == keyring and (event == "BAG_UPDATE" or action) then I.observe(event) end
         return
     end
     if source ~= addon then return end
+    if type(action) == "string" and (action:find("PickupContainerItem", 1, true) or action:find("ClearCursor", 1, true)) then
+        K.block(action:find("ClearCursor", 1, true) ~= nil)
+        E.Widgets.Message(B.name, B.L.keyring .. "  /  " .. E.L.unavailable)
+        return
+    end
     if type(action) == "string" and action:find("SetBagSlotFlag", 1, true) then
         B.Assignments.block()
         return
     end
     if type(action) ~= "string" or not action:find("SortBags", 1, true) then return end
     I.sortBlocked = true
+    K.cancel()
     pending = nil
     E.Widgets.Message(B.name, tostring(action) .. "  /  " .. E.L.no)
 end)
 
 function I.watch(enabled)
+    K.cancel()
     guard:UnregisterAllEvents()
     if enabled then
-        E.Listen(guard, "ADDON_ACTION_BLOCKED")
-        E.Listen(guard, "ADDON_ACTION_FORBIDDEN")
+        local blocked = E.Listen(guard, "ADDON_ACTION_BLOCKED")
+        local forbidden = E.Listen(guard, "ADDON_ACTION_FORBIDDEN")
+        if not blocked or not forbidden then K.block(true) end
         if keyring then
             E.Listen(guard, "BAG_UPDATE")
             E.Listen(guard, "ITEM_LOCK_CHANGED")
@@ -39,10 +47,25 @@ function I.watch(enabled)
     end
 end
 
-local function shown(frame) return frame and frame:IsShown() end
-
 local function secret(value)
     return issecretvalue and issecretvalue(value)
+end
+
+local function shown(frame)
+    if not frame then return false end
+    local forbidden = frame:IsForbidden()
+    if secret(forbidden) or forbidden then return true end
+    local visible = frame:IsShown()
+    return secret(visible) or visible
+end
+
+function I.busy()
+    if E.InventoryInteractionBusy() or shown(MerchantFrame) or shown(LootFrame) then return true end
+    local merchant = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Merchant
+    if merchant and C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType then
+        local ok, active = pcall(C_PlayerInteractionManager.IsInteractingWithNpcOfType, merchant)
+        return not ok or secret(active) or active
+    end
 end
 
 -- Reuse one location to distinguish even identical items swapped between slots.
@@ -58,7 +81,7 @@ end
 local function keyringSize()
     if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring then return 0 end
     local enabled = C_ActionBar.ShouldShowKeyring()
-    if secret(enabled) then return end
+    if secret(enabled) or (enabled ~= nil and type(enabled) ~= "boolean") then return end
     if not enabled then return 0 end
     local size = C.GetContainerNumSlots(keyring)
     if not validSize(size) then return end
@@ -87,30 +110,43 @@ end
 
 -- False means empty. A missing result invalidates the scan. Keep only scalar
 -- values because the client can update an item table in place.
-local function readSlot(bag, slot)
+local function readSlot(bag, slot, held)
     local item = C.GetContainerItemInfo(bag, slot)
     if secret(item) then return end
-    if item == nil then return false end
-    if type(item) ~= "table" or secret(item.isLocked) or item.isLocked then return end
+    -- A picked-up source can be locked or temporarily absent. This exception
+    -- is used only while the matching cursor location and item are ours.
+    if item == nil then
+        if held then return held.id, held.key, held.count, held.link end
+        return false
+    end
+    if type(item) ~= "table" or secret(item.isLocked) then return end
+    if item.isLocked and not held then return nil, true end
     local id, count = item.itemID, item.stackCount
-    if secret(id) or secret(count) or type(id) ~= "number" or id <= 0 then return end
-    if count ~= nil and (type(count) ~= "number" or count < 1) then return end
+    if secret(id) or secret(count) or type(id) ~= "number" or id <= 0 or id % 1 ~= 0 then return end
+    if count ~= nil and (type(count) ~= "number" or count < 1 or count % 1 ~= 0) then return end
     local key = identity(bag, slot, item)
-    if key then return id, key, count or 1 end
+    if not key then return end
+    local link = item.hyperlink
+    if bag == keyring and (secret(link) or (link ~= nil and type(link) ~= "string")) then return end
+    return id, key, count or 1, link
 end
 
 -- Keyring events need only the occupied positions. A full inventory scan also
 -- records these items in the layout, totals and identities for native sorting.
-local function readKeys(record)
+local function readKeys(record, held, ordered)
     local size = keyringSize()
     if not size then return end
     local positions = {}
     for slot = 1, size do
-        local id, key, count = readSlot(keyring, slot)
-        if id == nil then return end
+        local id, key, count, link = readSlot(keyring, slot, held and held.slot == slot and held)
+        if id == nil then return nil, key end
         if id then
             positions[slot] = id .. ":" .. key
             if record then record(id, key, count, "K" .. slot .. "=") end
+            if ordered then
+                ordered[#ordered+1] = { slot = slot, id = id, key = key, count = count,
+                    identity = positions[slot] .. ":" .. count, link = link }
+            end
         end
     end
     return positions
@@ -131,24 +167,28 @@ local function observeKeys(positions)
     if not displaced then return end
     for slot, key in pairs(positions) do
         if displaced[key] and lastKeys[slot] ~= key then
+            if pending then K.cancel(pending.keys) end
             lastLayout, lastKeys, pending = nil, nil, nil
             return
         end
     end
 end
 
-local function snapshot()
+local function readInventory(held)
     local slots, totals, identities = {}, {}, {}
     local function record(id, key, count, prefix)
-        slots[#slots+1] = (prefix or "") .. id .. ":" .. key .. ":" .. count
+        local value = id .. ":" .. key .. ":" .. count
+        slots[#slots+1] = (prefix or "") .. value
         totals[id] = (totals[id] or 0) + count
         if key ~= "" then identities[key] = true end
     end
-    local positions = readKeys(record)
-    if not positions then return end
+    local ordered = {}
+    local positions, locked = readKeys(record, held, ordered)
+    if not positions then return nil, nil, locked end
     -- Even if an ordinary item is locked, the keyring read is still useful.
     -- Only a complete layout can authorize a sort or update its result.
-    local contents = { totals = totals, identities = identities, keyring = table.concat(slots, ";"), positions = positions }
+    local contents = { totals = totals, identities = identities, keyring = table.concat(slots, ";"),
+        positions = positions, keys = ordered }
     for bag = 0, E.LastBag() do
         local size = C.GetContainerNumSlots(bag)
         if not validSize(size) then return nil, contents end
@@ -156,11 +196,16 @@ local function snapshot()
         totals["bag" .. bag] = size
         for slot = 1, size do
             local id, key, count = readSlot(bag, slot)
-            if id == nil then return nil, contents end
+            if id == nil then return nil, contents, key end
             if id then record(id, key, count) else slots[#slots+1] = "-" end
         end
     end
     return table.concat(slots, ";"), contents
+end
+
+local function snapshot(held)
+    local ok, layout, contents, locked = pcall(readInventory, held)
+    if ok then return layout, contents, locked end
 end
 
 -- Blizzard can move or combine stacks after SortBags returns. Accept a
@@ -179,53 +224,87 @@ local function rearranged(before, after)
     return true
 end
 
-local function captureResult(synchronous)
-    local layout, contents = snapshot()
-    if not synchronous and contents then observeKeys(contents.positions) end
-    if not pending or not layout or layout == lastLayout then return end
-    -- A key drop can arrive without CURSOR_CHANGED. Only SortBags itself can
-    -- establish new key positions while we track delayed ordinary bag changes.
-    if (synchronous or contents.keyring == pending.keyring) and rearranged(pending, contents) then
+local function advance(synchronous)
+    while pending and not K.moving do
+        local layout, contents, locked = snapshot()
+        local move = pending.expected
+        local confirmed = move and contents and K.matches(move.keys, contents.keys)
+        if not synchronous and contents and not confirmed then
+            observeKeys(contents.positions)
+            if not pending then return end
+        end
+        if not layout then
+            if not locked then K.cancel(pending.keys) end
+            return
+        end
+        if move and K.matches(move.keys, contents.keys, move.dest) then return end
+        if not rearranged(pending, contents)
+            or (not synchronous and contents.keyring ~= pending.keyring and not confirmed) then
+            K.cancel(pending.keys)
+            pending = nil
+            return
+        end
         lastLayout, lastKeys = layout, contents.positions
         pending.keyring = contents.keyring
-    else
-        pending = nil
+        if pending.expected and not confirmed then return end
+        local nextLayout = K.move(layout, contents.keys, snapshot)
+        if not pending then return end
+        pending.expected = nextLayout
+        if not nextLayout then return end
+        synchronous = false
     end
 end
 
-function I.observe(event)
-    if I.sortBlocked then return end
-    if event == "BAG_UPDATE" or event == "ITEM_LOCK_CHANGED" or event == "BAG_UPDATE_DELAYED" then
-        if InCombatLockdown() then return end
-        if pending and event == "BAG_UPDATE_DELAYED" then
-            captureResult(false)
-        elseif lastKeys and next(lastKeys) then
-            observeKeys(readKeys())
+local function captureResult(synchronous)
+    local session, previous = pending, pending.expected
+    advance(synchronous)
+    if pending ~= session or (not synchronous and pending.expected == previous) then return end
+    -- Only a confirmed move can extend observation for another gap. Neither
+    -- repeated lock events nor this expiry callback can resubmit a request.
+    local expected = session.expected
+    C_Timer.After(1, function()
+        if pending == session and pending.expected == expected then
+            K.cancel(session.keys)
+            pending = nil
         end
-        return
-    end
-    if not pending then return end
-    if event == "CURSOR_CHANGED" then
-        local cursor = GetCursorInfo()
-        if secret(cursor) or cursor == "item" then pending = nil end
-    elseif event == "PLAYER_REGEN_DISABLED" or event == "BAG_CONTAINER_UPDATE" then
+    end)
+end
+
+function I.observe(event)
+    if event == "PLAYER_REGEN_DISABLED" or event == "BAG_CONTAINER_UPDATE"
+        or (event == "CURSOR_CHANGED" and not K.moving and E.InventoryBusy()) then
+        K.cancel()
         pending = nil
+    elseif not I.sortBlocked and not K.moving and not InCombatLockdown() then
+        if pending and (event == "BAG_UPDATE_DELAYED" or event == "ITEM_LOCK_CHANGED" or event == "ITEM_UNLOCKED") then
+            captureResult(false)
+        elseif lastKeys and next(lastKeys) and (event == "BAG_UPDATE" or event == "ITEM_LOCK_CHANGED"
+            or event == "BAG_UPDATE_DELAYED") then
+            -- A keyring update can precede the confirmation of our own drop.
+            local expected = pending and pending.expected
+            local keys = expected and {}
+            local ok, positions = pcall(readKeys, nil, nil, keys)
+            if ok and positions and not (expected and K.matches(expected.keys, keys)) then observeKeys(positions) end
+        end
     end
 end
 
 function I.sort(onOpen)
-    if I.sortBlocked or not C or not C.SortBags or E.InventoryBusy() or shown(MerchantFrame) or shown(LootFrame) then return false end
+    if I.sortBlocked or not C or not C.SortBags or E.InventoryBusy() or I.busy() then return false end
     local layout, contents = snapshot()
-    if not layout or (onOpen and layout == lastLayout) then return false end
+    if not layout then return false end
+    -- A drop can finish after close without another bag event. Confirm the
+    -- exact outstanding result before deciding whether this opening changed.
+    if onOpen and pending and pending.expected and K.matches(pending.expected.keys, contents.keys)
+        and rearranged(pending, contents) then
+        lastLayout, lastKeys, pending = layout, contents.positions, nil
+    end
+    local packing = onOpen and B.settings.sort and K.begin(contents.keys)
+    if onOpen and layout == lastLayout and not packing then return false end
     pending = nil
     if not pcall(C.SortBags) then I.sortBlocked = true end
-    if I.sortBlocked then return false end
+    if I.sortBlocked then K.cancel() return false end
     lastLayout, lastKeys, pending = layout, contents.positions, contents
     captureResult(true)
-    if pending then
-        -- No completion event is available. Bound the time to observe native
-        -- updates, including a no-op sort. This never retries the action.
-        C_Timer.After(1, function() if pending == contents then pending = nil end end)
-    end
     return true
 end

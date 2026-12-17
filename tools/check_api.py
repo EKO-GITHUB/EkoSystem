@@ -26,13 +26,14 @@ SYSTEMS = {
     "SystemTime": "GetServerTime",
     "UITimer": "After",
     "FrameScript": "issecretvalue",
-    "GameCursor": "GetCursorInfo",
+    "GameCursor": "GetCursorInfo ClearCursor",
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
                  "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
-                 "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
+                 "SortBags PickupContainerItem UseContainerItem ContainerItemInfo ItemQuestInfo",
+    "Cursor": "GetCursorItem",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID",
@@ -73,6 +74,8 @@ FRAME_FILES = [
     "Blizzard_FrameXMLUtil/ItemUtil.lua",
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",
     "Blizzard_FrameXMLUtil/NameUtil.lua",
+    "Blizzard_GamepadSmartNavigation/SmartNavigation.lua",
+    "Blizzard_SharedXML/Mainline/InputUtil.lua",
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.xml",
