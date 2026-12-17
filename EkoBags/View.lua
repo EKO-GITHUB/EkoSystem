@@ -13,7 +13,7 @@ local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer, activeDB
 local extras = {}
-local original, pending, opening, closing, joining, dragging, deferredDisable, drawing
+local original, pending, opening, closing, joining, dragging, drawing
 local deferOpen, openBlocked
 
 local function secret(value)
@@ -802,37 +802,31 @@ local function draw(fromNative)
 end
 
 local function safeDraw(update, arg)
-    if drawing or deferredDisable then return end
+    if drawing or B.failed then return end
     drawing = true
-    local ok, err = pcall(update, arg)
+    local ok = E.Diagnostics.Call(B.name, "layout", "Draw", update, arg)
     drawing = nil
     if not ok then
         joining = nil
         V.unavailable = true
-        if InCombatLockdown() then
-            -- Restore through the native layout functions only after lockdown.
-            deferredDisable = true
-        else
-            V.disable()
-        end
+        E.Diagnostics.Fail(B)
         E.Redraw()
-        geterrorhandler()(err)
     end
 end
 
 local function schedule(artOnly)
-    if not B.active or deferredDisable or drawing or not visibility(host) then return end
+    if not B.active or B.failed or drawing or not visibility(host) then return end
     if pending then
         if not artOnly then pending.update = draw end
         return
     end
     local token = { update = artOnly and refreshEmpty or draw }
     pending = token
-    C_Timer.After(0, function()
+    C_Timer.After(0, E.Diagnostics.Guard(B, "layout", "After", function()
         if pending ~= token then return end
         pending = nil
         safeDraw(token.update)
-    end)
+    end))
 end
 
 local function opened()
@@ -846,7 +840,7 @@ local function opened()
     local token = {}
     opening = token
     B.Keyring.arm(token)
-    C_Timer.After(0, function()
+    C_Timer.After(0, E.Diagnostics.Guard(B, "sort", "After", function()
         if opening ~= token or token.cancelled then return end
         opening = nil
         if B.active and B.settings.sort and host:IsVisible() and not gamepad() then
@@ -855,7 +849,7 @@ local function opened()
         else
             B.Keyring.cancel()
         end
-    end)
+    end))
 end
 
 local function finishClose()
@@ -981,9 +975,9 @@ local function setup()
     B.Money.attach(host.MoneyFrame, cover)
     observer = CreateFrame("Frame", nil, host)
     observer:Hide()
-    observer:SetScript("OnShow", opened)
-    observer:SetScript("OnHide", closed)
-    observer:SetScript("OnEvent", function(_, event, source, action)
+    observer:SetScript("OnShow", E.Diagnostics.Guard(B, "layout", "OnShow", opened))
+    observer:SetScript("OnHide", E.Diagnostics.Guard(B, "layout", "OnHide", closed))
+    observer:SetScript("OnEvent", E.Diagnostics.Guard(B, "layout", nil, function(_, event, source, action)
         if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
             if not secret(source) and source == B.name and (joining or
                 (not secret(action) and type(action) == "string" and action:find("OpenBag", 1, true))) then
@@ -1002,7 +996,6 @@ local function setup()
         end
         if event == "PLAYER_REGEN_ENABLED" then
             deferOpen = nil
-            if deferredDisable then V.disable() return end
             if not host:IsShown() then finishClose() return end
             if original and original.refitAfterCombat then
                 original.refit, original.refitAfterCombat = true, nil
@@ -1021,7 +1014,7 @@ local function setup()
         end
         if event == "CURSOR_CHANGED" and (B.settings.empty == "slots" or dragging == holdingItem()) then return end
         schedule()
-    end)
+    end))
     cover:SetScript("OnSizeChanged", function() schedule() end)
     V.panel = cover
     observer.watchers = {}
@@ -1064,7 +1057,7 @@ end
 
 function V.disable()
     B.Keyring.cancel()
-    deferredDisable, activeDB, deferOpen = nil, nil, nil
+    activeDB, deferOpen = nil, nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()

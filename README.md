@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant"> <img src="art/EkoTools.svg" width="64" alt="EkoTools">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.2.0** ships EkoUI, EkoBags, EkoMerchant and EkoTools in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.3.0** ships EkoUI, EkoBags, EkoMerchant and EkoTools in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags, EkoMerchant and EkoTools folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.2.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags**, **EkoMerchant** and **EkoTools** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.3.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags**, **EkoMerchant** and **EkoTools** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose any combination of feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling and flight timing start off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -41,7 +41,7 @@ The last two actions appear when EkoMerchant is loaded. They work with both sell
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, recorded flight times, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, recorded flight times, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -141,6 +141,15 @@ EkoTools uses [flight times from InFlight](docs/research/flight-paths.md) and ca
 Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.
 
 ## Diagnostics and development
+
+Open **/eko → General → Diagnostics** or type **/eko errors** outside combat. This built-in viewer works with EkoSystem alone. If a guarded feature fails, EkoSystem stops the affected operation and reports the problem in local chat. Other features can keep running. Reloading the interface lets a stopped feature try again.
+
+- Use the arrows to browse the 50 most recent distinct EkoSystem errors and blocked actions. Repeats update the count. History stays on this device for your account in this game client. WoW saves it on a normal logout or **/reload**.
+- Choose **Copy report** to select the text, then press **Ctrl+C** or **Cmd+C**. Review the report before sharing it with the steps that triggered the problem. It includes the module, version, client build, language, combat state, error category and available EkoSystem file and line numbers. EkoSystem sends no reports automatically.
+- **Debug mode** starts Off. Toggle it here or with **/eko debug** before reproducing a problem. Future reports can include a longer call stack and up to ten recent EkoSystem operations. Turn it off again when finished.
+- Choose **Clear errors** or use **/eko errors clear** to remove the error history. Use **Undo** in **/eko** before another edit, reload or logout to restore it.
+
+The viewer closes in combat. Errors from other addons, early loading failures and code outside the guarded operations can still reach WoW’s normal error handler.
 
 **/eko help** lists available commands and aliases in your current language, including commands supplied by loaded modules. **/eko status** prints the versions of EkoSystem and loaded modules. Use **/dump GetBuildInfo()** for the game build and interface version. Capture any blocked-action message. The affected module stops requesting that action for the session. The six planned modules have sidebar placeholders only.
 

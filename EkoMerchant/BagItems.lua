@@ -144,15 +144,20 @@ local function refresh(frame, painted)
     end
 end
 
-local function updated(frame)
-    if not bags.active then return end
-    refresh(frame, true)
+local function suspend()
+    bags.failed = true
+    bags.Disable()
 end
 
-local function changed(frame)
+local updated = E.Diagnostics.Guard(B, "badges", "UpdateItems", function(frame)
+    if not bags.active then return end
+    refresh(frame, true)
+end, suspend)
+
+local changed = E.Diagnostics.Guard(B, "badges", "Update", function(frame)
     if not bags.active then return end
     refresh(frame, false)
-end
+end, suspend)
 
 local function watch(frame)
     if not accessible(frame) or containers[frame] or not frame.EnumerateValidItems then return end
@@ -168,9 +173,10 @@ function bags.Refresh()
     if not bags.active then return end
     for frame in pairs(containers) do refresh(frame, false) end
 end
-bags:SetScript("OnEvent", bags.Refresh)
+bags:SetScript("OnEvent", E.Diagnostics.Guard(B, "badges", nil, bags.Refresh, suspend))
 
 function bags.Apply()
+    if bags.failed then return end
     if bags.active then return bags.Refresh() end
     if not (C and C.GetContainerNumSlots and C.GetContainerItemInfo and hooksecurefunc) then return end
     bags.active = true

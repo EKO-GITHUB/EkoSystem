@@ -16,6 +16,9 @@ local function help()
     message(SLASH_EKOSYSTEM1 .. "  /  " .. SLASH_EKOSYSTEM2, L.helpSettings)
     message("/eko help", L.helpCommands)
     message("/eko status", L.helpStatus)
+    message("/eko errors", L.helpErrors)
+    message("/eko errors clear", L.helpClearErrors)
+    message("/eko debug", L.helpDebug)
     message("/eko font reset", L.helpFont)
     message("/eko reset all", L.helpResetAll:format(L.undo))
     for _, module in ipairs(E.modules) do
@@ -48,15 +51,13 @@ function E.Refresh()
     end
     for _, module in ipairs(E.modules) do
         if not module.failed then
-            local ok, err = pcall(apply, module)
-            if not ok then
-                module.failed = true
-                pcall(module.Disable, module)
-                geterrorhandler()(module.name .. " · " .. tostring(err))
+            if not E.Diagnostics.Call(module.name, "module", "Apply", apply, module) then
+                E.Diagnostics.Fail(module)
             end
         end
     end
     E.Redraw()
+    if E.Diagnostics.Refresh then E.Diagnostics.Refresh() end
 end
 
 function E.Register(module)
@@ -99,6 +100,7 @@ end
 local function replaceData(db, bags)
     E.CancelPreview()
     E.db, EkoUIDB, EkoBagsDB = db, db, bags
+    E.Diagnostics.Load()
     E.Widgets.RefreshFonts()
     E.SetupMinimap()
     E.SetupUpdates()
@@ -131,17 +133,18 @@ end
 local function schedule()
     if queued then return end
     queued = true
-    C_Timer.After(0, updateContext)
+    C_Timer.After(0, function() E.Diagnostics.Call(addon, "profiles", "After", updateContext) end)
 end
 
 events:RegisterEvent("ADDON_LOADED")
-events:SetScript("OnEvent", function(self, event, unit)
+local function onEvent(self, event, unit)
     if event == "ADDON_LOADED" then
         if unit ~= addon then return end
         self:UnregisterEvent(event)
         E.db = P.new(EkoUIDB)
         if not E.db then E.Widgets.Message(addon, L.versionError) return end
         EkoUIDB = E.db
+        E.Diagnostics.Load()
         for _, name in ipairs({
             "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
             "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_TALENT_UPDATE",
@@ -151,10 +154,16 @@ events:SetScript("OnEvent", function(self, event, unit)
         end
         SLASH_EKOSYSTEM1 = "/eko"
         SLASH_EKOSYSTEM2 = "/ekoui"
-        SlashCmdList.EKOSYSTEM = function(command)
+        local function dispatch(command)
             command = (command or ""):lower():match("^%s*(.-)%s*$"):gsub("%s+", " ")
             if command == "help" then
                 help()
+            elseif command == "errors" then
+                E.Diagnostics.Open()
+            elseif command == "errors clear" then
+                E.Diagnostics.Clear()
+            elseif command == "debug" then
+                E.Diagnostics.ToggleDebug()
             elseif command == "font reset" then
                 E.Widgets.ApplyFont(nil, nil)
             elseif command == "reset all" then
@@ -166,8 +175,8 @@ events:SetScript("OnEvent", function(self, event, unit)
                 local path = SLASH_EKOSYSTEM1 .. " " .. command
                 for _, module in ipairs(E.modules) do
                     for _, entry in ipairs(module.commands or {}) do
-                        if entry.run and entry[1] == path then
-                            entry.run()
+                        if entry.run and entry[1] == path and not module.failed then
+                            E.Diagnostics.Call(module.name, "command", "Slash", entry.run)
                             return
                         end
                     end
@@ -175,11 +184,15 @@ events:SetScript("OnEvent", function(self, event, unit)
                 E.Toggle()
             end
         end
+        SlashCmdList.EKOSYSTEM = function(command)
+            E.Diagnostics.Call(addon, "command", "Slash", dispatch, command)
+        end
     elseif event == "PLAYER_LOGIN" then
-        updateContext()
-        E.AddSettingsEntry()
-        E.SetupMinimap()
-        E.SetupUpdates()
+        local run = E.Diagnostics.Call
+        run(addon, "profiles", event, updateContext)
+        run(addon, "settings", event, E.AddSettingsEntry)
+        run(addon, "minimap", event, E.SetupMinimap)
+        run(addon, "updates", event, E.SetupUpdates)
     elseif event == "PLAYER_REGEN_DISABLED" then
         E.CancelPreview()
         E.Redraw()
@@ -187,5 +200,13 @@ events:SetScript("OnEvent", function(self, event, unit)
         if deferred then updateContext() else E.Redraw() end
     elseif event ~= "PLAYER_SPECIALIZATION_CHANGED" or unit == "player" then
         if E.context then schedule() end
+    end
+end
+
+events:SetScript("OnEvent", function(self, event, unit)
+    if event == "ADDON_LOADED" then
+        onEvent(self, event, unit)
+    else
+        E.Diagnostics.Call(addon, "core", event, onEvent, self, event, unit)
     end
 end)

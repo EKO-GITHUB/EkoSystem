@@ -45,11 +45,12 @@ return function(newClient, eq, forever)
     end
     g.SlashCmdList.EKOSYSTEM("  Help  ")
     eq(g.EkoSystemOptions, nil)
-    eq(#s.messages, 11)
+    eq(#s.messages, 14)
     local help = table.concat(s.messages, "\n", 5)
     for _, token in ipairs({ "/eko", "/ekoui", "/eko help", "/eko status", "/eko font reset",
         "/ekomerchant", "/ekobags", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
         "/eko bags reset", E.L.helpFont, B.L.helpReset, M.L.helpReview,
+        "/eko errors", "/eko errors clear", "/eko debug", E.L.helpErrors, E.L.helpClearErrors, E.L.helpDebug,
         "/eko reset all", E.L.helpResetAll:format(E.L.undo) }) do
         eq(help:find(token, 1, true) ~= nil, true)
     end

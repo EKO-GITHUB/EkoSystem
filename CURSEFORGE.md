@@ -36,7 +36,8 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoUI
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools and flight paths.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, recorded flight times, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, recorded flight times, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

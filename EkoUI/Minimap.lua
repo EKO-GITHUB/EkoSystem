@@ -40,7 +40,7 @@ local function create()
         if InCombatLockdown() then return end
         self.dragging = true
         self:ClearHover()
-        self:SetScript("OnUpdate", drag)
+        self:SetScript("OnUpdate", E.Diagnostics.Guard(E, "minimap", "OnUpdate", drag, function() stop(self) end))
     end)
     button:SetScript("OnDragStop", stop)
     button:SetScript("OnHide", stop)

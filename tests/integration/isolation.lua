@@ -15,7 +15,10 @@ return function(newClient, eq)
     suite.Register({ name = "Fault", options = {}, Apply = function() error("simulated failure") end,
         Disable = function() recovered = true end })
     eq(recovered, true)
-    eq(#full.errors, 1)
+    eq(#full.errors, 0)
+    eq(#suite.Diagnostics.List(), 1)
+    eq(suite.Diagnostics.List()[1].module, "Fault")
+    eq(suite.Diagnostics.List()[1].event, "Apply")
     eq(bags.active, true)
     full.env.ContainerFrameSettingsManager = nil
     suite.Refresh()

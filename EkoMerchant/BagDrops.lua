@@ -59,7 +59,7 @@ local function take(button)
     local from, index, current, heldLink = pickup()
     if from ~= bag or index ~= slot or current ~= id or heldLink ~= link then return end
     clearing = true
-    local ok = pcall(ClearCursor)
+    local ok = E.Diagnostics.Call(B.name, "drops", "ClearCursor", ClearCursor)
     clearing = nil
     if not ok then
         blocked = true
@@ -74,7 +74,7 @@ local function take(button)
 end
 
 function D.Take(button)
-    local ok, item = pcall(take, button)
+    local ok, item = E.Diagnostics.Call(B.name, "drops", "Take", take, button)
     if ok then return item end
 end
 
@@ -224,12 +224,17 @@ local function position()
     return pairX, discardPosition(w, h, top, bottom, pairX, pairY, reset)
 end
 
-local function refresh()
-    if not active then return end
-    local ok, pair, x, y = pcall(position)
-    if panel then panel:SetShown(ok and pair ~= nil) end
-    if not ok or not pcall(discard.place, x, y, SIZE, frames) then discard.hide() end
+local function suspend()
+    D.failed = true
+    D.Apply(false)
 end
+
+local refresh = E.Diagnostics.Guard(B, "drops", "Position", function()
+    if not active then return end
+    local pair, x, y = position()
+    if panel then panel:SetShown(pair ~= nil) end
+    discard.place(x, y, SIZE, frames)
+end, suspend)
 D.Refresh = refresh
 
 local function watch(frame)
@@ -263,7 +268,7 @@ D:SetScript("OnEvent", function(_, event, owner, action)
 end)
 
 function D.Apply(enabled)
-    if not enabled or not (available() or discard.active) then
+    if not enabled or D.failed or not (available() or discard.active) then
         active = false
         D:UnregisterAllEvents()
         if panel then panel:Hide() end

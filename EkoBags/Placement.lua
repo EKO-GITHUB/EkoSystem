@@ -74,7 +74,7 @@ local function start()
     if not number(left) or not number(top) or not number(scale) or scale <= 0 or not number(x) or not number(y) then return end
     W.HideTooltip(header)
     drag = { dx = left - x/scale, dy = top - y/scale }
-    header:SetScript("OnUpdate", move)
+    header:SetScript("OnUpdate", E.Diagnostics.Guard(B, "placement", "OnUpdate", move, P.stop))
 end
 
 local function finish()

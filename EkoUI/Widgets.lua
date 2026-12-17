@@ -379,6 +379,15 @@ local function paint(button)
     button:SetAlpha(enabled and 1 or 0.72)
 end
 
+-- Keep an unexpected click failure local to that control. A fresh click
+-- can invoke it again. Gameplay actions enforce their own stop conditions.
+local function clickHandler(click)
+    if not click then return end
+    return function(...)
+        E.Diagnostics.Call("EkoSystem", "controls", "OnClick", click, ...)
+    end
+end
+
 function W.Button(parent, x, y, width, height, text, click, icon)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", x, -y)
@@ -390,7 +399,7 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     b.label:SetText(text)
     b.marker = W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
-    b:SetScript("OnClick", click)
+    b:SetScript("OnClick", clickHandler(click))
     b:SetScript("OnEnter", function(self) self.hover = true paint(self) end)
     b:SetScript("OnLeave", function(self) self.hover = nil paint(self) end)
     b.SetState = function(self, active, enabled, tint)
@@ -507,7 +516,7 @@ function W.IconButton(parent, asset, click, title, hint)
     b.rim:SetSize(24, 24)
     b.rim:SetColorTexture(unpack(W.accent))
     b.icon = W.Icon(b, 1, 1, 22, asset)
-    b:SetScript("OnClick", click)
+    b:SetScript("OnClick", clickHandler(click))
     b:SetScript("OnEnter", function(self)
         if self.dragging then return end
         self.rim:SetSize(28, 28)
@@ -654,6 +663,59 @@ function W.Scrollbar(parent, rows, rowHeight, change)
         if slider:IsVisible() then slider:SetValue(slider:GetValue() - delta) end
     end)
     return slider
+end
+
+-- Native multiline selection permits keyboard copy without touching the
+-- clipboard. Keep the report immutable and discard any typed or pasted input.
+function W.ReportBox(parent, x, y, width, rows)
+    local step = 24
+    local view = CreateFrame("Frame", nil, parent)
+    view:SetPoint("TOPLEFT", x, -y)
+    view:SetSize(width, rows*step+4)
+    local scroll = CreateFrame("ScrollFrame", nil, view)
+    scroll:SetPoint("TOPLEFT", 0, -2)
+    scroll:SetSize(width-24, rows*step)
+    local box = CreateFrame("EditBox", nil, scroll)
+    -- As in Blizzard's script error frame, provide a viewport-sized field.
+    -- Multiline edit boxes expand the scroll child as the text wraps.
+    box:SetSize(width-24, rows*step)
+    box:SetAutoFocus(false)
+    box:SetFontObject(GameFontHighlight)
+    readable(box, W.font.small)
+    box:SetTextColor(unpack(W.white))
+    box:SetJustifyV("TOP")
+    box:SetMultiLine(true)
+    box:SetScript("OnEscapePressed", function() parent:Hide() end)
+    box:SetScript("OnTextChanged", function(self, userInput)
+        if userInput then self:SetText(view.text or "") end
+    end)
+    scroll:SetScrollChild(box)
+    view.box = box
+    local range = 0
+    view.slider = W.Scrollbar(view, rows, step, function()
+        scroll:SetVerticalScroll(math.min(range, view.slider:GetValue()*step))
+    end)
+    scroll:SetScript("OnScrollRangeChanged", function(_, _, height)
+        if (issecretvalue and issecretvalue(height)) or not view:IsVisible() then return end
+        range = math.max(0, height)
+        view.slider:Configure(rows + math.ceil(range/step), view.slider:GetValue())
+    end)
+    view.slider:Configure(rows, 0)
+    function view:SetReport(text)
+        if text == self.text then return end
+        self.text = text
+        box:ClearFocus()
+        box:SetText(text)
+        box:SetCursorPosition(0)
+        box:HighlightText(0, 0)
+        if text == "" then self.slider:Configure(rows, 0) else self.slider:SetValue(0) end
+        scroll:SetVerticalScroll(0)
+    end
+    function view:SelectReport()
+        box:SetFocus()
+        box:HighlightText()
+    end
+    return view
 end
 
 -- One focusable field with a separate list layer. The caller owns selection.

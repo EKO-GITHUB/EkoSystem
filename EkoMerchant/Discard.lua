@@ -154,7 +154,7 @@ local function confirm(self, key, down)
     if not old or old ~= pending or checking or requesting or self ~= dialog.confirm
         or not known(key, "LeftButton") or secret(down) or down then return end
     checking = true
-    local ok, same = pcall(matches, old)
+    local ok, same = E.Diagnostics.Call(addon, "discard", "Check", matches, old)
     checking = nil
     if not ok or not same then
         D.cancel()
@@ -162,7 +162,7 @@ local function confirm(self, key, down)
         return
     end
     pending, requesting = nil, true
-    ok = pcall(C_Item.DeleteItem, old.guid)
+    ok = E.Diagnostics.Call(addon, "discard", "DeleteItem", C_Item.DeleteItem, old.guid)
     requesting = nil
     D.cancel()
     if not ok and not blocked then stop() end
@@ -187,7 +187,7 @@ local function createDialog()
     dialog.confirm:SetScript("OnMouseDown", function(self, key)
         pressed = nil
         if not pending or not known(key, "LeftButton") then return end
-        local ok, allowed = pcall(canPress, self)
+        local ok, allowed = E.Diagnostics.Call(addon, "discard", "OnMouseDown", canPress, self)
         if ok and allowed then pressed = pending else D.cancel() end
     end)
     dialog.confirm:HookScript("OnLeave", function() pressed = nil end)
@@ -213,7 +213,7 @@ end
 local function open()
     if checking or requesting or pending then return end
     checking = true
-    local ok = pcall(preview)
+    local ok = E.Diagnostics.Call(addon, "discard", "Preview", preview)
     checking = nil
     if not ok then D.cancel() end
 end

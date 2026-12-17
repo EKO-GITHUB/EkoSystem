@@ -139,9 +139,9 @@ function K.move(layout, current, snapshot)
     if not keys then return end
     local key, dest = nextKey(keys)
     if not key or not K.matches(keys, current) then K.cancel(keys) return end
-    local ok, sent = pcall(transfer, keys, key, dest, layout, snapshot)
+    local ok, sent = E.Diagnostics.Call(B.name, "keyring", "Transfer", transfer, keys, key, dest, layout, snapshot)
     if not ok or not sent then
-        if K.moving and not pcall(release, key) then K.block(true) end
+        if K.moving and not E.Diagnostics.Call(B.name, "keyring", "Release", release, key) then K.block(true) end
         if not ok then K.block() end
         K.cancel(keys)
         K.moving = nil

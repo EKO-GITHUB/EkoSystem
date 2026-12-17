@@ -134,14 +134,16 @@ return function(newClient, eq, forever)
     g.C_Container.GetContainerItemID = function() error("blocked slot read") end
     local revision = R.revision
     s.key("J")
-    eq(#s.errors, 1)
+    eq(#s.errors, 0)
+    eq(E.Diagnostics.List()[1].feature, "binding")
     g.C_Container.GetContainerItemID = getItemID
     s.key("J")
     eq(R.revision, revision)
     s.key("R")
     eq(review.bags.selected, true)
     eq(review:IsVisible(), true)
-    eq(#s.errors, 1)
+    eq(#s.errors, 0)
+    eq(E.Diagnostics.List()[1].count, 1)
     eq(#s.sold, 0)
 
     for _, missing in ipairs({ "GetCurrentKeyBoardFocus", "GetMouseFoci",

@@ -112,7 +112,7 @@ local function change(flag, value)
         showState(button, bag)
         return
     end
-    local ok = pcall(C.SetBagSlotFlag, bag.id, flag, value)
+    local ok = E.Diagnostics.Call(B.name, "assign", "SetBagSlotFlag", C.SetBagSlotFlag, bag.id, flag, value)
     if blocked then return end
     if not ok then A.block() return end
     -- The setter has no return value. Only use confirmed state, and refresh

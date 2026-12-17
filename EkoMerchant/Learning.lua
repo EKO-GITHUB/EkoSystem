@@ -211,7 +211,7 @@ Learning:SetScript("OnEvent", function(_, event)
         Learning.apply(false)
         return
     end
-    local ok, completed = pcall(observe, event)
+    local ok, completed = E.Diagnostics.Call(B.name, "learning", event, observe, event)
     if not ok then
         -- An unavailable read must never turn into evidence of an empty bag.
         previous, acquired = nil, {}
@@ -238,5 +238,5 @@ function Learning.apply(enabled)
         end
     end
     database, Learning.active = E.db, true
-    pcall(observe, "PLAYER_ENTERING_WORLD")
+    E.Diagnostics.Call(B.name, "learning", "PLAYER_ENTERING_WORLD", observe, "PLAYER_ENTERING_WORLD")
 end
