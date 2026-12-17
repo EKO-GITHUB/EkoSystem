@@ -105,7 +105,7 @@ return function(newClient, eq)
     E.Edit(M, "account", "learn", true)
     E.Edit(M, "account", "quick", true)
     g.ContainerFrame_GenerateFrame(g.ContainerFrameCombinedBags)
-    local target = s.button(M.L.reset)
+    local target = s.dropTarget("reset")
     s.acquire(1, 201, 1)
     undo = E.undo
     s.pick(0, 1)

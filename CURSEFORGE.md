@@ -25,7 +25,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Hover over a bag item and press your junk key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
 - **Learn which items are junk** starts off. Pick up an item and sell every copy on five separate merchant visits to add it to the account Sell list automatically. Equipment can qualify. Keep protects items, and Quick sell never counts toward learning. Learning leaves your selling options unchanged.
 - **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
-- With **Auto-sell junk** on, drag an item to **Set as junk** or **Set as NOT Junk** at the upper left of Blizzard’s bags or EkoBags. Drag it to **Reset** at the lower left to start over. These buttons never move or sell anything.
+- With **Auto-sell junk** on, drag an item to the **bin** to mark it as junk or the **check mark** to keep it. The **circular arrow** resets its rule and learning progress. Hover over each icon beside Blizzard’s bags or EkoBags for details. These buttons never move or sell anything.
 
 ## EkoUI
 
