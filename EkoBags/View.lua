@@ -108,7 +108,14 @@ local function combatReady()
 end
 
 local function gamepad()
-    return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
+    local enabled = InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()
+    return secret(enabled) or enabled
+end
+
+local function holdingItem()
+    if not GetCursorInfo then return false end
+    local kind = GetCursorInfo()
+    return not secret(kind) and kind == "item"
 end
 
 V.columns = { min = 6, max = 20, auto = true }
@@ -306,7 +313,7 @@ local function collect(settings)
     local bags, groups = {}, {}
     indexButtons(host, bags)
     for frame in pairs(original.extras) do indexButtons(frame, bags) end
-    dragging = GetCursorInfo() == "item"
+    dragging = holdingItem()
     local showEmpty = settings.empty == "slots" or dragging
     local total, free = 0, 0
     local main, reagents
@@ -835,13 +842,18 @@ local function opened()
     E.Listen(observer, "ITEM_DATA_LOAD_RESULT")
     if not B.active then return end
     schedule()
-    if not B.settings.sort or InCombatLockdown() or gamepad() then return end
+    if not B.settings.sort or gamepad() or E.InventoryBusy() or I.busy() then return end
     local token = {}
     opening = token
+    B.Keyring.arm(token)
     C_Timer.After(0, function()
-        if opening == token and B.active and B.settings.sort and host:IsVisible() then
-            I.sort(true)
+        if opening ~= token or token.cancelled then return end
+        opening = nil
+        if B.active and B.settings.sort and host:IsVisible() and not gamepad() then
+            if not I.sort(true) then B.Keyring.cancel() end
             if I.sortBlocked then cover.sort:SetState(false, false) end
+        else
+            B.Keyring.cancel()
         end
     end)
 end
@@ -860,6 +872,7 @@ local function finishClose()
 end
 
 local function closed()
+    B.Keyring.cancel()
     observer:UnregisterEvent("BAG_UPDATE_COOLDOWN")
     observer:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
     opening, pending = nil, nil
@@ -1006,7 +1019,7 @@ local function setup()
         if original and (event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED") then
             original.refit = true
         end
-        if event == "CURSOR_CHANGED" and (B.settings.empty == "slots" or dragging == (GetCursorInfo() == "item")) then return end
+        if event == "CURSOR_CHANGED" and (B.settings.empty == "slots" or dragging == holdingItem()) then return end
         schedule()
     end)
     cover:SetScript("OnSizeChanged", function() schedule() end)
@@ -1025,6 +1038,7 @@ end
 
 function V.enable()
     if not observer then setup() end
+    if not B.settings.sort then opening = nil end
     -- Reset and Undo replace the profiles. Never carry a queued sort or drag across them.
     if activeDB ~= E.db then
         activeDB, opening = E.db, nil
@@ -1049,6 +1063,7 @@ function V.enable()
 end
 
 function V.disable()
+    B.Keyring.cancel()
     deferredDisable, activeDB, deferOpen = nil, nil, nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end

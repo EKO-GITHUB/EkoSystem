@@ -19,8 +19,13 @@ function E.InventoryCursor()
     return busy(GetCursorInfo())
 end
 
-function E.InventoryBusy()
-    return busy(InCombatLockdown()) or E.InventoryCursor() ~= nil or (SpellIsTargeting and busy(SpellIsTargeting()))
+-- Recheck interactions while holding an owned keyring pickup.
+function E.InventoryInteractionBusy()
+    return busy(InCombatLockdown()) or (SpellIsTargeting and busy(SpellIsTargeting()))
         or shown(TradeFrame) or shown(BankFrame) or shown(GuildBankFrame)
         or shown(MailFrame) or shown(AuctionHouseFrame) or shown(AuctionFrame)
+end
+
+function E.InventoryBusy()
+    return E.InventoryInteractionBusy() or E.InventoryCursor() ~= nil
 end

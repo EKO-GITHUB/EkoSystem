@@ -1545,6 +1545,349 @@ local function exerciseKeyringIdentity(forever)
     eq(#s.errors, 0)
 end
 
+-- The native sort deliberately ignores keys. Emulate the client's synchronous
+-- cursor events and a locked source that can outlive the drop request.
+local function packingClient(forever, slots)
+    local s, _, keys, reopen = keyringClient(forever)
+    local g, held, source = s.env
+    local calls = {}
+    s.clears, s.moves = 0, calls
+    for i, slot in ipairs(slots) do
+        keys[slot] = { itemID = 101+i, stackCount = 1, hyperlink = "item:" .. (101+i),
+            guid = "Key" .. i, isLocked = false }
+    end
+    g.GetCursorInfo = function()
+        if held then return "item", held.itemID, held.hyperlink end
+        return s.cursor
+    end
+    g.C_Cursor = { GetCursorItem = function()
+        if held then return { GetBagAndSlot = function() return -1, source end } end
+    end }
+    g.ClearCursor = function()
+        assert(held)
+        s.clears = s.clears+1
+        held.isLocked = false
+        held = nil
+        s.fire("CURSOR_CHANGED")
+    end
+    g.C_Container.PickupContainerItem = function(bag, slot)
+        assert(bag == -1 and s.keysEnabled and not s.combat and not s.cursor)
+        assert(g.ContainerFrameCombinedBags:IsVisible() and not s.merchant)
+        calls[#calls+1] = slot
+        if not held then
+            assert(keys[slot] and not keys[slot].isLocked)
+            held, source = keys[slot], slot
+            held.isLocked = true
+            s.fire("CURSOR_CHANGED")
+            s.fire("ITEM_LOCK_CHANGED", bag, slot)
+            if s.onPickup then s.onPickup() end
+        else
+            assert(not keys[slot] and slot < source and not s.finish)
+            if s.onDrop and s.onDrop() then return end
+            local key, from = held, source
+            held = nil
+            s.fire("CURSOR_CHANGED")
+            s.finish = function()
+                s.finish = nil
+                keys[slot], keys[from], key.isLocked = key, nil, false
+            end
+            if not s.delayed then s.finish() end
+        end
+    end
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    return s, keys, reopen, E, B
+end
+
+local function exercisePacking(forever)
+    local s, keys, reopen, E, B = packingClient(forever, { 4 })
+    local g = s.env
+    s.sizes[-1] = 1 -- The fourth displayed slot still holds the key.
+    for i = 1, 3 do
+        reopen(i)
+        eq(keys[4], nil)
+        eq(keys[1].guid, "Key1")
+        eq(g.GetCursorInfo(), nil)
+        reopen(i)
+        keys[4], keys[1] = keys[1], nil
+        s.fire("BAG_UPDATE_DELAYED")
+        eq(#s.moves, i*2)
+    end
+    E.Edit(B, "account", "sort", false)
+    reopen(3)
+    B.View.panel.sort.handlers.OnClick(B.View.panel.sort)
+    eq(s.sorts, 4)
+    eq(#s.moves, 6)
+    eq(keys[4].guid, "Key1")
+    E.Edit(B, "account", "sort", true)
+    E.Edit(B, "account", "reverse", true)
+    eq(#s.moves, 6)
+    s.showKeys = false
+    reopen(5)
+    eq(keys[1].guid, "Key1")
+    reopen(5)
+    -- The prior sort timeout and the next open can run on the same frame.
+    keys[4], keys[1] = keys[1], nil
+    g.ContainerFrameCombinedBags:Hide()
+    g.ContainerFrameCombinedBags:Show()
+    s.tick()
+    eq(s.sorts, 6)
+    eq(keys[1].guid, "Key1")
+    eq(#s.errors, 0)
+
+    s, keys, reopen = packingClient(forever, { 1, 3, 4, 8 })
+    s.sizes[-1] = 8
+    keys[3].guid = nil -- The keyring can lack usable GUIDs.
+    keys[4].itemID, keys[4].hyperlink = keys[3].itemID, keys[3].hyperlink
+    reopen(1)
+    eq(table.concat(s.moves, ","), "3,2,4,3,8,4")
+    eq(keys[1].guid, "Key1")
+    eq(keys[2].guid, nil)
+    eq(keys[3].guid, "Key3")
+    eq(keys[4].guid, "Key4")
+    eq(keys[8], nil)
+    reopen(1)
+    eq(#s.errors, 0)
+end
+
+local function exerciseDelayedPacking(forever)
+    local s, keys, reopen = packingClient(forever, { 2, 3, 4 })
+    local g = s.env
+    local first = s.item(1, 200, 1, 10)
+    first.guid = "Ordinary"
+    local sort = g.C_Container.SortBags
+    g.C_Container.SortBags = function()
+        sort()
+        first.isLocked = true
+    end
+    s.delayed = true
+    reopen(1)
+    eq(#s.moves, 0)
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(#s.moves, 0)
+    first.isLocked = false
+    s.slots[2], s.slots[1] = first, nil
+    s.fire("ITEM_UNLOCKED", 0, 1)
+    eq(#s.moves, 2)
+    -- Neither a lock nor an unchanged, apparently unlocked, layout proves a drop.
+    s.fire("BAG_UPDATE_DELAYED")
+    keys[2].isLocked = false
+    s.fire("ITEM_LOCK_CHANGED", -1, 2)
+    eq(#s.moves, 2)
+    keys[2] = nil -- An update can clear the source before populating the target.
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(#s.moves, 2)
+    s.finish()
+    keys[1].isLocked = true
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(#s.moves, 2)
+    keys[1].isLocked = false
+    s.fire("ITEM_LOCK_CHANGED", -1, 1)
+    eq(#s.moves, 4)
+    s.finish()
+    -- This is a confirmation of our drop, not another player move.
+    s.fire("BAG_UPDATE", -1)
+    eq(#s.moves, 4)
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(table.concat(s.moves, ","), "2,1,3,2,4,3")
+    s.finish()
+    s.fire("BAG_UPDATE_DELAYED")
+    for i = 1, 3 do eq(keys[i].guid, "Key" .. i) end
+    eq(keys[4], nil)
+    eq(s.slots[2], first)
+    reopen(1)
+    eq(#s.errors, 0)
+
+    -- A synchronous native keyring edit invalidates the plan.
+    s, keys, reopen = packingClient(forever, { 3, 4 })
+    sort = s.env.C_Container.SortBags
+    s.env.C_Container.SortBags = function()
+        sort()
+        keys[2], keys[3] = keys[3], nil
+    end
+    reopen(1)
+    eq(#s.moves, 0)
+    eq(keys[2].guid, "Key1")
+    eq(keys[4].guid, "Key2")
+
+    -- Closing cancels later moves but a submitted drop can still settle.
+    s, keys, reopen = packingClient(forever, { 4 })
+    s.delayed = true
+    reopen(1)
+    s.env.ContainerFrameCombinedBags:Hide()
+    s.finish()
+    s.fire("BAG_UPDATE_DELAYED")
+    reopen(1)
+    eq(keys[1].guid, "Key1")
+    eq(#s.moves, 2)
+end
+
+local function exercisePackingAvailability(forever)
+    local hidden = {}
+    for _, unsafe in ipairs({
+        function(s, g) s.cursor = "item" end,
+        function(s, g) s.cursor = hidden end,
+        function(s, g) s.merchant = true end,
+        function(s, g) s.combat = true end,
+        function(s, g) g.LootFrame = g.CreateFrame("Frame") end,
+        function(s, g) g.SpellIsTargeting = function() return true end end,
+        function(s, g) g.InputUtil = { IsGamepadUIEnabled = function() return true end } end,
+        function(s, g) s.keysEnabled = hidden end,
+        function(s, g) g.GetKeyRingSize = function() return hidden end end,
+        function(s, g) s.contents[-1][4].isLocked = true end,
+        function(s, g) s.contents[-1][4].hyperlink = hidden end,
+        function(s, g) s.contents[-1][4].itemID = hidden end,
+    }) do
+        local s, keys, reopen = packingClient(forever, { 4 })
+        s.env.issecretvalue = function(value) return value == hidden end
+        unsafe(s, s.env)
+        reopen(0)
+        eq(#s.moves, 0)
+        eq(keys[1], nil)
+        eq(#s.errors, 0)
+    end
+    for _, unavailable in ipairs({
+        function(s, g) g.C_Container.PickupContainerItem = nil end,
+        function(s, g) g.ClearCursor = nil end,
+        function(s, g) g.C_Cursor = nil end,
+        function(s, g) s.keysEnabled = false end,
+        function(s, g) g.C_ActionBar = nil end,
+        function(s, g) g.C_EventUtils = { IsEventValid = function(event) return event ~= "ITEM_UNLOCKED" end } end,
+    }) do
+        local s, keys, reopen = packingClient(forever, { 4 })
+        unavailable(s, s.env)
+        reopen(1)
+        reopen(1)
+        eq(#s.moves, 0)
+        eq(keys[1], nil)
+        eq(#s.errors, 0)
+    end
+    local s, keys, reopen = packingClient(forever, { 4 })
+    s.env.ContainerFrameCombinedBags:Show()
+    s.cursor = "item"
+    s.fire("CURSOR_CHANGED")
+    s.cursor = nil
+    s.fire("CURSOR_CHANGED")
+    s.tick()
+    eq(s.sorts, 0)
+    eq(#s.moves, 0)
+    reopen(1)
+    eq(keys[1].guid, "Key1")
+
+    -- Inconsistent cursor APIs cannot authorize a pickup or a cancellation.
+    s, keys, reopen = packingClient(forever, { 4 })
+    s.env.C_Cursor.GetCursorItem = function() return { GetBagAndSlot = function() return 0, 4 end } end
+    reopen(1)
+    eq(#s.moves, 0)
+    eq(s.clears, 0)
+end
+
+local function exercisePackingInterruptions(forever)
+    for _, interrupt in ipairs({
+        function(s) s.env.ContainerFrameCombinedBags:Hide() end,
+        function(s, E, B) B:Disable() end,
+        function(s) s.env.SlashCmdList.EKOSYSTEM("reset all") end,
+        function(s, E, B) E.Edit(B, "account", "sort", false) end,
+        function(s) s.fire("GLOBAL_MOUSE_DOWN", "LeftButton") end,
+        function(s) s.fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 5) end,
+        function(s) s.fire("LOOT_OPENED") end,
+        function(s) s.fire("BAG_CONTAINER_UPDATE") end,
+        function(s) s.fire("PLAYER_REGEN_DISABLED") end,
+        function(s) s.fire("ADDON_ACTION_BLOCKED", "EkoBags", "C_Container.PickupContainerItem()") end,
+        function(s) s.cursor = "item" s.fire("CURSOR_CHANGED") s.cursor = nil end,
+        function(s) s.env.InputUtil = { IsGamepadUIEnabled = function() return true end } end,
+        function(s) s.merchant = true end,
+        function(s) s.keysEnabled = false end,
+        function(s) s.contents[-1][4].guid = "Replacement" end,
+        function(s) s.tick() end, -- The observation timeout only stops work.
+    }) do
+        local s, keys, reopen, E, B = packingClient(forever, { 2, 4 })
+        s.delayed = true
+        reopen(1)
+        eq(#s.moves, 2)
+        interrupt(s, E, B)
+        s.finish()
+        s.fire("ITEM_UNLOCKED", -1, 2)
+        s.fire("BAG_UPDATE_DELAYED")
+        s.tick()
+        eq(#s.moves, 2)
+        eq(keys[2], nil)
+        eq(s.sorts, 1)
+        eq(#s.errors, 0)
+    end
+end
+
+local function exercisePickupGuard(forever)
+    local hidden = {}
+    for _, interrupt in ipairs({
+        function(s, keys) keys[1] = { itemID = 800, guid = "Other" } end,
+        function(s, keys) keys[3].guid = "Replacement" end,
+        function(s, keys) keys[4].isLocked = true end,
+        function(s, keys) keys[1] = hidden end,
+        function(s) s.env.TradeFrame:Show() end,
+        function(s) s.merchant = true end,
+        function(s) s.combat = true end,
+        function(s) s.keysEnabled = false end,
+        function(s) s.env.ContainerFrameCombinedBags:Hide() end,
+        function(s) s.fire("ADDON_ACTION_FORBIDDEN", "EkoBags", "PickupContainerItem()") end,
+        function() error("blocked pickup") end,
+    }) do
+        local s, keys, reopen = packingClient(forever, { 3, 4 })
+        s.env.issecretvalue = function(value) return value == hidden end
+        s.onPickup = function() interrupt(s, keys) end
+        reopen(1)
+        eq(table.concat(s.moves, ","), "3")
+        eq(s.clears, 1)
+        eq(s.env.GetCursorInfo(), nil)
+        eq(keys[4].guid, "Key2")
+        eq(#s.errors, 0)
+    end
+    -- Don't drop or cancel an unknown cursor, including the same ID from an ordinary bag.
+    for _, replace in ipairs({
+        function(g) g.GetCursorInfo = function() return "item", 999 end end,
+        function(g) g.GetCursorInfo = function() return "item", hidden end end,
+        function(g) g.GetCursorInfo = function() return "item", 102, "item:999" end end,
+        function(g) g.C_Cursor.GetCursorItem = function() return nil end end,
+        function(g) g.C_Cursor.GetCursorItem = function() return { GetBagAndSlot = function() return 0, 3 end } end end,
+    }) do
+        local s, keys, reopen = packingClient(forever, { 3, 4 })
+        s.env.issecretvalue = function(value) return value == hidden end
+        s.onPickup = function() replace(s.env) end
+        reopen(1)
+        eq(#s.moves, 1)
+        eq(s.clears, 0)
+        eq(keys[1], nil)
+        eq(#s.errors, 0)
+    end
+    local s, keys, reopen = packingClient(forever, { 2, 4 })
+    s.onDrop = function()
+        s.fire("ADDON_ACTION_BLOCKED", "EkoBags", "C_Container.PickupContainerItem()")
+        return true
+    end
+    reopen(1)
+    eq(s.clears, 1)
+    eq(keys[2].guid, "Key1")
+    keys[4].guid = "Other"
+    reopen(2) -- The blocked pickup stays off while ordinary sorts still work.
+    eq(#s.moves, 2)
+    eq(#s.errors, 0)
+
+    -- Returning normally with an empty cursor and no inventory change
+    -- does not authorize the next key or a retry in the same opening.
+    s, keys, reopen = packingClient(forever, { 2, 4 })
+    s.onDrop = function() s.env.ClearCursor() return true end
+    reopen(1)
+    for i = 1, 3 do
+        s.fire("ITEM_UNLOCKED", -1, 2)
+        s.fire("BAG_UPDATE_DELAYED")
+    end
+    s.tick()
+    eq(#s.moves, 2)
+    eq(keys[2].guid, "Key1")
+    eq(keys[4].guid, "Key2")
+    eq(#s.errors, 0)
+end
+
 local function exerciseSortResults(forever)
     local s = newClient(forever, "enUS")
     local g = s.env
@@ -4180,6 +4523,14 @@ exerciseKeyringBounds(true)
 exerciseKeyringBounds(false)
 exerciseKeyringIdentity(true)
 exerciseKeyringIdentity(false)
+exercisePacking(true)
+exercisePacking(false)
+for _, forever in ipairs({ true, false }) do
+    exerciseDelayedPacking(forever)
+    exercisePackingAvailability(forever)
+    exercisePackingInterruptions(forever)
+    exercisePickupGuard(forever)
+end
 exerciseSortResults(true)
 exerciseSortResults(false)
 exerciseBagRefresh(true)
