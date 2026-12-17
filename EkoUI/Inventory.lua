@@ -6,12 +6,21 @@ function E.LastBag()
     return NUM_TOTAL_BAG_FRAMES or NUM_BAG_SLOTS or 4
 end
 
+local function busy(value)
+    return (issecretvalue and issecretvalue(value)) or value
+end
+
 local function shown(frame)
-    return frame and frame:IsShown()
+    return frame and (busy(frame:IsForbidden()) or busy(frame:IsShown()))
+end
+
+function E.InventoryCursor()
+    if not GetCursorInfo then return true end
+    return busy(GetCursorInfo())
 end
 
 function E.InventoryBusy()
-    return InCombatLockdown() or GetCursorInfo() ~= nil or (SpellIsTargeting and SpellIsTargeting())
+    return busy(InCombatLockdown()) or E.InventoryCursor() ~= nil or (SpellIsTargeting and busy(SpellIsTargeting()))
         or shown(TradeFrame) or shown(BankFrame) or shown(GuildBankFrame)
         or shown(MailFrame) or shown(AuctionHouseFrame) or shown(AuctionFrame)
 end

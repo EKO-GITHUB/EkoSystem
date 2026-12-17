@@ -2,12 +2,13 @@ if GetLocale() ~= "ptBR" then return end
 local _, B = ...
 local L = B.L
 
-L.quick = "Venda rápida de itens cinza"
+L.quick = "Vender itens cinza automaticamente"
 L.gear = "Incluir equipamento cinza"
 L.limit = "Pilhas por visita"
 L.quickSell = "Vender %d pilhas · %s"
+L.quickCheck = "Venda rápida solicitada · %d pilhas · %s. Confira suas bolsas e seu dinheiro."
 L.limitReached = "Limite atingido"
-L.quickHint = "A venda rápida exige um clique. Equipamentos e limite só valem para essa venda. Confira e proteja itens com /ekomerchant."
+L.quickHint = "A venda rápida ocorre sem confirmação ao abrir a janela do comerciante. Equipamentos e limite só valem para essa venda. Confira e proteja itens com /ekomerchant."
 L.refresh = "Atualizar lista"
 L.junk = "Revisar itens cinza"
 L.conflict = "%s está ativo. Considere desativar “%s” aqui para evitar duplicação."

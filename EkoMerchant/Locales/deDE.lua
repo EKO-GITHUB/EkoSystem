@@ -2,12 +2,13 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
-L.quick = "Schnellverkauf grauer Gegenstände"
+L.quick = "Graue Gegenstände automatisch verkaufen"
 L.gear = "Graue Ausrüstung einschließen"
 L.limit = "Stapel pro Besuch"
 L.quickSell = "%d Stapel verkaufen · %s"
+L.quickCheck = "Schnellverkauf angefordert · %d Stapel · %s. Prüfe deine Taschen und dein Geld."
 L.limitReached = "Besuchslimit erreicht"
-L.quickHint = "Schnellverkauf nur per Klick. Ausrüstung und Limit gelten nur dafür. Mit /ekomerchant kannst du Gegenstände prüfen und schützen."
+L.quickHint = "Der Schnellverkauf startet bei jedem Händlerbesuch ohne Nachfrage. Ausrüstung und Limit gelten nur dafür. Mit /ekomerchant kannst du Gegenstände prüfen und schützen."
 L.refresh = "Liste aktualisieren"
 L.junk = "Graue Gegenstände prüfen"
 L.conflict = "%s ist geladen. Schalte hier ggf. %s aus, um Überschneidungen zu vermeiden."

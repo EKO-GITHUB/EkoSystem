@@ -18,7 +18,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 
 - Review gray items and their value before selling the stacks shown.
 - Choose **Keep** to protect every copy of an item across your characters in EkoMerchant.
-- Enable **Quick sell** for a one-click sale with a stack limit per visit. EkoMerchant only sells when you click.
+- **Quick sell** automatically sells eligible gray items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Gray equipment is excluded by default.
 
 ## EkoUI
 

@@ -26,6 +26,8 @@ SYSTEMS = {
     "SystemTime": "GetServerTime",
     "UITimer": "After",
     "FrameScript": "issecretvalue",
+    "GameCursor": "GetCursorInfo",
+    "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
                  "GetContainerItemQuestInfo GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
@@ -44,7 +46,7 @@ SYSTEMS = {
     "Input": "GetCursorPosition GetMouseFoci",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
-                      "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata",
+                      "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata IsShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
@@ -53,6 +55,7 @@ SYSTEMS = {
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
+    "PlayerInteractionManagerConstants": "PlayerInteractionType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
     "SharedTraits": "GetConfigInfo GenerateImportString",
@@ -90,6 +93,7 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
+    "Blizzard_UIPanels_Game/Shared/PlayerInteractionFrameManager.lua",
     "Blizzard_ProjectConstants/Blizzard_ProjectConstants.toc",
     "Blizzard_ProjectConstants/Camelot/ProjectConstants.lua",
     "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua",

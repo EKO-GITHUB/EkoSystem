@@ -2,12 +2,13 @@ if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
 
-L.quick = "快速出售灰色物品"
+L.quick = "自動出售灰色物品"
 L.gear = "包含灰色裝備"
 L.limit = "每次造訪可出售的組數"
 L.quickSell = "出售 %d 組 · %s"
+L.quickCheck = "已要求快速出售 %d 組物品，共 %s。請檢查背包和金錢。"
 L.limitReached = "本次已達上限"
-L.quickHint = "快速出售需要點擊。裝備選項及上限僅適用於快速出售。使用 /ekomerchant 檢查並保護物品。"
+L.quickHint = "啟用快速出售後，每次開啟商人視窗時都會自動出售，無需確認。裝備選項及上限僅適用於快速出售。使用 /ekomerchant 檢查並保護物品。"
 L.refresh = "重新整理清單"
 L.junk = "檢查灰色物品"
 L.conflict = "已載入 %s。若功能重複，可在此關閉「%s」。"

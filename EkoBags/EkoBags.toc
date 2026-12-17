@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoBags\Media\EkoBags.tga
 ## Author: EKO
-## Version: 0.1.9
+## Version: 0.1.10
 ## Notes: Inventory layout, search and sorting. Open /eko.
 ## Notes-deDE: Inventar, Suche und Sortierung. Öffnen mit /eko.
 ## Notes-esES: Inventario, búsqueda y orden. Abre con /eko.
