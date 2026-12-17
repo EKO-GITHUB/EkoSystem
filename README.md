@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.16** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.17** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.16.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.17.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -29,7 +29,7 @@ Choose **Account** or **Character** above the options. A character value wins ov
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears all recorded balances and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -88,6 +88,16 @@ Both selling options start off. **Show review button at merchants** replaces **R
 **Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment. **Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it. Both settings apply only to quick sell.
 
 Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
+
+### Learn which items are junk
+
+This **Trash** switch starts **Off**. It works with Blizzard’s bags and both selling options off. After you pick up an item and sell every carried copy on **five separate merchant visits**, EkoMerchant adds it to the account-wide **Sell list** and prints a local chat notice. Each visit needs a fresh pickup. Equipment and items of any quality can qualify. Keep always wins.
+
+Learning never turns on selling. If **Auto-sell junk** is already on, Quick sell can sell learned items on future visits under the usual equipment, safety and stack limits. Choose **Keep** to protect an item or **Remove** to restore its default. Either starts its learning history over.
+
+Only confirmed sales count. Quick sell requests, partial sales, bag moves and purchases from the buyback list do not count. EkoMerchant checks the merchant’s buyback list and your bags through the end of the visit. It skips uncertain results. Disable competing sellers, since other addons’ sales can look like yours.
+
+You can turn learning off for the account or a character. This preserves existing rules and completed visit counts. Progress stays local to the account in this client across reloads. Pickups and unfinished visits are forgotten on reload.
 
 ## Diagnostics and development
 
