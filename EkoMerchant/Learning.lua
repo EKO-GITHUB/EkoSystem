@@ -55,8 +55,10 @@ end
 
 -- Explicit rules and Quick sell invalidate even an in-flight observation.
 function Learning.ignore(id)
+    local pending = acquired[id] or (visit and visit.items[id])
     acquired[id] = nil
     if visit then visit.items[id] = nil end
+    return not not pending
 end
 
 local function buyback()

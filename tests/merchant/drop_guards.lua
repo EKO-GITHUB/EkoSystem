@@ -115,6 +115,9 @@ return function(newClient, eq)
 
     for _, event in ipairs({ "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "error" }) do
         s, g, E, M, item, sell = setup(newClient)
+        local reset = s.button(M.L.reset)
+        M.Rules.set(21, "protected", "keep")
+        local undo = E.undo
         s.pick(0, 1)
         local calls = 0
         g.ClearCursor = function()
@@ -122,13 +125,28 @@ return function(newClient, eq)
             if event == "error" then error("blocked") end
             s.fire(event, M.name, "ClearCursor()")
         end
-        drop()
+        reset.handlers.OnReceiveDrag(reset)
         E.Refresh()
         drop()
         eq(calls, 1)
         eq(sell:IsVisible(), false)
-        eq(M.Rules.get(21), nil)
+        eq(reset:IsVisible(), false)
+        eq(M.Rules.get(21), "keep")
+        eq(E.undo, undo)
         eq(not not M.Inventory.saleAvailable(), true)
         eq(#s.errors, 0)
     end
+
+    -- A replacement stack after cancellation cannot lose either ID's rule.
+    s, g, E, M, item, sell = setup(newClient)
+    local reset = s.button(M.L.reset)
+    M.Rules.set(21, "A", "keep")
+    M.Rules.set(22, "B", "sell")
+    s.pick(0, 1)
+    s.onClear = function() s.item(1, 22, 2, 8) end
+    reset.handlers.OnClick(reset, "LeftButton")
+    eq(M.Rules.get(21), "keep")
+    eq(M.Rules.get(22), "sell")
+    eq(#s.messages, 0)
+    eq(#s.sold, 0)
 end
