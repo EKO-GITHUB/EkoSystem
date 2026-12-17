@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.7** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.8** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.7.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.8.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -24,6 +24,12 @@ When settings, EkoBags and the EkoMerchant review window overlap, click any visi
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
 
 Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only when resetting would change the selected tab’s value. Account resets to the addon default. Character resets to the account value. A saved character choice keeps its breadcrumb even when it matches the account. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
+
+### Reset everything
+
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears all recorded balances and the permanent EkoMerchant Keep list**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+
+The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
 ### Update notifications
 

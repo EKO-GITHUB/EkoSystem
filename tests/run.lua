@@ -39,11 +39,12 @@ local function exercise(forever, locale)
     end
     g.SlashCmdList.EKOSYSTEM("  Help  ")
     eq(g.EkoSystemOptions, nil)
-    eq(#s.messages, 9)
+    eq(#s.messages, 10)
     local help = table.concat(s.messages, "\n", 4)
     for _, token in ipairs({ "/eko", "/ekoui", "/eko help", "/eko status", "/eko font reset",
         "/ekomerchant", "/ekobags", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
-        "/eko bags reset", E.L.helpFont, B.L.helpReset, M.L.helpReview }) do
+        "/eko bags reset", E.L.helpFont, B.L.helpReset, M.L.helpReview,
+        "/eko reset all", E.L.helpResetAll:format(E.L.undo) }) do
         eq(help:find(token, 1, true) ~= nil, true)
     end
     eq(P.new({ version = 42 }), nil)
@@ -565,7 +566,8 @@ local function exercise(forever, locale)
     eq(#disabled.messages, 1)
     eq(disabled.messages[1]:find("EkoBags"), nil)
     disabled.env.SlashCmdList.EKOSYSTEM("help")
-    eq(#disabled.messages, 5)
+    eq(#disabled.messages, 6)
+    eq(table.concat(disabled.messages):find("/eko reset all", 1, true) ~= nil, true)
     eq(table.concat(disabled.messages):find("/ekomerchant", 1, true), nil)
     eq(table.concat(disabled.messages):find("/ekobags", 1, true), nil)
     eq(table.concat(disabled.messages):find("/eko bags reset", 1, true), nil)
@@ -2220,6 +2222,253 @@ local function exerciseKeys(forever, locale)
     eq(#s.errors, 0)
 end
 
+local function exerciseResetAll(forever, locale)
+    -- The parent owns both databases, even when neither feature is loaded.
+    local s = newClient(forever, locale)
+    local g = s.env
+    g.EkoUIDB = {
+        mapX = 1, mapY = 0, mapHidden = true, shareVersions = false,
+        typeface = "AddOns/Aurora.ttf", fontSize = 18,
+        bagMoney = { alt = { name = "Alt", copper = 900 } },
+        values = { character = { alt = { EkoBags = { junk = true }, EkoMerchant = { quick = true } } } },
+    }
+    g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
+    s.guild = true
+    local E = s.load(true)
+    s.fire("PLAYER_LOGIN")
+    local P, ctx = E.Profiles, E.context
+    for _, scope in ipairs(P.order) do P.set(E.db, ctx, "sample", scope, "enabled", false) end
+    P.bind(E.db, ctx, "sample", "TANK")
+    E.Edit({ name = "EkoBags" }, "account", "sort", false)
+    local undo = E.undo
+    local command = g.SlashCmdList.EKOSYSTEM
+    for _, wrong in ipairs({ "reset", "reset all now", "resetall", "reset al" }) do command(wrong) end
+    eq(E.undo, undo)
+    eq(E.db.mapHidden, true)
+    eq(g.EkoBagsDB.keep[30], "item:30")
+    s.combat = true
+    command("reset all")
+    eq(s.messages[#s.messages]:find(E.L.locked, 1, true) ~= nil, true)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    s.tick()
+    eq(E.undo, undo)
+    eq(E.db.bagMoney.alt.copper, 900)
+    eq(g.EkoBagsDB.keep[30], "item:30")
+
+    E.Toggle()
+    local f = g.EkoSystemOptions
+    f.fontLarger.handlers.OnClick(f.fontLarger)
+    f.face.handlers.OnClick(f.face)
+    eq(f.sample.fontSize, 19)
+    eq(f.fontMenu:IsVisible(), true)
+    eq(#s.sent, 0)
+    command("  ReSeT  \t ALL ")
+    eq(s.messages[#s.messages]:find(E.L.resetAllDone:format(E.L.undo), 1, true) ~= nil, true)
+    eq(E.db, g.EkoUIDB)
+    eq(E.db.version, 1)
+    eq(next(E.db.values), nil)
+    eq(next(E.db.roles), nil)
+    eq(E.db.bagMoney, nil)
+    eq(g.EkoBagsDB, nil)
+    eq(f.draft, nil)
+    eq(f.fontMenu:IsVisible(), false)
+    eq(f.mapToggle.label.fontPath, "mock")
+    eq(f.sample.fontSize, 15)
+    eq(E.mapButton:IsVisible(), true)
+    eq(E.mapButton.point[4], -80)
+    eq(E.mapButton.point[5], -60)
+    eq(f.updateToggle.value, true)
+    eq(#s.sent, 1)
+    eq(f.undo:IsEnabled(), true)
+
+    -- Loading the features later must not resurrect old profiles or migration data.
+    local reload = newClient(forever, locale)
+    reload.env.EkoUIDB, reload.env.EkoBagsDB = g.EkoUIDB, g.EkoBagsDB
+    local restored, bags, merchant = reload.load()
+    reload.fire("PLAYER_LOGIN")
+    eq(bags.settings.sort, true)
+    eq(merchant.Merchant.active, false)
+    eq(restored.db.bagMoney.alt, nil)
+    eq(reload.env.EkoBagsDB, nil)
+    eq(restored.undo, nil)
+
+    s.combat = true
+    E.Undo()
+    eq(E.db.mapHidden, nil)
+    s.combat = false
+    f.undo.handlers.OnClick(f.undo)
+    eq(E.undo, nil)
+    eq(E.db, g.EkoUIDB)
+    eq(f.undo:IsEnabled(), false)
+    eq(E.mapButton:IsVisible(), false)
+    eq(E.mapButton.point[4], 100)
+    eq(f.mapToggle.label.fontPath, "AddOns/Aurora.ttf")
+    eq(f.sample.fontSize, 18)
+    eq(f.updateToggle.value, false)
+    s.fire("CHAT_MSG_ADDON", s.prefix, "9.0.0", "GUILD")
+    eq(E.db.newerVersion, nil)
+    eq(P.binding(E.db, ctx, "sample"), "TANK")
+    eq(E.db.values.build[ctx.keys.build].sample.enabled, false)
+    eq(E.db.values.character.alt.EkoMerchant.quick, true)
+    eq(E.db.values.account.account.EkoBags.sort, false)
+    eq(E.db.bagMoney.alt.copper, 900)
+    eq(g.EkoBagsDB.keep[30], "item:30")
+    eq(#s.errors, 0)
+end
+
+local function exerciseResetProtection(forever)
+    for _, key in ipairs({ "EkoUIDB", "EkoBagsDB" }) do
+        local s = newClient(forever, "enUS")
+        local g = s.env
+        g.EkoUIDB = { mapHidden = true }
+        g.EkoBagsDB = { keep = { [30] = "item:30" } }
+        g[key].version = 2
+        local E = s.load(true)
+        s.fire("PLAYER_LOGIN")
+        if key == "EkoUIDB" then
+            eq(g.SlashCmdList.EKOSYSTEM, nil)
+        else
+            E.Widgets.ApplyFont(nil, 18)
+            local undo = E.undo
+            g.SlashCmdList.EKOSYSTEM("reset all")
+            eq(E.undo, undo)
+            eq(E.db.fontSize, 18)
+        end
+        eq(s.messages[#s.messages]:find(E.L.versionError, 1, true) ~= nil, true)
+        eq(g[key].version, 2)
+        eq(g.EkoUIDB.mapHidden, true)
+        eq(g.EkoBagsDB.keep[30], "item:30")
+    end
+
+    -- A sort queued before the reset must not run under the restored defaults.
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    g.Minimap, g.C_ChatInfo = nil, nil
+    local ring = s.keyring()
+    s.keysEnabled, s.showKeys = true, true
+    s.addBag(0, 3)
+    s.addBag(-1, 2)
+    local E = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    ring:Show()
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    E.Undo()
+    s.tick()
+    s.tick()
+    eq(s.sorts, 0)
+    eq(g.ContainerFrameCombinedBags:IsShown(), false)
+    ring:Hide()
+    g.ContainerFrameCombinedBags:Show()
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    s.tick()
+    eq(s.sorts, 0)
+    E.Undo()
+    s.tick()
+    eq(s.sorts, 0)
+    g.ContainerFrameCombinedBags:Hide()
+    g.ContainerFrameCombinedBags:Show()
+    s.tick()
+    eq(s.sorts, 1)
+    eq(#s.errors, 0)
+end
+
+local function exerciseResetModules(forever, omit)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local host = g.ContainerFrameCombinedBags
+    g.EkoUIDB = {
+        newerVersion = "9.0.0", updateNotice = s.now,
+        bagMoney = { alt = { name = "Alt", copper = 900 } },
+        values = { account = { account = {
+            EkoBags = { mode = "separate", sort = false, position = { x = 0.25, y = 0.25 } },
+            EkoMerchant = { quick = true, junk = true, limit = 2 },
+        } } },
+    }
+    g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
+    s.bagFilters()
+    s.bagFlags[1] = { [2] = true }
+    s.addBag(0, 3)
+    s.addBag(1, 2)
+    s.item(1, 10, 1, 10)
+    s.item(2, 30, 1, 30)
+    local E, B, M = s.load(false, omit)
+    s.fire("PLAYER_LOGIN")
+    if B then
+        host:Show()
+        s.tick()
+        eq(host.point[4], 480)
+        local assign = B.View.panel.labels[2].assign
+        assign.handlers.OnClick(assign)
+        eq(g.EkoBagsAssignments:IsVisible(), true)
+        local header = B.View.panel.header
+        header.handlers.OnDragStart(header)
+        header.handlers.OnUpdate(header)
+        s.money = 123
+    end
+    local review, quick, panel
+    if M then
+        s.merchant = true
+        g.MerchantFrame:Show()
+        s.fire("MERCHANT_SHOW")
+        review, quick = s.button(M.L.review), M.Merchant.quick
+        s.click(M.L.review)
+        panel = g.EkoMerchantReview
+        eq(panel.sell:IsVisible(), true)
+        eq(quick.label.text, M.L.quickSell:format(1, "10"))
+    end
+    E.mapButton.handlers.OnDragStart(E.mapButton)
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    s.tick()
+    eq(g.EkoSystemOptions, nil)
+    eq(E.mapButton.handlers.OnUpdate, nil)
+    eq(E.db.newerVersion, nil)
+    eq(E.db.updateNotice, nil)
+    eq(g.EkoBagsDB, nil)
+    if B then
+        eq(B.active, true)
+        eq(B.settings.mode, "all")
+        eq(B.settings.sort, true)
+        eq(B.View.panel.header.handlers.OnUpdate, nil)
+        eq(g.EkoBagsAssignments:IsShown(), false)
+        eq(s.bagFlags[1][2], true)
+        eq(#s.assignments, 0)
+        eq(host.point[1], "BOTTOMRIGHT")
+        eq(E.db.bagMoney.alt, nil)
+        eq(E.db.bagMoney["Player-1"].copper, 123)
+    else
+        eq(E.db.bagMoney, nil)
+    end
+    if M then
+        eq(M.Merchant.active, false)
+        eq(panel:IsShown(), false)
+        eq(review:IsShown(), false)
+        eq(quick:IsShown(), false)
+        panel.sell.handlers.OnClick(panel.sell)
+        quick.handlers.OnClick(quick)
+    end
+    E.Undo()
+    s.tick()
+    eq(E.db.newerVersion, "9.0.0")
+    eq(E.db.updateNotice, s.now)
+    eq(E.db.bagMoney.alt.copper, 900)
+    eq(g.EkoBagsDB.keep[30], "item:30")
+    if B then
+        eq(B.settings.mode, "separate")
+        eq(B.settings.sort, false)
+        eq(host.point[4], 480)
+    end
+    if M then
+        eq(M.Merchant.active, true)
+        eq(panel:IsShown(), false)
+        eq(review:IsVisible(), true)
+        eq(quick.label.text, M.L.quickSell:format(1, "10"))
+    end
+    eq(#s.sold, 0)
+    eq(s.sorts, 0)
+    eq(#s.errors, 0)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -2298,10 +2547,15 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
         exerciseLayout(forever, locale)
         exerciseKeys(forever, locale)
         exerciseVendor(forever, locale)
+        exerciseResetAll(forever, locale)
     end
 end
 
 for _, forever in ipairs({ true, false }) do
+    exerciseResetProtection(forever)
+    exerciseResetModules(forever)
+    exerciseResetModules(forever, "EkoBags")
+    exerciseResetModules(forever, "EkoMerchant")
     local s = newClient(forever, "enUS")
     local g = s.env
     g.UnitName = function() return "Bank", "Auctions" end

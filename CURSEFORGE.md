@@ -23,6 +23,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 ## EkoUI
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances and the Keep list. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

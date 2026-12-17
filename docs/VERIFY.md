@@ -45,6 +45,8 @@ The [Forever AddOns list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411e
 
 EKO can use these checks on Forever and Retail when reviewing changes or investigating bugs. Publishing runs independently.
 
+- [ ] With disposable profiles, recorded balances and a Keep entry, try **/eko reset all** in combat and then outside combat. Check that the launcher, fonts, update notifications and open bags return to defaults, the merchant actions disappear and no items move. Only the active character’s fresh balance may reappear. Check that one **Undo** restores the settings and records. Repeat with both features unloaded and check their settings after reload.
+
 - [ ] Overlap settings, bag and merchant review windows. Alternate clicks on title bars, search fields, regular slots, special slots, coins and review tabs. Check the entire clicked window comes forward, the bag gear raises settings, the open font list stays with settings and a bag refresh leaves the order intact. Check closing, reopening, disabling and combat with and without the feature modules.
 
 - [ ] With two versions of the core, verify that Update notifications defaults to On. Turn it off, reload and verify that it stays off and sends nothing. Turn it back on. Join a party, convert to raid and test guild login in both orders. Check one local notice outside combat, the arrow and tooltip after the settings title across tabs and fonts, and no public chat. Check reload, disabling, Undo and upgrading to the reported version.
