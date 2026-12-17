@@ -113,8 +113,6 @@ return function(s)
     function Frame:SetFrameStrata(value) self.strata = value end
 
     function Frame:IsMouseMotionFocus() return s.mouseFocus == self and not s.covered end
-    function Frame:GetPropagateKeyboardInput() return self.propagates end
-    function Frame:IsKeyboardEnabled() return self.handlers.OnKeyDown ~= nil end
     function Frame:IsToplevel() return self.topLevel == true end
     function Frame:SetToplevel(value) self.topLevel = value end
     function Frame:GetParent() return self.parent end
@@ -144,14 +142,10 @@ return function(s)
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
     function Frame:RegisterForDrag(...) self.dragButtons = { ... } end
 
-    function env.CreateFrame(kind, name, parent, template)
+    function env.CreateFrame(kind, name, parent)
         local frame = setmetatable({ kind = kind, parent = parent, children = {}, events = {},
             handlers = {}, enabled = true, shown = true }, Frame)
         s.frames[#s.frames+1] = frame
-        if template == "InsecureKeyboardInputPropagatorTemplate" then
-            assert(not s.keyboard)
-            s.keyboard, frame.propagates = frame, not s.noPropagation
-        end
         if parent then parent.children[#parent.children+1] = frame end
         if name then assert(not env[name], name) env[name] = frame end
         return frame

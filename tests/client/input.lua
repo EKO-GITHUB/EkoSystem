@@ -2,25 +2,11 @@ return function(s)
     local env = s.env
     env.GetMouseFoci = function() return { s.mouseFocus } end
     env.GetCurrentKeyBoardFocus = function() return s.typing end
-    env.IsAltKeyDown = function() return s.alt or false end
-    env.IsControlKeyDown = function() return s.ctrl or false end
-    env.IsShiftKeyDown = function() return s.shift or false end
-    env.IsMetaKeyDown = function() return s.meta or false end
-    env.IsKeyPressIgnoredForBinding = function(key)
-        return key == "UNKNOWN" or key:match("^[LR]SHIFT$") or key:match("^[LR]CTRL$")
-            or key:match("^[LR]ALT$") or key:match("^[LR]META$")
-    end
     s.bindings, s.overrides = {}, {}
-    env.GetBindingAction = function(key, overrides)
-        return (overrides and s.overrides[key]) or s.bindings[key] or ""
-    end
 
-    function s.key(key, repeats)
-        local f = s.keyboard
-        if not f or not f:IsVisible() then return end
-        assert(f.propagates, "keyboard input was captured")
-        for i = 1, repeats or 1 do f.handlers.OnKeyDown(f, key) end
-        f.handlers.OnKeyUp(f, key)
+    function s.key(key)
+        local action = s.actions[s.overrides[key] or s.bindings[key]]
+        if action then action.run() end
     end
 
     -- Mouse down raises the nearest toplevel, including clicks on its children.

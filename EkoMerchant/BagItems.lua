@@ -38,13 +38,9 @@ local function read(button)
     return item, bag, slot
 end
 
-local function available()
-    return bags.active and next(containers) and GetMouseFoci and ContainerFrameUtil_GetItemButtonAndContainer
-        and C.GetContainerItemID
-end
-
 local function toggle()
-    if not available() or E.InventoryBusy() then return end
+    if not bags.active or not GetMouseFoci or not ContainerFrameUtil_GetItemButtonAndContainer
+        or not C.GetContainerItemID or E.InventoryBusy() then return end
     local foci = GetMouseFoci()
     if secret(foci) or not foci then return end
     local button = foci[1]
@@ -79,18 +75,9 @@ local function toggle()
         end
     end
 end
-bags.shortcut = E.NewShortcut(toggle, available)
 
-local function updateListener()
-    if not bags.active then return end
-    for _, slots in pairs(containers) do
-        if next(slots) then
-            bags.shortcut:Watch(B.settings.junkKey)
-            return
-        end
-    end
-    bags.shortcut:Watch(nil)
-end
+BINDING_NAME_EKOMERCHANT_TOGGLE_JUNK = B.L.bindJunk
+E.Bindings.ToggleJunk = E.KeyBinding(toggle, B)
 
 local function showBadge(button, show)
     local badge = badges[button]
@@ -141,13 +128,11 @@ end
 local function updated(frame)
     if not bags.active then return end
     refresh(frame, true)
-    updateListener()
 end
 
 local function changed(frame)
     if not bags.active then return end
     refresh(frame, false)
-    updateListener()
 end
 
 local function watch(frame)
@@ -163,7 +148,6 @@ end
 function bags.Refresh()
     if not bags.active then return end
     for frame in pairs(containers) do refresh(frame, false) end
-    updateListener()
 end
 bags:SetScript("OnEvent", bags.Refresh)
 
@@ -178,12 +162,10 @@ function bags.Apply()
     E.Listen(bags, "BAG_UPDATE_DELAYED")
     E.Listen(bags, "PLAYER_REGEN_ENABLED")
     for frame in pairs(containers) do refresh(frame, true) end
-    updateListener()
 end
 
 function bags.Disable()
     bags.active = false
     bags:UnregisterAllEvents()
     for frame in pairs(containers) do refresh(frame, false) end
-    bags.shortcut:Disable()
 end
