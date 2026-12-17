@@ -104,6 +104,10 @@ local function makeRow(parent, y, height, opt)
         row.mark:Hide()
         row.reset:Hide()
         row.path:Hide()
+    elseif opt.shortcut then
+        row.shortcut = W.Shortcut(row, 386, top, opt.shortcut, edit)
+        inspect(row.shortcut, details)
+        inspect(row.shortcut.clear, details)
     elseif opt.slider then
         row.slider = W.Slider(row, 386, top, 340, opt.slider, edit)
         inspect(row.slider, details)
@@ -192,7 +196,9 @@ local function updateRow(row, opt, editable)
     row.path:SetShown(showPath)
     row.reset:SetShown(canReset)
     row.reset:SetState(false, editable and canReset)
-    if opt.slider then
+    if opt.shortcut then
+        row.shortcut:Refresh(value, editable)
+    elseif opt.slider then
         row.slider:Refresh(value, editable)
     elseif opt.sequence then
         for i, entry in ipairs(opt.sequence(value)) do
@@ -276,6 +282,9 @@ local function searchResults(f)
                 local parts = { shared, section, opt.keywords or "", opt.help or "" }
                 if opt.action then
                     parts[#parts+1] = opt.button
+                elseif opt.shortcut then
+                    parts[#parts+1] = L.no .. " " .. L.clearKey .. " " .. L.pressKey .. " " .. L.back
+                    parts[#parts+1] = P.resolve(E.db, ctx, m.name, opt.key, opt.default) or ""
                 elseif opt.slider then
                     if opt.slider.auto then parts[#parts+1] = L.auto end
                     for n = opt.slider.min, opt.slider.max, opt.slider.step or 1 do

@@ -91,6 +91,12 @@ Both mutators return a boolean, invalidate old selections, rebuild displayed off
 
 Both reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) container implementations require the merchant’s first tab for selling. Their gamepad sale check excludes repair mode. Their refund confirmation uses `C_Container.GetContainerItemPurchaseInfo(bag, slot, false)`. The generated declarations agree on the optional result and the money, item and currency fields. Leave refunds with a cost to Blizzard. Watch the native callers of `InRepairMode` and `MerchantFrame.selectedTab` because those lack generated declarations.
 
+### Bag shortcuts and junk badges
+
+The reviewed Forever and Retail snapshots above share `Blizzard_FrameXML/SecureTemplatesBase.xml`. Its `InsecureKeyboardInputPropagatorTemplate` lets addons observe keys while passing them through. [Shortcut.lua](../EkoUI/Shortcut.lua) checks propagation before attaching scripts and uses the same listener for setup and gameplay. Check keyboard focus as in `Blizzard_Game/Mainline/EventImplementation.lua`. Check normal and override actions at capture and use, following `Blizzard_Settings_Shared/Blizzard_Keybindings.lua` and `Blizzard_Kiosk/BlizzCon2026/ColdSwap.lua`. The two clients differ on binding individual modifiers. Follow the shared `Blizzard_SharedXML/BindingUtil.lua` order of Alt, Ctrl, Shift and Meta and require a non-modifier key on both.
+
+[BagItems.lua](../EkoMerchant/BagItems.lua) observes Blizzard’s combined container and individual frame pool independently of EkoBags. Post-hooks on native item and search updates keep badges in sync with `B.Rules.isJunk` even with selling off. Cache the bag, slot and item ID from the last native item refresh. Require the first mouse focus to be the same visible, occupied button in the live container. Recheck the native lookup, owner and current container item ID before calling `B.Rules.toggle`. Bank and keyring slots are outside the carried range. Treat unavailable or restricted input as a reason to skip the edit. The badge reports the rule independently of price and vendor eligibility.
+
 ### Merchant visits
 
 Quick sell defaults to Off. A saved On authorizes an automatic batch without confirmation at each merchant opening.

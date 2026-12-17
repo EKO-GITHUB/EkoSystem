@@ -19,6 +19,7 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 - Turn on **Style merchant window** for midnight and silver on Blizzard’s shop and buyback tabs. It starts off and works independently of selling. Your usual controls stay in place.
 - Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Review gray items and your own picks before selling the stacks shown.
 - Choose **Keep** to protect every copy or **Mark junk** to add an item of any quality to the Sell list. Edit both account-wide lists even when the items are out of your bags.
+- Set an optional **Junk shortcut** under **Trash**. Hover over a bag item and press your key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
 - **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
 
 ## EkoUI

@@ -33,6 +33,7 @@ end
 function M.RulesChanged()
     if visit then visit.opening = nil end
     offered = {}
+    B.BagItems.Refresh()
     M.UpdateQuick()
     V.refresh()
 end
@@ -210,6 +211,7 @@ B.options = {
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = function() V.open(true) end },
+    { key = "junkKey", label = L.junkKey, default = false, shortcut = B.BagItems.shortcut, help = L.junkKeyHint },
     { key = "skin", section = L.appearance, symbol = "eye", label = L.skin, default = false, help = L.skinHint },
 }
 
@@ -222,6 +224,7 @@ function B:Apply(settings)
         self.database = E.db
     end
     self.settings = settings
+    self.BagItems.Apply()
     self.Skin.Apply(settings.skin)
     local active = settings.junk or settings.quick
     I.watch(active)
@@ -234,6 +237,7 @@ end
 
 function B:Disable()
     self.settings = nil
+    self.BagItems.Disable()
     self.Skin.Apply(false)
     I.watch(false)
     M.Disable()

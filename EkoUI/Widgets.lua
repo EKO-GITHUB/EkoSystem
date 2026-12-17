@@ -107,6 +107,22 @@ function W.UpdateIcon(parent, x, y)
     return icon
 end
 
+-- A small bin silhouette. Keep the native coin and quest art on the left,
+-- the count at bottom right and all pointer input on the original button.
+function W.JunkBadge(button)
+    local badge = CreateFrame("Frame", nil, button)
+    badge:EnableMouse(false)
+    badge:SetSize(13, 13)
+    badge:SetPoint("TOPRIGHT", -1, -1)
+    W.Fill(badge, W.ink)
+    W.Block(badge, 5, 1, 3, 1, W.white)
+    W.Block(badge, 2, 2, 9, 2, W.white)
+    W.Block(badge, 3, 5, 7, 7, W.white)
+    W.Block(badge, 5, 6, 1, 5, W.ink)
+    W.Block(badge, 7, 6, 1, 5, W.ink)
+    return badge
+end
+
 -- Two quiet layers behind the native item and its drag, search and highlight regions.
 function W.Slot(button)
     local rim = W.Fill(button, W.raised)
@@ -348,6 +364,63 @@ function W.Action(parent, x, y, width, height, symbol, label, action, rest, tint
     end
     paint(b)
     return b
+end
+
+-- The secondary action sets explicit Off, including on an inherited shortcut.
+-- The normal settings reset arrow clears the override instead.
+function W.Shortcut(parent, x, y, shortcut, edit)
+    local L = E.L
+    local key, clear, value, capturing
+    local function cancel()
+        if not capturing then return end
+        capturing = nil
+        shortcut:Capture(nil)
+        key:Refresh(value, true)
+    end
+    local function receive(chord)
+        if not capturing or not key:IsVisible() or InCombatLockdown() then return cancel() end
+        if chord == false then
+            key.label:SetText(L.keyConflict)
+            return
+        end
+        cancel()
+        if chord then edit(chord) end
+    end
+    key = W.Button(parent, x, y, 222, 32, "", function(self)
+        if not self:IsEnabled() or not self:IsVisible() or InCombatLockdown() then return end
+        W.HideTooltip(self)
+        if capturing then return cancel() end
+        capturing = true
+        self:SetState(true, true)
+        self.label:SetText(L.pressKey)
+        clear.label:SetText(L.back)
+        shortcut:Capture(receive)
+    end)
+    clear = W.Button(parent, x+226, y, 113, 32, L.clearKey, function(self)
+        if not self:IsEnabled() or not self:IsVisible() or InCombatLockdown() then return end
+        if capturing then cancel() else edit(false) end
+    end)
+    key.rest, clear.rest, key.clear = W.ink, W.ink, clear
+    key.label:SetWordWrap(false)
+    key:HookScript("OnEnter", function(self)
+        if value and not capturing then W.ShowTooltip(self, value) end
+    end)
+    key:HookScript("OnLeave", W.HideTooltip)
+    key:HookScript("OnHide", W.HideTooltip)
+    key:HookScript("OnHide", cancel)
+    function key:Refresh(current, editable)
+        if capturing then
+            capturing = nil
+            shortcut:Capture(nil)
+        end
+        value = current
+        local available = shortcut:Available()
+        self.label:SetText(available and (value or L.no) or L.unavailable)
+        self:SetState(false, editable and available)
+        clear.label:SetText(L.clearKey)
+        clear:SetState(false, editable)
+    end
+    return key
 end
 
 function W.ShowTooltip(owner, title, hint)

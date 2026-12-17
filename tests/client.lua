@@ -110,6 +110,29 @@ local function newClient(forever, locale)
     function Frame:GetFrameStrata() return self.strata or (self.parent and self.parent:GetFrameStrata()) or "MEDIUM" end
     function Frame:SetFrameStrata(value) self.strata = value end
     env.GetMouseFoci = function() return { s.mouseFocus } end
+    function Frame:IsMouseMotionFocus() return s.mouseFocus == self and not s.covered end
+    function Frame:GetPropagateKeyboardInput() return self.propagates end
+    function Frame:IsKeyboardEnabled() return self.handlers.OnKeyDown ~= nil end
+    env.GetCurrentKeyBoardFocus = function() return s.typing end
+    env.IsAltKeyDown = function() return s.alt or false end
+    env.IsControlKeyDown = function() return s.ctrl or false end
+    env.IsShiftKeyDown = function() return s.shift or false end
+    env.IsMetaKeyDown = function() return s.meta or false end
+    env.IsKeyPressIgnoredForBinding = function(key)
+        return key == "UNKNOWN" or key:match("^[LR]SHIFT$") or key:match("^[LR]CTRL$")
+            or key:match("^[LR]ALT$") or key:match("^[LR]META$")
+    end
+    s.bindings, s.overrides = {}, {}
+    env.GetBindingAction = function(key, overrides)
+        return (overrides and s.overrides[key]) or s.bindings[key] or ""
+    end
+    function s.key(key, repeats)
+        local f = s.keyboard
+        if not f or not f:IsVisible() then return end
+        assert(f.propagates, "keyboard input was captured")
+        for i = 1, repeats or 1 do f.handlers.OnKeyDown(f, key) end
+        f.handlers.OnKeyUp(f, key)
+    end
     function Frame:IsToplevel() return self.topLevel == true end
     function Frame:SetToplevel(value) self.topLevel = value end
     -- Mouse down raises the nearest toplevel, including clicks on its children.
@@ -154,10 +177,14 @@ local function newClient(forever, locale)
         "SetJustifyH", "SetAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
     function Frame:RegisterForDrag(...) self.dragButtons = { ... } end
-    function env.CreateFrame(kind, name, parent)
+    function env.CreateFrame(kind, name, parent, template)
         local frame = setmetatable({ kind = kind, parent = parent, children = {}, events = {},
             handlers = {}, enabled = true, shown = true }, Frame)
         s.frames[#s.frames+1] = frame
+        if template == "InsecureKeyboardInputPropagatorTemplate" then
+            assert(not s.keyboard)
+            s.keyboard, frame.propagates = frame, not s.noPropagation
+        end
         if parent then parent.children[#parent.children+1] = frame end
         if name then assert(not env[name], name) env[name] = frame end
         return frame
@@ -331,6 +358,10 @@ local function newClient(forever, locale)
         GetBackpackSellJunkDisabled = function() return s.excluded[0] or false end,
         GetBagSlotFlag = function(bag) return s.excluded[bag] or false end,
         GetContainerItemInfo = function(bag, slot) return s.contents[bag] and s.contents[bag][slot] end,
+        GetContainerItemID = function(bag, slot)
+            local item = s.contents[bag] and s.contents[bag][slot]
+            return item and item.itemID
+        end,
         GetContainerItemQuestInfo = function(bag, slot)
             return { isQuestItem = s.contents[bag][slot].quest or false, isActive = false }
         end,
@@ -366,6 +397,11 @@ local function newClient(forever, locale)
         function frame:GetBagID() return id end
         function frame:CanUseForBagID(bag) return bag ~= 5 or id == 5 end
         function frame:EnumerateValidItems() return ipairs(self.buttons) end
+        function frame:UpdateItems()
+            for _, button in self:EnumerateValidItems() do button.icon:Show() end
+        end
+        function frame:UpdateSearchResults() end
+        function frame:UpdateItemSlots() end
         function frame:CalculateExtraHeight() return 28 end
         function frame:UpdateFrameSize() self:SetSize(430, 200) end
         function frame:UpdateItemLayout()
@@ -403,6 +439,26 @@ local function newClient(forever, locale)
     local stack = env.CreateFrame("Frame", "ContainerFrameContainer", env.UIParent)
     stack:SetToplevel(true)
     stack.ContainerFrames = {}
+    function env.ContainerFrameUtil_GetItemButtonAndContainer(bag, slot)
+        local function find(frame)
+            if not frame:IsShown() then return end
+            for _, button in frame:EnumerateValidItems() do
+                if button:GetBagID() == bag and button:GetID() == slot then return button end
+            end
+        end
+        local button = find(host)
+        if button then return button, host end
+        for _, frame in ipairs(stack.ContainerFrames) do
+            button = find(frame)
+            if button then return button, frame end
+        end
+    end
+    function s.separateBag(id)
+        local frame = container(env.CreateFrame("Frame", nil, stack), id)
+        frame:Hide()
+        table.insert(stack.ContainerFrames, frame)
+        return frame
+    end
     function env.ContainerFrameUtil_EnumerateContainerFrames()
         local frames = { host }
         for _, frame in ipairs(stack.ContainerFrames) do frames[#frames+1] = frame end
@@ -419,9 +475,6 @@ local function newClient(forever, locale)
         box:ClearAllPoints()
         self:SetSearchBoxPoint(box)
         box:SetSize(330, box:GetHeight())
-    end
-    function host:UpdateItems()
-        for _, button in self:EnumerateValidItems() do button.icon:Show() end
     end
     function env.ContainerFrame_GenerateFrame(frame)
         frame:Show()
@@ -468,8 +521,8 @@ local function newClient(forever, locale)
         env.CloseBackpack = function() host:Hide() end
         return ring
     end
-    function s.addBag(id, size, locked)
-        local frame = id == -1 and env.ContainerFrame2 or id == 5 and env.ContainerFrame6 or host
+    function s.addBag(id, size, locked, containerFrame)
+        local frame = containerFrame or id == -1 and env.ContainerFrame2 or id == 5 and env.ContainerFrame6 or host
         s.contents[id] = s.contents[id] or {}
         s.sizes[id] = size
         local buttons = {}
@@ -483,6 +536,10 @@ local function newClient(forever, locale)
             b.Count = b:CreateFontString()
             function b:GetID() return slot end
             function b:GetBagID() return id end
+            function b:HasItem()
+                local contents = s.contents[self:GetBagID()]
+                return contents and contents[self:GetID()] and 1
+            end
             function b:GetBagIcon() return s.bagIcons[id] end
             buttons[slot] = b
             frame.buttons[#frame.buttons+1] = b
