@@ -85,6 +85,8 @@ local function quickSell(selection)
     offered = {}
     -- Charge the whole batch even on a partial or silent refusal.
     visit.spent = visit.spent + #selection
+    -- Exclude the whole request before UseContainerItem can dispatch synchronous events.
+    for _, row in ipairs(selection) do B.Learning.ignore(row.id) end
     M.selling = true
     quick:SetState(false, false)
     local success, ok = pcall(I.offer, selection, keep, function()
@@ -212,6 +214,7 @@ B.options = {
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = function() V.open(true) end },
     { key = "junkKey", label = L.junkKey, default = false, shortcut = B.BagItems.shortcut, help = L.junkKeyHint },
+    { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "skin", section = L.appearance, symbol = "eye", label = L.skin, default = false, help = L.skinHint },
 }
 
@@ -226,6 +229,7 @@ function B:Apply(settings)
     self.settings = settings
     self.BagItems.Apply()
     self.Skin.Apply(settings.skin)
+    B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
     I.watch(active)
     if active then
@@ -239,12 +243,16 @@ function B:Disable()
     self.settings = nil
     self.BagItems.Disable()
     self.Skin.Apply(false)
+    B.Learning.apply(false)
     I.watch(false)
     M.Disable()
 end
 
 B.guidance = L.quickHint
 function B:Hint()
+    if self.settings and self.settings.learn and not self.Learning.active then
+        return L.learn .. "   /   " .. E.L.unavailable
+    end
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable
     end

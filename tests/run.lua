@@ -4370,6 +4370,7 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
 end
 
 for _, forever in ipairs({ true, false }) do
+    dofile("tests/merchant/learning.lua")(newClient, eq, forever, junkBadge)
     exerciseQuickVisits(forever)
     exerciseQuickStops(forever)
     exerciseMarkedSales(forever)

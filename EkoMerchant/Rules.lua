@@ -50,12 +50,15 @@ function R.set(id, name, rule)
     local db = R.ensure()
     if type(name) ~= "string" or name == "" then name = "#" .. id end
     local oldKeep, oldSell = db.keep[id], db.sell[id]
-    local function write(keep, sell)
+    local progress = type(db.junkVisits) == "table" and db.junkVisits[id] or nil
+    local function write(keep, sell, visits)
+        B.Learning.ignore(id)
+        B.Learning.setCount(db, id, visits)
         db.keep[id], db.sell[id] = keep, sell
         R.revision = R.revision + 1
         B.Merchant.RulesChanged()
     end
-    E.undo = function() write(oldKeep, oldSell) end
+    E.undo = function() write(oldKeep, oldSell, progress) end
     write(rule == "keep" and name or nil, rule == "sell" and name or nil)
     E.Redraw()
     return true

@@ -55,15 +55,24 @@ function I.merchantShown()
     if not secret(shown) then return shown end
 end
 
-function I.canSell()
-    if not B.Merchant.active or not (B.settings.junk or B.settings.quick)
-        or not I.saleAvailable() or E.InventoryBusy() or not I.merchantShown() then return false end
+-- Observing a sale needs the same merchant context, even with both sale options off.
+function I.merchantReady(opening)
+    if E.InventoryBusy() then return false end
+    local shown = I.merchantShown()
+    if shown == nil or (not opening and not shown) then return false end
     local repairing = InRepairMode and InRepairMode()
     if secret(repairing) or repairing then return false end
-    local visible, tab = MerchantFrame:IsVisible(), MerchantFrame.selectedTab
-    if secret(visible) or not visible or secret(tab) or tab ~= 1 then return false end
+    if shown then
+        local visible, tab = MerchantFrame:IsVisible(), MerchantFrame.selectedTab
+        if secret(visible) or not visible or secret(tab) or tab ~= 1 then return false end
+    end
     local ok, active = pcall(C_PlayerInteractionManager.IsInteractingWithNpcOfType, Enum.PlayerInteractionType.Merchant)
     return ok and not secret(active) and active == true
+end
+
+function I.canSell()
+    if not B.Merchant.active or not (B.settings.junk or B.settings.quick) or not I.saleAvailable() then return false end
+    return I.merchantReady()
 end
 
 -- These exclusion flags are non-nullable on both clients. Fail closed if unknown.
@@ -94,13 +103,11 @@ end
 
 -- The Bags tab can edit rules for protected and unpriced items too. Only sale
 -- candidates carry a revision, so management rows can never be offered.
-local function inspect(bag, slot, keep, browsing)
-    local item = C.GetContainerItemInfo(bag, slot)
-    if secret(item) or not item or secret(item.quality) or secret(item.iconFileID)
+local function describe(bag, slot, item, browsing)
+    if secret(item.quality) or secret(item.iconFileID)
         or not positive(item.itemID) or not positive(item.stackCount)
         or secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "" then return end
-    if not browsing and ((keep and keep[item.itemID]) or not R.isJunk(item.itemID, item.quality)
-        or protected(bag, slot, item)) then return end
+    if not browsing and protected(bag, slot, item) then return end
     local name, _, quality, _, _, _, _, _, equip, _, price, class = C_Item.GetItemInfo(item.hyperlink)
     if secret(name) or secret(quality) or secret(price) or secret(class) or secret(equip) then return end
     local loading = type(name) ~= "string" or type(price) ~= "number" or type(class) ~= "number"
@@ -117,6 +124,19 @@ local function inspect(bag, slot, keep, browsing)
         gear = class == 2 or class == 4 or equip ~= "",
         count = item.stackCount, value = (price or 0) * item.stackCount, icon = item.iconFileID,
     }, loading
+end
+
+local function inspect(bag, slot, keep, browsing)
+    local item = C.GetContainerItemInfo(bag, slot)
+    if secret(item) or not item then return end
+    if not browsing and (not R.isJunk(item.itemID, item.quality) or (keep and keep[item.itemID])) then return end
+    return describe(bag, slot, item, browsing)
+end
+
+function I.learnableName(bag, slot, item)
+    if R.get(item.itemID) or excluded(bag) then return end
+    local row = describe(bag, slot, item)
+    if row and row.name ~= "" then return row.name end
 end
 
 function I.scan(keep, browsing)

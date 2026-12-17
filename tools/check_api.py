@@ -59,6 +59,9 @@ SYSTEMS = {
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
+    # GetNumBuybackItems and GetBuybackItemInfo lack generated declarations.
+    # Their native callers are watched in Mainline/MerchantFrame.lua below.
+    "MerchantFrame": "GetBuybackItemID",
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",

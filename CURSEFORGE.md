@@ -20,12 +20,13 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 - Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Review gray items and your own picks before selling the stacks shown.
 - Choose **Keep** to protect every copy or **Mark junk** to add an item of any quality to the Sell list. Edit both account-wide lists even when the items are out of your bags.
 - Set an optional **Junk shortcut** under **Trash**. Hover over a bag item and press your key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
+- **Learn which items are junk** starts off. Pick up an item and sell every copy on five separate merchant visits to add it to the account Sell list automatically. Equipment can qualify. Keep protects items, and Quick sell never counts toward learning. Learning leaves your selling options unchanged.
 - **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
 
 ## EkoUI
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

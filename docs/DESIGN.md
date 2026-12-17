@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments, native sorting and keyring packing |
-| EkoMerchant | Merchant interactions | Native window appearance, review button, quick sell, equipment inclusion, stack cap and persistent Keep and Sell rules |
+| EkoMerchant | Merchant interactions | Native window appearance, review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -112,6 +112,16 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d368666
 Style merchant window defaults to Off. Its listener works independently of the inventory scanner and sale buttons. Stage mouse-transparent textures below the original regions. Retain the native stock and usability tints on partially faded slot and label art. Let each host control placement, clipping and visibility, including the last-sale shortcut, currency insets and filter. Leave gamepad prompts, tab selection, scroll and all click handlers to Blizzard.
 
 Validate the hierarchy and original opacity before displaying the skin. Combat defers changes. Missing, restricted or incompatible regions leave the native window in use. On close, disable, reset or partial failure, hide the reusable backgrounds and restore only opacity values the skin still owns. Retain pending restoration if a region becomes restricted. A blocked styling action stops the skin for the session.
+
+### Learning junk rules
+
+The Account or Character switch enables [Learning.lua](../EkoMerchant/Learning.lua) independently of selling and EkoBags. A positive change in the carried quantity outside a merchant starts an observation. At opening, check every copy with the normal vendor protections, regardless of quality or equipment. Any explicit rule excludes the ID. Quick sell discards observations for its entire selection before submitting any requests.
+
+The reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua#L416-L423) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua#L416-L423) callers use the last of up to 12 buyback slots for the latest sale. They read quantity from the fourth result of `GetBuybackItemInfo`. Neither that global nor `GetNumBuybackItems` has a generated declaration. Watch the caller and the generated `C_MerchantFrame.GetBuybackItemID` declaration, which allows no result.
+
+Keep the opening list in memory. On `MERCHANT_UPDATE` and `BAG_UPDATE_DELAYED`, match the longest surviving suffix of the previous list at the start of the new one. Only count appended quantities. Only a full list may drop older rows. Discard ambiguous changes, missing or restricted reads, reversals and lost context. Require both event sources, matching quantities and zero remaining copies, including a final bag check at close. Either event may arrive first. Sales by other addons can generate the same evidence.
+
+Save only item IDs and completed visit counts in `EkoBagsDB.junkVisits`, shared across this client’s account. At 1,024 IDs, discard a lowest count to make room for a new ID. Never save bag snapshots or merchant identities. Stop observing when disabled. On the fifth eligible visit use `B.Rules.set` and local chat. An edit clears the ID’s progress and pending observation. Undo restores the previous rule and completed count. Reset and its Undo replace the entire root. Learning has no sale path.
 
 ### Reset and Undo
 
