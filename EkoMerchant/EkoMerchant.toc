@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga
 ## Author: EKO
-## Version: 0.1.9
+## Version: 0.1.10
 ## Notes: Review and sell gray items. Open /ekomerchant.
 ## Notes-deDE: Graue Gegenstände prüfen und verkaufen. Öffnen mit /ekomerchant.
 ## Notes-esES: Revisa y vende objetos grises con /ekomerchant.

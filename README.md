@@ -2,14 +2,16 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.9** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.10** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.9.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.10.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
+
+**Upgrading with Quick sell enabled** — Your saved choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchant → Quick sell → Auto-sell gray items** in **/eko** before your next visit.
 
 **Upgrading from alpha.5 or earlier** — Check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
 
@@ -67,11 +69,12 @@ In combat, EkoBags keeps your layout on unrestricted bag frames. It skips sortin
 
 ## EkoMerchant
 
-This module works with Blizzard’s bags, EkoBags or another inventory addon. Both sale workflows start off. Opening a merchant never sells items.
+This module works with Blizzard’s bags, EkoBags or another inventory addon. Both sale workflows start off on a fresh install.
 
-- **Review gray items** opens a review workflow via **Review junk**, **/ekomerchant** or the legacy **/ekobags** shortcut. Inspect up to eight stacks per page. **Keep** protects every copy of the item ID across the account in this client. Remove exceptions under **Keep list**. Sell only the displayed page, then refresh.
-- **Quick sell grays** adds a separate merchant button showing the stack count and total. Click to offer the displayed batch. Review and Keep remain accessible with quick sell enabled. **Include gray equipment** defaults to Off. Set **Stacks per visit** from 1 to 12, initially 8. This cap covers quick-sale requests across clicks, including interrupted requests. Closing the merchant resets it. Equipment and limit preferences apply to quick sell only.
-- Both paths respect the same keep list, quest flags, bag exclusions and item checks. They skip unknown prices and recheck items and merchant state on click. Check actual inventory and money changes with the merchant. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see this keep list. Disable other automatic sellers before testing.
+- **Review gray items** opens a review workflow via **Review junk**, **/ekomerchant** or the legacy **/ekobags** shortcut. Inspect up to eight stacks per page. **Keep** protects every copy of the item ID across the account in this client. Remove exceptions under **Keep list**. Click **Sell shown** to offer just the displayed page, then refresh.
+- **Quick sell → Auto-sell gray items** automatically offers one batch of eligible stacks each time you open a merchant, without confirmation. It skips unsafe openings. Changing settings, refreshing bags or receiving missing prices during a visit never triggers another automatic sale. You can still click the merchant button to sell the displayed stack count and total, or use **/ekomerchant** to review and protect items.
+- **Include gray equipment** defaults to Off. Set **Stacks per visit** from 1 to 12, initially 8. Automatic and manual quick sales share this limit. An interrupted batch still counts. Closing the merchant resets the limit. Neither setting affects manual page review.
+- Both paths respect the same keep list, quest flags, bag exclusions and item checks. They skip unknown prices and recheck items and merchant state before each request. Check actual inventory and money changes with the merchant. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see this keep list. Disable other automatic sellers before testing.
 
 ## Diagnostics and development
 

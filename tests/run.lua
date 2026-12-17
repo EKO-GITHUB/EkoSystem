@@ -2390,7 +2390,6 @@ local function exerciseResetModules(forever, omit)
     s.bagFlags[1] = { [2] = true }
     s.addBag(0, 3)
     s.addBag(1, 2)
-    s.item(1, 10, 1, 10)
     s.item(2, 30, 1, 30)
     local E, B, M = s.load(false, omit)
     s.fire("PLAYER_LOGIN")
@@ -2411,6 +2410,9 @@ local function exerciseResetModules(forever, omit)
         s.merchant = true
         g.MerchantFrame:Show()
         s.fire("MERCHANT_SHOW")
+        -- Leave an actionable manual selection on screen when the reset starts.
+        s.item(1, 10, 1, 10)
+        s.fire("BAG_UPDATE_DELAYED")
         review, quick = s.button(M.L.review), M.Merchant.quick
         s.click(M.L.review)
         panel = g.EkoMerchantReview
@@ -2469,6 +2471,209 @@ local function exerciseResetModules(forever, omit)
     eq(#s.errors, 0)
 end
 
+local function quickClient(forever, settings)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    g.EkoUIDB = { values = { account = { account = { EkoMerchant = settings or { quick = true } } } } }
+    local core, _, merchant = s.load(false, "EkoBags")
+    s.fire("PLAYER_LOGIN")
+    s.merchant = true
+    return s, g, core, merchant
+end
+
+local function exerciseQuickVisits(forever)
+    -- A saved opt-in takes effect on the first opening, even without EkoBags.
+    local s, g, core, merchant = quickClient(forever)
+    for i = 1, 23 do s.item(i, i, 1, 10) end
+    g.MerchantFrame:Show()
+    core.Refresh()
+    eq(#s.sold, 0)
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 8)
+    local button = merchant.Merchant.quick
+    eq(button.label.text, merchant.L.limitReached)
+    core.Edit(merchant, "account", "quick", false)
+    core.Undo()
+    core.Edit(merchant, "account", "limit", 20)
+    s.fire("MERCHANT_SHOW")
+    s.fire("BAG_UPDATE_DELAYED")
+    s.fire("BAG_SLOT_FLAGS_UPDATED")
+    s.fire("ITEM_DATA_LOAD_RESULT")
+    g.MerchantFrame:Hide()
+    g.MerchantFrame:Show()
+    s.tick()
+    eq(#s.sold, 8)
+    eq(button.label.text, merchant.L.quickSell:format(4, "40"))
+    button.handlers.OnClick(button)
+    eq(#s.sold, 12)
+    eq(button:IsEnabled(), false)
+    s.fire("MERCHANT_CLOSED")
+    core.Edit(merchant, "character", "quick", false)
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 12)
+    core.Undo()
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 12)
+    s.fire("MERCHANT_CLOSED")
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 23)
+    eq(#s.errors, 0)
+
+    -- When the event arrives first, only its priced, eligible stacks can be sold.
+    s, g, core, merchant = quickClient(forever)
+    s.item(1, 1, 1, 10)
+    s.item(2, 2, 1, nil)
+    s.item(3, 3, 1, 20).quest = true
+    s.item(4, 4, 1, 20).hasNoValue = true
+    s.item(5, 5, 1, 20).hasLoot = true
+    s.item(6, 6, 1, 20).isLocked = true
+    s.item(7, 7, 1, 20).quality = 1
+    s.item(8, 8, 1, 0)
+    s.item(9, 9, 1, 20)
+    s.gear["item:9"] = true
+    g.EkoBagsDB.keep[10] = "item:10"
+    s.item(10, 10, 1, 20)
+    s.sizes[1], s.excluded[1] = 1, true
+    s.contents[1] = { s.item(11, 11, 1, 20) }
+    s.slots[11] = nil
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 0)
+    s.prices["item:2"] = 20
+    s.fire("ITEM_DATA_LOAD_RESULT")
+    s.fire("MERCHANT_SHOW")
+    g.MerchantFrame:Show()
+    s.tick()
+    eq(table.concat(s.sold, ","), "1")
+    eq(merchant.Merchant.quick.label.text, merchant.L.quickSell:format(1, "20"))
+    core.Edit(merchant, "account", "gear", true)
+    s.excluded[1] = false
+    s.fire("BAG_SLOT_FLAGS_UPDATED")
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 1)
+    s.fire("MERCHANT_CLOSED")
+    s.fire("MERCHANT_SHOW")
+    eq(table.concat(s.sold, ","), "1,2,9,11")
+    eq(#s.errors, 0)
+end
+
+local function exerciseQuickStops(forever)
+    -- No deferred request survives these interruptions, even after reactivation.
+    for _, interrupt in ipairs({
+        function(s) s.fire("MERCHANT_CLOSED") end,
+        function(s, g, core) g.SlashCmdList.EKOSYSTEM("reset all") core.Undo() end,
+        function(s, g, core, merchant) merchant:Disable() core.Refresh() end,
+        function(s, g, core, merchant) core.Edit(merchant, "account", "quick", false) core.Undo() end,
+        function(s, g, core, merchant) core.Edit(merchant, "account", "gear", true) end,
+        function(s) s.fire("PLAYER_REGEN_DISABLED") s.fire("PLAYER_REGEN_ENABLED") end,
+        function(s) s.item(1, 99, 1, 10) end,
+        function(s) s.excluded[0] = true end,
+        function(s, g) g.EkoBagsDB.keep[1] = "item:1" end,
+    }) do
+        local s, g, core, merchant = quickClient(forever)
+        s.item(1, 1, 1, 10)
+        s.fire("MERCHANT_SHOW")
+        interrupt(s, g, core, merchant)
+        g.MerchantFrame:Show()
+        s.tick()
+        eq(#s.sold, 0)
+        eq(#s.errors, 0)
+    end
+
+    for _, block in ipairs({
+        function(s) s.cursor = "item" end,
+        function(s) s.combat = true end,
+        function(s) s.merchant = false end,
+        function(s, g) g.TradeFrame:Show() end,
+        function(s, g) g.SpellIsTargeting = function() return true end end,
+        function(s, g) g.MerchantFrame.selectedTab = 2 end,
+        function(s, g) g.MerchantFrame.forbidden = true end,
+        function(s, g) g.C_PlayerInteractionManager = nil end,
+        function(s, g) g.C_PlayerInteractionManager.IsInteractingWithNpcOfType = function() error("restricted") end end,
+        function(s, g) g.C_Container.UseContainerItem = nil end,
+        function(s, g) g.C_Container.GetBackpackSellJunkDisabled = function() return nil end end,
+        function(s, g) g.issecretvalue = function(value) return value == "item:1" end end,
+        function(s, g) g.issecretvalue = function(value) return value == 10 end end,
+    }) do
+        local s, g = quickClient(forever)
+        s.item(1, 1, 1, 10)
+        g.MerchantFrame:Show()
+        block(s, g)
+        s.fire("MERCHANT_SHOW")
+        s.cursor, s.combat, s.merchant, g.issecretvalue = nil, false, true, nil
+        s.fire("CURSOR_CHANGED")
+        s.fire("PLAYER_REGEN_ENABLED")
+        s.fire("MERCHANT_SHOW")
+        s.tick()
+        eq(#s.sold, 0)
+        eq(#s.errors, 0)
+    end
+
+    -- The merchant or next stack can change synchronously during UseContainerItem.
+    for _, interrupt in ipairs({
+        function(s) s.fire("MERCHANT_CLOSED") end,
+        function(s, g) g.SlashCmdList.EKOSYSTEM("reset all") end,
+        function(s, g, core, merchant) merchant:Disable() end,
+        function(s) s.combat = true end,
+        function(s) s.merchant = false end,
+        function(s) s.slots[2].stackCount = 2 end,
+        function(s) s.prices["item:2"] = 99 end,
+        function(s, g) g.EkoBagsDB.keep[2] = "item:2" end,
+        function(s, g) g.issecretvalue = function(value) return value == "item:2" end end,
+    }) do
+        local s, g, core, merchant = quickClient(forever, { quick = true, limit = 2 })
+        s.item(1, 1, 1, 10)
+        s.item(2, 2, 1, 20)
+        s.afterSale = function() interrupt(s, g, core, merchant) end
+        g.MerchantFrame:Show()
+        s.fire("MERCHANT_SHOW")
+        eq(#s.sold, 1)
+        eq(s.slots[2].itemID, 2)
+        eq(merchant.Merchant.quick:IsEnabled(), false)
+        eq(#s.errors, 0)
+    end
+
+    for _, event in ipairs({ "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "restricted", "error" }) do
+        local s, g, _, merchant = quickClient(forever)
+        local calls = 0
+        g.C_Container.UseContainerItem = function()
+            calls = calls + 1
+            if event == "error" then error("blocked") end
+            if event == "restricted" then
+                g.issecretvalue = function(value) return value == "hidden" end
+                s.fire("ADDON_ACTION_BLOCKED", "EkoMerchant", "hidden")
+                return
+            end
+            s.fire(event, "EkoMerchant", "C_Container.UseContainerItem()")
+        end
+        s.item(1, 1, 1, 10)
+        s.item(2, 2, 1, 20)
+        g.MerchantFrame:Show()
+        s.fire("MERCHANT_SHOW")
+        s.fire("MERCHANT_CLOSED")
+        s.fire("MERCHANT_SHOW")
+        eq(calls, 1)
+        eq(merchant.Inventory.saleBlocked, true)
+        eq(#s.errors, 0)
+    end
+
+    -- A normal return is not proof of a sale. Do not retry on any refresh.
+    local s, g, core, merchant = quickClient(forever, { quick = true, limit = 1 })
+    local calls = 0
+    g.C_Container.UseContainerItem = function()
+        calls = calls + 1
+        s.fire("MERCHANT_SHOW")
+        s.fire("BAG_UPDATE_DELAYED")
+    end
+    s.item(1, 1, 1, 10)
+    g.MerchantFrame:Show()
+    s.fire("MERCHANT_SHOW")
+    s.fire("ITEM_DATA_LOAD_RESULT")
+    core.Refresh()
+    eq(calls, 1)
+    eq(#s.sold, 0)
+    eq(merchant.Merchant.quick.label.text, merchant.L.limitReached)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -2518,21 +2723,26 @@ local function exerciseVendor(forever, locale)
     eq(button.label.text, merchant.L.limitReached)
     s.fire("MERCHANT_CLOSED")
     s.fire("MERCHANT_SHOW")
-    eq(button.label.text, merchant.L.quickSell:format(1, "20"))
+    eq(#s.sold, 3)
+    eq(s.sold[3], 70)
+    eq(s.messages[#s.messages]:find(merchant.L.quickCheck:format(1, "20"), 1, true) ~= nil, true)
+    eq(button.label.text, merchant.L.none)
     core.Edit(merchant, "character", "gear", true)
-    eq(button.label.text, merchant.L.quickSell:format(2, "40"))
+    eq(button.label.text, merchant.L.quickSell:format(1, "20"))
     s.slots[1].stackCount = 3
     button.handlers.OnClick(button)
-    eq(#s.sold, 2)
+    eq(#s.sold, 3)
     s.fire("MERCHANT_CLOSED")
-    s.fire("MERCHANT_SHOW")
     s.combat = true
+    s.fire("MERCHANT_SHOW")
     button.handlers.OnClick(button)
-    eq(#s.sold, 2)
+    eq(#s.sold, 3)
     s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(#s.sold, 3)
     button.handlers.OnClick(button)
     eq(#s.sold, 4)
-    eq(s.sold[3], 10)
+    eq(s.sold[4], 10)
     eq(s.slots[3].itemID, 30)
     eq(s.slots[4].itemID, 40)
     eq(s.slots[6].itemID, 60)
@@ -2552,6 +2762,8 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
 end
 
 for _, forever in ipairs({ true, false }) do
+    exerciseQuickVisits(forever)
+    exerciseQuickStops(forever)
     exerciseResetProtection(forever)
     exerciseResetModules(forever)
     exerciseResetModules(forever, "EkoBags")

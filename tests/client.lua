@@ -235,6 +235,7 @@ local function newClient(forever, locale)
     for _, name in ipairs({ "ContainerFrameCombinedBags", "MerchantFrame", "TradeFrame", "BankFrame" }) do
         env.CreateFrame("Frame", name, env.UIParent):Hide()
     end
+    env.MerchantFrame.selectedTab = 1
     env.WOW_PROJECT_CAMELOT = forever and 18 or nil
     env.WOW_PROJECT_ID = forever and 18 or 1
     env.GetLocale = function() return locale end
@@ -322,15 +323,17 @@ local function newClient(forever, locale)
         GetBagName = function(id) return s.bagNames[id] end,
         GetContainerNumSlots = function(bag) return s.sizes[bag] or 0 end,
         GetContainerNumFreeSlots = function() return 0 end,
-        GetBackpackSellJunkDisabled = function() return s.excluded[0] end,
-        GetBagSlotFlag = function(bag) return s.excluded[bag] end,
+        GetBackpackSellJunkDisabled = function() return s.excluded[0] or false end,
+        GetBagSlotFlag = function(bag) return s.excluded[bag] or false end,
         GetContainerItemInfo = function(bag, slot) return s.contents[bag] and s.contents[bag][slot] end,
-        GetContainerItemQuestInfo = function(bag, slot) return { isQuestItem = s.contents[bag][slot].quest } end,
+        GetContainerItemQuestInfo = function(bag, slot)
+            return { isQuestItem = s.contents[bag][slot].quest or false, isActive = false }
+        end,
         SortBags = function() s.sorts = s.sorts+1 end,
-        UseContainerItem = function(_, slot)
-            assert(s.merchant and env.MerchantFrame:IsShown() and not s.combat)
-            s.sold[#s.sold+1] = s.slots[slot].itemID
-            s.slots[slot] = nil
+        UseContainerItem = function(bag, slot)
+            assert(s.merchant and env.MerchantFrame:IsVisible() and not s.combat)
+            s.sold[#s.sold+1] = s.contents[bag][slot].itemID
+            s.contents[bag][slot] = nil
             if s.afterSale then s.afterSale() end
         end,
     }
@@ -339,7 +342,8 @@ local function newClient(forever, locale)
     end }
     function s.item(slot, id, count, value)
         local link = "item:" .. id
-        s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0, iconFileID = id + 1000 }
+        s.slots[slot] = { itemID = id, stackCount = count, hyperlink = link, quality = 0,
+            iconFileID = id + 1000, isLocked = false, hasNoValue = false, hasLoot = false }
         s.prices[link] = value
         return s.slots[slot]
     end
@@ -471,7 +475,7 @@ local function newClient(forever, locale)
         env.C_Item.DoesItemExist = function(location) return (s.sizes[location.bag] or 0) > 0 end
         env.C_Item.GetItemGUID = function(location) return s.bagGUIDs[location.bag] or "Bag-" .. location.bag end
         env.C_Container.GetBagSlotFlag = function(id, flag)
-            if flag == 64 then return s.excluded[id] end
+            if flag == 64 then return s.excluded[id] or false end
             assert(env.BAG_FILTER_LABELS[flag] and not s.specialty[id])
             return s.bagFlags[id] and s.bagFlags[id][flag] or false
         end
