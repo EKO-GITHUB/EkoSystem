@@ -1,6 +1,6 @@
 # EkoSystem by EKO
 
-A general-purpose UI for WoW Forever and Retail. Forever is the first daily-use test. A clean install keeps the player’s Blizzard layout and bindings. The player chooses each feature. If another addon is loaded, recommend where to avoid overlap and let the player decide. Disabling an Eko feature releases its UI and listeners.
+A general-purpose UI for WoW Forever and Retail. Forever is the first daily-use test. A clean install keeps the player’s Blizzard layout and bindings. The player chooses which modules to load. If another addon is loaded, recommend where to avoid overlap and let the player decide. Disabling an Eko feature releases its UI and listeners.
 
 ## Module boundaries
 
@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments, native sorting and keyring packing |
-| EkoMerchant | Merchant interactions | Native window appearance, review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
+| EkoMerchant | Merchant interactions and native window styling | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -75,7 +75,7 @@ EkoBags records carried money in copper by character GUID in the client’s acco
 
 EkoMerchant remains independent of the bag UI. The parent owns `EkoBagsDB.keep[id] = name` and `EkoBagsDB.sell[id] = name` even with EkoBags absent. These account-wide maps use positive numeric item IDs. The first run copies only explicit account and character review preferences into EkoMerchant. The `junk` key still controls the merchant launcher. Cleared overrides remain cleared across restarts. No migration enables quick sell.
 
-The shared settings renderer accepts `{ key, label, button, help, action }` for a tool launcher. The key identifies a search destination. The core skips profile reads and writes for the action. Its callback opens the Bags tab without enabling merchant listeners or spending a sale request. The review dialog listens for bag, data and combat events only while open.
+The shared settings renderer accepts `{ key, label, button, help, action }` for a tool launcher. The key identifies a search destination. The core skips profile reads and writes for the action. Its callback opens the Bags tab without enabling sale listeners or spending a sale request. The review dialog listens for bag, data and combat events only while open.
 
 Within the EkoMerchant private table, use [B.Rules](../EkoMerchant/Rules.lua) for reads and edits. Read the current maps on demand because Reset and Undo replace the root.
 
@@ -124,9 +124,11 @@ Quick sell shares a visit budget between the automatic batch and the manual butt
 
 The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml) templates and merchant scripts agree. Both reuse ten shop rows for the first ten of twelve buyback slots. Item names occupy the BACKGROUND layer. Money and alternate costs anchor to the native name plates. Blizzard changes vertex colors for unavailable or unusable items and changes row spacing on tab switches.
 
-Style merchant window defaults to Off. Its listener works independently of the inventory scanner and sale buttons. Stage mouse-transparent textures below the original regions. Retain the native stock and usability tints on partially faded slot and label art. Let each host control placement, clipping and visibility, including the last-sale shortcut, currency insets and filter. Leave gamepad prompts, tab selection, scroll and all click handlers to Blizzard.
+EkoMerchant styles both tabs whenever the module is active. Only AddOns controls activation. Ignore legacy `skin` values at every scope, including explicit Off. Leave existing profile data intact. Reset and Undo reapply the module with styling active. The styling listener works independently of EkoBags, the inventory scanner, learning and the sale buttons.
 
-Validate the hierarchy and original opacity before displaying the skin. Combat defers changes. Missing, restricted or incompatible regions leave the native window in use. On close, disable, reset or partial failure, hide the reusable backgrounds and restore only opacity values the skin still owns. Retain pending restoration if a region becomes restricted. A blocked styling action stops the skin for the session.
+Stage mouse-transparent textures below the original regions. Retain the native stock and usability tints on partially faded slot and label art. Let each host control placement, clipping and visibility, including the last-sale shortcut, currency insets and filter. Leave gamepad prompts, tab selection, scroll and all click handlers to Blizzard.
+
+Validate the hierarchy and original opacity before displaying the skin. Combat defers changes. Missing, restricted or incompatible regions leave the native window in use. On close, module disable or partial failure, hide the reusable backgrounds and restore only opacity values the skin still owns. Retain pending restoration if a region becomes restricted. A blocked styling action stops the skin for the session.
 
 ### Learning junk rules
 

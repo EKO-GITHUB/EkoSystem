@@ -221,7 +221,6 @@ B.options = {
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
-    { key = "skin", section = L.appearance, symbol = "eye", label = L.skin, default = false, help = L.skinHint },
 }
 
 function B:Apply(settings)
@@ -235,7 +234,7 @@ function B:Apply(settings)
     self.settings = settings
     self.BagItems.Apply()
     self.BagDrops.Apply(settings.quick == true)
-    self.Skin.Apply(settings.skin)
+    self.Skin.Apply(true)
     B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
     I.watch(active)
@@ -264,7 +263,7 @@ function B:Hint()
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable
     end
-    if self.Skin.unavailable then return L.skin .. "   /   " .. E.L.unavailable end
+    if self.Skin.unavailable then return L.styleUnavailable end
     if C_AddOns and C_AddOns.IsAddOnLoaded then
         for _, name in ipairs({ "Scrap", "Dejunk" }) do
             if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.quick) end
