@@ -48,7 +48,7 @@ SYSTEMS = {
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture GetAlpha SetAlpha IsShown IsVisible",
+                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
