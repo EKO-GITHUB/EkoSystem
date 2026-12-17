@@ -2,6 +2,15 @@ if GetLocale() ~= "ptBR" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "Excluir item cinza"
+L.discardHint = "Confira o item cinza elegível de menor valor para liberar um espaço. Pilhas são ignoradas."
+L.discardValue = "Valor de venda  ·  %s"
+L.discardWarning = "Um item será excluído permanentemente. Você não receberá dinheiro."
+L.discardConfirm = "Excluir item"
+L.discardNone = "Não foi possível verificar nenhum item cinza avulso elegível."
+L.discardChanged = "A seleção mudou. Confira o item novamente."
+L.discardBlocked = "O WoW bloqueou a exclusão nesta sessão."
+
 L.dropJunk = "Marcar como sucata"
 L.dropKeep = "Não é sucata"
 L.dropJunkHint = "Arraste um item para cá para adicionar todas as cópias à lista de venda da conta. Nada será vendido agora."

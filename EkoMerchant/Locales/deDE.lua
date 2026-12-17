@@ -2,6 +2,15 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "Grauen Gegenstand löschen"
+L.discardHint = "Prüfe den günstigsten geeigneten grauen Gegenstand, um einen Platz zu schaffen. Stapel werden übersprungen."
+L.discardValue = "Verkaufswert  ·  %s"
+L.discardWarning = "Du löschst einen Gegenstand endgültig und erhältst kein Geld."
+L.discardConfirm = "Gegenstand löschen"
+L.discardNone = "Kein geeigneter einzelner grauer Gegenstand konnte bestätigt werden."
+L.discardChanged = "Die Auswahl hat sich geändert. Prüfe den Gegenstand erneut."
+L.discardBlocked = "WoW hat das Löschen für diese Sitzung blockiert."
+
 L.dropJunk = "Als Plunder markieren"
 L.dropKeep = "Kein Plunder"
 L.dropJunkHint = "Ziehe einen Gegenstand hierher, um alle Exemplare auf die Verkaufsliste des Accounts zu setzen. Es wird nichts sofort verkauft."

@@ -31,6 +31,7 @@ function M.Toggle()
 end
 
 function M.RulesChanged()
+    B.Discard.cancel()
     if visit then visit.opening = nil end
     offered = {}
     B.BagItems.Refresh()
@@ -233,7 +234,8 @@ function B:Apply(settings)
     end
     self.settings = settings
     self.BagItems.Apply()
-    self.BagDrops.Apply(settings.quick == true)
+    self.Discard.apply(true)
+    self.BagDrops.Apply(true)
     self.Skin.Apply(true)
     B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
@@ -247,6 +249,7 @@ end
 
 function B:Disable()
     self.settings = nil
+    self.Discard.apply(false)
     self.BagDrops.Apply(false)
     self.BagItems.Disable()
     self.Skin.Apply(false)

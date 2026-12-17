@@ -75,45 +75,60 @@ function I.canSell()
     return I.merchantReady()
 end
 
--- These exclusion flags are non-nullable on both clients. Fail closed if unknown.
-local function unsafe(flag)
-    return secret(flag) or flag ~= false
+-- Deletion must distinguish known exclusions from an incomplete comparison.
+local function knownFlag(value)
+    return not secret(value) and type(value) == "boolean"
 end
 
-local function excluded(bag)
-    if bag == 0 then return unsafe(C.GetBackpackSellJunkDisabled()) end
-    return unsafe(C.GetBagSlotFlag(bag, Enum.BagSlotFlags.ExcludeJunkSell))
+function I.excluded(bag)
+    local flag
+    if bag == 0 then flag = C.GetBackpackSellJunkDisabled()
+    else flag = C.GetBagSlotFlag(bag, Enum.BagSlotFlags.ExcludeJunkSell) end
+    if knownFlag(flag) then return flag end
 end
 
 local function positive(value)
     return not secret(value) and type(value) == "number" and value > 0
 end
 
-local function protected(bag, slot, item)
-    if unsafe(item.isLocked) or unsafe(item.hasNoValue) or unsafe(item.hasLoot) then return true end
+local function protected(bag, slot, item, discard)
+    if not knownFlag(item.isLocked) or not knownFlag(item.hasNoValue) or not knownFlag(item.hasLoot) then return end
+    if item.isLocked or item.hasNoValue or item.hasLoot then return true end
     local quest = C.GetContainerItemQuestInfo(bag, slot)
-    if secret(quest) or not quest or unsafe(quest.isQuestItem) or unsafe(quest.isActive)
-        or secret(quest.questID) or (quest.questID ~= nil and quest.questID ~= 0) then return true end
+    if secret(quest) or not quest or not knownFlag(quest.isQuestItem) or not knownFlag(quest.isActive)
+        or secret(quest.questID) then return end
+    if quest.isQuestItem or quest.isActive or (quest.questID ~= nil and quest.questID ~= 0) then return true end
     -- Leave refunds that require the native confirmation dialog to Blizzard.
     local purchase = C.GetContainerItemPurchaseInfo(bag, slot, false)
-    if secret(purchase) then return true end
-    return purchase and (secret(purchase.money) or secret(purchase.itemCount) or secret(purchase.currencyCount)
-        or purchase.money ~= 0 or purchase.itemCount ~= 0 or purchase.currencyCount ~= 0)
+    if secret(purchase) then return end
+    if not purchase then return false end
+    if secret(purchase.money) or secret(purchase.itemCount) or secret(purchase.currencyCount) then return end
+    if discard then
+        if secret(purchase.refundSeconds) then return end
+        if purchase.refundSeconds ~= 0 then return true end
+    end
+    return purchase.money ~= 0 or purchase.itemCount ~= 0 or purchase.currencyCount ~= 0
 end
 
 -- The Bags tab can edit rules for protected and unpriced items too. Only sale
 -- candidates carry a revision, so management rows can never be offered.
-local function describe(bag, slot, item, browsing)
+local function describe(bag, slot, item, mode)
+    local browsing, discard = mode == "browse", mode == "discard"
     if secret(item.quality) or secret(item.iconFileID)
         or not positive(item.itemID) or not positive(item.stackCount)
-        or secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "" then return end
-    if not browsing and protected(bag, slot, item) then return end
+        or secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "" then return nil, discard end
+    if not browsing then
+        local skip = protected(bag, slot, item, discard)
+        if skip ~= false then return nil, discard and skip == nil end
+    end
     local name, _, quality, _, _, _, _, _, equip, _, price, class = C_Item.GetItemInfo(item.hyperlink)
-    if secret(name) or secret(quality) or secret(price) or secret(class) or secret(equip) then return end
+    if secret(name) or secret(quality) or secret(price) or secret(class) or secret(equip) then return nil, discard end
     local loading = type(name) ~= "string" or type(price) ~= "number" or type(class) ~= "number"
         or type(quality) ~= "number" or type(item.quality) ~= "number" or type(equip) ~= "string"
     if not browsing then
         if loading then return nil, true end
+        if discard and (name == "" or quality ~= 0 or price < 0 or price % 1 ~= 0 or class < 0
+            or class % 1 ~= 0 or secret(item.itemName) or (item.itemName and item.itemName ~= name)) then return nil, true end
         if quality < 0 or quality ~= item.quality or price <= 0 or class == Enum.ItemClass.Questitem then return end
     elseif not name and not secret(item.itemName) then
         name = item.itemName
@@ -126,15 +141,20 @@ local function describe(bag, slot, item, browsing)
     }, loading
 end
 
+function I.graySingleton(bag, slot, item)
+    if item.stackCount ~= 1 or item.quality ~= 0 or R.get(item.itemID) == "keep" then return end
+    return describe(bag, slot, item, "discard")
+end
+
 local function inspect(bag, slot, keep, browsing)
     local item = C.GetContainerItemInfo(bag, slot)
     if secret(item) or not item then return end
     if not browsing and (not R.isJunk(item.itemID, item.quality) or (keep and keep[item.itemID])) then return end
-    return describe(bag, slot, item, browsing)
+    return describe(bag, slot, item, browsing and "browse")
 end
 
 function I.learnableName(bag, slot, item)
-    if R.get(item.itemID) or excluded(bag) then return end
+    if R.get(item.itemID) or I.excluded(bag) ~= false then return end
     local row = describe(bag, slot, item)
     if row and row.name ~= "" then return row.name end
 end
@@ -145,7 +165,7 @@ function I.scan(keep, browsing)
     for bag = 0, E.LastBag() do
         local slots = C.GetContainerNumSlots(bag)
         if secret(slots) or type(slots) ~= "number" or slots < 0 then return {}, 0, true end
-        if slots > 0 and (browsing or not excluded(bag)) then
+        if slots > 0 and (browsing or I.excluded(bag) == false) then
             for slot = 1, slots do
                 local row, loading = inspect(bag, slot, keep, browsing)
                 if loading then pending = true end
@@ -160,7 +180,7 @@ function I.scan(keep, browsing)
 end
 
 local function matches(row, keep)
-    if row.revision ~= R.revision or not I.canSell() or excluded(row.bag) then return false end
+    if row.revision ~= R.revision or not I.canSell() or I.excluded(row.bag) ~= false then return false end
     local fresh = inspect(row.bag, row.slot, keep)
     return fresh and fresh.id == row.id and fresh.count == row.count
         and fresh.quality == row.quality and fresh.rule == row.rule

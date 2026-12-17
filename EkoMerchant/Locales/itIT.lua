@@ -2,6 +2,15 @@ if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "Elimina un oggetto grigio"
+L.discardHint = "Controlla l’oggetto grigio idoneo di minor valore per liberare uno spazio. Le pile sono escluse."
+L.discardValue = "Valore di vendita  ·  %s"
+L.discardWarning = "Eliminerai un oggetto in modo permanente senza ricevere denaro."
+L.discardConfirm = "Elimina oggetto"
+L.discardNone = "Non è stato possibile verificare alcun oggetto grigio singolo idoneo."
+L.discardChanged = "La selezione è cambiata. Controlla di nuovo l’oggetto."
+L.discardBlocked = "WoW ha bloccato l’eliminazione per questa sessione."
+
 L.dropJunk = "Segna come cianfrusaglia"
 L.dropKeep = "Non è una cianfrusaglia"
 L.dropJunkHint = "Trascina qui un oggetto per aggiungerne tutte le copie alla lista di vendita dell’account. Non verrà venduto nulla ora."

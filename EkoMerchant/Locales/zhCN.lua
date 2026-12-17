@@ -2,6 +2,15 @@ if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "删除一件灰色物品"
+L.discardHint = "查看符合条件且售价最低的灰色物品，腾出一个格子。跳过堆叠的物品。"
+L.discardValue = "商人收购价  ·  %s"
+L.discardWarning = "将永久删除一件物品。你不会获得任何钱币。"
+L.discardConfirm = "删除物品"
+L.discardNone = "无法确认有符合条件的单件灰色物品。"
+L.discardChanged = "所选物品已改变，请重新核对。"
+L.discardBlocked = "魔兽世界已阻止本次登录期间的删除操作。"
+
 L.dropJunk = "标记为垃圾物品"
 L.dropKeep = "标记为非垃圾物品"
 L.dropJunkHint = "将物品拖到这里，即可将账号内所有同类物品加入出售列表。不会立即出售。"

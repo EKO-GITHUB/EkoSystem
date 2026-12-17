@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.24** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.25** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.24.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.25.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -101,6 +101,14 @@ Both selling options start off. **Show review button at merchants** replaces **R
 **Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment. **Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it. Both settings apply only to quick sell.
 
 Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
+
+### Free one slot when your bags are full
+
+When the backpack and all equipped general-purpose bags are full, look for the **warning triangle** beside your open bags outside combat. It works with Blizzard’s separate or combined bags and EkoBags, even with both selling options off. Excluded bags count toward fullness. Reagent bags, specialty bags, quivers, the keyring and bank do not.
+
+Click with an empty cursor away from a merchant to review the cheapest eligible gray item by vendor price. Only a single item occupying a whole slot qualifies. EkoMerchant skips stacks, Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchant can’t verify a choice, it leaves your bags alone.
+
+Check the name and vendor value, then choose **Cancel** or **Delete item**. **Deletion is permanent. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchant checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
 
 ### Drag items to set junk rules
 
