@@ -1,6 +1,9 @@
 local _, B = ...
 local L = B.L
 
+L.appearance = "Appearance"
+L.skin = "Style merchant window"
+L.skinHint = "Use EkoSystem colors for Blizzard’s merchant and buyback window. All controls stay in place. Selling settings are separate."
 L.quick = "Auto-sell junk"
 L.gear = "Include equipment in quick sell"
 L.limit = "Stacks per visit"

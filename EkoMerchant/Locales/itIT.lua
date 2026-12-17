@@ -2,6 +2,9 @@ if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "Aspetto"
+L.skin = "Personalizza la finestra del mercante"
+L.skinHint = "Usa i colori di EkoSystem nella finestra del mercante e del riacquisto di Blizzard. I comandi restano al loro posto. Le vendite si configurano a parte."
 L.quick = "Vendita automatica di cianfrusaglie"
 L.gear = "Includi equipaggiamento nella vendita rapida"
 L.limit = "Pile per visita"

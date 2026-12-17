@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments and native sorting |
-| EkoMerchant | Merchant interactions | Review button, quick sell, equipment inclusion, stack cap and persistent Keep and Sell rules |
+| EkoMerchant | Merchant interactions | Native window appearance, review button, quick sell, equipment inclusion, stack cap and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -90,6 +90,14 @@ Quick sell defaults to Off. A saved On authorizes an automatic batch without con
 On [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua), the interaction manager shows the merchant frame separately from `MERCHANT_SHOW`. Use the first `MERCHANT_SHOW` through `MERCHANT_CLOSED` as one visit. If the frame is still hidden, capture the eligible stacks at the event and consume that selection once when the attached button appears. Skip unsafe openings. Refreshes, late prices, settings changes and Undo never start an automatic sale.
 
 Quick sell shares a visit budget between the automatic batch and the manual button. Charge the requested stacks even if interrupted. Only closing the merchant resets the budget. Manual review requires a click on the displayed page and ignores the Quick sell limit and equipment setting. Revalidate the selection before submission and each slot immediately before use. Require a visible merchant on the selling tab and an active merchant interaction. Stop on blocked actions, changed items or loss of context. Native bulk sale cannot express a per-item keep list.
+
+### Native merchant appearance
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml) templates and merchant scripts agree. Both reuse ten shop rows for the first ten of twelve buyback slots. Item names occupy the BACKGROUND layer. Money and alternate costs anchor to the native name plates. Blizzard changes vertex colors for unavailable or unusable items and changes row spacing on tab switches.
+
+Style merchant window defaults to Off. Its listener works independently of the inventory scanner and sale buttons. Stage mouse-transparent textures below the original regions. Retain the native stock and usability tints on partially faded slot and label art. Let each host control placement, clipping and visibility, including the last-sale shortcut, currency insets and filter. Leave gamepad prompts, tab selection, scroll and all click handlers to Blizzard.
+
+Validate the hierarchy and original opacity before displaying the skin. Combat defers changes. Missing, restricted or incompatible regions leave the native window in use. On close, disable, reset or partial failure, hide the reusable backgrounds and restore only opacity values the skin still owns. Retain pending restoration if a region becomes restricted. A blocked styling action stops the skin for the session.
 
 ### Reset and Undo
 

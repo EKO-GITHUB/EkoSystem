@@ -2,6 +2,9 @@ if GetLocale() ~= "esMX" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "Apariencia"
+L.skin = "Personalizar ventana del vendedor"
+L.skinHint = "Usa los colores de EkoSystem en la ventana de comercio y recompra de Blizzard. Los controles conservan su posición. La venta se configura por separado."
 L.quick = "Vender basura automáticamente"
 L.gear = "Incluir equipo en la venta rápida"
 L.limit = "Pilas por visita"

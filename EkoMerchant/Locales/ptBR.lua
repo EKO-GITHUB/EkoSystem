@@ -2,6 +2,9 @@ if GetLocale() ~= "ptBR" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "Aparência"
+L.skin = "Personalizar janela do comerciante"
+L.skinHint = "Use as cores do EkoSystem na janela de comércio e recompra da Blizzard. Os controles ficam no lugar. As vendas são configuradas à parte."
 L.quick = "Vender sucata automaticamente"
 L.gear = "Incluir equipamento na venda rápida"
 L.limit = "Pilhas por visita"

@@ -2,6 +2,9 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.appearance = "외형"
+L.skin = "상인 창 꾸미기"
+L.skinHint = "블리자드 상인 및 재매입 창에 EkoSystem 색상을 적용합니다. 모든 조작 버튼은 원래 위치에 유지됩니다. 판매 설정은 별도입니다."
 L.quick = "잡동사니 자동 판매"
 L.gear = "빠른 판매에 장비 포함"
 L.limit = "방문당 묶음 수"

@@ -141,12 +141,17 @@ local function newClient(forever, locale)
     function Frame:EnableMouseWheel(enabled) self.wheel = enabled end
     function Frame:EnableMouse(enabled) self.mouse = enabled end
     function Frame:IsMouseEnabled() return self.mouse end
-    function Frame:CreateTexture() return env.CreateFrame("Texture", nil, self) end
+    function Frame:CreateTexture(_, layer, _, sublevel)
+        local texture = env.CreateFrame("Texture", nil, self)
+        texture.layer, texture.sublevel = layer, sublevel
+        return texture
+    end
+    function Frame:SetColorTexture(...) self.color = { ... } end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
     for _, key in ipairs({ "SetTextColor", "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "ClearFocus", "SetThickness",
         "SetStartPoint", "SetEndPoint",
-        "SetJustifyH", "SetAllPoints", "SetColorTexture",
+        "SetJustifyH", "SetAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
     function Frame:RegisterForDrag(...) self.dragButtons = { ... } end
     function env.CreateFrame(kind, name, parent)
