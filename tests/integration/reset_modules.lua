@@ -1,14 +1,20 @@
+local nativeMerchant = dofile("tests/merchant/fixtures/native_window.lua")
+
 local function reset(newClient, eq, omit)
     local s = newClient()
     local g = s.env
     local host = g.ContainerFrameCombinedBags
+    local merchant = nativeMerchant(g, eq)
     g.EkoUIDB = {
         newerVersion = "9.0.0", updateNotice = s.now,
         bagMoney = { alt = { name = "Alt", copper = 900 } },
-        values = { account = { account = {
-            EkoBags = { mode = "separate", sort = false, position = { x = 0.25, y = 0.25 } },
-            EkoMerchant = { quick = true, junk = true, limit = 2 },
-        } } },
+        values = {
+            account = { account = {
+                EkoBags = { mode = "separate", sort = false, position = { x = 0.25, y = 0.25 } },
+                EkoMerchant = { skin = false, quick = true, junk = true, limit = 2 },
+            } },
+            character = { ["Player-1"] = { EkoMerchant = { skin = false } } },
+        },
     }
     g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
     s.bagFilters()
@@ -31,10 +37,13 @@ local function reset(newClient, eq, omit)
         s.money = 123
     end
     local review, quick, panel
+    s.merchant = true
+    merchant:Show()
+    s.fire("MERCHANT_SHOW")
+    eq(merchant.NineSlice:GetAlpha(), M and 0 or 0.7)
     if M then
-        s.merchant = true
-        g.MerchantFrame:Show()
-        s.fire("MERCHANT_SHOW")
+        eq(M.settings.skin, nil)
+        eq(M.settings.limit, 2)
         -- Leave an actionable manual selection on screen when the reset starts.
         s.item(1, 10, 1, 10)
         s.fire("BAG_UPDATE_DELAYED")
@@ -52,6 +61,7 @@ local function reset(newClient, eq, omit)
     eq(E.db.newerVersion, nil)
     eq(E.db.updateNotice, nil)
     eq(g.EkoBagsDB, nil)
+    eq(merchant.NineSlice:GetAlpha(), M and 0 or 0.7)
     if B then
         eq(B.active, true)
         eq(B.settings.mode, "all")
@@ -80,12 +90,17 @@ local function reset(newClient, eq, omit)
     eq(E.db.updateNotice, s.now)
     eq(E.db.bagMoney.alt.copper, 900)
     eq(g.EkoBagsDB.keep[30], "item:30")
+    eq(merchant.NineSlice:GetAlpha(), M and 0 or 0.7)
+    eq(E.db.values.account.account.EkoMerchant.skin, false)
+    eq(E.db.values.character["Player-1"].EkoMerchant.skin, false)
     if B then
         eq(B.settings.mode, "separate")
         eq(B.settings.sort, false)
         eq(host.point[4], 480)
     end
     if M then
+        eq(M.settings.skin, nil)
+        eq(M.settings.limit, 2)
         eq(M.Merchant.active, true)
         eq(panel:IsShown(), false)
         eq(review:IsVisible(), true)

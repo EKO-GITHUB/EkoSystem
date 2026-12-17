@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.22** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.23** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.22.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.23.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -81,7 +81,9 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 
 ## EkoMerchant
 
-Under **Appearance**, turn on **Style merchant window** to give Blizzard’s shop and buyback tabs the suite’s midnight backgrounds and silver title rule. The switch defaults to Off and works with both selling options off. Blizzard keeps its original controls, including filters, paging, repair, currencies, tooltips and shortcuts. Turn it off to restore Blizzard’s artwork. Changes wait until combat ends. If another addon also styles the merchant window, choose one appearance.
+When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
+
+Blizzard’s filters, paging, repair, currencies, tooltips and shortcuts work as usual. Styling waits until combat ends. If WoW restricts the window, EkoMerchant leaves the original artwork in place. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
 
 Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 
