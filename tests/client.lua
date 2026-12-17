@@ -329,6 +329,10 @@ local function newClient(forever, locale)
         GetContainerItemQuestInfo = function(bag, slot)
             return { isQuestItem = s.contents[bag][slot].quest or false, isActive = false }
         end,
+        GetContainerItemPurchaseInfo = function(bag, slot, equipped)
+            assert(equipped == false)
+            return s.contents[bag][slot].purchase
+        end,
         SortBags = function() s.sorts = s.sorts+1 end,
         UseContainerItem = function(bag, slot)
             assert(s.merchant and env.MerchantFrame:IsVisible() and not s.combat)
@@ -337,8 +341,10 @@ local function newClient(forever, locale)
             if s.afterSale then s.afterSale() end
         end,
     }
+    s.quality, s.classes = {}, {}
     env.C_Item = { GetItemIconByID = function(id) return id + 1000 end, GetItemInfo = function(link)
-        if s.prices[link] then return link, link, 0, nil, nil, nil, nil, nil, s.gear[link] and "INVTYPE_HEAD" or "", nil, s.prices[link], 15 end
+        if s.prices[link] then return link, link, s.quality[link] or 0, nil, nil, nil, nil, nil,
+            s.gear[link] and "INVTYPE_HEAD" or "", nil, s.prices[link], s.classes[link] or 15 end
     end }
     function s.item(slot, id, count, value)
         local link = "item:" .. id

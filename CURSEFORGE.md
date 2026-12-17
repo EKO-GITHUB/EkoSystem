@@ -16,14 +16,14 @@ Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko*
 
 ## EkoMerchant
 
-- Review gray items and their value before selling the stacks shown.
-- Choose **Keep** to protect every copy of an item across your characters in EkoMerchant.
-- **Quick sell** automatically sells eligible gray items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Gray equipment is excluded by default.
+- Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Review gray items and your own picks before selling the stacks shown.
+- Choose **Keep** to protect every copy or **Mark junk** to add an item of any quality to the Sell list. Edit both account-wide lists even when the items are out of your bags.
+- **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
 
 ## EkoUI
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances and the Keep list. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

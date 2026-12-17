@@ -1,7 +1,7 @@
 local addon, B = ...
 local E = EkoSystem
 local C = C_Container
-local I = {}
+local I, R = {}, B.Rules
 B.Inventory = I
 
 local function secret(value)
@@ -30,11 +30,14 @@ function I.watch(enabled)
     end
 end
 
+function I.canBrowse()
+    return C and C.GetContainerItemInfo and C.GetContainerNumSlots and C_Item and C_Item.GetItemInfo
+end
+
 function I.canReview()
-    return C and C.GetContainerItemInfo and C.GetContainerItemQuestInfo and C.GetContainerNumSlots
+    return I.canBrowse() and C.GetContainerItemQuestInfo and C.GetContainerItemPurchaseInfo
         and C.GetBackpackSellJunkDisabled and C.GetBagSlotFlag and Enum and Enum.BagSlotFlags
         and Enum.BagSlotFlags.ExcludeJunkSell and Enum.ItemClass and Enum.ItemClass.Questitem
-        and C_Item and C_Item.GetItemInfo
 end
 
 function I.saleAvailable()
@@ -53,7 +56,10 @@ function I.merchantShown()
 end
 
 function I.canSell()
-    if not I.saleAvailable() or E.InventoryBusy() or not I.merchantShown() then return false end
+    if not B.Merchant.active or not (B.settings.junk or B.settings.quick)
+        or not I.saleAvailable() or E.InventoryBusy() or not I.merchantShown() then return false end
+    local repairing = InRepairMode and InRepairMode()
+    if secret(repairing) or repairing then return false end
     local visible, tab = MerchantFrame:IsVisible(), MerchantFrame.selectedTab
     if secret(visible) or not visible or secret(tab) or tab ~= 1 then return false end
     local ok, active = pcall(C_PlayerInteractionManager.IsInteractingWithNpcOfType, Enum.PlayerInteractionType.Merchant)
@@ -74,36 +80,54 @@ local function positive(value)
     return not secret(value) and type(value) == "number" and value > 0
 end
 
-local function inspect(bag, slot, keep)
-    local item = C.GetContainerItemInfo(bag, slot)
-    if secret(item) or not item or secret(item.quality) or item.quality ~= 0
-        or unsafe(item.isLocked) or unsafe(item.hasNoValue) or unsafe(item.hasLoot) or secret(item.iconFileID)
-        or not positive(item.itemID) or keep[item.itemID] or not positive(item.stackCount)
-        or secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "" then return end
+local function protected(bag, slot, item)
+    if unsafe(item.isLocked) or unsafe(item.hasNoValue) or unsafe(item.hasLoot) then return true end
     local quest = C.GetContainerItemQuestInfo(bag, slot)
     if secret(quest) or not quest or unsafe(quest.isQuestItem) or unsafe(quest.isActive)
-        or secret(quest.questID) or (quest.questID ~= nil and quest.questID ~= 0) then return end
-    local name, _, quality, _, _, _, _, _, equip, _, price, class = C_Item.GetItemInfo(item.hyperlink)
-    if secret(name) or secret(quality) or secret(equip) or secret(price) or secret(class) then return end
-    if type(name) ~= "string" or type(price) ~= "number" or type(class) ~= "number"
-        or type(equip) ~= "string" then return nil, true end
-    if quality ~= 0 or price <= 0 or class == Enum.ItemClass.Questitem then return end
-    return {
-        bag = bag, slot = slot, id = item.itemID, link = item.hyperlink, name = name,
-        gear = class == 2 or class == 4 or equip ~= "",
-        count = item.stackCount, value = price * item.stackCount, icon = item.iconFileID,
-    }
+        or secret(quest.questID) or (quest.questID ~= nil and quest.questID ~= 0) then return true end
+    -- Leave refunds that require the native confirmation dialog to Blizzard.
+    local purchase = C.GetContainerItemPurchaseInfo(bag, slot, false)
+    if secret(purchase) then return true end
+    return purchase and (secret(purchase.money) or secret(purchase.itemCount) or secret(purchase.currencyCount)
+        or purchase.money ~= 0 or purchase.itemCount ~= 0 or purchase.currencyCount ~= 0)
 end
 
-function I.scan(keep)
+-- The Bags tab can edit rules for protected and unpriced items too. Only sale
+-- candidates carry a revision, so management rows can never be offered.
+local function inspect(bag, slot, keep, browsing)
+    local item = C.GetContainerItemInfo(bag, slot)
+    if secret(item) or not item or secret(item.quality) or secret(item.iconFileID)
+        or not positive(item.itemID) or not positive(item.stackCount)
+        or secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "" then return end
+    if not browsing and ((keep and keep[item.itemID]) or not R.isJunk(item.itemID, item.quality)
+        or protected(bag, slot, item)) then return end
+    local name, _, quality, _, _, _, _, _, equip, _, price, class = C_Item.GetItemInfo(item.hyperlink)
+    if secret(name) or secret(quality) or secret(price) or secret(class) or secret(equip) then return end
+    local loading = type(name) ~= "string" or type(price) ~= "number" or type(class) ~= "number"
+        or type(quality) ~= "number" or type(item.quality) ~= "number" or type(equip) ~= "string"
+    if not browsing then
+        if loading then return nil, true end
+        if quality < 0 or quality ~= item.quality or price <= 0 or class == Enum.ItemClass.Questitem then return end
+    elseif not name and not secret(item.itemName) then
+        name = item.itemName
+    end
+    return {
+        bag = bag, slot = slot, id = item.itemID, link = item.hyperlink, name = name or "#" .. item.itemID,
+        quality = item.quality, rule = R.get(item.itemID), revision = not browsing and R.revision,
+        gear = class == 2 or class == 4 or equip ~= "",
+        count = item.stackCount, value = (price or 0) * item.stackCount, icon = item.iconFileID,
+    }, loading
+end
+
+function I.scan(keep, browsing)
     local list, total, pending = {}, 0, false
-    if not I.canReview() then return list, total, pending end
+    if not I.canBrowse() or (not browsing and not I.canReview()) then return list, total, pending end
     for bag = 0, E.LastBag() do
         local slots = C.GetContainerNumSlots(bag)
         if secret(slots) or type(slots) ~= "number" or slots < 0 then return {}, 0, true end
-        if slots > 0 and not excluded(bag) then
+        if slots > 0 and (browsing or not excluded(bag)) then
             for slot = 1, slots do
-                local row, loading = inspect(bag, slot, keep)
+                local row, loading = inspect(bag, slot, keep, browsing)
                 if loading then pending = true end
                 if row then
                     list[#list+1] = row
@@ -116,9 +140,10 @@ function I.scan(keep)
 end
 
 local function matches(row, keep)
-    if not I.canSell() or excluded(row.bag) then return false end
+    if row.revision ~= R.revision or not I.canSell() or excluded(row.bag) then return false end
     local fresh = inspect(row.bag, row.slot, keep)
     return fresh and fresh.id == row.id and fresh.count == row.count
+        and fresh.quality == row.quality and fresh.rule == row.rule
         and fresh.gear == row.gear and fresh.value == row.value and fresh.link == row.link
 end
 
