@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments and native sorting |
-| EkoMerchant | Merchant interactions | Review, quick sell, equipment inclusion, stack cap and permanent keep list |
+| EkoMerchant | Merchant interactions | Review button, quick sell, equipment inclusion, stack cap and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -63,9 +63,29 @@ Use Blizzard’s anchor until the first title-bar drag. Record the top left as f
 
 EkoBags records carried money in copper by character GUID in the client’s account database on activation and PLAYER_MONEY, even with bags closed. Store the character name, realm and class token separately. Use the client’s class color at display time. Keep older combined name and realm labels readable until that character logs in again. Hovering over a native coin uses the live balance once and adds the last known balances of other characters. Leave money pickup and bank interactions to Blizzard.
 
+### Merchant review and rules
+
+EkoMerchant remains independent of the bag UI. The parent owns `EkoBagsDB.keep[id] = name` and `EkoBagsDB.sell[id] = name` even with EkoBags absent. These account-wide maps use positive numeric item IDs. The first run copies only explicit account and character review preferences into EkoMerchant. The `junk` key still controls the merchant launcher. Cleared overrides remain cleared across restarts. No migration enables quick sell.
+
+The shared settings renderer accepts `{ key, label, button, help, action }` for a tool launcher. The key identifies a search destination. The core skips profile reads and writes for the action. Its callback opens the Bags tab without enabling merchant listeners or spending a sale request. The review dialog listens for bag, data and combat events only while open.
+
+Within the EkoMerchant private table, use [B.Rules](../EkoMerchant/Rules.lua) for reads and edits. Read the current maps on demand because Reset and Undo replace the root.
+
+| Call | Result |
+| --- | --- |
+| `B.Rules.get(id)` | Returns `"keep"`, `"sell"` or nil. Keep wins a saved conflict. |
+| `B.Rules.list(rule)` | Returns effective `{ id, name }` entries in numeric ID order, including absent items. |
+| `B.Rules.isJunk(id, quality)` | True for unprotected gray items or an explicit Sell rule. This says nothing about vendor eligibility. |
+| `B.Rules.set(id, name, rule)` | Set `"keep"`, `"sell"` or nil to clear both. Writes are mutually exclusive. |
+| `B.Rules.toggle(id, quality, name)` | Mark any quality for sale. Unmark a gray item with Keep and a higher quality by clearing Sell. |
+
+Both mutators return a boolean, invalidate old selections, rebuild displayed offers and register one settings Undo. Neither submits a sale. `B.Inventory.scan(keep)` returns eligible rows, total copper and a pending flag. Passing true as its second argument lists carried stacks for management, including protected stacks. These rows cannot be offered. `B.Inventory.offer(page, keep)` checks the entire page before starting, then checks each row before its request. Compare the rule revision, rule, slot, link, ID, quantity, quality, gear classification and value. The quick-sale equipment setting filters the same rows regardless of quality.
+
+Both reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) container implementations require the merchant’s first tab for selling. Their gamepad sale check excludes repair mode. Their refund confirmation uses `C_Container.GetContainerItemPurchaseInfo(bag, slot, false)`. The generated declarations agree on the optional result and the money, item and currency fields. Leave refunds with a cost to Blizzard. Watch the native callers of `InRepairMode` and `MerchantFrame.selectedTab` because those lack generated declarations.
+
 ### Merchant visits
 
-EkoMerchant remains independent of the bag UI. The parent owns the historical EkoBagsDB keep list even with EkoBags absent. The first run copies only explicit account and character review preferences into EkoMerchant. Clear overrides remain cleared across restarts. Quick sell defaults to Off. A saved On now authorizes an automatic batch without confirmation at each merchant opening.
+Quick sell defaults to Off. A saved On authorizes an automatic batch without confirmation at each merchant opening.
 
 On [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua), the interaction manager shows the merchant frame separately from `MERCHANT_SHOW`. Use the first `MERCHANT_SHOW` through `MERCHANT_CLOSED` as one visit. If the frame is still hidden, capture the eligible stacks at the event and consume that selection once when the attached button appears. Skip unsafe openings. Refreshes, late prices, settings changes and Undo never start an automatic sale.
 

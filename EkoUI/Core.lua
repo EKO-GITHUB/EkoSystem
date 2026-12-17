@@ -31,7 +31,9 @@ end
 local function apply(module)
     local settings = {}
     for _, opt in ipairs(module.options) do
-        settings[opt.key] = P.resolve(E.db, E.context, module.name, opt.key, opt.default)
+        if not opt.action then
+            settings[opt.key] = P.resolve(E.db, E.context, module.name, opt.key, opt.default)
+        end
     end
     settings.role = P.role(E.db, E.context, module.name)
     module:Apply(settings)
@@ -67,6 +69,9 @@ end
 
 function E.Edit(module, scope, key, value)
     if InCombatLockdown() or not E.context or module.failed then return end
+    for _, opt in ipairs(module.options or {}) do
+        if opt.key == key and opt.action then return end
+    end
     local undo = P.set(E.db, E.context, module.name, scope, key, value)
     if undo then
         E.undo = undo

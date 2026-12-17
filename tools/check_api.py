@@ -30,7 +30,8 @@ SYSTEMS = {
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo "
-                 "GetContainerItemQuestInfo GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
+                 "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
+                 "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
                  "SortBags UseContainerItem ContainerItemInfo ItemQuestInfo",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",

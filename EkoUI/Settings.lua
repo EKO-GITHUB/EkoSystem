@@ -96,7 +96,15 @@ local function makeRow(parent, y, height, opt)
         row.controls[i] = b
         return b
     end
-    if opt.slider then
+    if opt.action then
+        row.action = choice(1, 1, opt.button, function(self)
+            if self:IsVisible() and self:IsEnabled() and not InCombatLockdown() and not preview
+                and not selected.failed then opt.action() end
+        end)
+        row.mark:Hide()
+        row.reset:Hide()
+        row.path:Hide()
+    elseif opt.slider then
         row.slider = W.Slider(row, 386, top, 340, opt.slider, edit)
         inspect(row.slider, details)
     elseif opt.sequence then
@@ -138,6 +146,11 @@ local function makeRow(parent, y, height, opt)
 end
 
 local function updateRow(row, opt, editable)
+    row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
+    if opt.action then
+        row.action:SetState(false, editable)
+        return
+    end
     local name, ctx, db = selected.name, E.context, E.db
     local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview, scope)
     local active, winner = P.resolve(db, ctx, name, opt.key, opt.default, preview)
@@ -174,7 +187,6 @@ local function updateRow(row, opt, editable)
         row.detail = row.detail .. "   /   " .. title(ctx, winner) .. "  ·  " .. describe(active)
     end
     row.value = value
-    row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
     row.mark:SetShown(showPath)
     row.title:SetSize(366, showPath and row:GetHeight()-20 or row:GetHeight())
     row.path:SetShown(showPath)
@@ -262,7 +274,9 @@ local function searchResults(f)
             for _, opt in ipairs(m.options) do
                 section = opt.section or section
                 local parts = { shared, section, opt.keywords or "", opt.help or "" }
-                if opt.slider then
+                if opt.action then
+                    parts[#parts+1] = opt.button
+                elseif opt.slider then
                     if opt.slider.auto then parts[#parts+1] = L.auto end
                     for n = opt.slider.min, opt.slider.max, opt.slider.step or 1 do
                         parts[#parts+1] = W.SliderText(opt.slider, n)

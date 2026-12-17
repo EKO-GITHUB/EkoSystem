@@ -302,7 +302,8 @@ local function exercise(forever, locale)
     rows[4].handlers.OnLeave(rows[4])
     s.click(M.name)
     eq(rows[1].section:IsVisible(), false)
-    eq(window.rows.EkoMerchant[2].section.label.text, M.L.selling)
+    eq(window.rows.EkoMerchant[1].section.label.text, M.L.trash)
+    eq(window.rows.EkoMerchant[2].section, nil)
     s.click(B.name)
     local row = window.rows.EkoBags[6]
     eq(row.path:IsShown(), false)
@@ -2232,7 +2233,7 @@ local function exerciseResetAll(forever, locale)
         bagMoney = { alt = { name = "Alt", copper = 900 } },
         values = { character = { alt = { EkoBags = { junk = true }, EkoMerchant = { quick = true } } } },
     }
-    g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
+    g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" }, sell = { [40] = "item:40" } }
     s.guild = true
     local E = s.load(true)
     s.fire("PLAYER_LOGIN")
@@ -2314,6 +2315,7 @@ local function exerciseResetAll(forever, locale)
     eq(E.db.values.account.account.EkoBags.sort, false)
     eq(E.db.bagMoney.alt.copper, 900)
     eq(g.EkoBagsDB.keep[30], "item:30")
+    eq(g.EkoBagsDB.sell[40], "item:40")
     eq(#s.errors, 0)
 end
 
@@ -2674,6 +2676,319 @@ local function exerciseQuickStops(forever)
     eq(merchant.Merchant.quick.label.text, merchant.L.limitReached)
 end
 
+local function exerciseRules(forever, locale)
+    local s = newClient(forever, locale)
+    local g = s.env
+    local core, _, merchant = s.load(false, "EkoBags")
+    local L, I, R = merchant.L, merchant.Inventory, merchant.Rules
+    s.fire("PLAYER_LOGIN")
+    local gray = s.item(1, 21, 2, 8)
+    local rare = s.item(2, 22, 3, 5)
+    rare.quality, s.quality[rare.hyperlink] = 3, 3
+    core.Toggle()
+    local f = g.EkoSystemOptions
+    f.search:SetText(L.trash .. " " .. L.openRules)
+    eq(f.results[1].result.key, "rules")
+    f.search.handlers.OnEnterPressed(f.search)
+    eq(g.EkoMerchantReview, nil)
+    local rows = f.rows.EkoMerchant
+    eq(rows[5].focus:IsVisible(), true)
+    eq(f.hint.text, L.bagsHint)
+    eq(rows[1].title.text, L.junk)
+    for i = 2, 5 do eq(rows[i].section, nil) end
+    local open = rows[5].action
+    core.Edit(merchant, "account", "rules", true)
+    eq(core.undo, nil)
+    eq(merchant.settings.rules, nil)
+    f.scopes[2].handlers.OnClick(f.scopes[2])
+    eq(rows[5].reset:IsVisible(), false)
+    eq(rows[5].mark:IsVisible(), false)
+    eq(rows[5].path:IsVisible(), false)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(open:IsEnabled(), false)
+    open.handlers.OnClick(open)
+    eq(g.EkoMerchantReview, nil)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(open:IsEnabled(), true)
+    open.handlers.OnClick(open)
+    local panel = g.EkoMerchantReview
+    eq(panel:IsVisible(), true)
+    eq(panel.bags.selected, true)
+    eq(panel.total.text, L.stacks:format(2))
+    eq(panel.sell:IsVisible(), false)
+    eq(g.EkoBagsDB, nil)
+    eq(core.undo, nil)
+    core.Refresh()
+    eq(panel:IsVisible(), true)
+    local first, second = panel.rows[1], panel.rows[2]
+    eq(first.amount.text, "16")
+    eq(second.amount.text, "15")
+    eq(R.isJunk(21, 0), true)
+    eq(R.isJunk(22, 3), false)
+    first.action.handlers.OnClick(first.action)
+    second.other.handlers.OnClick(second.other)
+    eq(first.action.selected, true)
+    eq(second.other.selected, true)
+    eq(R.isJunk(21, 0), false)
+    eq(R.isJunk(22, 3), true)
+    eq(g.EkoBagsDB.keep[21], gray.hyperlink)
+    eq(g.EkoBagsDB.sell[22], rare.hyperlink)
+    core.Undo()
+    eq(R.get(22), nil)
+    eq(second.other.selected, false)
+    second.other.handlers.OnClick(second.other)
+    eq(merchant.settings.junk, false)
+    eq(merchant.settings.quick, false)
+    s.merchant = true
+    g.MerchantFrame:Show()
+    s.fire("MERCHANT_SHOW")
+    s.click(L.sale)
+    eq(first.item.id, 22)
+    eq(panel.note.text, L.disabled)
+    eq(panel.sell:IsVisible(), false)
+    panel.sell.handlers.OnClick(panel.sell)
+    eq(I.offer(I.scan({}), {}), false)
+    eq(#s.sold, 0)
+    eq(merchant.Merchant.quick, nil)
+    open.handlers.OnClick(open)
+    eq(panel:IsVisible(), true)
+    eq(panel.bags.selected, true)
+    s.slots[2] = nil
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(second.other:IsEnabled(), false)
+    second.other.handlers.OnClick(second.other)
+    eq(R.get(22), "sell")
+    s.click(L.marked)
+    eq(panel.total.text, L.rules:format(1))
+    eq(first.item.name, rare.hyperlink)
+    eq(first.amount.text, "#22")
+    first.handlers.OnEnter(first)
+    eq(g.GameTooltip.text, rare.hyperlink)
+    first.action.handlers.OnClick(first.action)
+    eq(g.GameTooltip:IsShown(), false)
+    eq(panel.empty.text, L.noMarks)
+    eq(first.item, nil)
+    eq(R.get(22), "keep")
+    eq(g.EkoBagsDB.sell[22], nil)
+    s.click(L.kept)
+    second.action.handlers.OnClick(second.action)
+    eq(g.EkoBagsDB.keep[22], nil)
+    eq(g.EkoBagsDB.sell[22], rare.hyperlink)
+    s.click(L.marked)
+    first.other.handlers.OnClick(first.other)
+    eq(R.get(22), nil)
+    eq(R.toggle(21, 0, gray.hyperlink), true)
+    eq(R.get(21), "sell")
+    eq(R.toggle(21, 0, gray.hyperlink), true)
+    eq(R.get(21), "keep")
+    eq(R.toggle(22, 3, rare.hyperlink), true)
+    eq(R.toggle(22, 3, rare.hyperlink), true)
+    eq(R.get(22), nil)
+    for id = 101, 109 do R.set(id, "Item " .. id, "sell") end
+    eq(panel.number.text, "1 / 2")
+    panel.next.handlers.OnEnter(panel.next)
+    eq(g.GameTooltip.text, L.nextPage)
+    panel.next.handlers.OnLeave(panel.next)
+    panel.next.handlers.OnClick(panel.next)
+    eq(first.item.id, 109)
+    eq(second:IsVisible(), false)
+    first.other.handlers.OnClick(first.other)
+    eq(panel.number.text, "1 / 1")
+    eq(first.item.id, 101)
+    g.EkoBagsDB.sell[21] = "conflict"
+    eq(R.get(21), "keep")
+    eq(#R.list("sell"), 8)
+    eq(#I.scan({}), 0)
+    local reload = newClient(forever, locale)
+    reload.env.EkoBagsDB = g.EkoBagsDB
+    local _, _, restored = reload.load(false, "EkoBags")
+    reload.fire("PLAYER_LOGIN")
+    eq(restored.Rules.get(21), "keep")
+    eq(restored.Rules.get(101), "sell")
+    g.SlashCmdList.EKOSYSTEM("reset all")
+    eq(g.EkoBagsDB, nil)
+    eq(panel:IsShown(), false)
+    core.Undo()
+    eq(R.get(21), "keep")
+    eq(R.get(101), "sell")
+    g.SlashCmdList.EKOMERCHANT()
+    eq(panel.bags.selected, true)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(panel:IsShown(), false)
+    eq(R.set(21, gray.hyperlink, "sell"), false)
+    eq(#s.sold, 0)
+    s.combat = false
+    merchant.failed = true
+    core.Redraw()
+    eq(open:IsEnabled(), false)
+    open.handlers.OnClick(open)
+    eq(panel:IsShown(), false)
+    eq(#s.errors, 0)
+end
+
+local function exerciseMarkedSales(forever)
+    local s = newClient(forever, "enUS")
+    local g = s.env
+    local core, _, merchant = s.load(false, "EkoBags")
+    local I, R, L = merchant.Inventory, merchant.Rules, merchant.L
+    s.fire("PLAYER_LOGIN")
+    core.Edit(merchant, "account", "junk", true)
+    local keep = g.EkoBagsDB.keep
+    local function mark(slot, quality, price)
+        local item = s.item(slot, 200+slot, 2, price)
+        item.quality, s.quality[item.hyperlink] = quality, quality
+        R.set(item.itemID, item.hyperlink, "sell")
+        return item
+    end
+    local good = mark(1, 3, 200)
+    local gear = mark(2, 4, 50)
+    s.classes[gear.hyperlink] = 4
+    s.item(3, 203, 2, 3)
+    s.gear["item:203"] = true
+    mark(4, 2, 10).quest = true
+    mark(5, 2, 10).isLocked = true
+    mark(6, 2, 10).hasNoValue = true
+    mark(7, 2, 10).hasLoot = true
+    mark(8, 2, nil)
+    mark(9, 2, 0)
+    mark(10, 2, 50).purchase = { money = 10, currencyCount = 0, itemCount = 0, refundSeconds = 120 }
+    s.classes[mark(11, 2, 10).hyperlink] = g.Enum.ItemClass.Questitem
+    local rows, total, pending = I.scan(keep)
+    eq(#rows, 3)
+    eq(total, 506)
+    eq(pending, true)
+    s.merchant = true
+    g.MerchantFrame:Show()
+    s.fire("MERCHANT_SHOW")
+    s.excluded[0] = true
+    eq(I.offer(rows, keep), false)
+    s.excluded[0] = false
+    good.quality = 1
+    eq(#I.scan(keep), 2)
+    s.quality[good.hyperlink] = 1
+    eq(I.offer(rows, keep), false)
+    good.quality, s.quality[good.hyperlink] = 3, 3
+    good.purchase = { money = 0, currencyCount = 1, itemCount = 0, refundSeconds = 60 }
+    eq(I.offer(rows, keep), false)
+    good.purchase = nil
+    g.MerchantFrame.selectedTab = 2
+    eq(I.offer(rows, keep), false)
+    g.MerchantFrame.selectedTab = 1
+    g.InRepairMode = function() return true end
+    eq(I.offer(rows, keep), false)
+    g.InRepairMode = function() return false end
+    s.cursor = "item"
+    eq(I.offer(rows, keep), false)
+    s.cursor = nil
+    local token = {}
+    g.issecretvalue = function(value) return value == token end
+    gear.quality = token
+    eq(I.offer(rows, keep), false)
+    eq(R.toggle(token, 0), false)
+    gear.quality = 4
+    eq(I.offer(I.scan(nil, true), keep), false)
+    R.set(201, good.hyperlink, nil)
+    eq(I.offer(rows, keep), false)
+    R.set(201, good.hyperlink, "sell")
+    eq(I.offer(rows, keep), false)
+    eq(#s.sold, 0)
+    s.click(L.review)
+    local panel = g.EkoMerchantReview
+    eq(panel.total.text, L.total:format(3, "506"))
+    eq(panel.sell.label.text, L.sell:format("506"))
+    core.Edit(merchant, "account", "quick", true)
+    local quick = merchant.Merchant.quick
+    eq(quick.label.text, L.quickSell:format(1, "400"))
+    core.Edit(merchant, "account", "gear", true)
+    eq(quick.label.text, L.quickSell:format(3, "506"))
+    R.set(201, good.hyperlink, "keep")
+    eq(quick.label.text, L.quickSell:format(2, "106"))
+    eq(panel.sell.label.text, L.sell:format("106"))
+    R.set(201, good.hyperlink, "sell")
+    core.Edit(merchant, "account", "gear", false)
+    quick.handlers.OnClick(quick)
+    eq(#s.sold, 1)
+    eq(s.sold[1], 201)
+    eq(panel.sell:IsShown(), false)
+    s.click(L.refresh)
+    s.click(L.sell:format("106"))
+    eq(#s.sold, 3)
+    eq(s.sold[2], 202)
+    eq(s.sold[3], 203)
+
+    -- Automatic sales use the very same rules for grays and explicitly marked items.
+    s.fire("MERCHANT_CLOSED")
+    mark(1, 3, 200)
+    mark(2, 4, 50)
+    s.item(3, 203, 2, 3)
+    s.item(12, 212, 1, 10)
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 5)
+    eq(s.sold[4], 201)
+    eq(s.sold[5], 212)
+    core.Edit(merchant, "account", "gear", true)
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 5)
+    s.fire("MERCHANT_CLOSED")
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 7)
+    eq(s.sold[6], 202)
+    eq(s.sold[7], 203)
+    eq(#s.errors, 0)
+end
+
+local function exerciseSalePages(forever)
+    local s = newClient(forever, "deDE")
+    local g = s.env
+    local core, _, merchant = s.load(false, "EkoBags")
+    local L = merchant.L
+    s.fire("PLAYER_LOGIN")
+    for i = 1, 10 do s.item(i, i, 1, i) end
+    local purchase = g.C_Container.GetContainerItemPurchaseInfo
+    g.C_Container.GetContainerItemPurchaseInfo = nil
+    core.Edit(merchant, "account", "junk", true)
+    eq(merchant.Merchant.active, false)
+    g.SlashCmdList.EKOMERCHANT()
+    local panel = g.EkoMerchantReview
+    eq(panel.rows[1].item.id, 1)
+    s.click(L.sale)
+    eq(panel.note.text, L.merchantUnavailable)
+    eq(panel.sell:IsVisible(), false)
+    panel:Hide()
+    g.C_Container.GetContainerItemPurchaseInfo = purchase
+    core.Refresh()
+    g.MerchantFrame:Show()
+    s.merchant = true
+    s.fire("MERCHANT_SHOW")
+    s.click(L.review)
+    eq(panel.total.text, L.total:format(10, "55"))
+    eq(panel.sell.label.text, L.sell:format("36"))
+    panel.next.handlers.OnClick(panel.next)
+    eq(panel.rows[1].item.id, 9)
+    eq(panel.rows[3].item, nil)
+    eq(panel.total.text, L.total:format(10, "55"))
+    eq(panel.sell.label.text, L.sell:format("19"))
+    s.prices["item:10"] = 20
+    s.click(L.sell:format("19"))
+    eq(#s.sold, 0)
+    eq(panel.sell:IsVisible(), false)
+    s.click(L.refresh)
+    s.click(L.sell:format("29"))
+    eq(#s.sold, 2)
+    eq(s.sold[1], 9)
+    eq(s.sold[2], 10)
+    s.click(L.refresh)
+    eq(panel.number.text, "1 / 1")
+    eq(panel.total.text, L.total:format(8, "36"))
+    core.Edit(merchant, "account", "junk", false)
+    panel.sell.handlers.OnClick(panel.sell)
+    eq(#s.sold, 2)
+    eq(#s.errors, 0)
+end
+
 local function exerciseVendor(forever, locale)
     local s = newClient(forever, locale)
     local g = s.env
@@ -2757,6 +3072,7 @@ for _, locale in ipairs({ "enUS", "enGB", "deDE", "esES", "esMX", "frFR", "itIT"
         exerciseLayout(forever, locale)
         exerciseKeys(forever, locale)
         exerciseVendor(forever, locale)
+        exerciseRules(forever, locale)
         exerciseResetAll(forever, locale)
     end
 end
@@ -2764,6 +3080,8 @@ end
 for _, forever in ipairs({ true, false }) do
     exerciseQuickVisits(forever)
     exerciseQuickStops(forever)
+    exerciseMarkedSales(forever)
+    exerciseSalePages(forever)
     exerciseResetProtection(forever)
     exerciseResetModules(forever)
     exerciseResetModules(forever, "EkoBags")
