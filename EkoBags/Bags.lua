@@ -4,6 +4,9 @@ local L, I = B.L, B.Inventory
 local V = B.View
 local changed
 
+-- Releasing the native container layout must wait for combat to end.
+B.deferDisable = true
+
 function B:Apply(settings)
     self.settings = settings
     if not V.available() then self:Disable() return end

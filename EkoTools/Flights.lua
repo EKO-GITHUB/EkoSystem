@@ -16,8 +16,17 @@ end
 function T:Disable()
     self.active, session, recent = false, nil, nil
     events:UnregisterAllEvents()
-    self.CancelSample()
     stop()
+    self.CancelSample()
+end
+
+local function suspend()
+    blocked = true
+    T:Disable()
+end
+
+local function guard(event, fn)
+    return E.Diagnostics.Guard(T, "flightPaths", event, fn, suspend)
 end
 
 local function visible(frame)
@@ -72,10 +81,10 @@ local function update(returned)
         if now >= pending.expires then return stop() end
         if not riding then
             if not timeout then
-                timeout = C_Timer.NewTimer(0.1, function()
+                timeout = C_Timer.NewTimer(0.1, guard("Takeoff", function()
                     timeout = nil
                     update()
-                end)
+                end))
             end
             return
         end
@@ -83,11 +92,12 @@ local function update(returned)
         trip, pending, timeout = pending, nil, nil
         trip.started = now
         T.CancelSample()
+        local tick = guard("OnUpdate", update)
         events:SetScript("OnUpdate", function(_, elapsed)
             trip.delay = (trip.delay or 0) + elapsed
             if trip.delay >= 0.1 then
                 trip.delay = 0
-                update()
+                tick()
             end
         end)
     end
@@ -104,7 +114,7 @@ local function update(returned)
             trip.duration = elapsed
             events:SetScript("OnUpdate", nil)
             T.bar:Hide()
-            timeout = C_Timer.NewTimer(0.5, stop)
+            timeout = C_Timer.NewTimer(0.5, guard("Landing", stop))
         end
     elseif trip.duration or elapsed < 0 or elapsed >= 3600 then
         stop()
@@ -157,8 +167,7 @@ local function onEvent(_, event, name)
         stop()
     elseif (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN")
         and not secret(name) and name == T.name then
-        blocked = true
-        T:Disable()
+        suspend()
     end
 end
 
@@ -171,14 +180,17 @@ end
 local function enable()
     if not available() then return end
     if not hooked then
-        GameTooltip:HookScript("OnShow", hover)
-        hooksecurefunc("TakeTaxiNode", selected)
-        hooksecurefunc("TaxiRequestEarlyLanding", function()
-            if T.active then stop() end
+        local guardedHover = guard("Tooltip", hover)
+        GameTooltip:HookScript("OnShow", function(tip)
+            if session then guardedHover(tip) end
         end)
+        hooksecurefunc("TakeTaxiNode", guard("TakeTaxiNode", selected))
+        hooksecurefunc("TaxiRequestEarlyLanding", guard("TaxiRequestEarlyLanding", function()
+            if T.active then stop() end
+        end))
         hooked = true
     end
-    events:SetScript("OnEvent", onEvent)
+    events:SetScript("OnEvent", guard(nil, onEvent))
     for _, event in ipairs({
         "TAXIMAP_OPENED", "TAXIMAP_CLOSED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",
         "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_DEAD", "PLAYER_LEAVING_WORLD",

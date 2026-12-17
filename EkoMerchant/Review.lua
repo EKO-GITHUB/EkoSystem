@@ -233,7 +233,7 @@ local function build()
     return f
 end
 
-events:SetScript("OnEvent", function(_, event)
+events:SetScript("OnEvent", E.Diagnostics.Guard(B, "review", nil, function(_, event)
     if event == "PLAYER_REGEN_DISABLED" then panel:Hide() return end
     if B.Merchant.selling or stale or editingList() then return end
     if event == "ITEM_DATA_LOAD_RESULT" then
@@ -241,7 +241,10 @@ events:SetScript("OnEvent", function(_, event)
         if #visible == 0 then V.refresh() return end
     end
     V.invalidate(L.stale)
-end)
+end, function()
+    V.failed = true
+    V.close()
+end))
 
 function V.close()
     if panel then panel:Hide() end
@@ -249,7 +252,7 @@ end
 
 function V.open(manage)
     if InCombatLockdown() then W.Message(B.name, E.L.locked) return end
-    if not B.settings or B.failed then W.Message(B.name, E.L.failed) return end
+    if not B.settings or B.failed or V.failed then W.Message(B.name, E.L.failed) return end
     if not E.Profiles.supported(EkoBagsDB) then W.Message(B.name, E.L.versionError) return end
     panel = panel or build()
     if panel:IsShown() then

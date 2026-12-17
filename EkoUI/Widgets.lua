@@ -379,6 +379,15 @@ local function paint(button)
     button:SetAlpha(enabled and 1 or 0.72)
 end
 
+-- Keep an unexpected click failure local to that control. A fresh click
+-- can invoke it again. Gameplay actions enforce their own stop conditions.
+local function clickHandler(click)
+    if not click then return end
+    return function(...)
+        E.Diagnostics.Call("EkoSystem", "controls", "OnClick", click, ...)
+    end
+end
+
 function W.Button(parent, x, y, width, height, text, click, icon)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", x, -y)
@@ -390,7 +399,7 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     b.label:SetText(text)
     b.marker = W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
-    b:SetScript("OnClick", click)
+    b:SetScript("OnClick", clickHandler(click))
     b:SetScript("OnEnter", function(self) self.hover = true paint(self) end)
     b:SetScript("OnLeave", function(self) self.hover = nil paint(self) end)
     b.SetState = function(self, active, enabled, tint)
@@ -507,7 +516,7 @@ function W.IconButton(parent, asset, click, title, hint)
     b.rim:SetSize(24, 24)
     b.rim:SetColorTexture(unpack(W.accent))
     b.icon = W.Icon(b, 1, 1, 22, asset)
-    b:SetScript("OnClick", click)
+    b:SetScript("OnClick", clickHandler(click))
     b:SetScript("OnEnter", function(self)
         if self.dragging then return end
         self.rim:SetSize(28, 28)

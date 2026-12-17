@@ -15,11 +15,11 @@ function M.SellPage(visible)
     if not M.active or M.selling then return end
     M.selling = true
     local current = visit
-    local success, ok = pcall(I.offer, visible, keep, function() return M.active and visit == current end)
+    local success, ok = E.Diagnostics.Call(B.name, "sale", "SellPage", I.offer, visible, keep,
+        function() return M.active and visit == current end)
     M.selling = false
     if not success then
         I.saleBlocked = true
-        geterrorhandler()(ok)
     end
     -- Require a new preview even after a partial request.
     V.invalidate(not I.saleAvailable() and L.merchantUnavailable or (ok and L.check or L.stale))
@@ -90,19 +90,18 @@ local function quickSell(selection)
     for _, row in ipairs(selection) do B.Learning.ignore(row.id) end
     M.selling = true
     quick:SetState(false, false)
-    local success, ok = pcall(I.offer, selection, keep, function()
+    local success, ok = E.Diagnostics.Call(B.name, "quick", "Sell", I.offer, selection, keep, function()
         return M.active and visit == current and B.settings.quick == true
             and B.settings.gear == gear and B.settings.limit == limit
     end)
     M.selling = false
     if not success then
         I.saleBlocked = true
-        geterrorhandler()(ok)
     end
     if visit ~= current then return end
     local message = not I.saleAvailable() and L.merchantUnavailable
         or (ok and quickText(L.quickCheck, selection) or L.stale)
-    W.Message(B.name, message)
+    if not I.saleBlocked then W.Message(B.name, message) end
     V.invalidate(message)
     M.UpdateQuick()
 end
@@ -119,6 +118,12 @@ local function positionActions()
     quick:SetShown(B.settings.quick == true)
 end
 
+local function suspend()
+    I.saleBlocked, M.failed = true, true
+    M.Disable()
+    M:UnregisterAllEvents()
+end
+
 local function merchantOpened(opening)
     local shown = I.merchantShown()
     if shown == nil then return end
@@ -127,12 +132,12 @@ local function merchantOpened(opening)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
         quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", function() quickSell(offered) end)
-        quick:SetScript("OnShow", function()
+        quick:SetScript("OnShow", E.Diagnostics.Guard(B, "quick", "OnShow", function()
             if not visit or not visit.waiting then return end
             local selection = visit.opening
             visit.waiting, visit.opening = nil, nil
             if selection then quickSell(selection) else M.UpdateQuick() end
-        end)
+        end, suspend))
         M.quick = quick
     end
     positionActions()
@@ -150,7 +155,7 @@ local function merchantOpened(opening)
     end
 end
 
-M:SetScript("OnEvent", function(_, event)
+M:SetScript("OnEvent", E.Diagnostics.Guard(B, "merchant", nil, function(_, event)
     if event == "MERCHANT_CLOSED" then
         V.close()
         if launcher then launcher:Hide() end
@@ -168,7 +173,7 @@ M:SetScript("OnEvent", function(_, event)
         if event == "CURSOR_CHANGED" and cursor == E.InventoryCursor() then return end
         if I.merchantShown() and B.settings.quick then M.UpdateQuick() end
     end
-end)
+end, suspend))
 
 function M.Enable()
     if M.active then
@@ -240,7 +245,7 @@ function B:Apply(settings)
     B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
     I.watch(active)
-    if active then
+    if active and not M.failed then
         M.Enable()
     elseif M.active then
         M.Disable()
@@ -289,6 +294,6 @@ if E.db and not E.db.merchantImported then
 end
 SLASH_EKOMERCHANT1 = "/ekomerchant"
 SLASH_EKOMERCHANT2 = "/ekobags"
-SlashCmdList.EKOMERCHANT = M.Toggle
+SlashCmdList.EKOMERCHANT = E.Diagnostics.Guard(B, "review", "Slash", M.Toggle, V.close)
 B.commands = { { SLASH_EKOMERCHANT1 .. "  /  " .. SLASH_EKOMERCHANT2, L.helpReview } }
 E.Register(B)

@@ -24,6 +24,7 @@ SYSTEMS = {
     "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
     "SystemTime": "GetServerTime GetTime",
+    "Locale": "GetLocale",
     "UITimer": "After NewTimer",
     "FrameScript": "issecretvalue",
     "GameCursor": "GetCursorInfo ClearCursor",
@@ -41,7 +42,9 @@ SYSTEMS = {
     "ItemConstants_Mainline": "InventoryConstants",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale GetAlpha SetAlpha",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord SetColorTexture",
-    "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
+    "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset "
+                        "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
+    "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
     "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
@@ -76,6 +79,12 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    # Native stack capture, error dispatch, dates and selectable reports.
+    # debugstack, date and xpcall have no generated signatures.
+    "Blizzard_SharedXMLBase/FunctionUtil.lua",
+    "Blizzard_ScriptErrors/Blizzard_ScriptErrors.lua",
+    "Blizzard_ScriptErrorsFrame/Blizzard_ScriptErrorsFrame.lua",
+    "Blizzard_ScriptErrorsFrame/Blizzard_ScriptErrorsFrame.xml",
     # GetCurrentKeyBoardFocus and GetBinding lack generated declarations.
     "Blizzard_Game/Mainline/EventImplementation.lua",
     "Blizzard_Game/Camelot/EventImplementation.lua",

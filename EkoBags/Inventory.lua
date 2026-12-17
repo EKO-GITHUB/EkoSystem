@@ -17,7 +17,6 @@ guard:SetScript("OnEvent", function(_, event, source, action)
     if source ~= addon then return end
     if type(action) == "string" and (action:find("PickupContainerItem", 1, true) or action:find("ClearCursor", 1, true)) then
         K.block(action:find("ClearCursor", 1, true) ~= nil)
-        E.Widgets.Message(B.name, B.L.keyring .. "  /  " .. E.L.unavailable)
         return
     end
     if type(action) == "string" and action:find("SetBagSlotFlag", 1, true) then
@@ -28,7 +27,6 @@ guard:SetScript("OnEvent", function(_, event, source, action)
     I.sortBlocked = true
     K.cancel()
     pending = nil
-    E.Widgets.Message(B.name, tostring(action) .. "  /  " .. E.L.no)
 end)
 
 function I.watch(enabled)
@@ -302,7 +300,7 @@ function I.sort(onOpen)
     local packing = onOpen and B.settings.sort and K.begin(contents.keys)
     if onOpen and layout == lastLayout and not packing then return false end
     pending = nil
-    if not pcall(C.SortBags) then I.sortBlocked = true end
+    if not E.Diagnostics.Call(B.name, "sort", "SortBags", C.SortBags) then I.sortBlocked = true end
     if I.sortBlocked then K.cancel() return false end
     lastLayout, lastKeys, pending = layout, contents.positions, contents
     captureResult(true)

@@ -19,7 +19,6 @@ guard:SetScript("OnEvent", function(_, _, source, action)
     if source ~= addon then return end
     if type(action) ~= "string" or not action:find("UseContainerItem", 1, true) then return end
     I.saleBlocked = true
-    E.Widgets.Message(B.name, tostring(action) .. "  /  " .. E.L.no)
 end)
 
 function I.watch(enabled)
@@ -196,7 +195,9 @@ function I.offer(page, keep, current)
     for _, row in ipairs(page) do
         if not matches(row, keep) or (current and not current()) then return false end
         requesting = true
-        if not pcall(C.UseContainerItem, row.bag, row.slot) then I.saleBlocked = true end
+        if not E.Diagnostics.Call(B.name, "sale", "UseContainerItem", C.UseContainerItem, row.bag, row.slot) then
+            I.saleBlocked = true
+        end
         requesting = false
         if I.saleBlocked then return false end
     end

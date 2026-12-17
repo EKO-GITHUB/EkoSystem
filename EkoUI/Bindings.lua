@@ -17,11 +17,10 @@ function E.KeyBinding(action, module)
     end
     return function()
         if not action or not E.context or (module and (module.failed or not module.settings)) then return end
-        local ok, err = pcall(invoke)
+        local ok = E.Diagnostics.Call(module and module.name or "EkoSystem", "binding", "OnKeyDown", invoke)
         if not ok then
             -- A restricted or failed action must leave the other bindings usable.
             action = nil
-            geterrorhandler()(err)
         end
     end
 end

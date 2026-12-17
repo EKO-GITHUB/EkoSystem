@@ -57,7 +57,8 @@ local function send(channel, request)
     local key = request and "?" .. channel or channel
     if lastSend[key] and now - lastSend[key] < 15 then return end
     lastSend[key] = now
-    local ok, result = pcall(chat.SendAddonMessage, prefix, request and "?" .. installed or installed, channel)
+    local ok, result = E.Diagnostics.Call(addon, "updates", "SendAddonMessage", chat.SendAddonMessage,
+        prefix, request and "?" .. installed or installed, channel)
     -- Drop transient rejections without retrying. A blocked action stops sends for this session.
     if not ok or secret(result) or result == Enum.SendAddonMessageResult.AddOnMessageLockdown then blocked = true end
 end
@@ -99,7 +100,7 @@ local function receive(key, text, channel)
     E.Redraw()
 end
 
-listener:SetScript("OnEvent", function(_, event, first, second, channel)
+listener:SetScript("OnEvent", E.Diagnostics.Guard(E, "updates", nil, function(_, event, first, second, channel)
     if event == "CHAT_MSG_ADDON" then
         receive(first, second, channel)
     elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
@@ -109,7 +110,10 @@ listener:SetScript("OnEvent", function(_, event, first, second, channel)
         if event == "PLAYER_REGEN_ENABLED" then notify() end
         announce()
     end
-end)
+end, function()
+    blocked, listener.failed = true, true
+    listener:UnregisterAllEvents()
+end))
 
 function E.SetupUpdates()
     listener:UnregisterAllEvents()
@@ -120,6 +124,7 @@ function E.SetupUpdates()
         and chat.InChatMessagingLockdown and Enum and Enum.RegisterAddonMessagePrefixResult
         and Enum.SendAddonMessageResult and GetServerTime and IsTrialAccount and IsVeteranTrialAccount)
     local db = E.db
+    if listener.failed then E.canShareVersions = false return end
     local known = parse(db.newerVersion)
     if db.shareVersions ~= true or not current or not known or not newer(known, current) then
         db.newerVersion, db.updateNotice = nil, nil

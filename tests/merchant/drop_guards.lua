@@ -74,7 +74,11 @@ return function(newClient, eq)
     g.ContainerFrameCombinedBags:Hide()
     drop()
     eq(s.clears, 0)
-    eq(#s.messages, 0)
+    -- Only the thrown API failure above warrants a diagnostic. Inaccessible
+    -- values and invalid drops stay quiet and never edit a rule.
+    eq(#s.messages, 1)
+    eq(#E.Diagnostics.List(), 1)
+    eq(E.Diagnostics.List()[1].event, "Take")
     eq(#s.errors, 0)
     eq(#s.sold, 0)
 
