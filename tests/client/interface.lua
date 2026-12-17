@@ -21,6 +21,7 @@ return function(s)
     env.GameTooltip = env.CreateFrame("GameTooltip")
     env.GameTooltip:Hide()
     function env.GameTooltip:SetOwner(owner) self.owner = owner end
+    function env.GameTooltip:GetOwner() return self.owner end
     function env.GameTooltip:IsOwned(owner) return self.owner == owner end
     function env.GameTooltip:ClearLines() self.lines, self.hint = {}, nil end
     function env.GameTooltip:AddDoubleLine(left, right) self.lines[#self.lines+1] = { left, right } end

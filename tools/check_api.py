@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Unit": "UnitName UnitGUID UnitClass",
+    "Unit": "UnitName UnitGUID UnitClass UnitOnTaxi UnitFactionGroup",
     "ClassColor": "GetClassColor",
     "ColorUtil": "WrapTextInColor",
     "Connection": "GetRealmName",
@@ -23,8 +23,8 @@ SYSTEMS = {
     "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage InChatMessagingLockdown",
     "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
-    "SystemTime": "GetServerTime",
-    "UITimer": "After",
+    "SystemTime": "GetServerTime GetTime",
+    "UITimer": "After NewTimer",
     "FrameScript": "issecretvalue",
     "GameCursor": "GetCursorInfo ClearCursor",
     "RestrictedActions": "InCombatLockdown",
@@ -42,14 +42,14 @@ SYSTEMS = {
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale GetAlpha SetAlpha",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord SetColorTexture",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
-    "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
+    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown",
     "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
-    "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
+    "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
                       "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
@@ -66,7 +66,10 @@ SYSTEMS = {
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
-    "SharedTraits": "GetConfigInfo GenerateImportString",
+    "SharedTraits": "GetConfigInfo GenerateImportString GetConfigIDByTreeID GetNodeInfo TraitNodeInfo",
+    "LegacyConstants": "LegacyConsts",
+    "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState",
+    "Map": "GetMapWorldSize",
     "CVar": "GetCVarBool",
     "EventUtils": "IsEventValid",
     "AddOns": "DoesAddOnExist IsAddOnLoaded GetAddOnMetadata",
@@ -76,6 +79,16 @@ FRAME_FILES = [
     # GetCurrentKeyBoardFocus and GetBinding lack generated declarations.
     "Blizzard_Game/Mainline/EventImplementation.lua",
     "Blizzard_Game/Camelot/EventImplementation.lua",
+    # The legacy taxi globals, GetTaxiMapID, TakeTaxiNode and
+    # TaxiRequestEarlyLanding have native callers but no generated signatures.
+    "Blizzard_UIPanels_Game/Shared/TaxiFrame.lua",
+    "Blizzard_UIPanels_Game/Shared/TaxiFrame.xml",
+    "Blizzard_FlightMap/Blizzard_FlightMap.lua",
+    "Blizzard_FlightMap/FM_FlightPathDataProvider.lua",
+    "Blizzard_ActionBar/Shared/VehicleLeaveButton.lua",
+    "Blizzard_Game/Shared/EventImplementation.lua",
+    "Blizzard_LegacySystem/Blizzard_LegacySystemConstants.lua",
+    "Blizzard_LegacySystem/Blizzard_LegacySystemUtil.lua",
     # Native confirmation, GUID deletion, and StaticPopup_IsAnyDialogShown.
     "Blizzard_StaticPopup/StaticPopup.lua",
     "Blizzard_StaticPopup_Game/GameDialogDefs.lua",

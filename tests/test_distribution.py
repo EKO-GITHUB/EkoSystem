@@ -40,6 +40,14 @@ class Distribution(unittest.TestCase):
         self.assertEqual(self.verify(), 1)
         self.assertEqual(self.verify(strict=False), 0)
 
+    def test_tools_is_a_standalone_child(self):
+        names = {path.name for path in self.addons.iterdir()}
+        self.assertEqual(names, {"EkoSystem", "EkoBags", "EkoMerchant", "EkoTools"})
+        tools = self.addons / "EkoTools"
+        self.assertEqual(check_client.metadata(tools / "EkoTools.toc", "Dependencies"), "EkoSystem")
+        (tools / "Media" / "EkoTools.tga").unlink()
+        self.assertEqual(self.verify(), 1)
+
     def test_auto_loaded_bindings(self):
         paths = {p.relative_to(self.addons).as_posix() for p in self.addons.rglob("*.xml")}
         self.assertEqual(paths, {"EkoSystem/Bindings.xml", "EkoMerchant/Bindings.xml"})

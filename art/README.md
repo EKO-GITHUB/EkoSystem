@@ -1,12 +1,13 @@
 # EkoSystem artwork
 
-The silver E, satchel and coins share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. The settings sheet is an original hand-authored SVG. Only TGA exports ship in the ZIP. The previous Minimap.png and Modules.png remain here for reference.
+The silver E, satchel, coins and wrench share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. The wrench and settings sheet are original hand-authored SVGs. Only TGA exports ship in the ZIP. The previous Minimap.png and Modules.png remain here for reference.
 
 | Source | In-game use | Export |
 | --- | --- | --- |
 | [<img src="EkoSystem.png" width="72" alt="Silver E and star">](EkoSystem.png) | AddOns parent, settings and minimap | [EkoSystem.tga](../EkoUI/Media/EkoSystem.tga) |
 | [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
 | [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
+| [<img src="EkoTools.svg" width="72" alt="Wrench and star">](EkoTools.svg) | EkoTools AddOns entry | [EkoTools.tga](../EkoTools/Media/EkoTools.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
@@ -25,6 +26,7 @@ From the repository root with ImageMagick 7, repeat the following for the desire
 magick art/EkoSystem.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoSystem.tga
 magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/EkoBags.tga
 magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
+magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoTools/Media/EkoTools.tga
 magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
 ```
 

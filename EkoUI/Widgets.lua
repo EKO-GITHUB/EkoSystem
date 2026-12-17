@@ -241,6 +241,50 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+-- A quiet, mouse-transparent gameplay display. Wrap both lines at the
+-- current font size instead of truncating a destination or a translated time.
+function W.ProgressBar()
+    local bar = CreateFrame("Frame", nil, UIParent)
+    bar:Hide()
+    bar:EnableMouse(false)
+    bar:SetClampedToScreen(true)
+    W.Fill(bar, W.ink)
+    bar.title = W.Label(bar, 12, 8, 1, 0)
+    bar.detail = W.Label(bar, 12, 8, 1, 0, W.font.small, W.muted)
+    bar.track = W.Block(bar, 12, 0, 1, 6, W.raised)
+    bar.fill = W.Block(bar, 12, 0, 1, 6, W.accent)
+    bar.title:SetWordWrap(true)
+    bar.detail:SetWordWrap(true)
+    function bar:Layout(title, detail)
+        local width = math.max(1, math.min(400, UIParent:GetWidth()-56))
+        self.title:SetText(title)
+        self.title:SetSize(width, 0)
+        self.detail:SetText(detail)
+        self.detail:SetSize(width, 0)
+        local titleHeight, detailHeight = self.title:GetStringHeight(), self.detail:GetStringHeight()
+        if issecretvalue and (issecretvalue(titleHeight) or issecretvalue(detailHeight)) then return false end
+        local y = 12 + titleHeight
+        self.detail:ClearAllPoints()
+        self.detail:SetPoint("TOPLEFT", 12, -y)
+        y = y + detailHeight + 8
+        self:SetSize(width+24, y+14)
+        self.track:ClearAllPoints()
+        self.track:SetPoint("TOPLEFT", 12, -y)
+        self.track:SetSize(width, 6)
+        self.fill:ClearAllPoints()
+        self.fill:SetPoint("TOPLEFT", 12, -y)
+        return true
+    end
+    function bar:SetProgress(fraction)
+        self.track:SetShown(fraction ~= nil)
+        self.fill:SetShown(fraction ~= nil and fraction > 0)
+        if fraction and fraction > 0 then
+            self.fill:SetSize(math.max(1, self.track:GetWidth()*math.min(1, fraction)), 6)
+        end
+    end
+    return bar
+end
+
 function W.InventoryHeading(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.icon = W.Icon(f, 2, 2, 24)

@@ -11,6 +11,7 @@ local localized = {
     "tests/merchant/discard.lua",
     "tests/merchant/shortcut.lua",
     "tests/merchant/rules.lua",
+    "tests/tools/flight_paths.lua",
 }
 
 local perClient = {
@@ -57,6 +58,10 @@ local perClient = {
     "tests/merchant/skin.lua",
     "tests/merchant/skin_fallback.lua",
     "tests/merchant/shortcut_guards.lua",
+
+    "tests/tools/flight_guards.lua",
+    "tests/tools/flight_routes.lua",
+    "tests/tools/community.lua",
 
     "tests/integration/reset_guards.lua",
     "tests/integration/reset_modules.lua",

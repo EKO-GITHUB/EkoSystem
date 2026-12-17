@@ -1,10 +1,10 @@
-**EkoSystem** brings customizable bags, merchant tools and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
+**EkoSystem** brings customizable bags, merchant tools, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
 
-Use EkoBags and EkoMerchant together or pick just one. For example, you can review junk at the vendor while keeping your favorite bag addon.
+Choose any combination of EkoBags, EkoMerchant and EkoTools. For example, you can review junk at the vendor while keeping your favorite bag addon.
 
 ## Getting started
 
-Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags and both selling options are off by default.
+Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options and flight timing are off by default.
 
 In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchant loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. All three actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
 
@@ -28,10 +28,15 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
 - With **Auto-sell junk** on, drag an item to the **bin** to mark it as junk or the **check mark** to keep it. The **circular arrow** resets its rule and learning progress. Hover over each icon beside Blizzard’s bags or EkoBags for details. These buttons never move or sell anything.
 
+## EkoTools
+
+- Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. A progress bar shows the time left once you take off.
+- Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
+
 ## EkoUI
 
-- Search settings, choose a font and set account defaults with per-character overrides for bags and merchant tools.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools and flight paths.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, recorded flight times, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

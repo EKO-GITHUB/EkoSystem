@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = "EkoSystem"
-MODULES = ("EkoUI", "EkoBags", "EkoMerchant")
+MODULES = ("EkoUI", "EkoBags", "EkoMerchant", "EkoTools")
 # WoW discovers these at the addon roots, outside the TOC file lists.
 BINDINGS = {"EkoUI": "Bindings.xml", "EkoMerchant": "EkoMerchant/Bindings.xml"}
 LANGUAGES = "enUS deDE esES esMX frFR itIT koKR ptBR ptPT ruRU zhCN zhTW".split()

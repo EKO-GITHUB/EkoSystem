@@ -1,14 +1,14 @@
 # EkoSystem
 
-<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
+<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant"> <img src="art/EkoTools.svg" width="64" alt="EkoTools">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.25** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.2.0** ships EkoUI, EkoBags, EkoMerchant and EkoTools in one ZIP.
 
 ## Install or upgrade
 
-1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.25.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
-3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
+1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags, EkoMerchant and EkoTools folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
+2. Extract `EkoSystem-0.2.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags**, **EkoMerchant** and **EkoTools** side by side. Restart the game to discover new addons.
+3. Enable **EkoSystem** in AddOns. Expand it to choose any combination of feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling and flight timing start off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
 **Upgrading with a Junk shortcut** — Assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
@@ -17,7 +17,7 @@ EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.
 
 **Upgrading from alpha.5 or earlier** — Check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
 
-**From alpha.4** your existing profiles and keep list carry over. Replace the three addon folders together so the shared symbol sheet is available.
+**From alpha.4** your existing profiles and keep list carry over. Replace the addon folders together so the shared symbol sheet is available.
 
 **From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchant imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
 
@@ -41,7 +41,7 @@ The last two actions appear when EkoMerchant is loaded. They work with both sell
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, recorded flight times, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -130,9 +130,19 @@ Only confirmed sales count. Quick sell requests, partial sales, bag moves and pu
 
 You can turn learning off for the account or a character. This preserves existing rules and completed visit counts. Progress stays local to the account in this client across reloads. Pickups and unfinished visits are forgotten on reload.
 
+## EkoTools
+
+### Flight paths
+
+Turn on **/eko → EkoTools → Travel → Flight paths** for your account or character. The switch starts **Off**. At a flight master, hover over a reachable destination to see the estimated time alongside Blizzard’s fare. Choose the flight as usual. Once you take off, a bar near the top of the screen shows your destination, progress and estimated time remaining. It disappears when you land or request an early stop.
+
+EkoTools uses [flight times from InFlight](docs/research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. Reloading mid-flight ends tracking for that trip.
+
+Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.
+
 ## Diagnostics and development
 
-**/eko help** lists available commands and aliases in your current language, including commands supplied by loaded modules. **/eko status** prints the versions of EkoSystem and loaded modules. Use **/dump GetBuildInfo()** for the game build and interface version. Capture any blocked-action message. The affected module stops requesting that action for the session. The seven planned modules have sidebar placeholders only.
+**/eko help** lists available commands and aliases in your current language, including commands supplied by loaded modules. **/eko status** prints the versions of EkoSystem and loaded modules. Use **/dump GetBuildInfo()** for the game build and interface version. Capture any blocked-action message. The affected module stops requesting that action for the session. The six planned modules have sidebar placeholders only.
 
 - [CurseForge findings and catalog](docs/research/README.md)
 - [Design language for every module](docs/DESIGN_LANGUAGE.md) and [original icons](art/README.md)
