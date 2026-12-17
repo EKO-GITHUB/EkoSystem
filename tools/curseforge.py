@@ -7,6 +7,7 @@ import subprocess
 from package import ADDON, MODULES, ROOT
 
 TOC = f"{ADDON}.toc"
+LEGACY_TOC = "EkoUI/EkoUI.toc"  # The suite manifest before 0.1.0-alpha.2.
 SUFFIX_ORDER = {"alpha": 0, "beta": 1, None: 2}
 
 
@@ -28,31 +29,57 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, encoding="utf-8").strip()
 
 
+def version_at(revision):
+    path = TOC if git("ls-tree", "--name-only", revision, "--", TOC) else LEGACY_TOC
+    version, = re.findall(r"^## Version: (.+)$", git("show", f"{revision}:{path}"), re.M)
+    return version
+
+
+def changelog(version):
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        raise ValueError("Check out the full history to build the CurseForge changelog.")
+
+    # A merge introduces a version on main. Its branch commits supply the titles.
+    changes = git("log", "--first-parent", "--reverse", "--format=%H", "-G^## Version:",
+                  "--", TOC, LEGACY_TOC)
+    releases = {}
+    for commit in changes.splitlines():
+        releases.setdefault(version_at(commit), commit)
+    if not releases or next(reversed(releases)) != version:
+        raise ValueError(f"Cannot find the latest version change for {version}.")
+
+    # Each bump closes the range since the previous bump. Include the push tail too.
+    releases[version] = "HEAD"
+    paths = [f":(glob){module}/**/*.{ext}" for module in MODULES for ext in ("lua", "tga", "toc")]
+    sections = []
+    base = None
+    for name, tip in releases.items():
+        revisions = f"{base}..{tip}" if base else tip
+        notes = git("log", "--full-history", "--no-merges", "--format=- %s",
+                    revisions, "--", TOC, *paths)
+        if not notes:
+            raise ValueError(f"No addon commit titles found for {name} in the CurseForge changelog")
+        sections.append(f"{ADDON} {name}\n{notes}")
+        base = tip
+    return "\n\n".join(reversed(sections))
+
+
 def prepare(before):
     """Compare the pre-push main tip with the checkout, including multi-commit pushes."""
-    previous = git("show", f"{before}:{TOC}")
+    old = version_at(before)
     current = git("show", f"HEAD:{TOC}")
-    old, = re.findall(r"^## Version: (.+)$", previous, re.M)
     version, = re.findall(r"^## Version: (.+)$", current, re.M)
     if version == old:
         return None
     if version_key(version) <= version_key(old):
         raise ValueError(f"Refusing to publish {version} after {old}. Increase the addon version.")
 
-    # Include changes from earlier pushes at the old version, even across PR merges.
-    base = git("log", "--first-parent", "-1", "--format=%H", "-G^## Version:", before, "--", TOC)
-    if not base:
-        raise ValueError("Cannot find the previous version commit. Check out the full history.")
-    paths = [f":(glob){module}/**/*.{ext}" for module in MODULES for ext in ("lua", "tga", "toc")]
-    notes = git("log", "--no-merges", "--format=- %s", f"{base}..HEAD", "--", TOC, *paths)
-    if not notes:
-        raise ValueError("No addon commit titles found for the CurseForge changelog")
     interfaces, = re.findall(r"^## Interface: (.+)$", current, re.M)
     metadata = {
         "displayName": f"{ADDON} {version}",
         "releaseType": "release",
         "gameVersionNames": [game_version(value) for value in interfaces.split(",")],
-        "changelog": notes,
+        "changelog": changelog(version),
         "changelogType": "text",
         "isMarkedForManualRelease": False,
     }
