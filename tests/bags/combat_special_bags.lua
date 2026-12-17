@@ -1,0 +1,73 @@
+return function(newClient, eq)
+    for _, mode in ipairs({ "all", "regular", "separate" }) do
+        local s = newClient()
+        local g, ring = s.env, s.keyring()
+        local host = g.ContainerFrameCombinedBags
+        s.keysEnabled, s.showKeys = true, true
+        g.Constants.InventoryConstants.NumReagentBagSlots = 1
+        if not g.ContainerFrame6 then s.reagentBag() end
+        local slots, reagents, keys = s.addBag(0, 3), s.addBag(5, 2), s.addBag(-1, 4)
+        s.contents[5][1], s.contents[-1][2] = { itemID = 301 }, { itemID = 200 }
+        local core, bags = s.load(false, "EkoMerchant")
+        s.fire("PLAYER_LOGIN")
+        core.Edit(bags, "account", "mode", mode)
+        local view = bags.View.panel
+        local function checkGrid()
+            eq(view:IsVisible(), true)
+            eq(view.count.text, bags.L.free:format(4, 5))
+            eq(reagents[1]:IsVisible(), true)
+            eq(keys[2]:IsVisible(), true)
+            eq(reagents[1]:GetParent(), g.ContainerFrame6)
+            eq(keys[2]:GetParent(), ring)
+            eq(reagents[1].point[2], host)
+            eq(keys[2].point[2], host)
+            eq(keys[2].point[5] < reagents[1].point[5], true)
+            eq(reagents[1].point[5] == slots[1].point[5], mode == "all")
+            eq(view.labels[#view.labels].label.text, bags.L.keyring)
+            eq(ring.Bg:IsShown(), false)
+            eq(g.ContainerFrame6.Bg:IsShown(), false)
+            eq(s.sorts, 0)
+        end
+        s.combat = true
+        s.fire("PLAYER_REGEN_DISABLED")
+        host:Show()
+        s.tick()
+        checkGrid()
+        host:Hide()
+        eq(keys[2]:IsVisible(), false)
+        eq(reagents[1]:IsVisible(), false)
+        g.ContainerFrame_GenerateFrame(host)
+        s.tick()
+        checkGrid()
+        eq(s.opens[5], 1)
+        eq(s.opens[-1], 1)
+        g.CloseAllBags()
+        eq(keys[2]:IsVisible(), false)
+        eq(reagents[1]:IsVisible(), false)
+        g.ContainerFrame_GenerateFrame(host)
+        s.tick()
+        checkGrid()
+        eq(s.opens[5], 2)
+        eq(s.opens[-1], 2)
+        g.CloseAllBags()
+        -- Native OpenAllBags generates the reagent bag before the queued draw.
+        g.ContainerFrame_GenerateFrame(host)
+        g.OpenBag(5)
+        s.tick()
+        checkGrid()
+        eq(s.opens[5], 3)
+        eq(s.opens[-1], 3)
+        host:Hide()
+        s.tick()
+        eq(keys[2]:IsVisible(), false)
+        eq(reagents[1]:IsVisible(), false)
+        s.combat = false
+        s.fire("PLAYER_REGEN_ENABLED")
+        s.tick()
+        eq(ring:IsShown(), false)
+        eq(g.ContainerFrame6:IsShown(), false)
+        eq(ring.Bg:IsShown(), true)
+        eq(s.sorts, 0)
+        eq(#s.errors, 0)
+    end
+end

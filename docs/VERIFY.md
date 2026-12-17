@@ -26,6 +26,22 @@ The interface number inferred from the three version components is a warning mec
 
 The [Forever AddOns list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_AddOnList/AddonList.lua#L390-L520) and [Retail AddOns list](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_AddOnList/AddonList.lua#L390-L520) read IconTexture and match Group to the parent addon name. Use the exact folder spelling. A grouping entry affects presentation. Dependencies enforces load order.
 
+## Lua tests
+
+Run `lua5.1 tests/run.lua` from the repository root with `EKOSYSTEM_ADDONS_DIR` unset to check the source tree. To repeat the suite on the release, run `python3 tools/package.py` (`py tools/package.py` on Windows), extract the resulting ZIP into an empty directory and set `EKOSYSTEM_ADDONS_DIR` to the directory containing the three sibling addon folders. Run the same Lua command from the repository root, then unset the variable. The tests stay in the checkout.
+
+| Test location | What belongs there |
+| --- | --- |
+| [core](../tests/core) | EkoUI profiles, settings, launcher, fonts, search and update notifications |
+| [bags](../tests/bags) | EkoBags layout, assignments, money, sorting and [keyring movement and packing](../tests/bags/keyring) |
+| [merchant](../tests/merchant) | EkoMerchant review, rules, shortcuts, badges, learning, selling and appearance |
+| [integration](../tests/integration) | Module isolation, shared windows, reset, reload and interactions between modules |
+| [client](../tests/client) | Mock WoW APIs, events, frames and TOC loading, assembled by [client.lua](../tests/client.lua) |
+
+Extend the file for the behavior under test. For a new scenario, return a function taking `newClient, eq, forever` and list its path in [run.lua](../tests/run.lua). Use `localized` for both clients across all locales or `perClient` for one run per client. `newClient()` creates a fresh mock for that run. Use `eq(actual, expected)` for counted checks. See [the character name case](../tests/core/character_name.lua) for a short example.
+
+When steps need the same state, call them in order from one scenario, as in [the login and reload test](../tests/integration/session.lua). Keep reusable setup in the owning module’s `fixtures` directory. Load helpers into locals with `dofile`. Standalone scripts can still call `dofile("tests/client.lua")(forever, locale)`.
+
 ## What runs automatically
 
 - The Lua harness loads the parent and optional child TOCs with separate private tables for both flavors and all shipped language codes, UK English and an unknown locale. CI exercises the extracted ZIP. It covers module isolation, launcher movement and visibility, row icon reuse, saved preferences after reload, explicit false values, role assignment, exact-build changes, deferred combat updates, sort cancellation, sale exclusions, changed stacks, closed merchants, interrupted sales, missing APIs and blocked actions. It cannot prove secure execution, visual layout, localization quality or server behavior.
