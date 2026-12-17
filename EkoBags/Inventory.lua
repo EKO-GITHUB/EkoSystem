@@ -40,16 +40,35 @@ end
 local location = ItemLocation and ItemLocation.CreateEmpty and C_Item and C_Item.GetItemGUID
     and C_Item.DoesItemExist and ItemLocation:CreateEmpty()
 
--- A hidden keyring still holds carried items. Its capacity comes from the
--- keyring API, independently of the visible buttons and the showKeyring CVar.
+-- GetKeyRingSize sizes the display. Scan the full container even when hidden.
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local function keyringSize()
-    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring or not GetKeyRingSize then return 0 end
+    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring then return 0 end
     local enabled = C_ActionBar.ShouldShowKeyring()
     if secret(enabled) then return end
     if not enabled then return 0 end
-    local size = GetKeyRingSize()
-    if not secret(size) and type(size) == "number" then return size end
+    local size = C.GetContainerNumSlots(keyring)
+    if secret(size) then return end
+    if size == 0 and GetKeyRingSize then size = GetKeyRingSize() end
+    if not secret(size) and type(size) == "number" and size >= 0 then return size end
+end
+
+local function identity(bag, slot, item)
+    if location then
+        location:SetBagAndSlot(bag, slot)
+        local valid = location:IsValid()
+        if secret(valid) then return end
+        if valid then
+            local guid = C_Item.GetItemGUID(location)
+            if secret(guid) then return end
+            if type(guid) == "string" and guid ~= "" then return guid end
+        end
+        -- An occupied key slot can have container info without a usable GUID.
+        -- Keep requiring a valid location and GUID for ordinary bags.
+        if bag ~= keyring then return end
+    end
+    local link = item.hyperlink
+    if not secret(link) and (link == nil or type(link) == "string") then return link or "" end
 end
 
 -- Read physical inventory in bag and slot order. Keep only scalar values, since
@@ -58,8 +77,7 @@ local function snapshot()
     local slots, totals, identities = {}, {}, {}
     local function append(bag, size)
         if secret(size) or not size then return end
-        -- Keyring capacity expands in groups of four. Track only occupied
-        -- key positions so adding empty display slots is not an inventory edit.
+        -- Only occupied key positions matter. The display grows in groups of four.
         local keys = bag == keyring
         if not keys then
             slots[#slots+1] = "/" .. size
@@ -71,22 +89,15 @@ local function snapshot()
             if item then
                 if secret(item.isLocked) or item.isLocked then return end
                 local id, count = item.itemID, item.stackCount
-                if secret(id) or secret(count) or not id then return end
-                local key
-                if location then
-                    location:SetBagAndSlot(bag, slot)
-                    local valid = location:IsValid()
-                    if secret(valid) or not valid then return end
-                    key = C_Item.GetItemGUID(location)
-                else
-                    key = item.hyperlink
-                end
-                if secret(key) or (location and not key) then return end
+                if secret(id) or secret(count) or type(id) ~= "number" or id <= 0 then return end
+                if count ~= nil and (type(count) ~= "number" or count < 1) then return end
+                local key = identity(bag, slot, item)
+                if not key then return end
                 count = count or 1
                 local prefix = keys and "K" .. slot .. "=" or ""
-                slots[#slots+1] = prefix .. id .. ":" .. (key or "") .. ":" .. count
+                slots[#slots+1] = prefix .. id .. ":" .. key .. ":" .. count
                 totals[id] = (totals[id] or 0) + count
-                if key then identities[key] = true end
+                if key ~= "" then identities[key] = true end
             elseif not keys then
                 slots[#slots+1] = "-"
             end
@@ -96,9 +107,10 @@ local function snapshot()
     for bag = 0, E.LastBag() do
         if not append(bag, C.GetContainerNumSlots(bag)) then return end
     end
-    local keys = keyringSize()
+    local firstKey, keys = #slots+1, keyringSize()
     if not keys or (keys > 0 and not append(keyring, keys)) then return end
-    return table.concat(slots, ";"), { totals = totals, identities = identities }
+    local occupied = table.concat(slots, ";", firstKey)
+    return table.concat(slots, ";"), { totals = totals, identities = identities, keyring = occupied }
 end
 
 -- Blizzard can move or combine stacks after SortBags returns. Accept a
@@ -117,11 +129,14 @@ local function rearranged(before, after)
     return true
 end
 
-local function captureResult()
+local function captureResult(synchronous)
     local layout, contents = snapshot()
     if not layout or layout == lastLayout then return end
-    if rearranged(pending, contents) then
+    -- A key drop can arrive without CURSOR_CHANGED. Only SortBags itself can
+    -- establish new key positions while we track delayed ordinary bag changes.
+    if (synchronous or contents.keyring == pending.keyring) and rearranged(pending, contents) then
         lastLayout = layout
+        pending.keyring = contents.keyring
     else
         pending = nil
     end
@@ -133,7 +148,7 @@ function I.observe(event)
         or (event == "CURSOR_CHANGED" and GetCursorInfo() == "item") then
         pending = nil
     elseif event == "BAG_UPDATE_DELAYED" and not InCombatLockdown() then
-        captureResult()
+        captureResult(false)
     end
 end
 
@@ -145,7 +160,7 @@ function I.sort(onOpen)
     if not pcall(C.SortBags) then I.sortBlocked = true end
     if I.sortBlocked then return false end
     lastLayout, pending = layout, contents
-    captureResult()
+    captureResult(true)
     if pending then
         -- No completion event is available. Bound the time to observe native
         -- updates, including a no-op sort. This never retries the action.

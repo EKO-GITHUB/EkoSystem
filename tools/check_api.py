@@ -65,6 +65,7 @@ FRAME_FILES = [
     "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",
+    "Blizzard_FrameXMLUtil/ItemUtil.lua",
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",
     "Blizzard_FrameXMLUtil/NameUtil.lua",
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",

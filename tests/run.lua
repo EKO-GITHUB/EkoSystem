@@ -1232,18 +1232,13 @@ local function trackItemGUIDs(s)
     end
 end
 
-local function exerciseKeyringSort(forever)
+local function keyringClient(forever)
     local s = newClient(forever, "enUS")
     trackItemGUIDs(s)
     local g, ring = s.env, s.keyring()
     s.keysEnabled, s.showKeys = true, true
     s.addBag(0, 3)
     s.addBag(-1, 4)
-    s.sizes[-1] = 0 -- Keyring capacity comes from GetKeyRingSize.
-    local keys = s.contents[-1]
-    keys[1] = { itemID = 101, stackCount = 1, guid = "First" }
-    local E, B = s.load(false, "EkoMerchant")
-    s.fire("PLAYER_LOGIN")
     local host = g.ContainerFrameCombinedBags
     local function reopen(expected)
         host:Hide()
@@ -1252,6 +1247,15 @@ local function exerciseKeyringSort(forever)
         s.tick()
         eq(s.sorts, expected)
     end
+    return s, ring, s.contents[-1], reopen
+end
+
+local function exerciseKeyringSort(forever)
+    local s, ring, keys, reopen = keyringClient(forever)
+    s.sizes[-1] = 0 -- Fall back to GetKeyRingSize when only it reports slots.
+    keys[1] = { itemID = 101, stackCount = 1, guid = "First" }
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
     reopen(1)
     eq(ring:IsShown(), true)
     keys[1].itemID = 102
@@ -1260,7 +1264,7 @@ local function exerciseKeyringSort(forever)
     eq(s.sorts, 1)
     reopen(2)
     reopen(2)
-    host:Hide()
+    s.env.ContainerFrameCombinedBags:Hide()
     s.tick()
     keys[1].stackCount = 2
     reopen(3)
@@ -1284,6 +1288,103 @@ local function exerciseKeyringSort(forever)
     reopen(7)
     E.Edit(B, "account", "sort", true)
     reopen(8)
+    eq(#s.errors, 0)
+end
+
+local function exerciseKeyringMove(forever)
+    local s, ring, keys, reopen = keyringClient(forever)
+    keys[1] = { itemID = 101, stackCount = 1, guid = "Key" }
+    s.item(1, 102, 2, 10).guid = "First"
+    s.item(2, 102, 2, 10).guid = "Second"
+    local sort = s.env.C_Container.SortBags
+    s.env.C_Container.SortBags = function()
+        sort()
+        if s.sorts == 2 then keys[2], keys[4] = keys[4], nil end
+    end
+    s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    reopen(1)
+    -- A drop can arrive before result tracking expires without a cursor event.
+    keys[4], keys[1] = keys[1], nil
+    s.fire("BAG_UPDATE", -1)
+    s.fire("BAG_UPDATE_DELAYED")
+    eq(s.sorts, 1)
+    reopen(2)
+    -- Accept the synchronous key move and a later ordinary stack merge.
+    eq(keys[2].guid, "Key")
+    s.slots[1].stackCount, s.slots[2] = 4, nil
+    s.fire("BAG_UPDATE_DELAYED")
+    reopen(2)
+    -- Empty expansion and visibility alone are ignored. Both destinations
+    -- below are beyond the four displayed buttons, after tracking expires.
+    s.showKeys, s.sizes[-1] = false, 12
+    reopen(2)
+    eq(ring:IsShown(), false)
+    keys[9], keys[2] = keys[2], nil
+    reopen(3)
+    s.tick()
+    keys[12], keys[9] = keys[9], nil
+    reopen(4)
+    reopen(4)
+    eq(#s.errors, 0)
+end
+
+local function exerciseKeyringIdentity(forever)
+    local s, ring, keys, reopen = keyringClient(forever)
+    local g = s.env
+    s.showKeys, g.GetKeyRingSize = false, nil
+    local key = { itemID = 101, stackCount = 1, hyperlink = "item:101" }
+    keys[1] = key
+    s.invalid = true
+    s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    reopen(1)
+    eq(ring:IsShown(), false)
+    s.tick()
+    keys[2], keys[1] = key, nil
+    reopen(2)
+    -- A valid location can also lack a GUID. The same key stays unchanged.
+    s.invalid = false
+    reopen(2)
+    keys[3], keys[2] = key, nil
+    reopen(3)
+    reopen(3)
+    -- The exception never applies to ordinary items, even with a link.
+    local item = s.item(1, 102, 1, 10)
+    reopen(3)
+    item.guid = "Ordinary"
+    reopen(4)
+
+    -- No fallback for locked or restricted data. Unlocking alone cannot sort.
+    keys[4], keys[3] = key, nil
+    key.isLocked = true
+    reopen(4)
+    key.isLocked = false
+    key.itemID = nil
+    reopen(4)
+    key.itemID, key.stackCount = 101, 0
+    reopen(4)
+    key.stackCount = 1
+    local hidden = {}
+    g.issecretvalue = function(value) return value == hidden end
+    local exists = g.C_Item.DoesItemExist
+    g.C_Item.DoesItemExist = function(loc) return loc.bag == -1 and hidden or exists(loc) end
+    reopen(4)
+    g.C_Item.DoesItemExist = exists
+    for _, field in ipairs({ "itemID", "stackCount", "isLocked", "guid", "hyperlink" }) do
+        local value = key[field]
+        key[field] = hidden
+        reopen(4)
+        key[field] = value
+    end
+    s.sizes[-1] = hidden
+    reopen(4)
+    s.sizes[-1] = 4
+    s.fire("BAG_UPDATE_DELAYED")
+    s.tick()
+    eq(s.sorts, 4)
+    reopen(5)
+    reopen(5)
     eq(#s.errors, 0)
 end
 
@@ -2700,6 +2801,10 @@ exerciseSortOnOpen(true)
 exerciseSortOnOpen(false)
 exerciseKeyringSort(true)
 exerciseKeyringSort(false)
+exerciseKeyringMove(true)
+exerciseKeyringMove(false)
+exerciseKeyringIdentity(true)
+exerciseKeyringIdentity(false)
 exerciseSortResults(true)
 exerciseSortResults(false)
 exerciseBagRefresh(true)
