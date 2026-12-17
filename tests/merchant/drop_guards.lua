@@ -11,7 +11,7 @@ local function setup(newClient)
     local E, _, M = s.load(false, "EkoBags")
     s.fire("PLAYER_LOGIN")
     g.ContainerFrame_GenerateFrame(host)
-    return s, g, E, M, item, s.button(M.L.dropJunk), buttons
+    return s, g, E, M, item, s.dropTarget("sell"), buttons
 end
 
 return function(newClient, eq)
@@ -115,7 +115,7 @@ return function(newClient, eq)
 
     for _, event in ipairs({ "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "error" }) do
         s, g, E, M, item, sell = setup(newClient)
-        local reset = s.button(M.L.reset)
+        local reset = s.dropTarget("reset")
         M.Rules.set(21, "protected", "keep")
         local undo = E.undo
         s.pick(0, 1)
@@ -139,7 +139,7 @@ return function(newClient, eq)
 
     -- A replacement stack after cancellation cannot lose either ID's rule.
     s, g, E, M, item, sell = setup(newClient)
-    local reset = s.button(M.L.reset)
+    local reset = s.dropTarget("reset")
     M.Rules.set(21, "A", "keep")
     M.Rules.set(22, "B", "sell")
     s.pick(0, 1)

@@ -2,12 +2,12 @@
 
 <img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant">
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.23** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
+EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.1.24** ships EkoUI, EkoBags and EkoMerchant in one ZIP.
 
 ## Install or upgrade
 
 1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags and EkoMerchant folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.1.23.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
+2. Extract `EkoSystem-0.1.24.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags** and **EkoMerchant** side by side. Restart the game to discover new addons.
 3. Enable **EkoSystem** in AddOns. Expand it to choose either, both or neither of the feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling starts off.
 4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
 
@@ -104,11 +104,11 @@ Both paths respect Keep, quest flags, bag exclusions and item checks. They skip 
 
 ### Drag items to set junk rules
 
-With **Auto-sell junk** on, open Blizzard’s bags or EkoBags outside combat. Drag a carried item onto a button, or pick it up and left-click the button. The two list buttons sit beside the upper-left corner. **Reset** sits beside the lower-left corner. The buttons move to another edge when space is tight.
+With **Auto-sell junk** on, open Blizzard’s bags or EkoBags outside combat. Hover over an icon to see its action and instructions. Drag a carried item onto the icon, or pick it up and left-click the icon. The bin and check mark sit beside the upper-left corner. The circular arrow sits beside the lower-left corner. The icons move to another edge when space is tight.
 
-- **Set as junk** adds all copies to the account **Sell list**, including gray items. The usual sale checks still apply.
-- **Set as NOT Junk** adds all copies to **Keep** at any quality, even if the item was never marked. This also prevents automatic learning for that item.
-- **Reset** clears this item’s rule and learning progress across the account, just like **Reset** in **Manage items**.
+- **Bin (Set as junk)** adds all copies to the account **Sell list**, including gray items. The usual sale checks still apply.
+- **Check mark (Set as NOT Junk)** adds all copies to **Keep** at any quality, even if the item was never marked. This also prevents automatic learning for that item.
+- **Circular arrow (Reset)** clears this item’s rule and learning progress across the account, just like **Reset** in **Manage items**.
 
 The item stays in its slot. Changing a rule never starts a sale. Repeating the same drop preserves **Undo**.
 

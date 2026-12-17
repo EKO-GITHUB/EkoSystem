@@ -3,8 +3,8 @@ local E, W, bags = EkoSystem, EkoSystem.Widgets, B.BagItems
 local D = CreateFrame("Frame")
 B.BagDrops = D
 local frames, panel, active, blocked, clearing = {}
-local HEIGHT, GAP = 36, 4
-local PAIR = 2*HEIGHT + GAP
+local SIZE, GAP = 36, 4
+local PAIR = 2*SIZE + GAP
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -86,9 +86,10 @@ local function create()
     panel = CreateFrame("Frame", nil, UIParent)
     panel:Hide()
     panel:SetFrameStrata("MEDIUM")
-    panel.sell = W.DropTarget(panel, 0, B.L.dropJunk, B.L.dropJunkHint, receive)
-    panel.keep = W.DropTarget(panel, HEIGHT+GAP, B.L.dropKeep, B.L.dropKeepHint, receive)
-    panel.reset = W.DropTarget(panel, 0, B.L.reset, B.L.resetHint, receive)
+    panel:SetSize(SIZE, PAIR)
+    panel.sell = W.DropTarget(panel, 0, SIZE, "junk", B.L.dropJunk, B.L.dropJunkHint, receive)
+    panel.keep = W.DropTarget(panel, SIZE+GAP, SIZE, "check", B.L.dropKeep, B.L.dropKeepHint, receive)
+    panel.reset = W.DropTarget(panel, 0, SIZE, "reset", B.L.reset, B.L.resetHint, receive)
     panel.sell.rule, panel.keep.rule, panel.reset.rule = "sell", "keep", "reset"
 end
 
@@ -136,22 +137,22 @@ local function edges(top, bottom)
     return left, right
 end
 
-local function placeReset(w, h, width, top, bottom, pairX, pairY)
+local function placeReset(w, h, top, bottom, pairX, pairY)
     local function place(x, y)
-        if x < 0 or x+width > w or y > h or y < HEIGHT then return end
-        if math.abs(pairX-x) < width+GAP and y > pairY-PAIR-GAP and y-HEIGHT < pairY+GAP then return end
+        if x < 0 or x+SIZE > w or y > h or y < SIZE then return end
+        if math.abs(pairX-x) < SIZE+GAP and y > pairY-PAIR-GAP and y-SIZE < pairY+GAP then return end
         panel.reset:ClearAllPoints()
         panel.reset:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
         return true
     end
-    local lower = math.min(h, bottom+HEIGHT)
-    local left, right = edges(lower, lower-HEIGHT)
+    local lower = math.min(h, bottom+SIZE)
+    local left, right = edges(lower, lower-SIZE)
     if not left or right <= 0 or left >= w then return end
-    local aligned = math.max(0, math.min(w-width, left))
-    local beside = aligned+width+GAP
-    return place(left-width-GAP, lower) or place(right+GAP, lower)
+    local aligned = math.max(0, math.min(w-SIZE, left))
+    local beside = aligned+SIZE+GAP
+    return place(left-SIZE-GAP, lower) or place(right+GAP, lower)
         or place(aligned, bottom-GAP) or place(beside, bottom-GAP)
-        or place(aligned, top+HEIGHT+GAP) or place(beside, top+HEIGHT+GAP)
+        or place(aligned, top+SIZE+GAP) or place(beside, top+SIZE+GAP)
 end
 
 local function position()
@@ -164,17 +165,12 @@ local function position()
     top = math.max(PAIR, top)
     local left, right = edges(top, top-PAIR)
     if not left or right <= 0 or left >= w then return end
-    if not panel then create() end
-    local sell, keep = panel.sell.label:GetUnboundedStringWidth(), panel.keep.label:GetUnboundedStringWidth()
-    local reset = panel.reset.label:GetUnboundedStringWidth()
-    if not number(sell) or not number(keep) or not number(reset) then return end
-    local width = math.max(144, math.ceil(math.max(sell, keep, reset)) + 24)
-    if width > w or PAIR > h then return end
-    local x = math.max(0, math.min(w-width, left))
+    if SIZE > w or PAIR > h then return end
+    local x = math.max(0, math.min(w-SIZE, left))
     local y = top
-    if left >= width+GAP then
-        x = left-width-GAP
-    elseif right+width+GAP <= w then
+    if left >= SIZE+GAP then
+        x = left-SIZE-GAP
+    elseif right+SIZE+GAP <= w then
         x = right+GAP
     elseif top+PAIR+GAP <= h then
         y = top+PAIR+GAP
@@ -183,15 +179,10 @@ local function position()
     else
         return
     end
-    if panel:GetWidth() ~= width then
-        panel:SetSize(width, PAIR)
-        panel.sell:SetDropWidth(width)
-        panel.keep:SetDropWidth(width)
-        panel.reset:SetDropWidth(width)
-    end
+    if not panel then create() end
     panel:ClearAllPoints()
     panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
-    panel.reset:SetShown(placeReset(w, h, width, top, bottom, x, y) == true)
+    panel.reset:SetShown(placeReset(w, h, top, bottom, x, y) == true)
     return true
 end
 
@@ -241,7 +232,6 @@ function D.Apply(enabled)
         end
         if not next(frames) then return end
         if UpdateContainerFrameAnchors then hooksecurefunc("UpdateContainerFrameAnchors", refresh) end
-        hooksecurefunc(W, "RefreshFonts", refresh)
     end
     if not active then
         for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UI_SCALE_CHANGED",

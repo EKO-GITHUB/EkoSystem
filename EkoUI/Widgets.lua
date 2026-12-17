@@ -107,19 +107,24 @@ function W.UpdateIcon(parent, x, y)
     return icon
 end
 
--- A small bin silhouette. Keep the native coin and quest art on the left,
--- the count at bottom right and all pointer input on the original button.
+-- The same silhouette marks junk on slots and on the larger drop target.
+local function junkBin(parent, tint)
+    local icon = CreateFrame("Frame", nil, parent)
+    icon:EnableMouse(false)
+    icon:SetSize(13, 13)
+    W.Block(icon, 5, 1, 3, 1, tint)
+    W.Block(icon, 2, 2, 9, 2, tint)
+    W.Block(icon, 3, 5, 7, 7, tint)
+    W.Block(icon, 5, 6, 1, 5, W.ink)
+    W.Block(icon, 7, 6, 1, 5, W.ink)
+    return icon
+end
+
+-- Leave the native coin, quest art and stack count clear.
 function W.JunkBadge(button)
-    local badge = CreateFrame("Frame", nil, button)
-    badge:EnableMouse(false)
-    badge:SetSize(13, 13)
+    local badge = junkBin(button, W.white)
     badge:SetPoint("TOPRIGHT", -1, -1)
     W.Fill(badge, W.ink)
-    W.Block(badge, 5, 1, 3, 1, W.white)
-    W.Block(badge, 2, 2, 9, 2, W.white)
-    W.Block(badge, 3, 5, 7, 7, W.white)
-    W.Block(badge, 5, 6, 1, 5, W.ink)
-    W.Block(badge, 7, 6, 1, 5, W.ink)
     return badge
 end
 
@@ -353,23 +358,36 @@ function W.Button(parent, x, y, width, height, text, click, icon)
 end
 
 -- The same action accepts both a drag release and a click with a held item.
-function W.DropTarget(parent, y, label, hint, receive)
-    local b = W.Button(parent, 0, y, 160, 36, label, function(self, button)
+function W.DropTarget(parent, y, size, symbol, title, hint, receive)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetPoint("TOPLEFT", 0, -y)
+    b:SetSize(size, size)
+    b.rim = W.Fill(b, W.raised)
+    b.bg = W.Block(b, 1, 1, size-2, size-2, W.surface)
+    if symbol == "junk" then
+        b.icon = junkBin(b, W.accent)
+        b.icon:SetScale(2)
+        b.icon:SetPoint("CENTER")
+    else
+        local inset = (size-24)/2
+        b.icon = W.Glyph(b, inset, inset, 24, symbol, symbol == "reset" and W.override or W.accent)
+    end
+    b:SetScript("OnClick", function(self, button)
         if button == "LeftButton" then receive(self) end
     end)
-    b.label:SetWordWrap(false)
     b:SetScript("OnReceiveDrag", receive)
-    b:HookScript("OnEnter", function(self) W.ShowTooltip(self, label, hint) end)
-    b:HookScript("OnLeave", W.HideTooltip)
-    b:HookScript("OnHide", function(self)
-        W.HideTooltip(self)
-        self.hover = nil
-        paint(self)
+    b:SetScript("OnEnter", function(self)
+        self.rim:SetColorTexture(unpack(W.white))
+        self.bg:SetColorTexture(unpack(W.raised))
+        W.ShowTooltip(self, title, hint)
     end)
-    function b:SetDropWidth(width)
-        self:SetSize(width, 36)
-        self.label:SetSize(width-8, 36)
+    local function clearHover(self)
+        self.rim:SetColorTexture(unpack(W.raised))
+        self.bg:SetColorTexture(unpack(W.surface))
+        W.HideTooltip(self)
     end
+    b:SetScript("OnLeave", clearHover)
+    b:SetScript("OnHide", clearHover)
     return b
 end
 

@@ -2,6 +2,12 @@
 return function(s)
     local g = s.env
     s.clears = 0
+    function s.dropTarget(rule)
+        for _, button in ipairs(s.frames) do
+            if button.rule == rule and button.handlers.OnReceiveDrag and button:IsVisible() then return button end
+        end
+        error("Missing bag drop target " .. rule)
+    end
     g.GetCursorInfo = function()
         if s.held then return "item", s.held.itemID, s.held.hyperlink end
         return s.cursor
