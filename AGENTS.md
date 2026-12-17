@@ -6,8 +6,14 @@ These instructions apply throughout this repository. EKO owns the design and rev
 
 1. Read [the design language](docs/DESIGN_LANGUAGE.md) and [contribution guide](CONTRIBUTING.md) first. Follow them for every module. Read [the architecture](docs/DESIGN.md) for boundaries, [verification](docs/VERIFY.md) for client and API changes, and [the README](README.md) for current player behavior. Resolve conflicting instructions in favor of the current user request and update affected documentation.
 2. Check `git status --short --branch` and inspect the relevant code and tests. Preserve unrelated work. Ask EKO about unresolved product choices, especially defaults and actions that move or sell items.
-3. Start each feature or fix on a short-lived branch from local `main`. Commit each independent change separately with a short, imperative message. Keep its regression tests and relevant documentation with it where practical. Do not combine unrelated changes.
-4. Once the change is complete and the applicable checks pass, merge the branch into local `main` and leave `main` checked out. Push, open a pull request, publish or modify an installed client only when EKO requests it.
+
+## One local version per change
+
+1. **Coordinator** — For every independent change, create a short-lived branch from local `main` and a dedicated Git worktree under the ignored `/.worktrees/` directory. If the host creates worktrees elsewhere, link each assigned checkout under `.worktrees/` and verify that Git ignores the link. Assign one subagent per change and allocate consecutive patch versions in merge order.
+2. **Assigned subagent** — Work only in the assigned checkout. Do not delegate again, create another worktree or merge into `main`. Include relevant tests and documentation, set the assigned version in every shipped TOC and update the README version and ZIP name. Run the applicable checks, commit with a short imperative title and report the branch, worktree path, commit and results to the coordinator.
+3. **Coordinator** — Review one branch at a time in version order. Ensure it includes the latest local `main` and advances its patch version by one. If the base or version changed, update the branch in its worktree and rerun checks. Merge into local `main` only after the applicable checks pass on the final commit. Leave `main` checked out in the primary checkout.
+
+Push, open or merge a pull request, publish or modify an installed client only when EKO explicitly authorizes that action. A version increase pushed to `main` triggers the [release workflow](CONTRIBUTING.md#publish-to-curseforge).
 
 ## Development contract
 

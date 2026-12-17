@@ -1,8 +1,16 @@
 # Contributing to EkoSystem
 
-EKO reviews changes. Public development and licensing are pending. Keep a proposed change small enough to test on its own. Use a short-lived branch and one pull request per feature or fix. Include the affected module, exact client and build, language, steps to reproduce, expected result, observed result and tests run. Remove personal data from logs and screenshots.
+EKO reviews changes. Public development and licensing are pending. Keep a proposed change small enough to test on its own. Include the affected module, exact client and build, language, steps to reproduce, expected result, observed result and tests run. Remove personal data from logs and screenshots.
 
 Every UI change must follow the [design language](docs/DESIGN_LANGUAGE.md). Reuse EkoUI widgets and include the relevant visual states from its review checklist. Add new artwork to the [icon catalog](art/README.md).
+
+## One local version per change
+
+1. The **coordinator** creates a separate branch and Git worktree from local `main` for every independent change. Use the ignored `/.worktrees/` directory at the repository root, for example `git worktree add -b fix/bag-order .worktrees/bag-order main`. If the host creates worktrees elsewhere, link each assigned checkout under `.worktrees/` and verify that Git ignores the link. Assign one subagent per change and allocate consecutive patch versions in merge order.
+2. The **assigned subagent** implements only that change in the assigned worktree, including relevant tests and documentation. Set `## Version` in [EkoSystem](EkoSystem.toc), [EkoBags](EkoBags/EkoBags.toc) and [EkoMerchant](EkoMerchant/EkoMerchant.toc) together. Update the version and ZIP name in the [README](README.md). Run the [local checks](#local-checks), commit with a short imperative title and report the branch, worktree path, commit and results. Leave integration to the coordinator. Do not create another worktree or delegate again.
+3. The **coordinator** reviews and merges branches into local `main` one at a time in version order. Each branch must include the current local `main` and increment its patch version by one. If the base or version changed, update the branch in its worktree and rerun the applicable checks. Merge only after they pass on the final commit. Leave `main` checked out in the primary checkout.
+
+Local integration ends here. Push, open or merge a pull request, publish or modify an installed client only with EKO’s explicit authorization for that action.
 
 ## Local checks
 
@@ -34,7 +42,7 @@ Do not commit game installations, account files, credentials, generated archives
 
 Maintain the player-facing project description in [CURSEFORGE.md](CURSEFORGE.md). Update it when shipped features or defaults change. The release workflow uploads the archive and changelog only. Project page edits are separate.
 
-The [verification workflow](.github/workflows/verify.yml) submits one tested ZIP when a push to `main` increases the addon version. Merging a pull request counts as a push. EKO reviews the release before merging the version change. No Git tag or GitHub Release is needed.
+The [verification workflow](.github/workflows/verify.yml) submits one tested ZIP when a push to GitHub’s `main` increases the addon version. Merging a pull request on GitHub counts as a push. EKO reviews the release before publication. No Git tag or GitHub Release is needed.
 
 ### One-time setup
 
@@ -48,8 +56,8 @@ Only the upload step reads the token. Review changes to any workflow that can ru
 
 ### Publish a version
 
-1. Update `## Version` together in [EkoSystem](EkoSystem.toc), [EkoBags](EkoBags/EkoBags.toc) and [EkoMerchant](EkoMerchant/EkoMerchant.toc). Use a version such as `0.1.0`. **Every upload uses the CurseForge Release channel**, even if the version contains an `-alpha.N` or `-beta.N` suffix. The game version names come from the reviewed interface numbers in the parent TOC.
-2. Review the **public changelog**. It includes non-merge commit titles since the previous version change on main, including earlier pushes. Only the parent TOC and Lua, TGA and TOC files under shipped modules count. On a committed release branch with current Git history, run `py tools/curseforge.py origin/main` to preview `dist/curseforge.json` offline. An unchanged version produces no output. A squash merge replaces the branch commit titles with the squash commit title.
-3. Push or merge the version change to `main`. Under **Actions → Check EkoSystem**, the `publish` job waits for both `addon` and `api` to pass. It submits the exact ZIP tested by Lua using the [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321). The run summary reports the file ID. CurseForge publishes after approval.
+1. Confirm the tested version on local `main` matches all shipped TOCs and the README. **Every upload uses the CurseForge Release channel**, even if the version contains an `-alpha.N` or `-beta.N` suffix. The game version names come from the reviewed interface numbers in the parent TOC.
+2. Review the **public changelog**. It includes non-merge commit titles since the previous version change on GitHub’s `main`, including earlier pushes. Only the parent TOC and Lua, TGA and TOC files under shipped modules count. With current Git history, run `py tools/curseforge.py origin/main` on local `main` to preview `dist/curseforge.json` offline. An unchanged version produces no output. A squash merge replaces the branch commit titles with the squash commit title.
+3. Only when EKO authorizes publication, push to GitHub’s `main` or merge the authorized pull request there. Under **Actions → Check EkoSystem**, the `publish` job waits for both `addon` and `api` to pass. It submits the exact ZIP tested by Lua using the [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321). The run summary reports the file ID. CurseForge publishes after approval.
 
 Only the final version in a push is submitted. Branch creation, deletion, force pushes, pull request checks, schedules and manual dispatches never publish. A lower or unsupported version fails the release check. Fix transient errors or missing settings and rerun the failed jobs on the original push. A rerun skips an upload already recorded as successful for that run. If a submission timed out, check the CurseForge Files tab before retrying. For a code fix after a failed push, use a fresh version.
