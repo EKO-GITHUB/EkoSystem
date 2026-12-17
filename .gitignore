@@ -1,4 +1,5 @@
 /dist/
+/.worktrees/
 .build/
 __pycache__/
 *.pyc
