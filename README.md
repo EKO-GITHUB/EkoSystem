@@ -1,162 +1,17 @@
-# EkoSystem
+# EkoSystem 0.3.1
 
-<img src="art/EkoSystem.png" width="64" alt="Silver E and star"> <img src="art/EkoBags.png" width="64" alt="EkoBags"> <img src="art/Merchant.png" width="64" alt="EkoMerchant"> <img src="art/EkoTools.svg" width="64" alt="EkoTools">
+A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
-EKO’s modular interface for **WoW Forever** and **WoW Retail**. Version **0.3.0** ships EkoUI, EkoBags, EkoMerchant and EkoTools in one ZIP.
+- [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines your bags and tracks gold across characters.
+- [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) lets you review junk and choose what to keep or sell.
+- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) estimates travel time when you hover over a flight path and shows a progress bar in flight.
 
-## Install or upgrade
+## Get started
 
-1. Close WoW. Back up Interface and WTF. When upgrading, move the previous EkoSystem, EkoBags, EkoMerchant and EkoTools folders, if present, outside AddOns. For alpha.1 also move EkoUI. This avoids stale scripts. Leave saved settings in WTF.
-2. Extract `EkoSystem-0.3.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`. The top level must contain **EkoSystem**, **EkoBags**, **EkoMerchant** and **EkoTools** side by side. Restart the game to discover new addons.
-3. Enable **EkoSystem** in AddOns. Expand it to choose any combination of feature modules. Reload when prompted. EkoBags starts disabled on fresh installs. Selling and flight timing start off.
-4. Hover over the silver E on the minimap to highlight it with a white rim. Left- or right-click to toggle settings, drag it to reposition it or use **/eko**. **General → Minimap icon** controls visibility. The launcher preference is account-wide in each client. Settings → AddOns → EkoSystem also opens the panel.
+1. Close WoW. Extract `EkoSystem-0.3.1.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
+3. Type `/eko` or click the silver **E** on the minimap to open settings.
 
-**Upgrading with a Junk shortcut** — Assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
+EkoBags, selling and flight timers are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation when you open a merchant.
 
-**Upgrading with Quick sell enabled** — Your saved choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchant → Trash → Auto-sell junk** in **/eko** before your next visit.
-
-**Upgrading from alpha.5 or earlier** — Check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
-
-**From alpha.4** your existing profiles and keep list carry over. Replace the addon folders together so the shared symbol sheet is available.
-
-**From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchant imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
-
-## Find and change settings
-
-When settings, EkoBags and the EkoMerchant review window overlap, click any visible part of a window to bring it to the front. The bag settings gear also brings an already open settings window forward.
-
-Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
-
-Choose **Account** or **Character** above the options. A character value wins over an account value, including an explicit Off. Unchanged options inherit automatically. Account is the baseline. A blue marker and an **Account › Character** breadcrumb identify character overrides. Each tab edits its own value. When a character overrides an account option, the Account tab also shows the active character value in the breadcrumb. The curved arrow appears only when resetting would change the selected tab’s value. Account resets to the addon default. Character resets to the account value. A saved character choice keeps its breadcrumb even when it matches the account. **Undo** reverts the latest preference edit during the session. It cannot reverse item movements or sales. The core retains [role and specialization profiles](docs/DESIGN.md) for future modules that use them.
-
-### Key bindings
-
-Open WoW’s **Settings → Key Bindings → EkoSystem** to assign or clear keys. All actions start unassigned and pause while typing or in combat.
-
-- **Toggle EkoSystem settings** opens or closes the same panel as **/eko**.
-- **Open Keep / Sell review** opens EkoMerchant on the **Bags** tab, even away from a merchant.
-- **Toggle junk on hovered bag item** marks or unmarks the item under the pointer in Blizzard’s bags or EkoBags.
-
-The last two actions appear when EkoMerchant is loaded. They work with both selling options off and never sell items. WoW manages these keys, including conflicts. EkoSystem reset and Undo leave them alone.
-
-### Reset everything
-
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, recorded flight times, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
-
-The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
-
-### Update notifications
-
-**General → Update notifications** is on by default. EkoSystem compares versions with other players in your guild, party or raid who also have notifications enabled. If you previously switched it off, it stays off. Only your installed version is shared through WoW’s addon messages. There is no public chat post or online release check.
-
-When a higher version is reported, a download arrow appears immediately after **EkoSystem** in the settings title. Hover over it to see the version. A local chat notice appears outside combat at most once every 24 hours, including at login if a newer version is still known. Installing that version or later clears the arrow. Switching notifications off stops sharing and forgets the report. Reports come from other players and may be incomplete or incorrect. Updates still require a separate installation.
-
-### Fonts
-
-Open **General → Typography → Font** to browse the fonts registered by WoW and any loaded LibSharedMedia provider. Each name uses its own font. Scroll one row at a time with the mouse wheel or drag the scrollbar. Reopening the list brings the selected font into view. Multiple styles using the same file appear once. Search by face name or file path. WoW cannot access an arbitrary desktop font. Reopen settings after another addon registers fonts.
-
-Select a face and use **−** and **+** to adjust body size from 12 to 20. Check the sample in your language, then choose **Apply**. Some fonts lack glyphs for certain scripts even when WoW accepts the file. The **Default** button appears when the selected face or size differs from the defaults. It and **/eko font reset** restore the client’s default faces and EKO sizes. The account-wide choice affects EKO controls, leaving Blizzard’s native text alone.
-
-## EkoBags
-
-Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
-
-The title bar shows **EkoBags** followed by your character’s name in their class color. Hover over the title to read the full name in a narrow window.
-
-**Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** or type **/eko bags reset** to return to Blizzard’s default position, even if the bags are closed or off-screen. You can Undo either change in settings.
-
-**Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
-
-Opening your backpack in combat also shows your equipped reagent bag and any keys when the keyring is enabled and visible. If WoW restricts a bag or its slots, EkoBags waits until combat ends to update the layout. It skips sorting for that opening, even after combat ends.
-
-- **Combine bags** offers one continuous grid, **Regular** or **By bag**. Regular groups ordinary bags together, then shows each quiver and ammo pouch in bag order, followed by the reagent bag when equipped. By bag gives every bag its own section. Headings show the equipped bag icon when available.
-- **Bag assignments** are available only in **By bag**. Click the sliders beside an ordinary equipped bag’s name to choose one or more item types for Blizzard’s sort. Switch them all off to clear the assignment. A silver button marks an assigned bag. Hover to see its types. Changing assignments leaves items in place. Switching to **All bags** or **Regular** hides the controls and keeps WoW’s assignments. The backpack, keyring, reagent bag and specialty bags have no sliders.
-- **Slots per row** applies to the whole window. Drag the slider or scroll over it to choose 6–20 slots. The leftmost position, **Automatic**, keeps the original adaptive width. On a small screen the window can shrink to keep the chosen grid visible. Changing the width never moves items.
-- **Slot size** adjusts item slots, empty slots and **+ Count** tiles from 80% to 150% in 5% steps. The default is 100%. Text, controls and slots per row stay the same. If space is tight, EkoBags limits enlargement and keeps your choice for when more space is available.
-- **Keyring** appears in a labeled section at the bottom when enabled in the client and holding at least one key. Its button opens the full inventory even when the keyring is empty. Key slots are excluded from free space and merchant scans.
-- **Bag order** uses the actual bag numbers. Select a number, then its destination. Zero is the backpack. Hover for names. **Slot order** reverses positions within each bag. Both settings change the display only.
-- **Sort on opening** defaults to On when EkoBags is enabled. EkoBags requests Blizzard’s sort the first time you safely open your bags after login or a UI reload and when a carried slot, stack count or bag capacity changes. It also packs keys into the first available slots of an enabled keyring, preserving their physical order even when the keyring is hidden. For example, keys in slots 2 and 4 move to slots 1 and 2. You can still reposition keys while the bags are open. Packing stops if you close the bags or start another interaction. Switch this option off to keep your key placement and show the manual **Sort** icon in the lower-left footer. The icon requests only Blizzard’s sort. Use the gear beside the X to open EkoBags settings directly.
-- **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
-- **Empty slots** can show every slot, hide them entirely or use **+ Count** to show a tile such as **+7 Slots** at the end of each group with free space. All bags share one tile in combined mode. Regular mode counts reagents separately. By bag gives each bag its own tile. Dragging an item temporarily replaces the tiles with real drop targets. The free-space counter applies when all slots are shown.
-
-## EkoMerchant
-
-When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
-
-Blizzard’s filters, paging, repair, currencies, tooltips and shortcuts work as usual. Styling waits until combat ends. If WoW restricts the window, EkoMerchant leaves the original artwork in place. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
-
-Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
-
-- **Bags** shows your carried stacks. **Keep** protects all copies of that item ID. **Mark junk** puts an item of any quality on the Sell list. Each rule applies to every character on this account in this client, even when you edit from the Character tab. Selecting a highlighted choice again removes the rule.
-- **Keep list** and **Sell list** include items you no longer carry. Switch a rule or choose **Reset** on that item’s row.
-- **Reset** on any of these three tabs clears only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
-- **To sell** shows eligible junk, including marked items. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
-
-After assigning the [junk binding](#key-bindings), hover over a bag item of any quality and press your key to mark it as junk. Press again to unmark it. The rule applies to all copies across the account. Unmarking a gray item adds it to **Keep**. You’ll see the change in local chat.
-
-A tiny bin in the top right of a slot marks junk, including gray items you haven’t protected. It works away from merchants and with no key assigned. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
-
-Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchant** and the legacy **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
-
-**Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment. **Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it. Both settings apply only to quick sell.
-
-Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
-
-### Free one slot when your bags are full
-
-When the backpack and all equipped general-purpose bags are full, look for the **warning triangle** beside your open bags outside combat. It works with Blizzard’s separate or combined bags and EkoBags, even with both selling options off. Excluded bags count toward fullness. Reagent bags, specialty bags, quivers, the keyring and bank do not.
-
-Click with an empty cursor away from a merchant to review the cheapest eligible gray item by vendor price. Only a single item occupying a whole slot qualifies. EkoMerchant skips stacks, Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchant can’t verify a choice, it leaves your bags alone.
-
-Check the name and vendor value, then choose **Cancel** or **Delete item**. **Deletion is permanent. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchant checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
-
-### Drag items to set junk rules
-
-With **Auto-sell junk** on, open Blizzard’s bags or EkoBags outside combat. Hover over an icon to see its action and instructions. Drag a carried item onto the icon, or pick it up and left-click the icon. The bin and check mark sit beside the upper-left corner. The circular arrow sits beside the lower-left corner. The icons move to another edge when space is tight.
-
-- **Bin (Set as junk)** adds all copies to the account **Sell list**, including gray items. The usual sale checks still apply.
-- **Check mark (Set as NOT Junk)** adds all copies to **Keep** at any quality, even if the item was never marked. This also prevents automatic learning for that item.
-- **Circular arrow (Reset)** clears this item’s rule and learning progress across the account, just like **Reset** in **Manage items**.
-
-The item stays in its slot. Changing a rule never starts a sale. Repeating the same drop preserves **Undo**.
-
-### Learn which items are junk
-
-This **Trash** switch starts **Off**. It works with Blizzard’s bags and both selling options off. After you pick up an item and sell every carried copy on **five separate merchant visits**, EkoMerchant adds it to the account-wide **Sell list** and prints a local chat notice. Each visit needs a fresh pickup. Equipment and items of any quality can qualify. Keep always wins.
-
-Learning never turns on selling. If **Auto-sell junk** is already on, Quick sell can sell learned items on future visits under the usual equipment, safety and stack limits. Choose **Keep** to protect an item. After **Reset**, learning that item again takes five new qualifying visits.
-
-Only confirmed sales count. Quick sell requests, partial sales, bag moves and purchases from the buyback list do not count. EkoMerchant checks the merchant’s buyback list and your bags through the end of the visit. It skips uncertain results. Disable competing sellers, since other addons’ sales can look like yours.
-
-You can turn learning off for the account or a character. This preserves existing rules and completed visit counts. Progress stays local to the account in this client across reloads. Pickups and unfinished visits are forgotten on reload.
-
-## EkoTools
-
-### Flight paths
-
-Turn on **/eko → EkoTools → Travel → Flight paths** for your account or character. The switch starts **Off**. At a flight master, hover over a reachable destination to see the estimated time alongside Blizzard’s fare. Choose the flight as usual. Once you take off, a bar near the top of the screen shows your destination, progress and estimated time remaining. It disappears when you land or request an early stop.
-
-EkoTools uses [flight times from InFlight](docs/research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. Reloading mid-flight ends tracking for that trip.
-
-Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.
-
-## Diagnostics and development
-
-Open **/eko → General → Diagnostics** or type **/eko errors** outside combat. This built-in viewer works with EkoSystem alone. If a guarded feature fails, EkoSystem stops the affected operation and reports the problem in local chat. Other features can keep running. Reloading the interface lets a stopped feature try again.
-
-- Use the arrows to browse the 50 most recent distinct EkoSystem errors and blocked actions. Repeats update the count. History stays on this device for your account in this game client. WoW saves it on a normal logout or **/reload**.
-- Choose **Copy report** to select the text, then press **Ctrl+C** or **Cmd+C**. Review the report before sharing it with the steps that triggered the problem. It includes the module, version, client build, language, combat state, error category and available EkoSystem file and line numbers. EkoSystem sends no reports automatically.
-- **Debug mode** starts Off. Toggle it here or with **/eko debug** before reproducing a problem. Future reports can include a longer call stack and up to ten recent EkoSystem operations. Turn it off again when finished.
-- Choose **Clear errors** or use **/eko errors clear** to remove the error history. Use **Undo** in **/eko** before another edit, reload or logout to restore it.
-
-The viewer closes in combat. Errors from other addons, early loading failures and code outside the guarded operations can still reach WoW’s normal error handler.
-
-**/eko help** lists available commands and aliases in your current language, including commands supplied by loaded modules. **/eko status** prints the versions of EkoSystem and loaded modules. Use **/dump GetBuildInfo()** for the game build and interface version. Capture any blocked-action message. The affected module stops requesting that action for the session. The six planned modules have sidebar placeholders only.
-
-- [CurseForge findings and catalog](docs/research/README.md)
-- [Design language for every module](docs/DESIGN_LANGUAGE.md) and [original icons](art/README.md)
-- [Design, client references and roadmap](docs/DESIGN.md)
-- [API verification, compatibility checks and in-game test plan](docs/VERIFY.md)
-- [Contributing and building](CONTRIBUTING.md)
-
-When a push to GitHub’s `main` increases the addon version, the [CurseForge workflow](CONTRIBUTING.md#publish-to-curseforge) submits the final version to the Release channel after automated checks pass. Its changelog lists changes for every version, newest first. No license has been selected yet.
+[Player guide](docs/PLAYER_GUIDE.md) · [Upgrading](docs/PLAYER_GUIDE.md#upgrading) · [Diagnostics](docs/PLAYER_GUIDE.md#diagnostics) · [Contributing](CONTRIBUTING.md)
