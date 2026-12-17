@@ -306,21 +306,17 @@ function W.InventoryHeading(parent)
 end
 
 -- Match the item footprint without creating an item or a drop target.
-function W.CountSlot(parent, caption)
+function W.CountSlot(parent)
     local f = CreateFrame("Frame", nil, parent)
     W.Slot(f)
-    local function line(y, size, color)
-        local label = W.Label(f, 0, 0, 35, 17, W.font.small, color, "CENTER")
-        label:ClearAllPoints()
-        label:SetPoint("CENTER", 0, y)
-        local style = textStyles[label]
-        style.maxSize, style.fitWidth = size, 35
-        return label
-    end
-    f.number = line(8, 15, W.white)
-    f.caption = line(-8, 12, W.accent)
-    f.caption:SetText(caption)
-    W.PreviewFont(f.caption, E.db.typeface, E.db.fontSize)
+    -- Fit the smallest tile (80%) inside its rim at every grid scale.
+    local width = 28
+    f.number = W.Label(f, 0, 0, width, 20, W.font.small, W.white, "CENTER")
+    f.number:ClearAllPoints()
+    f.number:SetPoint("CENTER", 0, 0)
+    f.number:SetWordWrap(false)
+    local style = textStyles[f.number]
+    style.maxSize, style.fitWidth = 15, width
     function f:SetCount(count, description)
         if self.description == description then return end
         self.description = description

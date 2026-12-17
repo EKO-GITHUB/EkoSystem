@@ -21,7 +21,13 @@ return function(s, eq, core, bags, grid)
     eq(tile.point[4], 102)
     eq(tile.point[5], a[1].point[5])
     eq(tile.number.text, "+3")
-    eq(tile.caption.text, bags.L.slotLabel)
+    eq(tile.number.point[1], "CENTER")
+    eq(tile.number.point[2], 0)
+    eq(tile.number.point[3], 0)
+    eq(tile.number.wordWrap, false)
+    for _, child in ipairs(tile.children) do
+        if child.kind == "FontString" then eq(child, tile.number) end
+    end
     tile.handlers.OnEnter(tile)
     eq(g.GameTooltip.text, bags.L.openSlots:format(3))
     tile.handlers.OnLeave(tile)
@@ -65,7 +71,7 @@ return function(s, eq, core, bags, grid)
     eq(tiles[2].point[5], a[1].point[5])
     if reagents then eq(tiles[3].number.text, "+1") end
     core.Widgets.ApplyFont("test.ttf", 20)
-    eq(tile.caption:GetUnboundedStringWidth() <= 35, true)
+    eq(tile.number:GetUnboundedStringWidth() <= tile:GetWidth()-2, true)
     eq(tile.number.fontPath, "test.ttf")
     core.Undo()
     s.click(bags.L.regular)
