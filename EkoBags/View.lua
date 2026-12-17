@@ -736,7 +736,7 @@ local function draw(fromNative)
     for _, group in ipairs(groups) do
         if group.summary then
             summaries = summaries + 1
-            local tile = cover.summaries[summaries] or W.CountSlot(cover, L.slotLabel)
+            local tile = cover.summaries[summaries] or W.CountSlot(cover)
             cover.summaries[summaries] = tile
             local side = math.floor(37*factor+0.5)
             resize(tile, side, side)

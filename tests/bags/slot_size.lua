@@ -100,11 +100,11 @@ return function(newClient, eq, forever)
     eq(tile:GetScale(), 1)
     eq(tile.number.text, reagents and "+13" or "+11")
     eq(slots[2]:GetScale(), 1)
-    local numberSize, captionSize = tile.number.fontSize, tile.caption.fontSize
+    local numberSize = tile.number.fontSize
     resize(80)
     eq(tile:GetWidth(), 30)
     eq(tile.number.fontSize, numberSize)
-    eq(tile.caption.fontSize, captionSize)
+    eq(tile.number:GetUnboundedStringWidth() <= tile:GetWidth()-2, true)
     resize(150)
     s.cursor = "item"
     s.fire("CURSOR_CHANGED")
