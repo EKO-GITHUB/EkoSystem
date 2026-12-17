@@ -1,6 +1,6 @@
 local addon, B = ...
 local E, W, bags = EkoSystem, EkoSystem.Widgets, B.BagItems
-local D = CreateFrame("Frame")
+local D, discard = CreateFrame("Frame"), B.Discard
 B.BagDrops = D
 local frames, panel, active, blocked, clearing = {}
 local SIZE, GAP = 36, 4
@@ -15,13 +15,14 @@ local function number(value)
 end
 
 local function available()
-    return not blocked and C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemInfo
+    return B.settings and B.settings.quick == true and not blocked
+        and C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemInfo
         and C_Container.GetContainerItemID and ContainerFrameUtil_GetItemButtonAndContainer
         and C_Cursor and C_Cursor.GetCursorItem and GetCursorInfo and ClearCursor and hooksecurefunc
 end
 
 local function ready(button)
-    return active and available() and B.settings and B.settings.quick == true and not B.failed
+    return active and available() and not B.failed
         and not B.Merchant.selling and not E.InventoryInteractionBusy() and bags.Visible(button) and button:IsEnabled()
 end
 
@@ -62,7 +63,7 @@ local function take(button)
     clearing = nil
     if not ok then
         blocked = true
-        D.Apply(false)
+        D.Apply(active)
         return
     end
     if not ready(button) or E.InventoryCursor() ~= nil then return end
@@ -110,6 +111,7 @@ local function bounds(scale, screenHeight)
             if r-l > 1 and t-b > 1 then
                 local bag = frame:GetBagID()
                 if secret(bag) then return end
+                rect.bag = frame == ContainerFrameCombinedBags and 0 or bag
                 if frame == ContainerFrameCombinedBags or (number(bag) and bag >= 0 and bag <= E.LastBag()) then
                     carried = true
                 end
@@ -143,7 +145,7 @@ local function placeReset(w, h, top, bottom, pairX, pairY)
         if math.abs(pairX-x) < SIZE+GAP and y > pairY-PAIR-GAP and y-SIZE < pairY+GAP then return end
         panel.reset:ClearAllPoints()
         panel.reset:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
-        return true
+        return { x = x, y = y }
     end
     local lower = math.min(h, bottom+SIZE)
     local left, right = edges(lower, lower-SIZE)
@@ -155,13 +157,8 @@ local function placeReset(w, h, top, bottom, pairX, pairY)
         or place(aligned, top+SIZE+GAP) or place(beside, top+SIZE+GAP)
 end
 
-local function position()
-    local combat = InCombatLockdown()
-    if secret(combat) or combat or not available() then return end
-    local scale, w, h = UIParent:GetEffectiveScale(), UIParent:GetWidth(), UIParent:GetHeight()
-    if not number(scale) or scale <= 0 or not number(w) or not number(h) then return end
-    local top, bottom = bounds(scale, h)
-    if not top then return end
+local function placeDrops(w, h, top, bottom)
+    if not available() then return end
     top = math.max(PAIR, top)
     local left, right = edges(top, top-PAIR)
     if not left or right <= 0 or left >= w then return end
@@ -182,21 +179,67 @@ local function position()
     if not panel then create() end
     panel:ClearAllPoints()
     panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
-    panel.reset:SetShown(placeReset(w, h, top, bottom, x, y) == true)
-    return true
+    local reset = placeReset(w, h, top, bottom, x, y)
+    panel.reset:SetShown(reset ~= nil)
+    return x, y, reset
+end
+
+-- Reserve the original three targets first. The warning button can use
+-- another edge or sit on its own when Quick sell is off.
+local function discardPosition(w, h, top, bottom, pairX, pairY, reset)
+    local step = SIZE+GAP
+    local function fits(x, y)
+        if x < 0 or x+SIZE > w or y > h or y < SIZE then return end
+        if pairX and math.abs(pairX-x) < step and y > pairY-PAIR-GAP and y < pairY+step then return end
+        if reset and math.abs(reset.x-x) < step and math.abs(reset.y-y) < step then return end
+        return true
+    end
+    local first = pairX and top-PAIR-GAP or top
+    for _, y in ipairs({ first, top, bottom+SIZE, top+step, bottom-GAP }) do
+        local left, right = edges(y, y-SIZE)
+        if left and left < w and right > 0 then
+            if fits(left-step, y) then return left-step, y end
+            if fits(right+GAP, y) then return right+GAP, y end
+        elseif not left and (y > top or y <= bottom) then
+            local edge = edges(top, top-SIZE)
+            if not edge then return end
+            local start = math.max(0, math.min(w-3*step, edge))
+            for i = 0, 2 do
+                local x = start+i*step
+                if fits(x, y) then return x, y end
+            end
+        end
+    end
+end
+
+local function position()
+    local combat = InCombatLockdown()
+    if secret(combat) or combat then return end
+    local scale, w, h = UIParent:GetEffectiveScale(), UIParent:GetWidth(), UIParent:GetHeight()
+    if not number(scale) or scale <= 0 or not number(w) or not number(h) then return end
+    local top, bottom = bounds(scale, h)
+    if not top then return end
+    local pairX, pairY, reset = placeDrops(w, h, top, bottom)
+    if not discard.active then return pairX end
+    return pairX, discardPosition(w, h, top, bottom, pairX, pairY, reset)
 end
 
 local function refresh()
     if not active then return end
-    local ok, show = pcall(position)
-    if panel then panel:SetShown(ok and show == true) end
+    local ok, pair, x, y = pcall(position)
+    if panel then panel:SetShown(ok and pair ~= nil) end
+    if not ok or not pcall(discard.place, x, y, SIZE, frames) then discard.hide() end
 end
+D.Refresh = refresh
 
 local function watch(frame)
     if not bags.Accessible(frame) or frames[frame] or not frame.GetBagID then return end
     frames[frame] = {}
     frame:HookScript("OnShow", refresh)
-    frame:HookScript("OnHide", refresh)
+    frame:HookScript("OnHide", function()
+        if active then discard.cancel() end
+        refresh()
+    end)
     frame:HookScript("OnSizeChanged", refresh)
     hooksecurefunc(frame, "SetPoint", refresh)
     hooksecurefunc(frame, "SetScale", refresh)
@@ -210,19 +253,21 @@ D:SetScript("OnEvent", function(_, event, owner, action)
             return
         end
         blocked = true
-        D.Apply(false)
+        D.Apply(active)
     elseif event == "PLAYER_REGEN_DISABLED" then
         if panel then panel:Hide() end
+        discard.hide()
     else
         refresh()
     end
 end)
 
 function D.Apply(enabled)
-    if not enabled or not available() then
+    if not enabled or not (available() or discard.active) then
         active = false
         D:UnregisterAllEvents()
         if panel then panel:Hide() end
+        discard.hide()
         return
     end
     if not next(frames) then

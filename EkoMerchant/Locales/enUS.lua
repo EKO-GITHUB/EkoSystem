@@ -1,6 +1,15 @@
 local _, B = ...
 local L = B.L
 
+L.discard = "Delete a gray item"
+L.discardHint = "Review the cheapest eligible gray item to free one slot. Stacks are skipped."
+L.discardValue = "Vendor value  ·  %s"
+L.discardWarning = "This permanently deletes one item. You receive no money."
+L.discardConfirm = "Delete item"
+L.discardNone = "No eligible single gray item could be verified."
+L.discardChanged = "The selection changed. Review the item again."
+L.discardBlocked = "WoW blocked deletion for this session."
+
 L.dropJunk = "Set as junk"
 L.dropKeep = "Set as NOT Junk"
 L.dropJunkHint = "Drag an item here to add all copies to the account Sell list. Nothing sells now."

@@ -357,8 +357,8 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     return b
 end
 
--- The same action accepts both a drag release and a click with a held item.
-function W.DropTarget(parent, y, size, symbol, title, hint, receive)
+-- Bag actions share a footprint. Only rule targets opt in to receiving a drag.
+function W.BagAction(parent, y, size, symbol, title, hint, click, tint)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", 0, -y)
     b:SetSize(size, size)
@@ -370,12 +370,12 @@ function W.DropTarget(parent, y, size, symbol, title, hint, receive)
         b.icon:SetPoint("CENTER")
     else
         local inset = (size-24)/2
-        b.icon = W.Glyph(b, inset, inset, 24, symbol, symbol == "reset" and W.override or W.accent)
+        b.icon = W.Glyph(b, inset, inset, 24, symbol, tint)
     end
-    b:SetScript("OnClick", function(self, button)
-        if button == "LeftButton" then receive(self) end
+    b:RegisterForClicks("LeftButtonUp")
+    b:SetScript("OnClick", function(self, button, down)
+        if button == "LeftButton" and not down then click(self) end
     end)
-    b:SetScript("OnReceiveDrag", receive)
     b:SetScript("OnEnter", function(self)
         self.rim:SetColorTexture(unpack(W.white))
         self.bg:SetColorTexture(unpack(W.raised))
@@ -388,6 +388,12 @@ function W.DropTarget(parent, y, size, symbol, title, hint, receive)
     end
     b:SetScript("OnLeave", clearHover)
     b:SetScript("OnHide", clearHover)
+    return b
+end
+
+function W.DropTarget(parent, y, size, symbol, title, hint, receive)
+    local b = W.BagAction(parent, y, size, symbol, title, hint, receive, symbol == "reset" and W.override or W.accent)
+    b:SetScript("OnReceiveDrag", receive)
     return b
 end
 

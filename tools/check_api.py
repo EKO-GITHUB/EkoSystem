@@ -32,20 +32,21 @@ SYSTEMS = {
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
                  "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
-                 "SortBags PickupContainerItem UseContainerItem ContainerItemInfo ItemQuestInfo",
+                 "SortBags PickupContainerItem UseContainerItem ContainerItemInfo ItemQuestInfo IsBattlePayItem",
     "Cursor": "GetCursorItem",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
-    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID",
+    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
     "ItemConstants": "ItemClass ItemQuiverSubclass",
+    "ItemConstants_Mainline": "InventoryConstants",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale GetAlpha SetAlpha",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord SetColorTexture",
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset",
-    "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap",
+    "SimpleFontStringAPI": "GetFont GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition GetMouseFoci",
+    "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown",
     "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
@@ -55,7 +56,7 @@ SYSTEMS = {
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
-    "SimpleButtonAPI": "RegisterForClicks",
+    "SimpleButtonAPI": "RegisterForClicks IsEnabled",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
@@ -74,6 +75,11 @@ SYSTEMS = {
 FRAME_FILES = [
     # GetCurrentKeyBoardFocus and GetBinding lack generated declarations.
     "Blizzard_Game/Mainline/EventImplementation.lua",
+    "Blizzard_Game/Camelot/EventImplementation.lua",
+    # Native confirmation, GUID deletion, and StaticPopup_IsAnyDialogShown.
+    "Blizzard_StaticPopup/StaticPopup.lua",
+    "Blizzard_StaticPopup_Game/GameDialogDefs.lua",
+    "Blizzard_StaticPopup_Game/Mainline/GameDialogDefs.lua",
     "Blizzard_SettingsDefinitions_Frame/Keybindings.lua",
     "Blizzard_Settings_Shared/Blizzard_Keybindings.lua",
     "Blizzard_SharedXML/BindingUtil.lua",

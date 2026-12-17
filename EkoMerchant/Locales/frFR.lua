@@ -2,6 +2,15 @@ if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "Supprimer un objet gris"
+L.discardHint = "Vérifiez l’objet gris admissible le moins cher pour libérer une place. Les piles sont ignorées."
+L.discardValue = "Prix de vente  ·  %s"
+L.discardWarning = "Cet objet sera supprimé définitivement. Vous ne recevrez pas d’argent."
+L.discardConfirm = "Supprimer l’objet"
+L.discardNone = "Aucun objet gris individuel admissible n’a pu être vérifié."
+L.discardChanged = "La sélection a changé. Vérifiez à nouveau l’objet."
+L.discardBlocked = "WoW a bloqué la suppression pour cette session."
+
 L.dropJunk = "Marquer comme camelote"
 L.dropKeep = "Pas de la camelote"
 L.dropJunkHint = "Déposez un objet ici pour ajouter tous ses exemplaires à la liste de vente du compte. Rien ne sera vendu maintenant."

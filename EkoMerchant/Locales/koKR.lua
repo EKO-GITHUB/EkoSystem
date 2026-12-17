@@ -2,6 +2,15 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "회색 아이템 삭제"
+L.discardHint = "가방 한 칸을 비울 수 있는 가장 저렴한 회색 아이템을 확인합니다. 여러 개가 겹쳐 있는 아이템은 제외됩니다."
+L.discardValue = "상점 판매가  ·  %s"
+L.discardWarning = "아이템 한 개가 영구히 삭제됩니다. 돈은 받지 못합니다."
+L.discardConfirm = "아이템 삭제"
+L.discardNone = "삭제할 수 있는 낱개 회색 아이템을 확인하지 못했습니다."
+L.discardChanged = "선택이 변경되었습니다. 아이템을 다시 확인하세요."
+L.discardBlocked = "이번 접속 중에는 WoW에서 삭제를 차단했습니다."
+
 L.dropJunk = "잡동사니로 표시"
 L.dropKeep = "잡동사니 아님"
 L.dropJunkHint = "아이템을 여기로 끌어오면 계정 내 동일한 아이템이 모두 판매 목록에 추가됩니다. 즉시 판매되지는 않습니다."

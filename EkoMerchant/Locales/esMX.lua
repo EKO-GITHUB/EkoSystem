@@ -2,6 +2,15 @@ if GetLocale() ~= "esMX" then return end
 local _, B = ...
 local L = B.L
 
+L.discard = "Eliminar un objeto gris"
+L.discardHint = "Revisa el objeto gris válido más barato para liberar un espacio. Se omiten las pilas."
+L.discardValue = "Valor de venta  ·  %s"
+L.discardWarning = "Se eliminará un objeto para siempre. No recibirás dinero."
+L.discardConfirm = "Eliminar objeto"
+L.discardNone = "No se pudo verificar ningún objeto gris individual válido."
+L.discardChanged = "Cambió la selección. Vuelve a revisar el objeto."
+L.discardBlocked = "WoW bloqueó la eliminación durante esta sesión."
+
 L.dropJunk = "Marcar como basura"
 L.dropKeep = "No es basura"
 L.dropJunkHint = "Arrastra un objeto aquí para añadir todas sus copias a la lista de venta de la cuenta. No se venderá nada ahora."

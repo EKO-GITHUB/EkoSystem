@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments, native sorting and keyring packing |
-| EkoMerchant | Merchant interactions and native window styling | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
+| EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -111,6 +111,14 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d368666
 The generated `GetCursorInfo` declaration lacks a result signature. Both reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua#L761-L766) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua#L761-L766) callers read the item kind, ID and link. Compare them with the optional `C_Cursor.GetCursorItem()` location, live bag button and carried stack. The player’s pickup can lock that source. Never clear an unknown cursor. After `ClearCursor`, require both cursor reads to be empty and recheck the context and stack. A blocked cancellation disables drops for the session.
 
 The upper targets set Sell or Keep through `B.Rules.set`. Keep protects even an unmarked item of higher quality from learning. The lower target calls the same `B.Rules.reset` as Manage items, including for partial learning without a rule. Repeating a drop preserves Undo. Refresh badges and offers immediately and report changes in local chat. A drop never submits a sale.
+
+### Freeing a single regular bag slot
+
+[Discard.lua](../EkoMerchant/Discard.lua) uses the same native bag bounds as the three rule targets. Reserve their positions first. Only the warning button is independent of Quick sell. Both [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua#L318-L322) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua#L370-L374) use family zero for general-purpose space. Check the backpack and equipped bags through `Constants.InventoryConstants.NumBagSlots`. Require known family and zero free slots in every regular bag, including those excluded from junk sales. Only clicks scan the slots for a candidate.
+
+Use the shared inventory protections and account rules. Compare single gray items with a positive known vendor price in physical bag and slot order. Keep the first equal price. Skip refundable and shop purchases. An uncertain comparison cancels the offer. Confirm the same GUID, location, ID, link, name, price and rule after a fresh scan. Any inventory, rule, profile or cursor change invalidates the dialog. Combat, merchants and other busy interactions prevent a request.
+
+Both generated Item declarations mark `C_Item.DeleteItem(itemGUID)` as restricted and provide no result. The native [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_StaticPopup_Game/GameDialogDefs.lua#L1558-L1577) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_StaticPopup_Game/GameDialogDefs.lua#L1558-L1577) confirmation handlers support submitting a specific GUID. Use only that form on a deliberate confirmation click. Consume the selection before making one request. Never pick up an item, clear a cursor, respond to a Blizzard prompt, retry or infer success. Leave any further confirmation to the player. A blocked or forbidden action or thrown request disables deletion for the session independently of selling and rule edits.
 
 ### Merchant visits
 
