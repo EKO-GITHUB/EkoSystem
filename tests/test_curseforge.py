@@ -57,8 +57,13 @@ class CurseForge(unittest.TestCase):
         self.assertEqual(metadata["displayName"], f"EkoSystem {version}")
         self.assertEqual(metadata["releaseType"], "release")
         self.assertEqual(metadata["gameVersionNames"], ["12.1.7", "1.60.1"])
+        self.assertEqual(metadata["changelogType"], "text")
         self.assertEqual(metadata["changelog"].splitlines(), [
+            "EkoSystem 0.1.0-alpha.10",
             "- Update the bag icon", "- Prepare 0.1.0-alpha.10", '- Translate "Größe"',
+            "",
+            "EkoSystem 0.1.0-alpha.9",
+            "- Prepare 0.1.0-alpha.9",
         ])
 
     def test_version_bumps_across_merges(self):
@@ -69,13 +74,80 @@ class CurseForge(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "beta", "-m", "Merge beta")
         _, beta = curseforge.prepare(self.before)
         self.assertEqual(beta["releaseType"], "release")
-        self.assertIn("Fix totals", beta["changelog"])
-        self.assertNotIn("Merge beta", beta["changelog"])
+        self.assertEqual(beta["changelog"].splitlines(), [
+            "EkoSystem 0.1.0-beta.1",
+            "- Prepare 0.1.0-beta.1", "- Fix totals",
+            "",
+            "EkoSystem 0.1.0-alpha.9",
+            "- Prepare 0.1.0-alpha.9",
+        ])
+        self.commit("EkoUI/Core.lua", "Update the launcher")
         before = self.git("rev-parse", "HEAD")
         self.bump("0.1.0")
-        _, stable = curseforge.prepare(before)
+        self.commit("EkoBags/EkoBags.toc", "Update bag metadata")
+        version, stable = curseforge.prepare(before)
+        self.assertEqual(version, "0.1.0")
         self.assertEqual(stable["releaseType"], "release")
-        self.assertNotIn("Fix totals", stable["changelog"])
+        self.assertEqual(stable["changelog"].splitlines(), [
+            "EkoSystem 0.1.0",
+            "- Update bag metadata", "- Prepare 0.1.0", "- Update the launcher",
+            "",
+            *beta["changelog"].splitlines(),
+        ])
+        # Pushing both versions together still submits only the final ZIP.
+        self.assertEqual(curseforge.prepare(self.before), (version, stable))
+
+    def test_merge_keeps_each_commit_even_when_the_files_match(self):
+        self.git("switch", "-qc", "feature")
+        self.commit("EkoUI/Core.lua", "Update the launcher")
+        self.git("switch", "-q", "main")
+        self.commit("README.md", "Document the launcher")
+        self.commit("EkoUI/Core.lua", "Update the launcher")
+        self.git("merge", "-q", "--no-ff", "feature", "-m", "Merge feature")
+        self.bump("0.1.0")
+        _, metadata = curseforge.prepare(self.before)
+        self.assertEqual(metadata["changelog"].splitlines(), [
+            "EkoSystem 0.1.0",
+            "- Prepare 0.1.0", "- Update the launcher", "- Update the launcher",
+            "",
+            "EkoSystem 0.1.0-alpha.9",
+            "- Prepare 0.1.0-alpha.9",
+        ])
+
+    def test_original_manifest_and_intermediate_versions(self):
+        self.git("switch", "--orphan", "legacy", "-q")
+        self.commit("EkoUI/EkoUI.toc", "Introduce EkoUI", "## Version: 0.1.0-alpha.1\n")
+        before = self.git("rev-parse", "HEAD")
+        self.git("rm", "-q", "EkoUI/EkoUI.toc")
+        self.bump("0.1.0-alpha.2")
+        self.commit("EkoUI/Core.lua", "Improve settings")
+        self.bump("0.1.0-alpha.3")
+        self.commit("EkoUI/Core.lua", "Improve settings", "more")
+        self.bump("0.1.0-alpha.4")
+        version, metadata = curseforge.prepare(before)
+        self.assertEqual(version, "0.1.0-alpha.4")
+        self.assertEqual(metadata["changelog"].splitlines(), [
+            "EkoSystem 0.1.0-alpha.4",
+            "- Prepare 0.1.0-alpha.4", "- Improve settings",
+            "",
+            "EkoSystem 0.1.0-alpha.3",
+            "- Prepare 0.1.0-alpha.3", "- Improve settings",
+            "",
+            "EkoSystem 0.1.0-alpha.2",
+            "- Prepare 0.1.0-alpha.2",
+            "",
+            "EkoSystem 0.1.0-alpha.1",
+            "- Introduce EkoUI",
+        ])
+
+    def test_shallow_history_cannot_produce_a_partial_changelog(self):
+        self.bump("0.1.0")
+        before = self.git("rev-parse", "HEAD")
+        self.bump("0.1.1")
+        self.git("clone", "-q", "--depth=2", "--no-local", ".", "shallow")
+        with patch.object(curseforge, "ROOT", self.root / "shallow"):
+            with self.assertRaisesRegex(ValueError, "full history"):
+                curseforge.prepare(before)
 
     def test_invalid_or_lower_versions_cannot_become_releases(self):
         for value in ("0.1.0-alpha.8", "0.1.0-rc.1", "0.2", "0.2.0-beta.x"):
