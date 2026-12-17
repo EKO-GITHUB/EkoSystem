@@ -2,6 +2,10 @@ if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Marquer comme camelote"
+L.dropKeep = "Pas de la camelote"
+L.dropJunkHint = "Déposez un objet ici pour ajouter tous ses exemplaires à la liste de vente du compte. Rien ne sera vendu maintenant."
+L.dropKeepHint = "Déposez un objet ici pour protéger tous ses exemplaires sur le compte. L’apprentissage ne le marquera plus comme camelote."
 L.appearance = "Apparence"
 L.skin = "Personnaliser la fenêtre du marchand"
 L.skinHint = "Applique les couleurs d’EkoSystem aux onglets de vente et de rachat de Blizzard. Les commandes restent en place. Les ventes se règlent séparément."

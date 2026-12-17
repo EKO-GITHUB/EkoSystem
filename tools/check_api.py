@@ -84,6 +84,9 @@ FRAME_FILES = [
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",
     "Blizzard_FrameXMLUtil/NameUtil.lua",
     "Blizzard_GamepadSmartNavigation/SmartNavigation.lua",
+    # GetCursorInfo has no generated return signature. This caller reads
+    # all three item results (kind, ID and link) in both clients.
+    "Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua",
     "Blizzard_SharedXML/Mainline/InputUtil.lua",
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",

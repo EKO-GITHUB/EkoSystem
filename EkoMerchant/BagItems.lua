@@ -19,21 +19,52 @@ local function visible(frame)
     local shown = frame:IsVisible()
     return not secret(shown) and shown
 end
+bags.Accessible, bags.Visible = accessible, visible
 
 local function integer(value, minimum)
     return not secret(value) and type(value) == "number" and value >= minimum and value % 1 == 0
 end
 
--- Only ordinary carried inventory and the equipped reagent bag. Never treat a
--- bank slot, the keyring or a locked backpack expansion as a carried item.
+function bags.Source(bag, slot)
+    local button, frame = ContainerFrameUtil_GetItemButtonAndContainer(bag, slot)
+    if not visible(frame) or not containers[frame] or not visible(button)
+        or not button.GetBagID or not button.GetID then return end
+    local parent, from, index = button:GetParent(), button:GetBagID(), button:GetID()
+    if secret(parent) or parent ~= frame or secret(from) or from ~= bag or secret(index) or index ~= slot then return end
+    local id = C.GetContainerItemID(bag, slot)
+    if integer(id, 1) then return button, frame, id end
+end
+
+-- A key toggles the effective junk state. A drop sets an explicit list,
+-- even for an unmarked gray item or an unprotected higher-quality item.
+function bags.Edit(item, rule)
+    local id, link, name = item.itemID, item.hyperlink, item.itemName
+    if type(name) ~= "string" or name == "" then
+        name = type(link) == "string" and link:match("%[(.-)%]") or "#" .. id
+    end
+    if type(link) ~= "string" or link == "" then link = name end
+    if rule == "toggle" then
+        if not R.toggle(id, item.quality, name) then return end
+    elseif R.get(id) == rule or not R.set(id, name, rule) then
+        return
+    end
+    local message = R.isJunk(id, item.quality) and B.L.setJunk or B.L.unsetJunk
+    E.Widgets.Message(B.name, message:format(link))
+end
+
 local function read(button)
     if not button.GetBagID or not button.GetID then return end
-    local bag, slot = button:GetBagID(), button:GetID()
+    return bags.ReadSlot(button:GetBagID(), button:GetID())
+end
+
+-- Only ordinary carried inventory and the equipped reagent bag. Never treat a
+-- bank slot, the keyring or a locked backpack expansion as a carried item.
+function bags.ReadSlot(bag, slot)
     if not integer(bag, 0) or bag > E.LastBag() or not integer(slot, 1) then return end
     local size = C.GetContainerNumSlots(bag)
     if not integer(size, 1) or slot > size then return end
     local item = C.GetContainerItemInfo(bag, slot)
-    if secret(item) or not item or not integer(item.itemID, 1) or not integer(item.stackCount, 1)
+    if secret(item) or type(item) ~= "table" or not integer(item.itemID, 1) or not integer(item.stackCount, 1)
         or secret(item.quality) or secret(item.isFiltered) then return end
     return item, bag, slot
 end
@@ -56,22 +87,9 @@ local function toggle()
             if not item or item.isFiltered or painted.id ~= item.itemID or painted.bag ~= bag or painted.slot ~= slot
                 or not integer(item.quality, 0) or secret(item.isLocked) or item.isLocked ~= false
                 or secret(item.hyperlink) or secret(item.itemName) then return end
-            local live, owner = ContainerFrameUtil_GetItemButtonAndContainer(bag, slot)
-            local parent = button:GetParent()
-            if secret(live) or live ~= button or secret(owner) or owner ~= frame
-                or secret(parent) or parent ~= frame then return end
-            local id = C.GetContainerItemID(bag, slot)
-            if secret(id) or id ~= item.itemID then return end
-            local link, name = item.hyperlink, item.itemName
-            if type(name) ~= "string" or name == "" then
-                name = type(link) == "string" and link:match("%[(.-)%]") or "#" .. id
-            end
-            if type(link) ~= "string" or link == "" then link = name end
-            if R.toggle(id, item.quality, name) then
-                local message = R.isJunk(id, item.quality) and B.L.setJunk or B.L.unsetJunk
-                E.Widgets.Message(B.name, message:format(link))
-            end
-            return
+            local live, owner, id = bags.Source(bag, slot)
+            if live ~= button or owner ~= frame or id ~= item.itemID then return end
+            return bags.Edit(item, "toggle")
         end
     end
 end

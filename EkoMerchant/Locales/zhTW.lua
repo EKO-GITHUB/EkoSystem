@@ -2,6 +2,10 @@ if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "標記為垃圾物品"
+L.dropKeep = "標記為非垃圾物品"
+L.dropJunkHint = "將物品拖曳到這裡，即可將帳號內所有相同物品加入販售清單。不會立即販售。"
+L.dropKeepHint = "將物品拖曳到這裡，即可將帳號內所有相同物品加入保留清單。自動學習也不會再將其標記為垃圾物品。"
 L.appearance = "外觀"
 L.skin = "美化商人視窗"
 L.skinHint = "為暴雪的商人與買回介面套用 EkoSystem 配色。所有控制項維持原位，出售功能需另外設定。"

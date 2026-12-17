@@ -2,6 +2,10 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Als Plunder markieren"
+L.dropKeep = "Kein Plunder"
+L.dropJunkHint = "Ziehe einen Gegenstand hierher, um alle Exemplare auf die Verkaufsliste des Accounts zu setzen. Es wird nichts sofort verkauft."
+L.dropKeepHint = "Ziehe einen Gegenstand hierher, um alle Exemplare auf dem Account zu schützen. Auch die Lernfunktion kann ihn dann nicht als Plunder markieren."
 L.appearance = "Aussehen"
 L.skin = "Händlerfenster gestalten"
 L.skinHint = "Verwende EkoSystem-Farben für Blizzards Händlerfenster und den Rückkauf. Alle Bedienelemente bleiben an ihrem Platz. Die Verkaufseinstellungen sind unabhängig davon."

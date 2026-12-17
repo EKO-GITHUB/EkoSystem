@@ -2,6 +2,10 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "잡동사니로 표시"
+L.dropKeep = "잡동사니 아님"
+L.dropJunkHint = "아이템을 여기로 끌어오면 계정 내 동일한 아이템이 모두 판매 목록에 추가됩니다. 즉시 판매되지는 않습니다."
+L.dropKeepHint = "아이템을 여기로 끌어오면 계정 내 동일한 아이템이 모두 보관 목록에 추가되어 잡동사니로 학습되지 않습니다."
 L.appearance = "외형"
 L.skin = "상인 창 꾸미기"
 L.skinHint = "블리자드 상인 및 재매입 창에 EkoSystem 색상을 적용합니다. 모든 조작 버튼은 원래 위치에 유지됩니다. 판매 설정은 별도입니다."

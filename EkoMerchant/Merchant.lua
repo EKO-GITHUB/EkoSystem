@@ -234,6 +234,7 @@ function B:Apply(settings)
     end
     self.settings = settings
     self.BagItems.Apply()
+    self.BagDrops.Apply(settings.quick == true)
     self.Skin.Apply(settings.skin)
     B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
@@ -247,6 +248,7 @@ end
 
 function B:Disable()
     self.settings = nil
+    self.BagDrops.Apply(false)
     self.BagItems.Disable()
     self.Skin.Apply(false)
     B.Learning.apply(false)

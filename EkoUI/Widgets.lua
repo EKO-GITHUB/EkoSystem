@@ -352,6 +352,27 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     return b
 end
 
+-- The same action accepts both a drag release and a click with a held item.
+function W.DropTarget(parent, y, label, hint, receive)
+    local b = W.Button(parent, 0, y, 160, 36, label, function(self, button)
+        if button == "LeftButton" then receive(self) end
+    end)
+    b.label:SetWordWrap(false)
+    b:SetScript("OnReceiveDrag", receive)
+    b:HookScript("OnEnter", function(self) W.ShowTooltip(self, label, hint) end)
+    b:HookScript("OnLeave", W.HideTooltip)
+    b:HookScript("OnHide", function(self)
+        W.HideTooltip(self)
+        self.hover = nil
+        paint(self)
+    end)
+    function b:SetDropWidth(width)
+        self:SetSize(width, 36)
+        self.label:SetSize(width-8, 36)
+    end
+    return b
+end
+
 function W.Action(parent, x, y, width, height, symbol, label, action, rest, tint)
     local b = W.Button(parent, x, y, width, height, label or "", action)
     b.rest, b.color = rest, tint

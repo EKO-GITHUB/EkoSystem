@@ -2,6 +2,10 @@ if GetLocale() ~= "ptBR" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Marcar como sucata"
+L.dropKeep = "Não é sucata"
+L.dropJunkHint = "Arraste um item para cá para adicionar todas as cópias à lista de venda da conta. Nada será vendido agora."
+L.dropKeepHint = "Arraste um item para cá para proteger todas as cópias na conta. O aprendizado automático não o marcará mais como sucata."
 L.appearance = "Aparência"
 L.skin = "Personalizar janela do comerciante"
 L.skinHint = "Use as cores do EkoSystem na janela de comércio e recompra da Blizzard. Os controles ficam no lugar. As vendas são configuradas à parte."
