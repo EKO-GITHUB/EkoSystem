@@ -45,7 +45,11 @@ return function(s)
 
     function Frame:GetWidth() return self.width or 1920 end
     function Frame:GetHeight() return self.height or 1080 end
-    function Frame:SetSize(w, h) self.width, self.height = w, h end
+    function Frame:SetSize(w, h)
+        if self.width == w and self.height == h then return end
+        self.width, self.height = w, h
+        if self.handlers.OnSizeChanged then self.handlers.OnSizeChanged(self, w, h) end
+    end
     function Frame:SetPoint(...) self.point = { ... } end
     function Frame:ClearAllPoints() self.point = nil end
     function Frame:GetNumPoints() return self.point and 1 or 0 end

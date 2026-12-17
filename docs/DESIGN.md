@@ -101,6 +101,14 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d368666
 
 [BagItems.lua](../EkoMerchant/BagItems.lua) observes Blizzard’s combined container and individual frame pool independently of EkoBags. Post-hooks on native item and search updates keep badges in sync with `B.Rules.isJunk` even with selling off. Cache the bag, slot and item ID from the last native item refresh. Require the first mouse focus to be the same visible, occupied button in the live container. Recheck the native lookup, owner and current container item ID before calling `B.Rules.toggle`. Bank and keyring slots are outside the carried range. Treat unavailable or restricted input as a reason to skip the edit. The badge reports the rule independently of price and vendor eligibility.
 
+### Bag drop targets
+
+[BagDrops.lua](../EkoMerchant/BagDrops.lua) follows the combined container and the individual frame pool independently of EkoBags. Observe native visibility, sizing and anchor updates. Convert each visible frame’s bounds to UIParent units and leave collapsed special-bag shells out of the calculation. One pair of buttons follows the inventory, including during a combined bag drag. Hide it in combat, when the bags close or when effective Quick sell turns off.
+
+The generated `GetCursorInfo` declaration lacks a result signature. Both reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua#L761-L766) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua#L761-L766) callers read the item kind, ID and link. Compare them with the optional `C_Cursor.GetCursorItem()` location, live bag button and carried stack. The player’s pickup can lock that source. Never clear an unknown cursor. After `ClearCursor`, require both cursor reads to be empty and recheck the context and stack. A blocked cancellation disables drops for the session.
+
+Each drop explicitly sets Sell or Keep through `B.Rules.set`. Keep protects even an unmarked item of higher quality from learning. Repeating a drop preserves Undo. Use the same badge refresh, local message and offer invalidation as the keyboard action. A drop never submits a sale.
+
 ### Merchant visits
 
 Quick sell defaults to Off. A saved On authorizes an automatic batch without confirmation at each merchant opening.

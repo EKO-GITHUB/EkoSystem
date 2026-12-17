@@ -2,6 +2,10 @@ if GetLocale() ~= "esES" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Marcar como basura"
+L.dropKeep = "No es basura"
+L.dropJunkHint = "Arrastra un objeto aquí para añadir todas sus copias a la lista de venta de la cuenta. No se venderá nada ahora."
+L.dropKeepHint = "Arrastra un objeto aquí para proteger todas sus copias en la cuenta. El aprendizaje automático ya no lo marcará como basura."
 L.appearance = "Apariencia"
 L.skin = "Personalizar ventana del vendedor"
 L.skinHint = "Usa los colores de EkoSystem en la ventana de comercio y recompra de Blizzard. Los controles conservan su posición. La venta se configura por separado."

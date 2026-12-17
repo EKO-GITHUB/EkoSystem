@@ -2,6 +2,10 @@ if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Segna come cianfrusaglia"
+L.dropKeep = "Non è una cianfrusaglia"
+L.dropJunkHint = "Trascina qui un oggetto per aggiungerne tutte le copie alla lista di vendita dell’account. Non verrà venduto nulla ora."
+L.dropKeepHint = "Trascina qui un oggetto per proteggerne tutte le copie sull’account. L’apprendimento non lo segnerà più come cianfrusaglia."
 L.appearance = "Aspetto"
 L.skin = "Personalizza la finestra del mercante"
 L.skinHint = "Usa i colori di EkoSystem nella finestra del mercante e del riacquisto di Blizzard. I comandi restano al loro posto. Le vendite si configurano a parte."

@@ -7,6 +7,7 @@ local localized = {
     "tests/bags/layout.lua",
     "tests/bags/keyring/layout.lua",
     "tests/merchant/review_migration.lua",
+    "tests/merchant/drops.lua",
     "tests/merchant/shortcut.lua",
     "tests/merchant/rules.lua",
 }
@@ -47,6 +48,8 @@ local perClient = {
     "tests/merchant/quick_visits.lua",
     "tests/merchant/quick_interruptions.lua",
     "tests/merchant/marked_sales.lua",
+    "tests/merchant/drop_layout.lua",
+    "tests/merchant/drop_guards.lua",
     "tests/merchant/sale_pages.lua",
     "tests/merchant/skin.lua",
     "tests/merchant/skin_fallback.lua",

@@ -1,6 +1,10 @@
 local _, B = ...
 local L = B.L
 
+L.dropJunk = "Set as junk"
+L.dropKeep = "Set as NOT Junk"
+L.dropJunkHint = "Drag an item here to add all copies to the account Sell list. Nothing sells now."
+L.dropKeepHint = "Drag an item here to add all copies to the account Keep list. This also stops junk learning for this item."
 L.appearance = "Appearance"
 L.skin = "Style merchant window"
 L.skinHint = "Use EkoSystem colors for Blizzard’s merchant and buyback window. All controls stay in place. Selling settings are separate."
