@@ -1,0 +1,17 @@
+if GetLocale() ~= "frFR" then return end
+local _, T = ...
+local L = T.L
+
+L.travel = "Voyages"
+L.paths = "Trajets aériens"
+L.hint = "Survolez une destination pour estimer la durée du vol. Une barre indique le temps restant. Les vols terminés affinent les estimations."
+L.placement = "Position de la barre de vol"
+L.move = "Déplacer la barre"
+L.moveHint = "Faites glisser l’aperçu pour le déplacer sur ce compte. Un clic droit rétablit sa position par défaut."
+L.sample = "Glisser pour déplacer · Clic droit pour réinitialiser"
+L.estimate = "Durée de vol estimée · %s"
+L.unknown = "Durée de vol inconnue"
+L.remaining = "Il reste environ %s sur %s"
+L.elapsed = "Temps écoulé · %s"
+L.conflict = "%s affiche aussi la durée des vols. Désactivez %s ici pour éviter un second minuteur."
+L.credit = "Durées de vol fournies par InFlight."

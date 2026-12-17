@@ -26,8 +26,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y lua5.1
       - run: python3 tools/package.py
       - run: python3 tests/test_distribution.py
+      - run: python3 tests/test_timings.py
       - run: python3 tests/test_curseforge.py
-      - name: Test the installed suite with and without EkoBags
+      - name: Test the installed suite and module isolation
         run: |
           test "$(find dist -name '*.zip' | wc -l)" -eq 1
           unzip -q dist/EkoSystem-*.zip -d "$RUNNER_TEMP/AddOns"

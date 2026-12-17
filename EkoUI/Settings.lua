@@ -4,9 +4,9 @@ local window, selected, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
-    { "EkoBags", true }, { "EkoMerchant", true },
+    { "EkoBags", true }, { "EkoMerchant", true }, { "EkoTools", true },
     { "EkoFrames" }, { "EkoPlates" }, { "EkoBars" }, { "EkoAuras" },
-    { "EkoCooldowns" }, { "EkoChat" }, { "EkoTools" },
+    { "EkoCooldowns" }, { "EkoChat" },
 }
 
 local function title(ctx, key)
@@ -99,7 +99,7 @@ local function makeRow(parent, y, height, opt)
     if opt.action then
         row.action = choice(1, 1, opt.button, function(self)
             if self:IsVisible() and self:IsEnabled() and not InCombatLockdown() and not preview
-                and not selected.failed then opt.action() end
+                and not selected.failed then opt.action(self) end
         end)
         row.mark:Hide()
         row.reset:Hide()
@@ -495,7 +495,7 @@ local function build()
         known[m.name] = true
         add(m.name, m)
     end
-    -- Group inactive modules once per status, even with either or both children absent.
+    -- Group inactive modules once per status, including missing or unloaded children.
     local inactive = { {}, {}, {} }
     for _, item in ipairs(catalog) do
         local name, shipped = unpack(item)

@@ -40,6 +40,8 @@ return function(s)
         return ns
     end
 
+    s.loadAddon = loadAddon
+
     function s.load(coreOnly, omit)
         local core = loadAddon("EkoSystem")
         if coreOnly then return core end
@@ -50,7 +52,7 @@ return function(s)
     end
 
     env.C_AddOns = {
-        DoesAddOnExist = function(name) return name == "EkoBags" or name == "EkoMerchant" end,
+        DoesAddOnExist = function(name) return name == "EkoBags" or name == "EkoMerchant" or name == "EkoTools" end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
         GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
     }

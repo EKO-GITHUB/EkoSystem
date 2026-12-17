@@ -44,6 +44,24 @@ class CurseForge(unittest.TestCase):
         self.commit("EkoBags/Bags.lua", "Change a bag setting")
         self.assertIsNone(curseforge.prepare(self.before))
 
+    def test_feature_release_after_patch(self):
+        self.bump("0.1.25")
+        before = self.git("rev-parse", "HEAD")
+        self.commit("EkoTools/Flights.lua", "Show flight times and in-flight progress in EkoTools")
+        self.bump("0.2.0")
+        version, metadata = curseforge.prepare(before)
+        self.assertEqual(version, "0.2.0")
+        self.assertEqual(metadata["displayName"], "EkoSystem 0.2.0")
+        self.assertEqual(metadata["releaseType"], "release")
+        self.assertEqual(metadata["changelog"].splitlines()[:6], [
+            "EkoSystem 0.2.0",
+            "- Prepare 0.2.0",
+            "- Show flight times and in-flight progress in EkoTools",
+            "",
+            "EkoSystem 0.1.25",
+            "- Prepare 0.1.25",
+        ])
+
     def test_only_shipped_binding_files_count(self):
         self.commit("Bindings.xml", "Add settings binding")
         self.commit("EkoMerchant/Bindings.xml", "Add review binding")
@@ -56,6 +74,7 @@ class CurseForge(unittest.TestCase):
         self.assertNotIn("Unused", metadata["changelog"])
 
     def test_multi_commit_push_and_titles_from_earlier_pushes(self):
+        self.commit("EkoTools/Flights.lua", "Show flight times")
         self.commit("EkoUI/Locales/deDE.lua", 'Translate "Größe"')
         self.commit("tests/run.lua", "Test only")
         self.commit("EkoFrames/Frames.lua", "Unshipped module")
@@ -71,7 +90,7 @@ class CurseForge(unittest.TestCase):
         self.assertEqual(metadata["changelogType"], "text")
         self.assertEqual(metadata["changelog"].splitlines(), [
             "EkoSystem 0.1.0-alpha.10",
-            "- Update the bag icon", "- Prepare 0.1.0-alpha.10", '- Translate "Größe"',
+            "- Update the bag icon", "- Prepare 0.1.0-alpha.10", '- Translate "Größe"', "- Show flight times",
             "",
             "EkoSystem 0.1.0-alpha.9",
             "- Prepare 0.1.0-alpha.9",

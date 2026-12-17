@@ -6,7 +6,7 @@ Use [EkoUI widgets](../EkoUI/Widgets.lua) for all EKO-owned visuals. In the exam
 
 ## 1. Identity
 
-<img src="../art/EkoSystem.png" alt="Silver E with a four-point star" width="72"> <img src="../art/EkoBags.png" alt="Satchel with a star clasp" width="72"> <img src="../art/Merchant.png" alt="Silver coins" width="72">
+<img src="../art/EkoSystem.png" alt="Silver E with a four-point star" width="72"> <img src="../art/EkoBags.png" alt="Satchel with a star clasp" width="72"> <img src="../art/Merchant.png" alt="Silver coins" width="72"> <img src="../art/EkoTools.svg" alt="Silver wrench and star" width="72">
 
 Midnight blue grounds the interface. Silver marks the active choice. A four-point star is the recurring detail. Use one icon per heading, launcher or module tab. Keep play space quiet. No animated glints, idle glow, decorative borders, repeated logos, full-screen shading, gradients behind text or sound on hover.
 
@@ -68,6 +68,7 @@ Use UIParent logical units. Start with a 4-unit rhythm, 8 between related groups
 - **Native window backgrounds** use `W.Underlay` on a negative BACKGROUND sublevel below native text. Stage these textures hidden, anchor to the original host and reuse them. In EkoMerchant use ink for the window, panel for the inset, surface for items, filters, tabs and currency areas, and one silver rule below the native title. Keep Blizzard’s portrait, fonts, active tab, hover effects, item quality and purchase warnings. Restore decorative artwork without changing control visibility, scripts or input.
 - **Money tooltips** use `W.ShowMoneyTooltip` on the native coin buttons. Show only the total and character balances. Put the current character first, list the rest by descending balance and align native money strings on the right. Use `W.CharacterName` for native class colors. Keep realm labels and names without a known class in the usual silver or muted text.
 - **Gameplay frames** use a stable anchor and grow in one stated direction. Keep target, cast, resource and aura positions predictable. Place names above secondary values. Align numbers to a shared edge. Use a narrow rule or distinct outline for emphasis. Preserve native spell art, cooldown sweeps and protected click areas. Keep unrelated overlays mouse-transparent. No dialog strata or repeated branding in combat displays.
+- **Progress bars** use `W.ProgressBar` at a fixed top anchor. Wrap the destination above the time on midnight. Grow the 6-unit silver fill from left to right on a raised track, up to 400 units wide. Hide the track without a known duration. Keep the display mouse-transparent. Only a separate, explicitly opened sample accepts placement input.
 - **Placement** must survive UI scaling and resolution changes without covering the player or pushing controls off screen. Let players move and reset custom gameplay groups outside combat. Preview with sample values. Never activate real gameplay actions during placement.
 
 ## 4. Interaction rules
@@ -83,7 +84,7 @@ Use UIParent logical units. Start with a 4-unit rhythm, 8 between related groups
 
 On first install, show the suite launcher and leave Blizzard’s layout, gameplay and bindings intact. AddOns controls whether a module loads. EkoBags defaults to disabled and uses AddOns as its only activation control. EkoMerchant automatically styles the shop and buyback tabs while enabled. Its sale workflows require separate opt-ins in `/eko`. Dragging the minimap E moves it around the rim. Left- and right-click both toggle settings. Only a left drag moves the launcher. Persist position and visibility per client account. Keep `/eko` and the Settings entry usable if the launcher is hidden.
 
-A module must declare its relevant scopes. For EkoBags and EkoMerchant show Account and Character only, without role preview. For role-aware modules resolve each field in order from account → role → class → specialization → character → character slot or loadout → exact build. Later overrides win. Show the selected scope and mark exceptions with the winning path. Show a reset arrow only when clearing a local override changes the displayed value. Compare Account with the option default and narrower scopes with their inherited value. Keep explicit choices and their breadcrumbs when values match. A missing identity disables that scope. Talent edits preserve slot bindings. Exact-build matching is explicit. Never change talents, bindings or another addon’s state.
+A module must declare its relevant scopes. For EkoBags, EkoMerchant and EkoTools show Account and Character only, without role preview. For role-aware modules resolve each field in order from account → role → class → specialization → character → character slot or loadout → exact build. Later overrides win. Show the selected scope and mark exceptions with the winning path. Show a reset arrow only when clearing a local override changes the displayed value. Compare Account with the option default and narrower scopes with their inherited value. Keep explicit choices and their breadcrumbs when values match. A missing identity disables that scope. Talent edits preserve slot bindings. Exact-build matching is explicit. Never change talents, bindings or another addon’s state.
 
 Only the opt-in Quick sell workflow may sell automatically, once per merchant opening. Inventory movement is limited to Blizzard’s bag sort and, with Sort on opening enabled, packing keys in physical order within the enabled keyring. EkoMerchant may request deletion of one verified gray item only after the player confirms its name and value with regular bags still full. Preserve Blizzard’s prompts. Never automate deletion, posting, visible chat transmission or other irreversible actions. Skip unsafe openings without a delayed retry. Cancel further key moves on close or interruption. Undo applies to settings, never physical inventory changes. Recheck context before each action. Stop on blocked actions and respect combat restrictions. No bypasses.
 
@@ -95,7 +96,7 @@ Prefer event-driven updates. Pool repeating rows. Clear stale state when recycli
 
 ## 5. Rules by module
 
-These requirements apply as each module ships. EkoUI, EkoBags and EkoMerchant ship together.
+These requirements apply as each module ships. EkoUI, EkoBags, EkoMerchant and EkoTools ship together.
 
 | Owner | Required treatment |
 | --- | --- |
@@ -108,7 +109,7 @@ These requirements apply as each module ships. EkoUI, EkoBags and EkoMerchant sh
 | EkoMerchant | Use the silver coins and one Trash settings section. Keep rule management available away from merchants and with sales off. Show count, name, amount and Keep for each eligible review stack. Distinguish Mark junk from Sell shown. Display saved rules by ID even without a carried copy. Sell a reviewed page only on click. Label Quick sell as automatic and explain when it runs. Keep a manual button with the current count and total within the same visit limit. Default Quick sell, equipment inclusion and learning to Off. Explain the five-visit threshold and announce each learned rule in local chat with a way to reverse it. |
 | EkoCooldowns | Use the same icon, count and time placement as bars. Show only permitted timers. Mark unavailable information clearly and avoid duplicate alerts. |
 | EkoChat | Preserve native links, channel colors and copy behavior. Keep the input field distinct. Filters are reversible and never send a message. |
-| EkoTools | Each utility has a named toggle, clear scope and quiet idle state. Reuse an existing panel or launcher before adding screen furniture. |
+| EkoTools | Use the wrench and a Travel group. Flight paths starts Off and controls both the estimated time in the native tooltip and the in-flight bar. Give InFlight a small credit in the settings footer. Keep help and warnings higher priority. Use a draggable sample with right-click reset for account placement. Each utility has a named toggle, clear scope and quiet idle state. |
 
 A new module must add its row here, define ownership and independent opt-outs, supply a recognizable glyph, and pass the same checks before inclusion in the ZIP.
 

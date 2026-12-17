@@ -13,6 +13,9 @@ return function(newClient, eq, forever)
     local s = newClient()
     local g = s.env
     local E, B, M = s.load()
+    local T = s.loadAddon("EkoTools")
+    eq(E.modules[3], T)
+    eq(T.L == E.L, false)
     eq(s.loaded.EkoSystem, true)
     eq(s.loaded.EkoUI, nil)
     eq(s.loaded.EkoBags, true)
@@ -35,15 +38,15 @@ return function(newClient, eq, forever)
     eq(g.EkoBagsDB, nil)
 
     g.SlashCmdList.EKOSYSTEM("status")
-    eq(#s.messages, 3)
-    for i, name in ipairs({ "EkoSystem", "EkoBags", "EkoMerchant" }) do
+    eq(#s.messages, 4)
+    for i, name in ipairs({ "EkoSystem", "EkoBags", "EkoMerchant", "EkoTools" }) do
         local plain = s.messages[i]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub(" +", " ")
         eq(plain, name .. " " .. g.C_AddOns.GetAddOnMetadata(name, "Version"))
     end
     g.SlashCmdList.EKOSYSTEM("  Help  ")
     eq(g.EkoSystemOptions, nil)
-    eq(#s.messages, 10)
-    local help = table.concat(s.messages, "\n", 4)
+    eq(#s.messages, 11)
+    local help = table.concat(s.messages, "\n", 5)
     for _, token in ipairs({ "/eko", "/ekoui", "/eko help", "/eko status", "/eko font reset",
         "/ekomerchant", "/ekobags", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
         "/eko bags reset", E.L.helpFont, B.L.helpReset, M.L.helpReview,

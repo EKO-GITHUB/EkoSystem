@@ -1,0 +1,16 @@
+local _, T = ...
+local L = T.L
+
+L.travel = "Travel"
+L.paths = "Flight paths"
+L.hint = "Hover over a destination for an estimate. A bar shows time left in flight. Completed trips improve future estimates."
+L.placement = "Flight bar position"
+L.move = "Move bar"
+L.moveHint = "Drag the sample to move it for this account. Right-click it to reset the position."
+L.sample = "Drag to move · Right-click to reset"
+L.estimate = "Estimated flight time · %s"
+L.unknown = "Flight time unknown"
+L.remaining = "About %s left of %s"
+L.elapsed = "%s elapsed"
+L.conflict = "%s also tracks flights. Turn off %s here to avoid a second timer."
+L.credit = "Flight time data from InFlight."

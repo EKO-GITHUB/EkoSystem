@@ -43,6 +43,7 @@ return function(s)
         if self.handlers.OnValueChanged then self.handlers.OnValueChanged(self, self.position) end
     end
 
+    function Frame:GetID() return self.id end
     function Frame:GetWidth() return self.width or 1920 end
     function Frame:GetHeight() return self.height or 1080 end
     function Frame:SetSize(w, h)
@@ -92,6 +93,10 @@ return function(s)
     function Frame:GetUnboundedStringWidth()
         local _, chars = self:GetText():gsub("[^\128-\191]", "")
         return chars * self.fontSize * 0.6
+    end
+    function Frame:GetStringHeight()
+        local lines = math.max(1, math.ceil(self:GetUnboundedStringWidth()/self:GetWidth()))
+        return self.fontSize * lines
     end
     function Frame:GetShadowOffset() return 1, -1 end
     function Frame:GetTextColor() return 1, 1, 1, 1 end

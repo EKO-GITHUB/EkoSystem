@@ -1,0 +1,17 @@
+if GetLocale() ~= "zhTW" then return end
+local _, T = ...
+local L = T.L
+
+L.travel = "旅行"
+L.paths = "飛行路線"
+L.hint = "將滑鼠移到目的地上可查看預估飛行時間。飛行時，進度條會顯示剩餘時間。完成飛行後，估算會更準確。"
+L.placement = "飛行進度條位置"
+L.move = "移動進度條"
+L.moveHint = "拖曳範例可調整此帳號的進度條位置。按右鍵可重設位置。"
+L.sample = "拖曳以移動 · 按右鍵重設"
+L.estimate = "預估飛行時間 · %s"
+L.unknown = "飛行時間未知"
+L.remaining = "約剩 %s，共 %s"
+L.elapsed = "已經過 %s"
+L.conflict = "%s 也會顯示飛行時間。在這裡關閉「%s」即可避免重複計時。"
+L.credit = "飛行時間資料由 InFlight 提供。"
