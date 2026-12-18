@@ -188,6 +188,44 @@ function W.Slot(button)
     end
 end
 
+-- Display only. Mirror ItemButton's stack text, quality rim and search
+-- overlay on a plain frame with no item mixin, click or drag handlers.
+function W.ReadOnlySlot(parent)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(37, 37)
+    W.Slot(f)
+    f.icon = W.Icon(f, 0, 0, 37)
+    f.border = f:CreateTexture(nil, "OVERLAY")
+    f.border:SetAllPoints()
+    f.border:SetTexture([[Interface\Common\WhiteIconFrame]])
+    f.count = f:CreateFontString(nil, "ARTWORK", "NumberFontNormal")
+    f.count:SetPoint("BOTTOMRIGHT", -5, 2)
+    f.searchOverlay = f:CreateTexture(nil, "OVERLAY", nil, 4)
+    f.searchOverlay:SetAllPoints()
+    f.searchOverlay:SetColorTexture(0, 0, 0, 0.8)
+    local function describe(self)
+        if self.item and self:IsVisible() then W.ShowTooltip(self, self.item.name, self.hint) end
+    end
+    function f:SetItem(item, hint)
+        self.item, self.hint = item, hint
+        W.SetIcon(self.icon, item and item.icon)
+        local color = item and BAG_ITEM_QUALITY_COLORS and BAG_ITEM_QUALITY_COLORS[item.quality]
+        if color then self.border:SetVertexColor(color.r, color.g, color.b) end
+        self.border:SetShown(color ~= nil)
+        self.count:SetText(item and item.count > 1 and tostring(item.count) or "")
+        self.searchOverlay:Hide()
+        if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(self) then
+            if item then describe(self) else W.HideTooltip(self) end
+        end
+    end
+    f:SetItem(nil)
+    f:EnableMouse(true)
+    f:SetScript("OnEnter", describe)
+    f:SetScript("OnLeave", W.HideTooltip)
+    f:SetScript("OnHide", W.HideTooltip)
+    return f
+end
+
 local textStyles = setmetatable({}, { __mode = "k" })
 
 local function setFace(region, path, height)
@@ -224,11 +262,18 @@ function W.PreviewFont(region, face, size)
     return applyFont(region, textStyles[region], face, size)
 end
 
+function W.OnFontChanged(label, layout)
+    textStyles[label].layout = layout
+end
+
 function W.RefreshFonts()
+    -- A layout may measure several labels. Update their fonts first.
+    local layouts = {}
     for region, style in pairs(textStyles) do
         applyFont(region, style, E.db.typeface, E.db.fontSize)
-        if style.layout then style.layout() end
+        if style.layout then layouts[style.layout] = true end
     end
+    for layout in pairs(layouts) do layout() end
 end
 
 function W.ApplyFont(face, size)
@@ -1062,7 +1107,7 @@ function W.SwitchRow(parent, x, y, width, symbol, label, hint, change, divided)
         self.hint:SetText(text)
         layout()
     end
-    textStyles[row.hint].layout = layout
+    W.OnFontChanged(row.hint, layout)
     row:SetHint(hint)
     row.toggle = W.Switch(row, width-140, 22, change)
     return row
@@ -1295,10 +1340,11 @@ function W.SearchSkin(box)
 end
 
 -- Plain, single-line input. Leave a permanent label beside or above it.
-function W.Field(parent, x, y, width, limit)
+function W.Field(parent, x, y, width, limit, height)
+    height = height or 38
     local box = CreateFrame("EditBox", nil, parent)
     box:SetPoint("TOPLEFT", x, -y)
-    box:SetSize(width, 38)
+    box:SetSize(width, height)
     box:SetAutoFocus(false)
     box:SetFontObject(GameFontHighlight)
     readable(box, W.font.body)
@@ -1306,21 +1352,28 @@ function W.Field(parent, x, y, width, limit)
     box:SetTextInsets(10, 10, 0, 0)
     box:SetMaxLetters(limit)
     W.Fill(box, W.surface)
-    box.focus = focusLine(box, width, 38, box)
+    box.focus = focusLine(box, width, height, box)
     box:SetScript("OnEscapePressed", box.ClearFocus)
     box:HookScript("OnHide", box.ClearFocus)
     return box
 end
 
-function W.Search(parent, x, y, width, changed, placeholder)
-    local box = W.Field(parent, x, y, width, 120)
+function W.Search(parent, x, y, width, changed, placeholder, height)
+    height = height or 38
+    local box = W.Field(parent, x, y, width, 120, height)
     box:SetTextInsets(40, 42, 0, 0)
-    box.icon = W.Glyph(box, 10, 9, 20, "search")
-    local hint = W.Label(box, 40, 0, width-82, 38, nil, W.muted)
+    box.icon = W.Glyph(box, 10, (height-20)/2, 20, "search")
+    local hint = W.Label(box, 40, 0, width-82, height, nil, W.muted)
     hint:SetText(placeholder or E.L.search)
     local function clear() box:SetText("") box:ClearFocus() end
-    box.clear = W.Close(box, width-35, 3, clear, E.L.clear)
+    box.clear = W.Close(box, width-35, (height-32)/2, clear, E.L.clear)
     box.clear:Hide()
+    function box:SetFieldWidth(w)
+        self:SetSize(w, height)
+        self.focus:SetSize(w, 2)
+        hint:SetSize(w-82, height)
+        self.clear:SetPoint("TOPLEFT", w-35, -(height-32)/2)
+    end
     box:SetScript("OnEscapePressed", clear)
     box:SetScript("OnTextChanged", function(self)
         local text = self:GetText()
@@ -1451,7 +1504,7 @@ function W.Panel(name, width, height, title, icon, maxScale)
     panel:SetScript("OnDragStart", panel.StartMoving)
     panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
     local function fit(self)
-        self:SetScale(math.min(maxScale or 1, (UIParent:GetWidth()-32)/width, (UIParent:GetHeight()-32)/height))
+        self:SetScale(math.min(maxScale or 1, (UIParent:GetWidth()-32)/self:GetWidth(), (UIParent:GetHeight()-32)/self:GetHeight()))
     end
     panel:SetScript("OnShow", function(self)
         fit(self)
@@ -1459,6 +1512,7 @@ function W.Panel(name, width, height, title, icon, maxScale)
         E.Listen(self, "DISPLAY_SIZE_CHANGED")
     end)
     panel:SetScript("OnEvent", fit)
+    panel:SetScript("OnSizeChanged", fit)
     panel:SetScript("OnHide", function(self)
         self:UnregisterAllEvents()
         if self.onClose then self.onClose() end

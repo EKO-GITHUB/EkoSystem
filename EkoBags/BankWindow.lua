@@ -13,6 +13,24 @@ local function position()
     if type(saved) == "table" and number(saved.x) and number(saved.y) then return saved end
 end
 
+-- A snapshot has no native bank frame. Use the same available space and
+-- footer allowance so paging, slot scale and line breaks stay consistent.
+local function pageBounds(forever, w, h, right)
+    local bags = forever and B.bankSettings.bags
+    local below = forever and 0 or 40
+    return { minWidth = forever and (bags and 480 or 428) or 512,
+        maxWidth = math.floor(w-right), maxHeight = math.floor(h-below),
+        right = right, below = below, bags = bags, tab = not forever,
+        bottom = forever and (bags and 120 or 44) or 78 }
+end
+
+function Window.savedBounds(forever)
+    local bounds = pageBounds(forever, UIParent:GetWidth(), UIParent:GetHeight(), 56)
+    bounds.maxWidth = math.max(bounds.minWidth, bounds.maxWidth)
+    bounds.saved = true
+    return bounds
+end
+
 -- BankPanel is left-anchored within BankFrame. Both use the same units.
 -- Leave space for the actual side tabs even when a compact page is empty.
 function Window.bounds(grid)
@@ -23,9 +41,7 @@ function Window.bounds(grid)
     local w, h = known(UIParent:GetWidth())*ratio, known(UIParent:GetHeight())*ratio
     assert(w > 0 and h > 0)
     local forever = known(frame.BagText) ~= nil
-    local bags = forever and B.bankSettings.bags
-    local width = forever and (bags and 480 or 428) or 512
-    local right, below = 56, forever and 0 or 40
+    local right = 56
     local tabs = forever and 60 or 25
     local pool = known(frame.bankPageTabPool) or known(panel.bankTabPool)
     if pool then
@@ -36,10 +52,11 @@ function Window.bounds(grid)
         end
         if not forever and known(check(panel.PurchaseTab, panel):IsShown()) then tabs = tabs + 49 end
     end
-    assert(w >= width+right and h >= tabs)
-    return { screenWidth = w, screenHeight = h, scale = scale, right = right, below = below, tabs = tabs,
-        minWidth = width, maxWidth = math.floor(w-right), maxHeight = math.floor(h-below),
-        bags = bags, tab = known(panel.Header) ~= nil, bottom = forever and (bags and 120 or 44) or 78 }
+    local bounds = pageBounds(forever, w, h, right)
+    assert(bounds.minWidth <= bounds.maxWidth and h >= tabs)
+    bounds.screenWidth, bounds.screenHeight, bounds.scale = w, h, scale
+    bounds.tabs, bounds.tab = tabs, known(panel.Header) ~= nil
+    return bounds
 end
 
 local function clamp(offset, limit)

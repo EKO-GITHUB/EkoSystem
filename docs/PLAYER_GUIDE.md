@@ -47,7 +47,7 @@ The last two actions appear when EkoMerchant is loaded. They work with both sell
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank lists, recorded flight times, map pins, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, map pins, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -73,9 +73,11 @@ The title bar shows **EkoBags** followed by your character’s name in their cla
 
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
-**Visit your character bank** with EkoBags enabled to save its contents. To open the saved list, click the building icon (**Bank**) just left of the settings gear at the top right of your bags. Click it again to close the list without closing your bags or the bank. Each visit updates the list as items change. Check the time at the bottom of the window. If WoW cannot provide a complete list, EkoBags keeps the last good one. Guild and account banks are excluded.
+**Visit your character bank** with EkoBags enabled. Click **Bank** just left of the settings gear in your bags to open the saved grid. Click it again to close just that window. The warning below the grid shows when EkoBags last saved a complete visit. The coins show the character’s recorded balance at that time. Account and guild banks stay separate.
 
-**This view is read-only. Visit the bank to make changes.** Search by item name, scroll with the wheel or drag the scrollbar. Hover for a stack’s full name and quantity. The search applies only to the saved list. Escape clears a focused search, then closes the window. Closing the bags or entering combat also closes it.
+**This view is read-only. Visit the bank to make changes.** Use the arrows to switch between pages on Forever or character tabs on Retail. Search by name to dim other items in place. If the current page has no matches, the search opens the first matching page. Hover over a stack for its full name and quantity. Escape clears a focused search, then closes the window. Closing the bags or entering combat also closes it.
+
+The saved grid uses the same slot size, columns, order and empty slots as the live bank. Older saves show stacks together until your next complete visit records empty positions and tab boundaries.
 
 Opening your backpack in combat also shows your equipped reagent bag and any keys when the keyring is enabled and visible. If WoW restricts a bag or its slots, EkoBags waits until combat ends to update the layout. It skips sorting for that opening, even after combat ends.
 
@@ -93,7 +95,7 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 
 Open your character or account bank and **drag the title** to move it. Both banks share a position across characters, separate from your bags. Right-click the title to return to Blizzard’s position. **Undo** reverses the last move or reset.
 
-Click the gear beside the bank’s X or open **/eko → EkoBags → Bank layout**. **Slots per row**, **Slot size**, **Slot order** and **Empty slots** each follow your bags until you change that setting. An Account bank setting applies to all characters unless you override it under Character. Reset a Character setting to inherit the Account bank choice. With both bank overrides cleared, the setting follows your bags again. The saved bank list stays read-only and uses its own layout.
+Click the gear beside the bank’s X or open **/eko → EkoBags → Bank layout**. **Slots per row**, **Slot size**, **Slot order** and **Empty slots** each follow your bags until you change that setting. An Account bank setting applies to all characters unless you override it under Character. Reset a Character setting to inherit the Account bank choice. With both bank overrides cleared, the setting follows your bags again. The gear in the saved bank opens the same settings. Only the live bank allows item changes.
 
 The window resizes around the current page and leaves room for tabs, search and money. If space is tight, EkoBags fits the grid to your screen without changing saved preferences. **+ Count** counts free slots on that page. Pick up an item to see the real drop targets.
 
