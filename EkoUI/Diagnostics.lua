@@ -33,7 +33,8 @@ end
 local function location(line)
     local folder, file, n = line:match("(Eko%a+)/([%w_]+%.lua)[\"%]]*:(%d+)")
     if folder and #file <= 48 and #n <= 8 and file ~= "Diagnostics.lua"
-        and (folder == "EkoUI" or folder == "EkoBags" or folder == "EkoMerchant" or folder == "EkoTools") then
+        and (folder == "EkoUI" or folder == "EkoBags" or folder == "EkoMerchant"
+            or folder == "EkoTools" or folder == "EkoMaps") then
         return folder .. "/" .. file .. ":" .. n
     end
 end
@@ -290,7 +291,7 @@ end
 local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
     ClearCursor = true, DeleteItem = true, SetBagSlotFlag = true, SendAddonMessage = true,
-    SetAlpha = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
+    SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }
 local events = CreateFrame("Frame")

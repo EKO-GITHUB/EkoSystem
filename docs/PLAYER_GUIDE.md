@@ -1,12 +1,12 @@
 # EkoSystem player guide
 
-[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [Diagnostics](#diagnostics)
+[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [Diagnostics](#diagnostics)
 
 ## Upgrading
 
-Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant` and `EkoTools` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
+Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools` and `EkoMaps` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
 
-Follow the [installation steps](../README.md#get-started). Check that all four addon folders sit side by side directly inside `AddOns`.
+Follow the [installation steps](../README.md#get-started). Check that all five addon folders sit side by side directly inside `AddOns`.
 
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
@@ -47,7 +47,7 @@ The last two actions appear when EkoMerchant is loaded. They work with both sell
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank lists, recorded flight times, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank lists, recorded flight times, map pins, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -173,6 +173,31 @@ Your ground speed appears beside the timer in yards per second, for example **30
 EkoTools uses [flight times from InFlight](research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. Reloading mid-flight ends tracking for that trip.
 
 Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.
+
+## EkoMaps
+
+Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Character** for the switches and sliders. If you use Leatrix Maps, Mapster, OpenMap, HandyNotes or TomTom, choose which addon should provide each feature. EkoMaps leaves their settings alone.
+
+### World map
+
+- Adjust **Window size** and **Window opacity**. **Fade when moving** lowers opacity to at most 45% while you move. These controls affect the windowed map only. Set both sliders to 100% and switch off fading to restore the window.
+- **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
+- **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
+- **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
+
+### Save a pin
+
+1. Enable **Saved pins**. Middle-click a clear spot on the world map, without modifiers, to fill in its coordinates. You can also click the pin button on the map or type **/ekomap**.
+2. Check the map name at the top. Choose **My location** for your player position, **New point** for the displayed map or select a place from **Map guide**. You can enter X and Y as percentages from 0 to 100, using a decimal point or comma. With the map closed, new points use your current zone.
+3. Enter a name and choose **Save**. Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Select a row to rename or reposition the pin, then choose **Apply**. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
+
+### Follow a waypoint
+
+Enable **Waypoints**. Choose a saved pin, a guide entry or enter coordinates and click **Go**. You can also type `/ekomap 42.5 61`. Each new destination replaces the previous EkoMaps destination. It leaves your tracked quests and Blizzard waypoint intact.
+
+Look for a compass on the target map. The display shows compass direction relative to map north and straight-line distance when the client provides your position on that map and its size. Otherwise it shows the target coordinates and either your position or the destination map. This does not plan a walking route. Use the layout icon in **/ekomap** to drag a sample or right-click it to reset the account placement.
+
+Choose **Stop** or type `/ekomap clear` to end guidance. Map tools pause during combat. Your current destination ends on reload or when you turn Waypoints off. Saved pins remain.
 
 ## Diagnostics
 

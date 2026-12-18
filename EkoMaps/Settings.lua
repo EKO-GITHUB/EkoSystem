@@ -1,0 +1,151 @@
+local _, M = ...
+local E, L = EkoSystem, M.L
+local W = E.Widgets
+
+M.options = {
+    { key = "scale", section = L.world, symbol = "EkoMaps", label = L.scale, default = 100,
+        slider = { min = 75, max = 130, step = 5, suffix = "%" }, help = L.style },
+    { key = "opacity", label = L.opacity, default = 100,
+        slider = { min = 40, max = 100, step = 5, suffix = "%" }, help = L.style },
+    { key = "fade", label = L.fade, default = false, help = L.style },
+    { key = "coords", label = L.coords, default = false, help = L.coordHint },
+    { key = "explore", label = L.explore, default = false, help = L.exploreHint },
+    { key = "terrain", label = L.terrain, default = false, help = L.terrainHint },
+    { key = "minimap", section = L.navigation, symbol = "compass", label = L.minimap, default = false },
+    { key = "pins", label = L.pins, default = false, help = L.hint, keywords = L.search .. " " .. L.edit },
+    { key = "navigation", label = L.navigation, default = false, help = L.usage, keywords = L.place },
+}
+M.guidance = L.hint
+M.blocked = {}
+M.deferDisable = true
+
+function M:Hint()
+    local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
+    local addons = {}
+    for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes" }) do
+        if M.read(loaded, name) then addons[#addons+1] = name end
+    end
+    if next(M.blocked) or M.minimap and not M.available(Minimap) or M.world and not M.available(WorldMapFrame) then
+        return E.L.unavailable
+    end
+    if #addons > 0 then return L.conflict:format(table.concat(addons, ", ")) end
+    return L.hint
+end
+
+local function coordinates()
+    if not M.minimap or InCombatLockdown() or not M.available(Minimap) then
+        if M.mini then M.mini:Hide() end
+        return
+    end
+    if not M.mini then
+        local f = CreateFrame("Frame", nil, Minimap)
+        f:EnableMouse(false)
+        f:SetPoint("BOTTOM", Minimap, "BOTTOM", 0, 18)
+        W.Fill(f, W.ink)
+        f.label = W.Label(f, 4, 0, 1, 24, W.font.small, W.white, "CENTER")
+        f.label:SetWordWrap(false)
+        M.mini = f
+    end
+    local p = M.position(M.zone())
+    M.mini:SetShown(p ~= nil)
+    if p then
+        local label = M.mini.label
+        label:SetText(M.pair(p))
+        local width = math.ceil(label:GetUnboundedStringWidth())+2
+        label:SetSize(width, 24)
+        M.mini:SetSize(width+8, 24)
+    end
+end
+
+local events = CreateFrame("Frame")
+M.events = events
+local elapsed = 0
+local tick = E.Diagnostics.Guard(M, "position", "OnUpdate", function(_, dt)
+    elapsed = elapsed + dt
+    if elapsed < 0.2 or InCombatLockdown() then return end
+    elapsed = 0
+    coordinates()
+    M.updateRoute()
+end)
+
+local function travel()
+    coordinates()
+    M.updateRoute()
+    local live = M.editable() and (M.destination or M.minimap and M.available(Minimap))
+        and (M.moving or M.read(UnitOnTaxi, "player"))
+    events:SetScript("OnUpdate", live and tick or nil)
+end
+
+function M.refresh()
+    events:UnregisterAllEvents()
+    if M.active then
+        for _, name in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD",
+            "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_MAP_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
+            E.Listen(events, name)
+        end
+        if M.terrain then E.Listen(events, "MAP_EXPLORATION_UPDATED") end
+        if M.world and not M.view then E.Listen(events, "ADDON_LOADED") end
+        if M.pins or M.navigation then E.Listen(events, "GLOBAL_MOUSE_DOWN") end
+        if M.minimap or M.destination or M.fade then
+            for _, name in ipairs({ "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING", "PLAYER_CONTROL_GAINED",
+                "PLAYER_CONTROL_LOST", "PLAYER_MOUNT_DISPLAY_CHANGED" }) do E.Listen(events, name) end
+        end
+        if M.scale ~= 100 or M.opacity ~= 100 or M.fade then
+            E.Listen(events, "ADDON_ACTION_BLOCKED")
+            E.Listen(events, "ADDON_ACTION_FORBIDDEN")
+        end
+    end
+    M.moving = M.active and M.read(IsPlayerMoving) == true
+    M.worldChanged()
+    if M.view then events:UnregisterEvent("ADDON_LOADED") end
+    M.refreshPanel()
+    travel()
+end
+
+events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, event, first, action)
+    if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+        if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
+        for _, key in ipairs({ "Scale", "Alpha" }) do
+            if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
+        end
+    elseif event == "MAP_EXPLORATION_UPDATED" then
+        if M.terrain and M.view and M.view.visible then M.ShowTerrain(M.view.map) end
+    elseif event == "GLOBAL_MOUSE_DOWN" then
+        M.pick(first)
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if M.panel then M.panel:Hide() end
+        M.worldChanged()
+        events:SetScript("OnUpdate", nil)
+        if M.mini then M.mini:Hide() end
+        if M.route then M.route:Hide() end
+    elseif not InCombatLockdown() then
+        if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
+            M.moving = event == "PLAYER_STARTED_MOVING"
+            M.style()
+            travel()
+        elseif event ~= "ADDON_LOADED" or M.available(WorldMapFrame) then
+            M.refresh()
+        end
+    end
+end))
+
+local function percent(value, low, high)
+    return M.number(value) and value >= low and value <= high and value or 100
+end
+
+function M:Apply(settings)
+    M.scale, M.opacity = percent(settings.scale, 75, 130), percent(settings.opacity, 40, 100)
+    M.fade, M.coords, M.explore = settings.fade == true, settings.coords == true, settings.explore == true
+    M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
+    M.terrain = settings.terrain == true
+    M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
+    M.active = M.world or M.minimap
+    if not M.navigation then M.destination = nil M.endSample() end
+    M.refresh()
+end
+
+function M:Disable()
+    self:Apply({})
+end
+
+E.Register(M)

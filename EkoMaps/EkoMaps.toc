@@ -1,0 +1,41 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoMaps|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoMaps\Media\EkoMaps.tga
+## Author: EKO
+## Version: 0.10.0
+## Notes: Set up the world map, coordinates and pins with /eko.
+## Notes-deDE: Weltkarte, Koordinaten und Markierungen mit /eko einrichten.
+## Notes-esES: Configura el mapa del mundo, las coordenadas y los marcadores con /eko.
+## Notes-esMX: Configura el mapa del mundo, las coordenadas y los marcadores con /eko.
+## Notes-frFR: Configurez la carte du monde, les coordonnées et les repères avec /eko.
+## Notes-itIT: Configura mappa del mondo, coordinate e segnalini con /eko.
+## Notes-koKR: /eko에서 세계 지도, 좌표와 핀을 설정합니다.
+## Notes-ptBR: Configure o mapa-múndi, as coordenadas e os marcadores com /eko.
+## Notes-ptPT: Configura o mapa-múndi, as coordenadas e os marcadores com /eko.
+## Notes-ruRU: Настройка карты мира, координат и меток через /eko.
+## Notes-zhCN: 使用 /eko 设置世界地图、坐标和标记。
+## Notes-zhTW: 使用 /eko 設定世界地圖、座標與標記。
+## Notes-enGB: Set up the world map, coordinates and pins with /eko.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Places.lua
+Navigation.lua
+Panel.lua
+MapArt.lua
+Terrain.lua
+World.lua
+Settings.lua
