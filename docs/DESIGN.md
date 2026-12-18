@@ -11,7 +11,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory, live bank windows and saved character banks | Style, grouping, display order and compact empty slots. Assignments, native sorting and keyring packing apply only to carried inventory. |
 | EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
-| EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, exploration guide, personal pins and one local waypoint |
+| EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, personal pins and one local waypoint |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -38,7 +38,7 @@ The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState
 
 ### Maps
 
-See the [map references and API review](research/maps.md). EkoMaps uses the native world map and one account list in the core profile. A pin edit replaces the array for Undo. Feature settings resolve per character. The current waypoint and guide results stay in memory. Respect existing tracking, quest controls and map input. Never transmit places.
+See the [map references and API review](research/maps.md). EkoMaps uses the native world map and one account list in the core profile. A pin edit replaces the array for Undo. Feature settings resolve per character. The current waypoint and guide results stay in memory. Respect existing tracking, quest controls and map input. Never transmit places. The [terrain index](research/map-art.md) identifies client textures for each supported zone layout. Preview tiles belong to EkoMaps. Clear their texture references on map changes, dismissal, combat or disable. Leave the game’s explored areas and party markers intact.
 
 ### Shared controls
 

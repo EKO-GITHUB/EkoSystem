@@ -6,13 +6,13 @@ The [CurseForge Map & Minimap list sorted by popularity](https://www.curseforge.
 
 | Reference | Adopted idea |
 | --- | --- |
-| [Mapster](https://www.curseforge.com/wow/addons/mapster) | Scale and opacity on the native world map, coordinates and exploration information |
+| [Mapster](https://www.curseforge.com/wow/addons/mapster) | Scale and opacity on the native world map, coordinates and a gray preview of unexplored terrain |
 | [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) | Independent settings, movement fade and finding places on a map |
 | [TomTom](https://www.curseforge.com/wow/addons/tomtom) | Enter a destination as a coordinate pair and receive distance and direction |
 | [HandyNotes](https://www.curseforge.com/wow/addons/handynotes) | Personal points tied to specific maps |
 | [OpenMap](https://www.curseforge.com/wow/addons/openmap) | Reach tools from the world map, search places and preserve the quest log |
 
-No third-party source code, graphics or map databases were imported. The guide is assembled from each client’s own responses for the displayed map. The settings hint suggests avoiding overlap. No other addon is changed.
+No code, graphics or databases from other addons were imported. See the [terrain data and client checks](map-art.md) for the numerical index built from public game data. Party and raid markers stay native. The guide is assembled from each client’s own responses for the displayed map. The settings hint suggests avoiding overlap. No other addon is changed.
 
 ## Reviewed interfaces
 

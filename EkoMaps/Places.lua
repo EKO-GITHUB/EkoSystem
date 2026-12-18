@@ -110,7 +110,7 @@ function M.parse(id, x, y)
     return M.point(id, percent(x), percent(y))
 end
 
-local function pinName(s)
+function M.pinName(s)
     s = text(s)
     if not s then return end
     local _, characters = s:gsub("[^\128-\191]", "")
@@ -123,7 +123,7 @@ function M.places()
     local list = {}
     if M.table(pins) then
         for _, p in ipairs(pins) do
-            if M.table(p) and M.id(p.id) and unit(p.x) and unit(p.y) and pinName(p.name) then
+            if M.table(p) and M.id(p.id) and unit(p.x) and unit(p.y) and M.pinName(p.name) then
                 list[#list+1] = p
             end
         end
@@ -137,7 +137,7 @@ function M.change(previous, point, name)
     if point then
         replacement = M.point(point.id, point.x, point.y)
         if not replacement then return end
-        replacement.name = pinName(name)
+        replacement.name = M.pinName(name)
         if not replacement.name then return end
     end
     if previous then

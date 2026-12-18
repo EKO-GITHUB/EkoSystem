@@ -182,13 +182,14 @@ Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Char
 
 - Adjust **Window size** and **Window opacity**. **Fade when moving** lowers opacity to at most 45% while you move. These controls affect the windowed map only. Set both sliders to 100% and switch off fading to restore the window.
 - **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
-- **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Availability varies by map and client.
+- **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
+- **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
 
 ### Save a pin
 
 1. Enable **Saved pins**. Middle-click a clear spot on the world map, without modifiers, to fill in its coordinates. You can also click the pin button on the map or type **/ekomap**.
 2. Check the map name at the top. Choose **My location** for your player position, **New point** for the displayed map or select a place from **Map guide**. You can enter X and Y as percentages from 0 to 100, using a decimal point or comma. With the map closed, new points use your current zone.
-3. Enter a name and choose **Save**. Pins are shared by all characters on this account in this client. Hover a pin for its name. Search **Saved pins** by name, map or coordinates. Select a row to rename or reposition the pin, then choose **Apply**. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
+3. Enter a name and choose **Save**. Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Select a row to rename or reposition the pin, then choose **Apply**. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
 
 ### Follow a waypoint
 

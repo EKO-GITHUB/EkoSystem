@@ -2,7 +2,7 @@ local _, M = ...
 local E, L = EkoSystem, M.L
 local W = E.Widgets
 local panel
-local pageSize = 5
+local rows, pitch = 6, 40
 
 local function tooltip(button, title, hint)
     button:HookScript("OnEnter", function(self) W.ShowTooltip(self, title or self.full, hint) end)
@@ -18,7 +18,28 @@ function M.settings()
     end
 end
 
-local function render()
+local function draw()
+    local f = panel
+    local offset = f.scroll:GetValue()
+    for i, row in ipairs(f.rows) do
+        local p = f.matches[offset+i]
+        row.pointData = p
+        row:SetShown(p ~= nil)
+        if p then
+            local location = M.mapName(p.id) .. "   ·   " .. M.pair(p)
+            row.pick.label:SetText(p.name)
+            row.location:SetText(location)
+            row.pick.full = p.name .. "\n" .. location
+            row.remove.full = L.remove .. "   ·   " .. p.name
+            row.pick:SetState(p == f.source, true)
+            row.remove:SetShown(not f.browse)
+            if row.pick.hover then W.ShowTooltip(row.pick, row.pick.full) end
+            if row.remove.hover then W.ShowTooltip(row.remove, row.remove.full) end
+        end
+    end
+end
+
+local function render(offset)
     local f = panel
     local guide = f.browse
     local entries = guide and f.guide or M.pins and M.places() or {}
@@ -29,13 +50,16 @@ local function render()
             matches[#matches+1] = p
         end
     end
-    local pages = math.max(1, math.ceil(#matches / pageSize))
-    f.page = math.max(1, math.min(f.page, pages))
-    f.count:SetText(f.page .. " / " .. pages)
-    f.prev:SetState(false, f.page > 1)
-    f.next:SetState(false, f.page < pages)
-    f.empty:SetShown(#matches == 0)
-    f.empty:SetText(guide and L.noGuide or M.pins and L.noPins or L.pins .. "   /   " .. E.L.no)
+    local browse = M.pins or M.explore
+    f:SetSize(824, browse and 528 or 232)
+    f.status:ClearAllPoints()
+    f.status:SetPoint("TOPLEFT", 16, browse and -476 or -180)
+    f.list:SetShown(browse)
+    f.pins:SetShown(browse)
+    f.explore:SetShown(browse)
+    f.search:SetShown(browse)
+    f.empty:SetShown(browse and #matches == 0)
+    f.empty:SetText(guide and L.noGuide or L.noPins)
     f.pins:SetState(not guide and M.pins, M.pins)
     f.explore:SetState(guide, M.explore)
     f.save:SetState(false, M.pins)
@@ -44,27 +68,14 @@ local function render()
     f.stop:SetState(false, M.destination ~= nil)
     f.place:SetState(false, M.navigation)
     f.undo:SetState(false, f.undoEdit ~= nil and E.undo == f.undoEdit)
-    for i, row in ipairs(f.rows) do
-        local p = matches[(f.page-1)*pageSize+i]
-        row.pointData = p
-        row:SetShown(p ~= nil)
-        if p then
-            local location = M.mapName(p.id) .. "   ·   " .. M.pair(p)
-            row.pick.label:SetText(p.name)
-            row.location:SetText(location)
-            row.pick.full = p.name .. "\n" .. location
-            row.remove.full = L.remove .. "   ·   " .. p.name
-            row.pick:SetState(p == f.source, true)
-            row.remove:SetShown(not guide)
-            if row.pick.hover then W.ShowTooltip(row.pick, row.pick.full) end
-            if row.remove.hover then W.ShowTooltip(row.remove, row.remove.full) end
-        end
-    end
+    f.matches = matches
+    f.scroll:Configure(#matches, offset or f.scroll:GetValue() or 0)
+    draw()
 end
 
 -- Keep the source map fixed while editing, even if Blizzard changes maps.
 -- Preserve full precision for a clicked point until its fields are edited.
-local function selectPoint(p, saved)
+local function selectPoint(p, saved, offset)
     local f = panel
     f.id = p and p.id or M.shownMap()
     f.source, f.selected = p, saved and p or nil
@@ -73,17 +84,17 @@ local function selectPoint(p, saved)
     f.name:SetText(p and p.name or "")
     f.x:SetText(p and ("%.2f"):format(p.x*100) or "")
     f.y:SetText(p and ("%.2f"):format(p.y*100) or "")
-    f.status:SetText(saved and L.edit or L.hint)
-    render()
+    f.status:SetText(saved and L.edit or M.pins and L.hint or M.navigation and L.usage or L.exploreHint)
+    render(offset)
 end
 
 local function refreshList(guide)
     local f = panel
-    f.browse, f.page = guide, 1
+    f.browse = guide
     f.guideID = guide and M.shownMap() or nil
     f.guide = guide and M.guide(f.guideID) or nil
     f.search:SetText("")
-    selectPoint()
+    selectPoint(nil, nil, 0)
 end
 
 local function entered()
@@ -91,9 +102,8 @@ local function entered()
     local x, y = f.x:GetText(), f.y:GetText()
     local p, source = M.parse(f.id, x, y), f.source
     if not p then f.status:SetText(L.invalid) return end
-    if source and x == ("%.2f"):format(source.x*100) and y == ("%.2f"):format(source.y*100) then
-        p.x, p.y = source.x, source.y
-    end
+    if source and x == ("%.2f"):format(source.x*100) then p.x = source.x end
+    if source and y == ("%.2f"):format(source.y*100) then p.y = source.y end
     return p
 end
 
@@ -109,7 +119,7 @@ end
 local function build()
     local f = W.Panel("EkoMapsPlaces", 824, 528, M.name, M.icon)
     panel, M.panel = f, f
-    f.rows, f.page = {}, 1
+    f.rows = {}
     f.map = tooltip(CreateFrame("Frame", nil, f))
     f.map:SetPoint("TOPLEFT", 224, -10)
     f.map:SetSize(456, 34)
@@ -132,8 +142,7 @@ local function build()
     f.go = W.Button(f, 668, 86, 140, 38, L.go, function()
         local p = entered()
         if not p then return end
-        p.name = M.mapName(p.id) .. "   ·   " .. M.pair(p)
-        if f.source and f.source.name and f.source.x == p.x and f.source.y == p.y then p.name = f.source.name end
+        p.name = M.pinName(f.name:GetText()) or M.mapName(p.id) .. "   ·   " .. M.pair(p)
         M.navigate(p)
     end)
     f.here = W.Button(f, 16, 132, 248, 32, L.here, function()
@@ -149,27 +158,28 @@ local function build()
     f.stop = W.Button(f, 668, 132, 140, 32, L.stop, function() M.navigate(nil) end)
     f.pins = W.Button(f, 16, 184, 176, 38, L.pins, function() refreshList(false) end):SetVariant("tab")
     f.explore = W.Button(f, 196, 184, 180, 38, L.guide, function() refreshList(true) end):SetVariant("tab")
-    f.search = W.Search(f, 384, 184, 424, function() f.page = 1 render() end, L.search)
+    f.search = W.Search(f, 384, 184, 424, function() render(0) end, L.search)
     f.empty = W.Label(f, 16, 260, 792, 110, nil, W.muted, "CENTER")
-    for i = 1, pageSize do
-        local row = W.GroupRow(f, 16, 230 + (i-1)*40, 792, 40, i > 1)
+    f.list = CreateFrame("Frame", nil, f)
+    f.list:SetSize(792, rows*pitch+4)
+    f.list:SetPoint("TOPLEFT", 16, -228)
+    f.scroll = W.Scrollbar(f.list, rows, pitch, draw)
+    for i = 1, rows do
+        local row = W.GroupRow(f.list, 0, 2+(i-1)*pitch, 768, pitch, i > 1)
         f.rows[i] = row
-        row.pick = tooltip(W.Button(row, 4, 2, 650, 36, "", function()
+        row.pick = tooltip(W.Button(row, 4, 2, 628, 36, "", function()
             selectPoint(row.pointData, not f.browse)
         end):SetVariant("item"))
         row.pick.nav = true
         row.pick.label:SetJustifyH("LEFT")
         row.pick.label:SetSize(284, 36)
         row.pick.label:SetWordWrap(false)
-        row.location = W.Label(row.pick, 294, 0, 348, 36, W.font.small, W.muted, "RIGHT")
+        row.location = W.Label(row.pick, 294, 0, 326, 36, W.font.small, W.muted, "RIGHT")
         row.location:SetWordWrap(false)
-        row.remove = tooltip(W.Button(row, 660, 4, 124, 32, L.remove, function()
+        row.remove = tooltip(W.Button(row, 640, 4, 124, 32, L.remove, function()
             if not f.browse and row.pointData then commit(row.pointData) end
         end):SetVariant("destructive"))
     end
-    f.prev = W.Action(f, 318, 440, 36, 32, "prev", nil, function() f.page = f.page-1 render() end)
-    f.count = W.Label(f, 356, 440, 112, 32, nil, W.muted, "CENTER")
-    f.next = W.Action(f, 470, 440, 36, 32, "next", nil, function() f.page = f.page+1 render() end)
     f.status = W.Label(f, 16, 476, 792, 46, W.font.small, W.muted)
     for _, box in ipairs({ f.name, f.x, f.y, f.search }) do
         box:SetScript("OnEnterPressed", box.ClearFocus)
@@ -177,7 +187,8 @@ local function build()
     f.onClose = function()
         M.endSample()
         M.updateRoute()
-        f.source, f.selected, f.guide = nil, nil, nil
+        f.source, f.selected, f.guide, f.matches = nil, nil, nil, {}
+        draw()
     end
 end
 
@@ -202,9 +213,27 @@ function M.refreshPanel()
         for _, p in ipairs(M.places()) do
             if p == panel.selected then exists = true break end
         end
-        if not M.pins or not exists then return refreshList(false) end
+        if not M.pins or not exists then return refreshList(M.explore and not M.pins) end
     end
     if panel.browse and not M.explore then return refreshList(false) end
-    if panel.browse and panel.guideID ~= M.shownMap() then return refreshList(true) end
+    if not panel.browse and not M.pins and M.explore then return refreshList(true) end
+    M.refreshGuide()
     render()
+end
+
+-- Keep the guide in sync when the player zooms out or navigates to another
+-- map. Never redirect a point they already started entering on the last map.
+function M.refreshGuide()
+    local f = panel
+    if not f or not f:IsShown() then return end
+    local id = M.shownMap()
+    local changed = f.browse and f.guideID ~= id
+    if changed then
+        f.guideID, f.guide = id, M.guide(id)
+    end
+    if not f.source and f.id ~= id and f.name:GetText() == "" and f.x:GetText() == "" and f.y:GetText() == "" then
+        selectPoint(nil, nil, 0)
+    elseif changed then
+        render(0)
+    end
 end

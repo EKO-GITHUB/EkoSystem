@@ -15,6 +15,8 @@ The 32 line symbols are drawn in source order. Each occupies a 64-pixel square w
 
 The EkoMaps pin replaces the unused star at cell 30 in Settings.svg. Its outline also marks personal pins on the map. The compass marks a destination. Both use the shared settings sheet.
 
+The terrain preview loads the player’s own game textures by file ID. See [terrain data](../docs/research/map-art.md) for the source builds and index generator. No terrain images are exported or packaged.
+
 The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.
 
 The settings update indicator combines the existing `down` chevron with a stem and baseline drawn by `W.UpdateIcon`. It reuses Settings.tga without a separate export.

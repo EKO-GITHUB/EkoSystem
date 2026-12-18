@@ -85,6 +85,35 @@ function W.Icon(parent, x, y, size, asset)
     return icon
 end
 
+-- Draw directly below Blizzard's explored artwork. Use the same cropped UVs
+-- as the native map for partial tiles, whose source files are powers of two.
+local function edgeUV(size)
+    local extent = 16
+    while extent < size do extent = extent * 2 end
+    return size / extent
+end
+
+function W.MapTile(parent)
+    local t = parent:CreateTexture(nil, "BACKGROUND")
+    t:Hide()
+    t:SetDesaturated(true)
+    t:SetAlpha(0.55)
+    return t
+end
+
+function W.SetMapTile(tile, fileID, x, y, width, height)
+    tile:Hide()
+    tile:ClearAllPoints()
+    if not fileID then
+        tile:SetTexture(nil)
+        return
+    end
+    tile:SetSize(width, height)
+    tile:SetPoint("TOPLEFT", x, -y)
+    tile:SetTexCoord(0, edgeUV(width), 0, edgeUV(height))
+    if tile:SetTexture(fileID, nil, nil, "TRILINEAR") then tile:Show() end
+end
+
 function W.Fill(parent, color)
     local t = parent:CreateTexture(nil, "BACKGROUND")
     t:SetAllPoints()

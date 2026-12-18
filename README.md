@@ -5,7 +5,7 @@ A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge]
 - [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines bags, arranges bank and guild bank slots, and tracks gold across characters. Search a read-only copy of your character bank from your bags.
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) lets you search a merchant’s stock, review junk and choose what to keep or sell.
 - [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight.
-- [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) adjusts the world map window, shows coordinates, finds landmarks and guides you to your saved pins. Start in `/eko` or type `/ekomap`.
+- [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) adjusts the world map window, previews unexplored terrain, shows coordinates and guides you to landmarks and saved pins. Start in `/eko` or type `/ekomap`.
 
 ## Get started
 

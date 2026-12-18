@@ -10,6 +10,7 @@ M.options = {
     { key = "fade", label = L.fade, default = false, help = L.style },
     { key = "coords", label = L.coords, default = false, help = L.coordHint },
     { key = "explore", label = L.explore, default = false, help = L.exploreHint },
+    { key = "terrain", label = L.terrain, default = false, help = L.terrainHint },
     { key = "minimap", section = L.navigation, symbol = "compass", label = L.minimap, default = false },
     { key = "pins", label = L.pins, default = false, help = L.hint, keywords = L.search .. " " .. L.edit },
     { key = "navigation", label = L.navigation, default = false, help = L.usage, keywords = L.place },
@@ -82,6 +83,7 @@ function M.refresh()
             "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_MAP_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
             E.Listen(events, name)
         end
+        if M.terrain then E.Listen(events, "MAP_EXPLORATION_UPDATED") end
         if M.world and not M.view then E.Listen(events, "ADDON_LOADED") end
         if M.pins or M.navigation then E.Listen(events, "GLOBAL_MOUSE_DOWN") end
         if M.minimap or M.destination or M.fade then
@@ -106,6 +108,8 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         for _, key in ipairs({ "Scale", "Alpha" }) do
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end
+    elseif event == "MAP_EXPLORATION_UPDATED" then
+        if M.terrain and M.view and M.view.visible then M.ShowTerrain(M.view.map) end
     elseif event == "GLOBAL_MOUSE_DOWN" then
         M.pick(first)
     elseif event == "PLAYER_REGEN_DISABLED" then
@@ -133,7 +137,8 @@ function M:Apply(settings)
     M.scale, M.opacity = percent(settings.scale, 75, 130), percent(settings.opacity, 40, 100)
     M.fade, M.coords, M.explore = settings.fade == true, settings.coords == true, settings.explore == true
     M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
-    M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.pins or M.navigation
+    M.terrain = settings.terrain == true
+    M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
     M.active = M.world or M.minimap
     if not M.navigation then M.destination = nil M.endSample() end
     M.refresh()

@@ -35,5 +35,7 @@ Locales\zhTW.lua
 Places.lua
 Navigation.lua
 Panel.lua
+MapArt.lua
+Terrain.lua
 World.lua
 Settings.lua
