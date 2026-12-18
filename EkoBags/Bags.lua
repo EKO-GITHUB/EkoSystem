@@ -17,9 +17,11 @@ function B:Apply(settings)
     end
     V.enable()
     I.watch(true)
+    B.Banks.watch(true)
 end
 
 function B:Disable()
+    B.Banks.watch(false)
     I.watch(false)
     V.disable()
     if changed then

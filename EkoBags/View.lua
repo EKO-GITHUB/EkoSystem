@@ -654,6 +654,7 @@ local function fitGrid(width, height, position)
 end
 
 local pitch = 42
+V.pitch = pitch
 local function gridScale(size, position, columns, rows, fixed, footer)
     if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then return 1 end
     if size <= 100 then return size/100 end
@@ -827,6 +828,12 @@ local function schedule(artOnly)
         pending = nil
         safeDraw(token.update)
     end))
+end
+
+-- A bank can open and close during the one-frame delay, even without a keyring.
+function V.cancelSort()
+    if opening then opening.cancelled = true end
+    B.Keyring.cancel()
 end
 
 local function opened()

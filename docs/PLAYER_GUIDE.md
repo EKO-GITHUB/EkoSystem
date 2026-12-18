@@ -85,6 +85,14 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 - **Hide “Increase Backpack Size”** hides the offer and its locked placeholders. It never changes actual capacity.
 - **Empty slots** can show every slot, hide them entirely or use **+ Count** to show the number of free slots, such as **+13**, at the end of each group with space. All bags share one tile in combined mode. Regular mode counts reagents separately. By bag gives each bag its own tile. Dragging an item temporarily replaces the tiles with real drop targets. The free-space counter applies when all slots are shown.
 
+### Bank and guild bank
+
+With EkoBags enabled, open your character bank, account bank or guild bank as usual. The current page uses the midnight and silver style and follows **Slots per row**, **Slot size**, **Slot order** and **Empty slots**. EkoBags adjusts the width and size of the grid to fit between Blizzard’s controls. Your saved settings stay the same. **+ Count** counts free slots on that page. Pick up an item to see all the drop targets.
+
+Use Blizzard’s tabs, search, tooltips and item actions as usual. On Forever, page buttons and bank bag purchases stay in place. Guild access, withdrawal limits, logs and tab information still come from WoW. Locked tabs, purchase screens and restricted views keep Blizzard’s layout. Bank styling pauses in combat.
+
+Changing the layout leaves every item in its original slot. EkoBags never transfers or sorts bank items. **Sort on opening** skips carried bags during bank and guild bank visits.
+
 ## EkoMerchant
 
 When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
