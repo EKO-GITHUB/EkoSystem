@@ -13,7 +13,8 @@ return function(s, eq, E)
     eq(window.search.icon.texture, E.Widgets.sheet)
     for _, tab in pairs(window.tabs) do
         eq(tab.icon.texture, E.Widgets.sheet)
-        eq(-tab.point[3]+tab:GetHeight() <= window:GetHeight()-16, true)
+        local _, bottom = tab:GetRect()
+        eq(bottom >= select(2, window:GetRect())+16, true)
     end
     eq(window.tabs.EkoPlates.icon.gray, true)
     eq(window.tabs.EkoPlates:IsEnabled(), false)

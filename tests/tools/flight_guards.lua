@@ -167,7 +167,8 @@ return function(newClient, eq, forever)
     options.search:SetText("EkoTools")
     eq(options.results[1].result.status, parent.L.absent)
     for _, tab in pairs(options.tabs) do
-        eq(-tab.point[3]+tab:GetHeight() <= options:GetHeight()-16, true)
+        local _, bottom = tab:GetRect()
+        eq(bottom >= select(2, options:GetRect())+16, true)
     end
 
     for _, before in ipairs({ false, true }) do

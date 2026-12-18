@@ -515,8 +515,8 @@ local function build()
     local known, top = {}, 128
     local function add(name, module, status)
         f.entries[#f.entries+1] = { name = name, status = status, module = module }
-        f.tabs[name] = W.Nav(f, top, name, name, status, function() selectTab(module) end)
-        top = top + f.tabs[name]:GetHeight()
+        -- Advance by the declared height without measuring a hidden row.
+        f.tabs[name], top = W.Nav(f, top, name, name, status, function() selectTab(module) end)
     end
     for _, m in ipairs(E.modules) do
         known[m.name] = true
@@ -542,6 +542,22 @@ local function build()
             for _, name in ipairs(inactive[i]) do add(name, nil, status) end
         end
     end
+
+    -- Let the client finish fitting the dialog before checking its rectangles.
+    local pending
+    local resolveSidebar = E.Diagnostics.Guard(E, "settings", "After", function()
+        pending = nil
+        if not f:IsShown() then return end
+        f.generalTab:ResolveLayout()
+        for _, tab in pairs(f.tabs) do tab:ResolveLayout() end
+    end)
+    local function afterFit()
+        if pending then return end
+        pending = true
+        C_Timer.After(0, resolveSidebar)
+    end
+    f:HookScript("OnShow", afterFit)
+    f:HookScript("OnEvent", afterFit)
 
     local function pane()
         local panel = CreateFrame("Frame", nil, f)

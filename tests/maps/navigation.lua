@@ -111,7 +111,8 @@ return function(newClient, eq)
     eq(window.tabs.EkoMaps:IsEnabled(), false)
     eq(window.tabs.EkoMaps.icon.gray, true)
     for _, item in pairs(window.tabs) do
-        eq(-item.point[3]+item:GetHeight() <= window:GetHeight()-16, true)
+        local _, bottom = item:GetRect()
+        eq(bottom >= select(2, window:GetRect())+16, true)
     end
     window.search:SetText("EkoMaps")
     eq(window.results[1]:IsEnabled(), false)

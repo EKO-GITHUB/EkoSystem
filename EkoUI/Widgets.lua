@@ -337,8 +337,9 @@ function W.Label(parent, x, y, width, height, font, color, justify)
 end
 
 -- Keep short navigation labels on one line, including after a font change.
-function W.SetFittedText(label, text)
-    local style, width = textStyles[label], label:GetWidth()
+function W.SetFittedText(label, text, width)
+    local style = textStyles[label]
+    width = width or label:GetWidth()
     if style.fitWidth == width and label:GetText() == text then return end
     label:SetWordWrap(false)
     label:SetText(text)
@@ -720,16 +721,16 @@ local function buttonBehavior(b, height, click, marker)
     return b
 end
 
-local function buttonBase(parent, x, y, width, height)
+local function buttonBase(parent, width, height, ...)
     local b = CreateFrame("Button", nil, parent)
-    b:SetPoint("TOPLEFT", x, -y)
+    b:SetPoint(...)
     b:SetSize(width, height)
     b.bg = W.Fill(b, W.theme.secondary.background)
     return b
 end
 
 function W.Button(parent, x, y, width, height, text, click, icon)
-    local b = buttonBase(parent, x, y, width, height)
+    local b = buttonBase(parent, width, height, "TOPLEFT", x, -y)
     if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
     local inset = icon and 30 or 4
     b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
@@ -1399,25 +1400,36 @@ function W.Search(parent, x, y, width, changed, placeholder, height)
     return box
 end
 
+-- A shown region can still lack a rectangle after its parent changes scale.
+local function resolveNavRegion(region, ...)
+    if region:IsRectValid() then return end
+    region:ClearAllPoints()
+    region:SetPoint(...)
+end
+
 function W.Nav(parent, y, label, symbol, status, click)
     local height = status and 44 or 52
-    local b = buttonBase(parent, 16, y, 200, height)
+    local b = buttonBase(parent, 200, height, "LEFT", parent, "TOPLEFT", 16, -y-height/2)
     b.nav = true
-    -- Keep the whole foreground above the button's changing selection and hover fill.
-    local face = CreateFrame("Frame", nil, b)
-    face:SetAllPoints()
-    face:EnableMouse(false)
-    b.icon = W.Glyph(face, 12, (height-24)/2, 24, symbol)
-    local marker = W.Block(face, 0, 0, 3, height, W.accent)
-    b.label = W.Label(face, 48, 0, 150, height)
-    b.label:SetText(label)
+    b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)
+    local marker = W.Block(b, 0, 0, 3, height, W.accent)
+    b.label = W.Label(b, 48, 0, 150, height)
+    W.SetFittedText(b.label, label, 150)
     buttonBehavior(b, height, click, marker):SetVariant("ghost")
+    function b:ResolveLayout()
+        -- Forever can retain the size and anchor but lose the hit rectangle.
+        -- Rebuild it from the bottom edge without relying on another row.
+        resolveNavRegion(self, "BOTTOMLEFT", parent, "TOPLEFT", 16, -y-height)
+        resolveNavRegion(self.icon, "LEFT", self, "LEFT", 12, 0)
+        resolveNavRegion(self.marker, "LEFT", self, "LEFT", 0, 0)
+        resolveNavRegion(self.label, "LEFT", self, "LEFT", 48, 0)
+    end
     if status then
         b.icon:SetDesaturated(true)
         b.icon:SetAlpha(0.75)
     end
     b:SetState(false, not status)
-    return b
+    return b, y+height
 end
 
 -- Order only visible suite windows. Blizzard owns the bag trees at MEDIUM.
