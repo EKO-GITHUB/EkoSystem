@@ -39,6 +39,7 @@ end
 
 B.scopes = { "account", "character" }
 B.commands = { { "/eko bags reset", L.helpReset, run = B.Placement.reset } }
+B.pageLabel = L.bags
 B.options = {
     { key = "mode", section = L.layout, symbol = "layout", label = L.mode, default = "all", keywords = L.assign, choices = {
         { "all", L.all }, { "regular", L.regular }, { "separate", L.separate, help = L.assignHint },
@@ -71,7 +72,7 @@ end
 local columns = bankOption("bankColumns", "columns")
 columns.section, columns.symbol = L.bankLayout, "bank"
 B.subpage = {
-    label = L.bankLayout, symbol = "bank", guidance = L.bankHint,
+    pageLabel = L.bank, guidance = L.bankHint,
     options = { columns, bankOption("bankSlotSize", "slotSize"),
         bankOption("bankReverse", "reverse"), bankOption("bankEmpty", "empty") },
 }

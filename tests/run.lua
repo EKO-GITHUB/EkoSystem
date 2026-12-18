@@ -7,6 +7,7 @@ local localized = {
     "tests/integration/bindings.lua",
     "tests/integration/reset_all.lua",
     "tests/bags/layout.lua",
+    "tests/bags/settings_tabs.lua",
     "tests/bags/bank_browser.lua",
     "tests/bags/bank_options.lua",
     "tests/bags/keyring/layout.lua",

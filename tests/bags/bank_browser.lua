@@ -43,8 +43,17 @@ local function checkLiveLayout(newClient, eq, forever)
     -- saved page and its search controls without editing carried bags.
     eq(browser.settings.point[2], browser.close)
     browser.settings.handlers.OnClick(browser.settings)
-    eq(s.env.EkoSystemOptions.rows[B.subpage][1]:IsVisible(), true)
-    s.env.EkoSystemOptions:Hide()
+    local options = s.env.EkoSystemOptions
+    eq(options.pageTabs[2].selected, true)
+    eq(options.rows[B.subpage][1]:IsVisible(), true)
+    local gear = B.View.panel.settings
+    gear.handlers.OnClick(gear)
+    eq(options.pageTabs[1].selected, true)
+    eq(options.rows.EkoBags[1]:IsVisible(), true)
+    eq(options.rows[B.subpage][1]:IsVisible(), false)
+    browser.settings.handlers.OnClick(browser.settings)
+    eq(options.pageTabs[2].selected, true)
+    options:Hide()
     local bagColumns = B.settings.columns
     E.Edit(B, "account", "bankColumns", 14)
     E.Edit(B, "character", "bankSlotSize", 125)

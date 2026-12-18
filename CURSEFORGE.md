@@ -10,6 +10,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoBags
 
+- Open **EkoBags** in **/eko** to start on **Bags**. Switch to **Bank** to customize your bank layout separately.
 - Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
 - In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
 - Replace empty slots with a single free-space count. Drag an item to reveal the available slots.

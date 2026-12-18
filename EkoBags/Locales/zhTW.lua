@@ -1,6 +1,7 @@
 if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
+L.bags = "背包"
 L.bankLayout = "銀行配置"
 L.bankHint = "銀行各項設定預設沿用背包設定。個別變更後，重設該項即可再次沿用背包設定。"
 L.bankBags = "顯示銀行背包欄位"

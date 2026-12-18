@@ -35,17 +35,23 @@ return function(newClient, eq)
     local function checkPage(key)
         check(bags, B.name, true)
         local row = f.rows[key][1]
-        eq(row.link:IsVisible(), true)
-        eq(row.link:GetParent(), row.section)
+        eq(row.link, nil)
+        eq(row.section:IsVisible(), true)
+        local active = key == B.name and 1 or 2
+        for index, tab in ipairs(f.pageTabs) do
+            eq(tab:GetParent(), f.content)
+            eq(tab:IsVisible(), true)
+            eq(tab.selected, index == active)
+            eq(tab.point[2] > bags.point[2] + bags:GetWidth(), true)
+            eq(tab.point[2] + tab:GetWidth() < f.scopes[1].point[2], true)
+        end
         eq(row.section:GetParent(), f.content)
         eq(row.section.point[2] + row.section:GetWidth() <= f:GetWidth() - 16, true)
-        eq(row.section.label.point[2] + row.section.label:GetWidth() <= row.link.point[2], true)
-        eq(row.link.point[2] + row.link:GetWidth() <= row.section:GetWidth(), true)
+        eq(row.section.label.point[2] + row.section.label:GetWidth() <= row.section:GetWidth(), true)
         for _, item in ipairs(f.rows[key]) do
             eq(item.point[2] > bags.point[2] + bags:GetWidth(), true)
             eq(item.point[2] + item:GetWidth() <= f:GetWidth() - 16, true)
         end
-        return row.link
     end
 
     check(bags, B.name, false)
@@ -56,13 +62,12 @@ return function(newClient, eq)
     s.mouseDown(bags)
     check(bags, B.name, true, W.ink)
     bags.handlers.OnLeave(bags)
-    local bank = checkPage(B.name)
-    s.clickButton(bank)
-    local back = checkPage(B.subpage)
-    eq(back.label:GetText(), B.name)
+    checkPage(B.name)
+    s.clickButton(f.pageTabs[2])
+    checkPage(B.subpage)
     s.clickButton(f.scopes[2])
     check(bags, B.name, true)
-    s.clickButton(back)
+    s.clickButton(f.pageTabs[1])
     checkPage(B.name)
     f.search:SetText(B.L.bankLayout .. " " .. B.L.slotSize .. " 125%")
     check(bags, B.name, false)

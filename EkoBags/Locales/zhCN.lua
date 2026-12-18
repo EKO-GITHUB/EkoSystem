@@ -1,6 +1,7 @@
 if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
+L.bags = "背包"
 L.bankLayout = "银行布局"
 L.bankHint = "银行各项设置默认跟随背包。单独修改后，重置该项即可重新跟随背包。"
 L.bankBags = "显示银行背包栏"

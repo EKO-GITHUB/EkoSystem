@@ -1,6 +1,7 @@
 if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
+L.bags = "Sacs"
 L.bankLayout = "Disposition de la banque"
 L.bankHint = "La banque reprend les réglages de vos sacs. Modifiez chaque réglage séparément ou réinitialisez-le pour suivre vos sacs à nouveau."
 L.bankBags = "Afficher les sacs de banque"

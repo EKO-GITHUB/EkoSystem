@@ -1,6 +1,7 @@
 if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
+L.bags = "Borse"
 L.bankLayout = "Layout della banca"
 L.bankHint = "Ogni opzione della banca segue quella delle borse finché non la modifichi. Ripristinala per tornare a usare quella delle borse."
 L.bankBags = "Mostra gli slot delle borse in banca"

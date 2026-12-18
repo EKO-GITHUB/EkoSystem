@@ -67,6 +67,8 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
+Choose **EkoBags** in **/eko** or click the gear in your bags to open the **Bags** tab. Switch between **Bags** and **Bank** at the top without changing your **Account** or **Character** selection. Reopening EkoBags settings starts on **Bags**.
+
 The title bar shows **EkoBags** followed by your character’s name in their class color. Hover over the title to read the full name in a narrow window.
 
 **Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** or type **/eko bags reset** to return to Blizzard’s default position, even if the bags are closed or off-screen. You can Undo either change in settings.
@@ -95,7 +97,7 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 
 Open your character or account bank and **drag the title** to move it. Both banks share a position across characters, separate from your bags. Right-click the title to return to Blizzard’s position. **Undo** reverses the last move or reset.
 
-Click the gear beside the bank’s X or open **/eko → EkoBags → Bank layout**. **Slots per row**, **Slot size**, **Slot order** and **Empty slots** each follow your bags until you change that setting. An Account bank setting applies to all characters unless you override it under Character. Reset a Character setting to inherit the Account bank choice. With both bank overrides cleared, the setting follows your bags again. The gear in the saved bank opens the same settings. Only the live bank allows item changes.
+Open **/eko → EkoBags → Bank**. The gear in either the live or saved bank takes you straight to this tab. You can also search settings for **Bank layout**. **Slots per row**, **Slot size**, **Slot order** and **Empty slots** each follow your bags until you change that setting. An Account bank setting applies to all characters unless you override it under Character. Reset a Character setting to inherit the Account bank choice. With both bank overrides cleared, the setting follows your bags again. Only the live bank allows item changes.
 
 The window resizes around the current page and leaves room for tabs, search and money. If space is tight, EkoBags fits the grid to your screen without changing saved preferences. **+ Count** counts free slots on that page. Pick up an item to see the real drop targets.
 

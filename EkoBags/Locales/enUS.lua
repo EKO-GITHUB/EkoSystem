@@ -1,5 +1,6 @@
 local _, B = ...
 local L = B.L
+L.bags = "Bags"
 L.bankLayout = "Bank layout"
 L.bankHint = "Each bank setting follows your bags until you change it. Reset a setting to follow your bags again."
 L.bankBags = "Show bank bag slots"
