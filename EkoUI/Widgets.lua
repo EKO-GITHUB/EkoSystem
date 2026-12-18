@@ -692,8 +692,8 @@ local function clickHandler(click)
     end
 end
 
-local function buttonBehavior(b, height, click)
-    b.marker = W.Block(b, 0, 0, 3, height, W.ink)
+local function buttonBehavior(b, height, click, marker)
+    b.marker = marker or W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
     b.variant, b.style, b.SetVariant = "secondary", W.theme.secondary, setVariant
     b:SetScript("OnClick", clickHandler(click))
@@ -710,11 +710,16 @@ local function buttonBehavior(b, height, click)
     return b
 end
 
-function W.Button(parent, x, y, width, height, text, click, icon)
+local function buttonBase(parent, x, y, width, height)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", x, -y)
     b:SetSize(width, height)
     b.bg = W.Fill(b, W.theme.secondary.background)
+    return b
+end
+
+function W.Button(parent, x, y, width, height, text, click, icon)
+    local b = buttonBase(parent, x, y, width, height)
     if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
     local inset = icon and 30 or 4
     b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
@@ -1386,15 +1391,17 @@ end
 
 function W.Nav(parent, y, label, symbol, status, click)
     local height = status and 44 or 52
-    local b = W.Button(parent, 16, y, 200, height, label, click)
+    local b = buttonBase(parent, 16, y, 200, height)
     b.nav = true
-    b:SetVariant("ghost")
-    b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)
-    b.marker:SetColorTexture(unpack(W.accent))
-    b.label:ClearAllPoints()
-    b.label:SetPoint("TOPLEFT", 48, 0)
-    b.label:SetSize(150, height)
-    b.label:SetJustifyH("LEFT")
+    -- Keep the whole foreground above the button's changing selection and hover fill.
+    local face = CreateFrame("Frame", nil, b)
+    face:SetAllPoints()
+    face:EnableMouse(false)
+    b.icon = W.Glyph(face, 12, (height-24)/2, 24, symbol)
+    local marker = W.Block(face, 0, 0, 3, height, W.accent)
+    b.label = W.Label(face, 48, 0, 150, height)
+    b.label:SetText(label)
+    buttonBehavior(b, height, click, marker):SetVariant("ghost")
     if status then
         b.icon:SetDesaturated(true)
         b.icon:SetAlpha(0.75)
