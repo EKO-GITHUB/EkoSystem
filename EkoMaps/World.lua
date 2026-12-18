@@ -78,13 +78,17 @@ function M.cursor()
     return M.point(id, read(map.GetNormalizedCursorPosition, map))
 end
 
+local nearPin
 function M.pick(button)
     if not M.editable() or not (M.pins or M.navigation) or M.secret(button)
         or button ~= "MiddleButton" or read(IsModifierKeyDown) ~= false then return end
     local p = M.cursor()
     if not p or not read(view.scroll.IsMouseMotionFocus, view.scroll) then return end
     local ok, carried = pcall(GetCursorInfo)
-    if ok and not M.secret(carried) and carried == nil then M.open(p) end
+    if ok and not M.secret(carried) and carried == nil then
+        local _, saved = nearPin(p, true)
+        M.open(saved or p, saved ~= nil)
+    end
 end
 
 local function pin(canvas, index, active)
@@ -136,15 +140,16 @@ local function refreshPins()
     positionPins()
 end
 
-local function nearPin(p)
+nearPin = function(p, savedOnly)
     if not p then return end
     local canvas = view.canvas
     local width, height, zoom = read(canvas.GetWidth, canvas), read(canvas.GetHeight, canvas), read(canvas.GetScale, canvas)
     if not positive(width) or not positive(height) or not positive(zoom) then return end
     for i = #view.pool, 1, -1 do
         local q = view.pool[i].position
-        if q and p.id == q.id and math.abs(q.x-p.x)*width*zoom <= 11 and math.abs(q.y-p.y)*height*zoom <= 11 then
-            return q.name
+        if q and (not savedOnly or q ~= M.destination) and p.id == q.id
+            and math.abs(q.x-p.x)*width*zoom <= 12 and math.abs(q.y-p.y)*height*zoom <= 12 then
+            return q.name, q
         end
     end
 end
@@ -193,6 +198,7 @@ local function layout()
     local full = read(map.IsMaximized, map)
     button:ClearAllPoints()
     button.glyph:ClearAllPoints()
+    view.eye:Hide()
     view.gear:Hide()
     view.title:Hide()
     view.numbers:Hide()
@@ -201,12 +207,17 @@ local function layout()
         -- The native 67-unit spacer reserves 24 units for the title and
         -- 33 for navigation. Keep both of Blizzard's right-hand buttons.
         button.label:Hide()
-        button:SetSize(full and 28 or 44, full and 24 or 48)
-        button:SetPoint("TOPLEFT", map, "TOPLEFT", full and 8 or 10, full and 0 or -8)
-        button.glyph:SetSize(full and 20 or 26, full and 20 or 26)
+        local w, h = full and 28 or 40, full and 24 or 28
+        view.eye:ClearAllPoints()
+        view.eye:SetSize(w, h)
+        view.eye:SetPoint("TOPLEFT", map, "TOPLEFT", full and 6 or 12, full and 0 or -3)
+        view.eye:Show()
+        button:SetSize(w, h)
+        button:SetPoint("TOPLEFT", map, "TOPLEFT", full and 38 or 12, full and 0 or -35)
+        button.glyph:SetSize(20, 20)
         button.glyph:SetPoint("CENTER")
         view.gear:Show()
-        local start = full and 42 or 96
+        local start = full and 74 or 96
         local remaining = width-start-88
         if M.coords then
             local numbers = view.numbers
@@ -261,6 +272,24 @@ local function attach(map, scroll, canvas)
     button:HookScript("OnHide", W.HideTooltip)
     button:HookScript("OnLeave", W.HideTooltip)
     view.button = button
+    local eye = W.Action(root, 0, 0, 40, 28, "eye", nil, function()
+        if not M.editable() or not view.visible then return end
+        view.inspect = not view.inspect
+        M.updateTerrain()
+    end)
+    eye.glyph:ClearAllPoints()
+    eye.glyph:SetPoint("CENTER")
+    view.eye = eye
+    view.describeEye = function(self)
+        local hint = L.highlightHint
+        if view.inspect then
+            hint = view.missing and L.unexploredCount:format(view.missing) or E.L.unavailable
+        end
+        W.ShowTooltip(self, L.highlight, hint)
+    end
+    eye:HookScript("OnEnter", view.describeEye)
+    eye:HookScript("OnHide", W.HideTooltip)
+    eye:HookScript("OnLeave", W.HideTooltip)
     view.title = W.Label(root, 0, 0, 1, 24, W.font.title)
     view.title:SetWordWrap(false)
     view.numbers = W.MapCoordinates(root, L.player, L.cursor)
@@ -322,7 +351,7 @@ function M.worldChanged()
     view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)
     view.root:SetScript("OnUpdate", nil)
-    if M.terrain and view.visible then M.ShowTerrain(map) else M.ClearTerrain() end
+    M.updateTerrain()
     if not view.visible then
         for _, frame in ipairs(view.pool) do frame:Hide() end
         return

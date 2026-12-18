@@ -101,13 +101,16 @@ function W.MapTile(parent)
     return t
 end
 
-function W.SetMapTile(tile, fileID, x, y, width, height)
+function W.SetMapTile(tile, fileID, x, y, width, height, highlight)
     tile:Hide()
     tile:ClearAllPoints()
     if not fileID then
         tile:SetTexture(nil)
         return
     end
+    -- Always reset the pooled tile when returning to the quiet gray preview.
+    if highlight then tile:SetVertexColor(unpack(W.override)) else tile:SetVertexColor(1, 1, 1, 1) end
+    tile:SetAlpha(highlight and 1 or 0.55)
     tile:SetSize(width, height)
     tile:SetPoint("TOPLEFT", x, -y)
     tile:SetTexCoord(0, edgeUV(width), 0, edgeUV(height))

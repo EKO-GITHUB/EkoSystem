@@ -86,7 +86,7 @@ function M.refresh()
             "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_MAP_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
             E.Listen(events, name)
         end
-        if M.terrain then E.Listen(events, "MAP_EXPLORATION_UPDATED") end
+        if M.world then E.Listen(events, "MAP_EXPLORATION_UPDATED") end
         if M.world and not M.view then E.Listen(events, "ADDON_LOADED") end
         if M.pins or M.navigation then E.Listen(events, "GLOBAL_MOUSE_DOWN") end
         if M.minimap or M.destination or M.fade then
@@ -112,7 +112,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end
     elseif event == "MAP_EXPLORATION_UPDATED" then
-        if M.terrain and M.view and M.view.visible then M.ShowTerrain(M.view.map) end
+        if M.view and M.view.visible and (M.terrain or M.view.inspect) then M.updateTerrain() end
     elseif event == "GLOBAL_MOUSE_DOWN" then
         M.pick(first)
     elseif event == "PLAYER_REGEN_DISABLED" then

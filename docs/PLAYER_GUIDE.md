@@ -191,18 +191,19 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 - **Undo** in settings reverses the last move, resize or position reset. Turning off all world map features and returning both sliders to 100% restores the native window. EkoMaps remembers your position for next time.
 - **Fade when moving** lowers **Window opacity** to at most 45% while you move.
 - **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
+- Click the **eye** at the top left to highlight unexplored areas in blue. Hover it to check how many remain on this map. Click again or close the map to return to your usual view.
 - **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
 - **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
 
 ### Save a pin
 
-1. Enable **Saved pins**. Middle-click a clear spot on the world map, without modifiers, to fill in its coordinates. You can also click the pin button on the map or type **/ekomap**.
+1. Enable **Saved pins**. Middle-click a clear spot on the world map, without modifiers, to fill in its coordinates. Press **Enter** to save with the suggested name or type a new one first. Middle-click a saved marker to edit it. You can also click the pin button on the map or type **/ekomap**.
 2. Check the map name at the top. Choose **My location** for your player position, **New point** for the displayed map or select a place from **Map guide**. You can enter X and Y as percentages from 0 to 100, using a decimal point or comma. With the map closed, new points use your current zone.
 3. Enter a name and choose **Save**. Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Select a row to rename or reposition the pin, then choose **Apply**. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
 
 ### Follow a waypoint
 
-Enable **Waypoints**. Choose a saved pin, a guide entry or enter coordinates and click **Go**. You can also type `/ekomap 42.5 61`. Each new destination replaces the previous EkoMaps destination. It leaves your tracked quests and Blizzard waypoint intact.
+Enable **Waypoints**. The compass beside each saved pin or guide result starts guidance immediately. Choose a saved pin, a guide entry or enter coordinates and click **Go**. You can also type `/ekomap 42.5 61`. Each new destination replaces the previous EkoMaps destination. It leaves your tracked quests and Blizzard waypoint intact.
 
 Look for a compass on the target map. The display shows compass direction relative to map north and straight-line distance when the client provides your position on that map and its size. Otherwise it shows the target coordinates and either your position or the destination map. This does not plan a walking route. Use the layout icon in **/ekomap** to drag a sample or right-click it to reset the account placement.
 
