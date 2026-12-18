@@ -43,12 +43,12 @@ SYSTEMS = {
             "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",
     "ItemConstants_Mainline": "InventoryConstants",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale GetAlpha SetAlpha",
-    "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord SetColorTexture",
-    "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor GetShadowOffset "
+    "SimpleTextureBaseAPI": "GetAtlas SetTexture SetDesaturated SetTexCoord SetColorTexture",
+    "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset "
                         "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
     "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
-    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
-    "SimpleScriptRegionResizingAPI": "SetSize SetPoint ClearAllPoints GetNumPoints GetPoint",
+    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap GetText IsTruncated",
+    "SimpleScriptRegionResizingAPI": "SetSize SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown",
@@ -56,12 +56,12 @@ SYSTEMS = {
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
+                      "CreateTexture CreateFontString GetRegions GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
-    "SimpleButtonAPI": "RegisterForClicks IsEnabled SetEnabled",
+    "SimpleButtonAPI": "RegisterForClicks IsEnabled SetEnabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
@@ -147,6 +147,9 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
     # Live bank pages, pool reset and the guild UI loaded on demand.
     # GetCurrentGuildBankTab and GetGuildBankTabInfo lack generated signatures.
+    "Blizzard_SharedXML/PortraitFrame.lua",
+    "Blizzard_SharedXML/SecureUIPanelTemplates.lua",
+    "Blizzard_SharedXML/SecureUIPanelTemplates.xml",
     "Blizzard_SharedXMLBase/Pools.lua",
     "Blizzard_UIPanels_Game/Blizzard_UIPanels_Game.toc",
     "Blizzard_UIPanels_Game/Camelot/BankFrame.lua",

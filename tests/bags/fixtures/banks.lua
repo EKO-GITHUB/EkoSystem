@@ -2,16 +2,38 @@
 return function(s, forever)
     local g = s.env
     local bank = g.BankFrame
-    local function child(parent, name)
-        local f = g.CreateFrame("Frame", nil, parent)
+    local function child(parent, name, kind)
+        local f = g.CreateFrame(kind or "Frame", nil, parent)
         parent[name] = f
         return f
+    end
+    local function action(parent, name, width, height, text)
+        local b = child(parent, name, "Button")
+        b:SetSize(width, height)
+        if text then
+            b.Left, b.Middle, b.Right = b:CreateTexture(), b:CreateTexture(), b:CreateTexture()
+            b.Text = b:CreateFontString()
+            b.Text:SetText(text)
+        else
+            b.normal, b.pushed = b:CreateTexture(), b:CreateTexture()
+            if name == "CloseButton" then b.disabled = b:CreateTexture() end
+        end
+        b.highlight = b:CreateTexture()
+        function b:GetNormalTexture() return self.normal end
+        function b:GetPushedTexture() return self.pushed end
+        function b:GetDisabledTexture() return self.disabled end
+        function b:GetHighlightTexture() return self.highlight end
+        b:SetScript("OnClick", function(self) s.action = self end)
+        return b
     end
     local function slot(parent)
         local button = g.CreateFrame("ItemButton", nil, parent)
         button:SetSize(37, 37)
         button.Count = button:CreateFontString()
         button.icon = button:CreateTexture()
+        button.Background, button.NormalTexture = button:CreateTexture(), button:CreateTexture()
+        button.IconBorder, button.BagIndicator = button:CreateTexture(), button:CreateTexture()
+        function button:GetNormalTexture() return self.NormalTexture end
         button.searchOverlay = button:CreateTexture()
         button.searchOverlay:Hide()
         button:SetScript("OnClick", function(self) s.clicked = self end)
@@ -30,17 +52,58 @@ return function(s, forever)
     bank.Background, bank.Bg, bank.TopTileStreaks = bank:CreateTexture(), bank:CreateTexture(), bank:CreateTexture()
     bank.Background:SetAlpha(0.7)
     child(bank, "NineSlice")
-    child(bank, "BankItemSearchBox")
+    child(bank, "PortraitContainer")
+    local title = child(bank, "TitleContainer")
+    title.TitleText = title:CreateFontString()
+    g.Enum.BankType = { Character = 0, Account = 2 }
+    g.BANK, g.ACCOUNT_BANK_PANEL_TITLE = "Banque", "Banque du bataillon"
+    title.TitleText:SetText(g.BANK)
+    action(bank, "CloseButton", 24, 24):SetPoint("TOPRIGHT", bank, "TOPRIGHT", 1, 0)
+    local search = child(bank, "BankItemSearchBox", "EditBox")
+    search:SetPoint("TOPRIGHT", bank, "TOPRIGHT", -56, -33)
+    search:SetSize(110, 20)
+    search.Instructions = search:CreateFontString()
+    for _, key in ipairs({ "Left", "Middle", "Right", "searchIcon" }) do search[key] = search:CreateTexture() end
+    child(search, "clearButton", "Button")
+    search:SetScript("OnTextChanged", function(self) s.bankFilter = self:GetText() end)
     local panel = child(bank, "BankPanel")
     child(panel, "NineSlice")
     child(panel, "EdgeShadows")
     child(panel, "PurchasePrompt"):Hide()
     child(panel, "LockPrompt"):Hide()
+    action(panel, "AutoSortButton", 28, 26):SetPoint("LEFT", search, "RIGHT", 8, -1)
+    local money = child(panel, "MoneyFrame")
+    money:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -3, 3)
+    child(money, "Border")
+    child(money, "MoneyDisplay")
+    action(money, "WithdrawButton", 105, 21, "Retirer")
+    action(money, "DepositButton", 105, 21, "Déposer")
     if forever then
         bank.BagText, bank.BagCost = bank:CreateFontString(), bank:CreateFontString()
-        child(panel, "PurchaseButton")
+        bank.BagText:SetText("Emplacements")
+        bank.BagCost:SetText("Coût")
+        bank.divider = bank:CreateTexture()
+        function bank.divider:GetAtlas() return "bank-divider" end
+        function bank:GetRegions() return self.Background, self.BagText, self.BagCost, self.divider end
+        child(panel, "MoneyDisplay"):SetPoint("TOPLEFT", bank.BagCost, "TOPRIGHT", 8, 0)
+        action(panel, "PurchaseButton", 124, 21, "Acheter"):SetPoint("TOPLEFT", panel.MoneyDisplay, "TOPRIGHT", 8, 4)
+        bank.itemButtonBagPool = { active = {} }
+        function bank.itemButtonBagPool:EnumerateActive() return pairs(self.active) end
+        bank.sockets = {}
+        for i = 1, 8 do
+            local socket = slot(bank)
+            socket:SetScale(0.75)
+            socket:SetPoint("LEFT", bank, "BOTTOMLEFT", 200 + (i-1)*50, 115)
+            socket.DisabledOverlay = socket:CreateTexture()
+            bank.sockets[i], bank.itemButtonBagPool.active[socket] = socket, true
+        end
     else
-        child(panel, "AutoDepositFrame")
+        child(panel, "Header"):SetPoint("TOP", panel, "TOP", 0, -36)
+        panel.Header.Text = panel.Header:CreateFontString()
+        panel.Header.Text:SetText("Supplies")
+        local deposit = child(panel, "AutoDepositFrame")
+        action(deposit, "DepositButton", 256, 24, "Déposer les objets")
+        child(deposit, "IncludeReagentsCheckbox")
         child(bank, "TabSystem")
     end
     panel.pool, panel.items = {}, {}

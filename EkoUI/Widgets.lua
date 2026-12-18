@@ -632,8 +632,7 @@ function W.IconButton(parent, asset, click, title, hint)
     return b
 end
 
-function W.Close(parent, x, y, click, hint)
-    local b = W.Button(parent, x, y, 32, 32, "", click):SetVariant("ghost")
+local function closeMark(b)
     for _, sign in ipairs({ -1, 1 }) do
         local line = b:CreateLine(nil, "OVERLAY")
         line:SetColorTexture(unpack(W.white))
@@ -641,10 +640,71 @@ function W.Close(parent, x, y, click, hint)
         line:SetStartPoint("CENTER", b, -6, sign*6)
         line:SetEndPoint("CENTER", b, 6, -sign*6)
     end
+end
+
+function W.Close(parent, x, y, click, hint)
+    local b = W.Button(parent, x, y, 32, 32, "", click):SetVariant("ghost")
+    closeMark(b)
     b:HookScript("OnEnter", function(self) W.ShowTooltip(self, hint or E.L.close) end)
     b:HookScript("OnLeave", W.HideTooltip)
     b:HookScript("OnHide", W.HideTooltip)
     return b
+end
+
+-- A visual child only. Blizzard retains the hit target, scripts, enabled
+-- state and tooltip. The caller owns the reversible native art snapshot.
+function W.ButtonSkin(button, symbol)
+    local face = CreateFrame("Frame", nil, button)
+    face:Hide()
+    face:EnableMouse(false)
+    face:SetAllPoints()
+    local bg = W.Fill(face, W.surface)
+    local label
+    if symbol == "close" then
+        closeMark(face)
+    elseif symbol then
+        W.Glyph(face, 6, 6, 20, symbol)
+    else
+        label = W.Label(face, 4, 0, 1, 28, nil, nil, "CENTER")
+        label:SetWordWrap(false)
+    end
+    local enabled, over
+    local function draw(style)
+        if not face:IsShown() then return end
+        face:SetAlpha(enabled and 1 or W.theme.disabledAlpha)
+        local pair = enabled and style or (symbol == "close" and W.theme.ghost or W.theme.secondary)
+        bg:SetShown(pair.background ~= nil)
+        if pair.background then bg:SetColorTexture(unpack(pair.background)) end
+    end
+    local function leave()
+        if over and symbol == "close" then W.HideTooltip(face) end
+        over = nil
+        draw()
+    end
+    button:HookScript("OnEnter", function()
+        if not face:IsShown() then return end
+        over = true
+        if symbol == "close" then W.ShowTooltip(face, E.L.close) end
+        draw(W.theme.hover)
+    end)
+    button:HookScript("OnLeave", leave)
+    button:HookScript("OnMouseDown", function() draw(W.theme.pressed) end)
+    button:HookScript("OnMouseUp", function() draw(over and W.theme.hover) end)
+    button:HookScript("OnEnable", function() enabled = true draw() end)
+    button:HookScript("OnDisable", function() enabled = false leave() end)
+    face:SetScript("OnHide", leave)
+    function face:Apply(text, width)
+        if label then
+            label:SetSize(width-8, 28)
+            label:SetText(text)
+            textStyles[label].fitWidth = width-8
+            W.PreviewFont(label, E.db.typeface, E.db.fontSize)
+        end
+        enabled = enabledButton(button)
+        self:Show()
+        draw()
+    end
+    return face
 end
 
 -- One clock for active visual transitions. It never owns a click, a saved
@@ -956,21 +1016,31 @@ function W.SearchSkin(box)
     fill:SetPoint("TOPLEFT", -20, 0)
     fill:SetPoint("BOTTOMRIGHT", 0, 0)
     local lens = W.Glyph(box, -12, 7, 18, "search")
+    fill:Hide()
+    lens:Hide()
     local saved
-    local function remember(region, color)
-        if not region then return end
-        saved[region] = { font = { region:GetFont() }, color = { region:GetTextColor() },
-            shadow = { region:GetShadowOffset() } }
-        readable(region, W.font.body)
-        region:SetTextColor(unpack(color))
+    local function values(...)
+        for i = 1, select("#", ...) do
+            local value = select(i, ...)
+            assert(not issecretvalue or not issecretvalue(value))
+        end
+        return { ... }
+    end
+    local function capture(region)
+        local state = { font = values(region:GetFont()), color = values(region:GetTextColor()),
+            shadow = values(region:GetShadowOffset()) }
+        assert(state.font[1] and state.color[1] and state.shadow[1])
+        return state
     end
     return function(enabled)
-        fill:SetShown(enabled)
-        lens:SetShown(enabled)
         if enabled and not saved then
-            saved = {}
-            remember(box, W.white)
-            remember(box.Instructions, W.muted)
+            local originals = { [box] = capture(box) }
+            if box.Instructions then originals[box.Instructions] = capture(box.Instructions) end
+            saved = originals
+            for region in pairs(saved) do
+                readable(region, W.font.body)
+                region:SetTextColor(unpack(region == box and W.white or W.muted))
+            end
         elseif not enabled and saved then
             for region, state in pairs(saved) do
                 textStyles[region] = nil
@@ -980,6 +1050,8 @@ function W.SearchSkin(box)
             end
             saved = nil
         end
+        fill:SetShown(enabled)
+        lens:SetShown(enabled)
     end
 end
 
