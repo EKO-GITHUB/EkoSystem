@@ -350,6 +350,74 @@ function W.MapCoordinates(parent, player, cursor)
     return f
 end
 
+-- A small compass needle above a single caption. Rotate the three strokes
+-- around their common center without moving the frame or reflowing text.
+function W.Waypoint()
+    local bar = CreateFrame("Frame", nil, UIParent)
+    bar:Hide()
+    bar:EnableMouse(false)
+    bar:SetClampedToScreen(true)
+    local arrow = CreateFrame("Frame", nil, bar)
+    bar.arrow = arrow
+    arrow:EnableMouse(false)
+    arrow:SetSize(36, 34)
+    arrow:SetPoint("TOP")
+    W.Fill(arrow, W.ink)
+    local function stroke(width, color)
+        local line = arrow:CreateLine(nil, "ARTWORK")
+        line:SetColorTexture(unpack(color))
+        line:SetThickness(width)
+        return line
+    end
+    local shaft = stroke(5, W.accent)
+    local left, right = stroke(4, W.white), stroke(4, W.white)
+    function bar:Turn(angle)
+        if self.angle == angle then return end
+        self.angle = angle
+        local x, y = math.sin(angle), math.cos(angle)
+        shaft:SetStartPoint("CENTER", arrow, -12*x, -12*y)
+        shaft:SetEndPoint("CENTER", arrow, 11*x, 11*y)
+        left:SetStartPoint("CENTER", arrow, -10*y, 10*x)
+        left:SetEndPoint("CENTER", arrow, 12*x+y, 12*y-x)
+        right:SetStartPoint("CENTER", arrow, 10*y, -10*x)
+        right:SetEndPoint("CENTER", arrow, 12*x-y, 12*y+x)
+    end
+
+    local strip = CreateFrame("Frame", nil, bar)
+    strip:SetPoint("BOTTOM")
+    strip:EnableMouse(false)
+    W.Fill(strip, W.ink)
+    bar.title = W.Label(strip, 8, 4, 1, 0)
+    bar.detail = W.Label(strip, 8, 4, 1, 0, W.font.small, W.accent, "RIGHT")
+    bar.title:SetWordWrap(true)
+    bar.title:SetNonSpaceWrap(true)
+    bar.detail:SetWordWrap(true)
+    bar.detail:ClearAllPoints()
+    bar.detail:SetPoint("TOPRIGHT", -8, -4)
+    function bar:Layout(name, detail, angle)
+        local title, value = self.title, self.detail
+        title:SetText(name)
+        value:SetText(detail)
+        local a, b = title:GetUnboundedStringWidth(), value:GetUnboundedStringWidth()
+        if issecretvalue and (issecretvalue(a) or issecretvalue(b)) then return false end
+        local limit = math.min(232, UIParent:GetWidth()-56)
+        if limit < 80 then return false end
+        local w = math.min(math.ceil(b)+2, limit*0.6)
+        local width = math.min(math.ceil(a)+2, limit-w)
+        title:SetSize(width, 0)
+        value:SetSize(w, 0)
+        local h, k = title:GetStringHeight(), value:GetStringHeight()
+        if issecretvalue and (issecretvalue(h) or issecretvalue(k)) then return false end
+        local height = math.max(h, k)+8
+        strip:SetSize(width+w+24, height)
+        arrow:SetShown(angle ~= nil)
+        if angle then self:Turn(angle) end
+        self:SetSize(width+w+24, height + (angle and 34 or 0))
+        return true
+    end
+    return bar
+end
+
 -- A quiet, mouse-transparent gameplay display. Wrap both lines at the
 -- current font size instead of truncating a destination or a translated time.
 function W.ProgressBar()

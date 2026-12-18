@@ -203,11 +203,26 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 ### Follow a waypoint
 
-Enable **Waypoints**. The compass beside each saved pin or guide result starts guidance immediately. Choose a saved pin, a guide entry or enter coordinates and click **Go**. You can also type `/ekomap 42.5 61`. Each new destination replaces the previous EkoMaps destination. It leaves your tracked quests and Blizzard waypoint intact.
+Enable **Waypoints**. The compass beside each saved pin or guide result starts guidance immediately. Choose a saved pin or guide entry, or enter coordinates and click **Go**. The silver arrow appears above your character and turns as you turn, even when standing still. Point it straight up to face the destination. The caption shows the name or coordinates and straight-line distance. The arrow cannot plan around obstacles. A compass marks the destination on the map.
 
-Look for a compass on the target map. The display shows compass direction relative to map north and straight-line distance when the client provides your position on that map and its size. Otherwise it shows the target coordinates and either your position or the destination map. This does not plan a walking route. Use the layout icon in **/ekomap** to drag a sample or right-click it to reset the account placement.
+Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to restore the centered position for this account. If WoW withholds your heading, look for a compass direction beside the distance. If it cannot measure distance on that map, the display gives coordinates and either your position or the destination map.
 
-Choose **Stop** or type `/ekomap clear` to end guidance. Map tools pause during combat. Your current destination ends on reload or when you turn Waypoints off. Saved pins remain.
+| Command | Result |
+| --- | --- |
+| `/ekomap 42.5 61` | Follow a point on the displayed map, or in your current zone with the map closed. |
+| `/way 42.5 61 Camp` | Follow Camp in your current zone, even while viewing another map. The name is optional. |
+| `/way Elwynn Forest 42.5 61 Inn` | Choose a zone by its name in your game language. A unique partial name also works. |
+| `/way #37 42.5 61 Inn` | Choose a map by its numeric ID. Use the ID for your client, especially if several maps share a name. |
+| `/wayb Return` or `/wayback Return` | Set your current location as the destination. |
+| `/way list` or `/way arrow` | Print your destination locally. `/way local` checks only your current zone. |
+| `/ekomap clear`, `/way arrow clear`, `/way arrow remove` or `/way reset all` | Stop guidance. You can also click **Stop**. |
+| `/way reset away`, `/way reset #37` or `/way reset not #37` | Stop only for a destination outside your zone, on the specified map or outside that map, respectively. Zone names work here too. |
+
+Coordinates run from 0 to 100. Both `42,5 61,2` and `42.5, 61.2` work. Use up to 48 plain characters for a name.
+
+With Waypoints on, EkoMaps uses free shortcuts only. Type `/ekomap help` to see yours. It accepts TomTom’s `/way`, `/tway` and `/tomtomway` syntax for one destination. EkoMaps also accepts `/waypoint`, `/tomtom 42.5 61` and `/tomtom way 42.5 61`. Bare `/tomtom` opens EkoMaps settings and `/tomtom help` prints help when EkoMaps owns the command. If you use TomTom, its commands stay with TomTom. Use `/ekomap` for EkoMaps.
+
+Each destination replaces the last. Map tools pause during combat. Reloading or turning Waypoints off ends guidance. Clearing a destination leaves saved pins, tracked quests and Blizzard’s waypoint intact.
 
 ## Diagnostics
 

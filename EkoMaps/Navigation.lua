@@ -2,48 +2,83 @@ local _, M = ...
 local E, L = EkoSystem, M.L
 local W = E.Widgets
 
--- Compass bearings are relative to map north, independent of character
--- facing. Convert each axis separately because maps are rarely square.
+-- Compute a clockwise map bearing in yards, retaining a cardinal fallback
+-- for clients or situations without an accessible player heading.
 local compass = {}
 for direction in L.compass:gmatch("%S+") do compass[#compass+1] = direction end
 
-function M.bearing(target)
+local function bearing(target, label)
     local p = M.position(target.id)
-    if not p then return M.mapName(target.id) .. "   ·   " .. M.pair(target) end
+    if not p then
+        local map = M.mapName(target.id)
+        return label == M.pair(target) and map or map .. "   ·   " .. M.pair(target)
+    end
     local width, height = M.read(C_Map and C_Map.GetMapWorldSize, target.id)
     if not M.number(width) or not M.number(height) or width == 0 or height == 0 then
-        return L.player .. " " .. M.pair(p) .. "   /   " .. M.pair(target)
+        local player = L.player .. " " .. M.pair(p)
+        return label == M.pair(target) and player or player .. "   /   " .. M.pair(target)
     end
     local east, north = width * (target.x-p.x), height * (p.y-target.y)
     local distance = math.sqrt(east*east + north*north)
     if distance < 1 then return L.arrived end
-    local sector = math.floor(math.atan2(east, north) * 4/math.pi + 0.5) % 8
-    return L.distance:format(compass[sector+1], math.floor(distance+0.5))
+    local heading = math.atan2(east, north)
+    local sector = math.floor(heading * 4/math.pi + 0.5) % 8
+    local yards = math.floor(distance+0.5)
+    return L.distance:format(compass[sector+1], yards), heading, L.range:format(yards)
 end
 
 local function anchor(bar)
     local position = E.Profiles.get(E.db, E.context, M.name, "account", "position")
-    local x, y = 0.5, 0.94
-    if M.table(position) and M.number(position.x) and M.number(position.y) then
-        x, y = position.x, position.y
-    end
     bar:ClearAllPoints()
-    bar:SetPoint("TOP", UIParent, "BOTTOMLEFT", UIParent:GetWidth()*x, UIParent:GetHeight()*y)
+    if M.table(position) and M.number(position.x) and M.number(position.y) then
+        bar:SetPoint("TOP", UIParent, "BOTTOMLEFT", UIParent:GetWidth()*position.x, UIParent:GetHeight()*position.y)
+    else
+        bar:SetPoint("BOTTOM", UIParent, "CENTER", 0, 80)
+    end
 end
 
-local function display(bar, name, detail)
-    if not bar:Layout(name, detail) then return bar:Hide() end
-    bar:SetProgress(nil)
+local function display(bar, name, detail, angle)
+    if not bar:Layout(name, detail, angle) then return bar:Hide() end
     anchor(bar)
     bar:Show()
 end
 
+-- WoW facing increases counterclockwise from north. Only sample facing
+-- between position updates, including when turning in place.
+local function turn(bar, force)
+    local facing
+    if bar.bearing and not bar.blocked and type(GetPlayerFacing) == "function" then
+        local ok, value = pcall(GetPlayerFacing)
+        if ok then
+            facing = value
+        else
+            bar.blocked = true
+            bar:SetScript("OnUpdate", nil)
+        end
+    end
+    local angle = M.number(facing) and bar.bearing + facing or nil
+    if force or bar.arrow:IsShown() ~= (angle ~= nil) then
+        display(bar, bar.name, angle and bar.range or bar.fallback, angle)
+    elseif angle then
+        bar:Turn(angle)
+    end
+end
+
+local rotate = E.Diagnostics.Guard(M, "navigation", "OnUpdate", function(bar)
+    if not InCombatLockdown() then turn(bar) end
+end)
+
 function M.updateRoute()
     local p = M.destination
     if p and not InCombatLockdown() and not (M.sample and M.sample:IsShown()) then
-        M.route = M.route or W.ProgressBar()
-        display(M.route, p.name, M.bearing(p))
+        M.route = M.route or W.Waypoint()
+        local bar = M.route
+        bar.name = M.destinationLabel
+        bar.fallback, bar.bearing, bar.range = bearing(p, bar.name)
+        turn(bar, true)
+        bar:SetScript("OnUpdate", bar.bearing and not bar.blocked and GetPlayerFacing and rotate or nil)
     elseif M.route then
+        M.route:SetScript("OnUpdate", nil)
         M.route:Hide()
     end
 end
@@ -57,7 +92,7 @@ end
 function M.placeRoute()
     if not M.editable() or not M.navigation then return end
     if not M.sample then
-        local bar = W.ProgressBar()
+        local bar = W.Waypoint()
         M.sample = bar
         bar:EnableMouse(true)
         bar:SetMovable(true)
@@ -87,7 +122,7 @@ function M.placeRoute()
         M.endSample()
     else
         M.sample:SetFrameLevel(M.panel:GetFrameLevel()+16)
-        display(M.sample, L.sample, L.distance:format(compass[1], 120))
+        display(M.sample, L.sample, L.range:format(120), math.pi/6)
     end
     M.updateRoute()
 end
@@ -97,25 +132,11 @@ end
 function M.navigate(p)
     if not M.editable() or not M.navigation then return end
     if p and not M.point(p.id, p.x, p.y) then return end
-    M.destination = p
+    M.destination, M.destinationLabel = p, nil
+    if p then
+        local pair = M.pair(p)
+        M.destinationLabel = p.name == M.mapName(p.id) .. "   ·   " .. pair and pair or p.name
+    end
     if M.panel then M.panel:Hide() end
     M.refresh()
 end
-
-local function command(input)
-    if not E.context or M.failed or M.secret(input) then return end
-    if InCombatLockdown() then return W.Message(M.name, E.L.locked) end
-    input = (input or ""):match("^%s*(.-)%s*$")
-    if input == "" then return M.open() end
-    if not M.navigation then return W.Message(M.name, L.navigation .. "   /   " .. E.L.no) end
-    if input:lower() == "clear" then return M.navigate(nil) end
-    local x, y = input:match("^(%S+)%s+(%S+)$")
-    local p = M.parse(M.shownMap(), x, y)
-    if not p then return W.Message(M.name, L.usage) end
-    p.name = M.mapName(p.id) .. "   ·   " .. M.pair(p)
-    M.navigate(p)
-end
-
-SLASH_EKOMAPS1 = "/ekomap"
-SlashCmdList.EKOMAPS = E.Diagnostics.Guard(M, "navigation", "Slash", command)
-M.commands = { { "/ekomap", L.usage } }

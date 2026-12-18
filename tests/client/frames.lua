@@ -102,11 +102,14 @@ return function(s)
     function Frame:SetVerticalScroll(offset) self.offset = offset end
     function Frame:IsTruncated() return self.truncated == true end
     function Frame:SetWordWrap(wrap) self.wordWrap = wrap end
+    function Frame:SetNonSpaceWrap(wrap) self.nonSpaceWrap = wrap end
     function Frame:HookScript(key, fn)
         local old = self.handlers[key]
         self.handlers[key] = function(...) if old then old(...) end fn(...) end
     end
     function Frame:CreateLine() return env.CreateFrame("Line", nil, self) end
+    function Frame:SetStartPoint(...) self.startPoint = { ... } end
+    function Frame:SetEndPoint(...) self.endPoint = { ... } end
     function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
     function Frame:GetUnboundedStringWidth()
         local _, chars = self:GetText():gsub("[^\128-\191]", "")
@@ -169,7 +172,6 @@ return function(s)
     function Frame:SetTextColor(...) self.fg = { ... } end
     for _, key in ipairs({ "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "SetJustifyV", "SetThickness",
-        "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
     function Frame:RegisterForDrag(...) self.dragButtons = { ... } end

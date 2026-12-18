@@ -22,6 +22,8 @@ return function(newClient, eq)
     command("  50,0   60 ")
     eq(M.destination.id, 23)
     eq(M.route.detail.text, "E   ·   100 yd")
+    eq(M.route.arrow:IsShown(), false)
+    eq(M.route.title.text, "50.0, 60.0")
     eq(M.route:IsMouseEnabled(), false)
     eq(#M.places(), 0)
     s.moving = true
@@ -46,11 +48,12 @@ return function(newClient, eq)
     eq(M.view.pool[1].position, M.destination)
     s.player[12] = nil
     s.fire("PLAYER_MAP_CHANGED", 12, 23)
-    eq(M.route.detail.text, "Zone 12   ·   10.0, 0.0")
+    eq(M.route.title.text, "10.0, 0.0")
+    eq(M.route.detail.text, "Zone 12")
     s.player[12] = { 0, 0.1 }
     g.C_Map.GetMapWorldSize = nil
     E.Refresh()
-    eq(M.route.detail.text, "You 0.0, 10.0   /   10.0, 0.0")
+    eq(M.route.detail.text, "You 0.0, 10.0")
     command("")
     local f = M.panel
     eq(f.save:IsEnabled(), false)
@@ -70,6 +73,14 @@ return function(newClient, eq)
     M.sample.handlers.OnDragStop(M.sample)
     eq(M.sample:IsShown(), false)
     eq(M.route:IsShown(), true)
+    eq(M.route.point[1], "TOP")
+    eq(M.route.point[3], "BOTTOMLEFT")
+    local oldX = M.route.point[4]
+    f.place.handlers.OnClick(f.place)
+    M.sample.handlers.OnMouseUp(M.sample, "RightButton")
+    eq(M.route.point[3], "CENTER")
+    E.Undo()
+    eq(M.route.point[4], oldX)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
     command("50 50")
