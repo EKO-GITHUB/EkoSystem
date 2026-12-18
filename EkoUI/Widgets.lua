@@ -288,6 +288,65 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+-- Map markers have an ink contour for contrast on both parchment and dark
+-- terrain. Leave the land inside and around each symbol visible.
+function W.MapMarker(canvas)
+    local f = CreateFrame("Frame", nil, canvas)
+    f:SetSize(26, 26)
+    f:EnableMouse(false)
+    local edge = {}
+    for _, offset in ipairs({ {0, 1}, {2, 1}, {1, 0}, {1, 2} }) do
+        edge[#edge+1] = W.Glyph(f, offset[1], offset[2], 24, "EkoMaps", W.ink)
+    end
+    f.glyph = W.Glyph(f, 1, 1, 24, "EkoMaps")
+    function f:SetDestination(active)
+        if self.active == active then return end
+        self.active = active
+        local symbol = active and "compass" or "EkoMaps"
+        for _, t in ipairs(edge) do W.SetGlyph(t, symbol, W.ink) end
+        W.SetGlyph(self.glyph, symbol, active and W.warning or W.accent)
+    end
+    return f
+end
+
+-- Keep the two numbers in fixed-width columns as the pointer moves. Narrow
+-- windows can put both columns on the canvas instead of squeezing the title.
+function W.MapCoordinates(parent, player, cursor)
+    local f = CreateFrame("Frame", nil, parent)
+    f:EnableMouse(false)
+    f:Hide()
+    W.Fill(f, W.ink)
+    f.divider = W.Block(f, 0, 5, 1, 14, W.raised)
+    local function label(text, color)
+        local l = W.Label(f, 0, 0, 1, 24, W.font.small, color)
+        l:SetWordWrap(false)
+        l:SetText(text)
+        return l
+    end
+    f.player, f.cursor = label(player, W.muted), label(cursor, W.muted)
+    f.here, f.there = label("", W.white), label("", W.white)
+    function f:Measure()
+        local x = 8
+        local function place(l, number)
+            if number then l:SetText("100.0, 100.0") end
+            local width = math.ceil(l:GetUnboundedStringWidth())+2
+            l:ClearAllPoints()
+            l:SetPoint("TOPLEFT", x, 0)
+            l:SetSize(width, 24)
+            x = x + width + 6
+        end
+        place(self.player)
+        place(self.here, true)
+        self.divider:ClearAllPoints()
+        self.divider:SetPoint("TOPLEFT", x+2, -5)
+        x = x+12
+        place(self.cursor)
+        place(self.there, true)
+        self:SetSize(x+2, 24)
+    end
+    return f
+end
+
 -- A quiet, mouse-transparent gameplay display. Wrap both lines at the
 -- current font size instead of truncating a destination or a translated time.
 function W.ProgressBar()
@@ -680,19 +739,55 @@ function W.Close(parent, x, y, click, hint)
     return b
 end
 
+local function windowMark(face, expand)
+    -- Four compact corners point outwards to expand, inwards to restore.
+    for _, x in ipairs({ -1, 1 }) do
+        for _, y in ipairs({ -1, 1 }) do
+            local d = expand and 6 or 2
+            local function stroke(w, h, dx, dy)
+                local t = W.Block(face, 0, 0, w, h, W.accent)
+                t:ClearAllPoints()
+                t:SetPoint("CENTER", face, "CENTER", dx*x, dy*y)
+            end
+            stroke(6, 2, 4, d)
+            stroke(2, 6, d, 4)
+        end
+    end
+end
+
 -- A visual child only. Blizzard retains the hit target, scripts, enabled
 -- state and tooltip. The caller owns the reversible native art snapshot.
-function W.ButtonSkin(button, symbol)
+function W.ButtonSkin(button, symbol, variant)
     local face = CreateFrame("Frame", nil, button)
     face:Hide()
     face:EnableMouse(false)
-    face:SetAllPoints()
+    if variant == "help" then
+        -- MainHelpPlateButton has 20-unit hit insets on every side.
+        face:SetSize(24, 24)
+        face:SetPoint("CENTER")
+    else
+        face:SetAllPoints()
+    end
     local bg = W.Fill(face, W.surface)
-    local label
+    local label, rule
+    local crumb = variant == "crumb"
+    local rest = variant and { background = W.ink }
     if symbol == "close" then
         closeMark(face)
-    elseif symbol then
+    elseif symbol == "expand" or symbol == "restore" then
+        windowMark(face, symbol == "expand")
+    elseif crumb then
+        if symbol then W.Glyph(face, 1, 7, 16, symbol, W.muted) end
+        label = W.Label(face, symbol and 18 or 8, 0, 1, 30, W.font.small, W.white)
+        label:SetWordWrap(false)
+        rule = W.Block(face, 0, 28, 1, 2, W.accent)
+        face.label, face.rule = label, rule
+    elseif symbol and not variant then
         W.Glyph(face, 6, 6, 20, symbol)
+    elseif symbol then
+        local glyph = W.Glyph(face, 0, 0, 18, symbol)
+        glyph:ClearAllPoints()
+        glyph:SetPoint("CENTER")
     else
         label = W.Label(face, 4, 0, 1, 28, nil, nil, "CENTER")
         label:SetWordWrap(false)
@@ -700,13 +795,22 @@ function W.ButtonSkin(button, symbol)
     local enabled, over
     local function draw(style)
         if not face:IsShown() then return end
-        face:SetAlpha(enabled and 1 or W.theme.disabledAlpha)
+        -- Opaque faces cover native artwork without changing click or drag
+        -- handling. The disabled breadcrumb is the current map.
+        face:SetAlpha((variant or enabled) and 1 or W.theme.disabledAlpha)
         local pair = enabled and style or (symbol == "close" and W.theme.ghost or W.theme.secondary)
+        if variant then
+            if crumb then
+                rule:SetShown(not enabled)
+                rest = enabled and W.theme.tab or W.theme.secondary
+            end
+            pair = enabled and style or rest
+        end
         bg:SetShown(pair.background ~= nil)
         if pair.background then bg:SetColorTexture(unpack(pair.background)) end
     end
     local function leave()
-        if over and symbol == "close" then W.HideTooltip(face) end
+        if over and (symbol == "close" or crumb) then W.HideTooltip(face) end
         over = nil
         draw()
     end
@@ -714,6 +818,7 @@ function W.ButtonSkin(button, symbol)
         if not face:IsShown() then return end
         over = true
         if symbol == "close" then W.ShowTooltip(face, E.L.close) end
+        if crumb and label:IsTruncated() then W.ShowTooltip(face, label:GetText()) end
         draw(W.theme.hover)
     end)
     button:HookScript("OnLeave", leave)
@@ -723,7 +828,11 @@ function W.ButtonSkin(button, symbol)
     button:HookScript("OnDisable", function() enabled = false leave() end)
     face:SetScript("OnHide", leave)
     function face:Apply(text, width)
-        if label then
+        if crumb then
+            label:SetSize(math.max(1, width-(symbol and 22 or 12)), 30)
+            label:SetText(text)
+            rule:SetSize(width, 2)
+        elseif label then
             label:SetSize(width-8, 28)
             label:SetText(text)
             textStyles[label].fitWidth = width-8

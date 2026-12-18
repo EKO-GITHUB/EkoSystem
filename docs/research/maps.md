@@ -24,4 +24,12 @@ Reviewed the [Forever source](https://github.com/Gethe/wow-ui-source/tree/28a0b3
 - MapUtil.FindBestAreaNameAtMouse reads explored area IDs at a Vector2D and looks up their localized names. A missing result gives no evidence that a player still needs to discover anything. GetMapInfoAtPosition can provide a region name without an exploration claim. The map link, dungeon entrance and area POI providers use the same positions and names as the guide. Missing or restricted entries are skipped.
 - Blizzard's WaypointLocationDataProvider consults WorldMapTrackingPinDisabled and CanSetUserWaypointOnMap for native waypoints. EkoMaps has no native waypoint or super-tracking requests. Its destination is a session-local reference for a private marker and distance display. Clearing, disabling and reloading leave native pins, CVars, input and quest tracking alone.
 
+## Window appearance and coordinate ownership
+
+Both clients give the map a 67-unit title and navigation area. The filter sits beside the navigation bar on Forever and over the canvas on Retail. NavigationBar.lua pools the buttons in navList. Refresh the mouse-transparent faces after the native map changes. Keep the dropdown arrows, overflow, help and quest toggle hit targets. SetupTitle reparents BorderFrame.Bg to the map. The quest list uses QuestsFrame.ScrollFrame, with a separate parchment page for details. Native art changes are reversible alpha edits.
+
+The player and cursor labels in WorldMapCoordsPanelTemplate are separate from the gamepad crosshair. The minimap uses MinimapCluster.MinimapContainer.PlayerCoords. The installed Forever Questie writes coordinates into BorderFrame:SetTitle. Only substitute the EkoMaps title for that readout when map coordinates are selected. No writes to Questie or coordinate preferences are needed.
+
+PlayerMovementFrameFader writes alpha every frame even when its predicate returns false. Both WorldMap implementations register it at the end of OnShow, after OnMapChanged. Detach just this map while a window opacity or movement fade override is active. Restore the native deferred registration with its mouse and mapFade predicate on release if still visible. OnHide removes the registration itself.
+
 The harness exercises these contracts with both client mocks. Real frame layering, blocked actions, gamepad interactions and client-specific map data still need in-game observation. See the [verification checklist](../VERIFY.md#optional-in-game-checks).
