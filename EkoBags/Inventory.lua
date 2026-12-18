@@ -57,12 +57,19 @@ local function shown(frame)
     return secret(visible) or visible
 end
 
+local interactions = { "Merchant", "Banker", "CharacterBanker", "AccountBanker", "GuildBanker" }
+
 function I.busy()
     if E.InventoryInteractionBusy() or shown(MerchantFrame) or shown(LootFrame) then return true end
-    local merchant = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Merchant
-    if merchant and C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType then
-        local ok, active = pcall(C_PlayerInteractionManager.IsInteractingWithNpcOfType, merchant)
-        return not ok or secret(active) or active
+    local types = Enum and Enum.PlayerInteractionType
+    local query = C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType
+    if types and query then
+        for _, name in ipairs(interactions) do
+            if types[name] then
+                local ok, active = pcall(query, types[name])
+                if not ok or secret(active) or active then return true end
+            end
+        end
     end
 end
 

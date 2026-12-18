@@ -30,6 +30,7 @@ SYSTEMS = {
     "GameCursor": "GetCursorInfo ClearCursor",
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
+    "Bank": "CanViewBank FetchBankLockedReason",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
                  "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
@@ -61,7 +62,7 @@ SYSTEMS = {
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks IsEnabled SetEnabled",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted HookScript Show Hide EnableMouse IsMouseMotionFocus SetScript",
+                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     # GetNumBuybackItems and GetBuybackItemInfo lack generated declarations.
     # Their native callers are watched in Mainline/MerchantFrame.lua below.
@@ -140,6 +141,19 @@ FRAME_FILES = [
     "Blizzard_SharedXML/FormattingUtil.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
+    # Live bank pages, pool reset and the guild UI loaded on demand.
+    # GetCurrentGuildBankTab and GetGuildBankTabInfo lack generated signatures.
+    "Blizzard_SharedXMLBase/Pools.lua",
+    "Blizzard_UIPanels_Game/Blizzard_UIPanels_Game.toc",
+    "Blizzard_UIPanels_Game/Camelot/BankFrame.lua",
+    "Blizzard_UIPanels_Game/Camelot/BankFrame.xml",
+    "Blizzard_UIPanels_Game/Mainline/BankFrame.xml",
+    "Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua",
+    "Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.xml",
+    "Blizzard_GuildBankUI/Blizzard_GuildBankUI.toc",
+    "Blizzard_GuildBankUI/Blizzard_GuildBankUI_Bootstrap.lua",
+    "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.lua",
+    "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.xml",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml",
     "Blizzard_UIPanels_Game/Shared/PlayerInteractionFrameManager.lua",

@@ -9,7 +9,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | Folder | Responsibility | Independent choices |
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
-| EkoBags | Carried inventory | Style, grouping, display order, compact empty slots, bag assignments, native sorting and keyring packing |
+| EkoBags | Carried inventory and live bank windows | Style, grouping, display order and compact empty slots. Assignments, native sorting and keyring packing apply only to carried inventory. |
 | EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
@@ -76,6 +76,18 @@ The native bag updater runs on its own frame. Its search and item refreshes can 
 Use Blizzard’s anchor until the first title-bar drag. Record the top left as fractions of the screen in the EkoBags account profile. Clamp the displayed position after scale, resolution and grid changes. A drag and a right-click reset each make one undoable edit. Stop tracking on hide or combat entry. Keep Blizzard’s own saved placement untouched.
 
 EkoBags records carried money in copper by character GUID in the client’s account database on activation and PLAYER_MONEY, even with bags closed. Store the character name, realm and class token separately. Use the client’s class color at display time. Keep older combined name and realm labels readable until that character logs in again. Hovering over a native coin uses the live balance once and adds the last known balances of other characters. Leave money pickup and bank interactions to Blizzard.
+
+### Live bank windows
+
+See the [bank edge cases](research/banks.md) from both clients and other bag addons.
+
+[Banks.lua](../EkoBags/Banks.lua) observes the selected page of Blizzard’s bank or guild bank. Loading EkoBags is the opt-in. The adapter never queries other pages, saves bank contents, invokes a transfer or requests a bank sort. Check the Banker, CharacterBanker, AccountBanker and GuildBanker interactions in addition to window visibility before sorting carried items. Cancel an opening and any key packing as soon as a bank opens, even if it closes before the next frame.
+
+Both clients use the bank panel’s active item pool. The [Forever template](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/BankFrame.xml#L59-L124) reserves a lower area for bags, cost and purchase. Its [page generator](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua#L1076-L1142) can span bank bags and resizes for up to 88 slots. [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua#L1065-L1174) can regenerate a selected tab as capacity arrives and places slots down columns. On both clients, check `C_Bank.CanViewBank`, the lock reason and prompts, then order active buttons by bank tab and container slot. After generation or release, discard old anchors and visibility while restoring scale, which the pool retains.
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.lua#L148-L231) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.lua#L148-L231) guild windows load on demand. After native Update, validate bank mode, tab rights, all seven visible columns and their 14 buttons each in ID order. The generated GuildBank declarations omit the legacy tab getters. Watch Blizzard’s callers for their return order. Keep the original display on fully locked tabs, purchase screens, logs and tab information. Never change column visibility, button parents, IDs, handlers or permissions.
+
+[BankLayout.lua](../EkoBags/BankLayout.lua) fits one grid to the item area using the effective bag settings. Automatic chooses the largest fitting size up to the requested size and favors ten columns on a tie. Manual columns are bounded by the space needed at 80%. Both native item refreshers set `icon` visibility according to occupancy. Search affects an overlay. Collapse only empty buttons with a clear cursor. Use a single summary tile per page and restore real drop targets while carrying an item. Release the styling on close, combat entry, unsupported layouts and disable. Retain a protected snapshot until safe to restore. A blocked bank write stops styling that window for the session.
 
 ### Merchant review and rules
 

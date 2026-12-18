@@ -1,14 +1,14 @@
-# EkoSystem 0.4.0
+# EkoSystem 0.5.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
-- [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines your bags and tracks gold across characters.
+- [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines your bags, arranges slots at the bank and guild bank, and tracks gold across characters.
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) lets you review junk and choose what to keep or sell.
 - [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) estimates travel time when you hover over a flight path and shows a progress bar in flight.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.4.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.5.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 

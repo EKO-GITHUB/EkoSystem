@@ -26,6 +26,8 @@ local perClient = {
     "tests/bags/ammunition.lua",
     "tests/bags/assignments.lua",
     "tests/bags/assignment_failures.lua",
+    "tests/bags/banks.lua",
+    "tests/bags/bank_guards.lua",
     "tests/bags/money.lua",
     "tests/bags/position.lua",
     "tests/bags/slot_size.lua",
