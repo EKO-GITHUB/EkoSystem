@@ -53,13 +53,34 @@ return function(s)
         if self.handlers.OnSizeChanged then self.handlers.OnSizeChanged(self, w, h) end
     end
     function Frame:SetPoint(...) self.point = { ... } end
-    function Frame:ClearAllPoints() self.point = nil end
+    function Frame:SetAllPoints(relative) self.allPoints = relative or self.parent end
+    function Frame:ClearAllPoints() self.point, self.allPoints, self.invalidRect = nil, nil, nil end
     function Frame:GetNumPoints() return self.point and 1 or 0 end
     function Frame:GetPoint()
         if not self.point then return end
         if #self.point == 3 then return self.point[1], self.parent, self.point[1], self.point[2], self.point[3] end
         return unpack(self.point)
     end
+    -- Centered dialogs and their left-aligned children. An unresolved
+    -- rectangle still has a declared size and point and can be shown.
+    function Frame:GetRect()
+        if self.invalidRect then return end
+        if self.allPoints then return self.allPoints:GetRect() end
+        local w, h = self:GetWidth(), self:GetHeight()
+        if self == env.UIParent then return 0, 0, w, h end
+        local anchor, relative, edge, x, y = self:GetPoint()
+        if anchor == "CENTER" and self.parent == env.UIParent then
+            return (self.parent:GetWidth()/self:GetScale()-w)/2, (self.parent:GetHeight()/self:GetScale()-h)/2, w, h
+        end
+        if relative ~= self.parent or (edge ~= "TOPLEFT" and edge ~= "LEFT") then return end
+        local left, bottom, _, height = relative:GetRect()
+        if not left then return end
+        x, y = left+x, bottom+(edge == "LEFT" and height/2 or height)+y
+        if anchor == "TOPLEFT" then return x, y-h, w, h end
+        if anchor == "LEFT" then return x, y-h/2, w, h end
+        if anchor == "BOTTOMLEFT" then return x, y, w, h end
+    end
+    function Frame:IsRectValid() return self:GetRect() ~= nil end
     function Frame:GetCenter() return 500, 300 end
     function Frame:GetEffectiveScale() return 0.75 * self:GetScale() end
     function Frame:GetScale() return self.scale or 1 end
@@ -168,11 +189,15 @@ return function(s)
         return texture
     end
     function Frame:SetColorTexture(...) self.color = { ... } end
-    function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
+    function Frame:CreateFontString(_, layer)
+        local label = env.CreateFrame("FontString", nil, self)
+        label.layer = layer
+        return label
+    end
     function Frame:SetTextColor(...) self.fg = { ... } end
     for _, key in ipairs({ "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "SetJustifyV", "SetThickness",
-        "SetJustifyH", "SetAllPoints",
+        "SetJustifyH",
         "SetClampedToScreen", "SetMovable", "StartMoving", "StopMovingOrSizing" }) do Frame[key] = noop end
     function Frame:RegisterForDrag(...) self.dragButtons = { ... } end
 
