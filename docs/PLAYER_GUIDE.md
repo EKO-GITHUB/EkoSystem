@@ -154,6 +154,8 @@ You can turn learning off for the account or a character. This preserves existin
 
 Turn on **/eko → EkoTools → Travel → Flight paths** for your account or character. The switch starts **Off**. At a flight master, hover over a reachable destination to see the estimated time alongside Blizzard’s fare. Choose the flight as usual. Once you take off, a bar near the top of the screen shows your destination, progress and estimated time remaining. It disappears when you land or request an early stop.
 
+Your ground speed appears beside the timer in yards per second, for example **30 yd/s**. It measures horizontal movement, so a steep climb can lower the reading. If WoW withholds your position or you cross maps, the timer continues while the speed is unavailable. EkoTools never saves your coordinates.
+
 EkoTools uses [flight times from InFlight](research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. Reloading mid-flight ends tracking for that trip.
 
 Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.

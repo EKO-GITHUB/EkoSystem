@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Unit": "UnitName UnitGUID UnitClass UnitOnTaxi UnitFactionGroup",
+    "Unit": "UnitName UnitGUID UnitClass UnitOnTaxi UnitPosition UnitFactionGroup",
     "ClassColor": "GetClassColor",
     "ColorUtil": "WrapTextInColor",
     "Connection": "GetRealmName",
@@ -96,6 +96,9 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Shared/TaxiFrame.xml",
     "Blizzard_FlightMap/Blizzard_FlightMap.lua",
     "Blizzard_FlightMap/FM_FlightPathDataProvider.lua",
+    # UnitPosition movement sampling and its fourth result (world map ID).
+    "Blizzard_BoostTutorial/Blizzard_TutorialLogic.lua",
+    "Blizzard_PTRFeedback/Blizzard_PTRFeedback.lua",
     "Blizzard_ActionBar/Shared/VehicleLeaveButton.lua",
     "Blizzard_Game/Shared/EventImplementation.lua",
     "Blizzard_LegacySystem/Blizzard_LegacySystemConstants.lua",

@@ -32,7 +32,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoTools
 
-- Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. A progress bar shows the time left once you take off.
+- Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 
 ## EkoUI

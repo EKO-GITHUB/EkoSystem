@@ -39,6 +39,9 @@ return function(newClient, eq, forever)
     local sample = T.sample
     eq(sample:IsVisible(), true)
     eq(sample.title.text, T.L.sample)
+    eq(sample.value:IsVisible(), true)
+    eq(sample.value.text, T.L.speed:format(30))
+    eq(sample.value:GetUnboundedStringWidth() <= sample.value:GetWidth(), true)
     eq(sample:IsMouseEnabled(), true)
     eq(T.active, false)
     sample.handlers.OnDragStart(sample)
@@ -111,6 +114,8 @@ return function(newClient, eq, forever)
     local bar = T.bar
     eq(bar.title.text, "East")
     eq(bar.detail.text, T.L.remaining:format(expected, expected))
+    eq(bar.value:IsShown(), false)
+    eq(bar.detail:GetWidth(), bar.track:GetWidth())
     eq(bar.fill:IsShown(), false)
     eq(bar.track:IsShown(), true)
     eq(bar:IsMouseEnabled(), false)
@@ -136,6 +141,8 @@ return function(newClient, eq, forever)
     -- Larger fonts and long game-provided names grow down from the same
     -- anchor. A scale change must fit both the text and the progress track.
     E.Widgets.ApplyFont(nil, 20)
+    local x = 0
+    g.UnitPosition = function() return x, 0, 0, 0 end
     F.nodes[2].name = string.rep(T.L.sample .. " ", 3)
     F.fly(true)
     eq(bar.title.text, F.nodes[2].name)
@@ -144,7 +151,14 @@ return function(newClient, eq, forever)
         for _, scale in ipairs({1, 1.25}) do
             g.UIParent:SetSize(size[1]/scale, size[2]/scale)
             s.fire("UI_SCALE_CHANGED")
-            F.advance(0.2)
+            x = x + 50
+            F.advance(0.5)
+            eq(bar.value.text, T.L.speed:format(100))
+            eq(bar.value:IsVisible(), true)
+            eq(bar.value:GetUnboundedStringWidth() <= bar.value:GetWidth(), true)
+            eq(bar.detail:GetWidth()+12+bar.value:GetWidth() <= bar.track:GetWidth(), true)
+            eq(bar.value.point[1], "TOPRIGHT")
+            eq(bar.value.point[3], bar.detail.point[3])
             eq(bar:GetWidth() <= g.UIParent:GetWidth()-32, true)
             eq(bar:GetHeight() <= g.UIParent:GetHeight(), true)
             eq(bar.point[4] >= bar:GetWidth()/2, true)

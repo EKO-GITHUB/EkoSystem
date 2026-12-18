@@ -90,5 +90,23 @@ return function(newClient, eq)
     eq(field.arrow.coords[3] ~= down, true)
     list:Hide()
     eq(field.arrow.coords[3], down)
+
+    -- Removing an optional value restores all of the detail's space.
+    local bar = W.ProgressBar()
+    eq(bar:Layout("Title", "Detail", "123"), true)
+    eq(bar.value:IsShown(), true)
+    color(bar.value.fg, W.accent)
+    eq(bar.detail:GetWidth()+12+bar.value:GetWidth(), bar.track:GetWidth())
+    for _, value in ipairs({ false, string.rep("x", 80) }) do
+        eq(bar:Layout("Title", "Detail", value or nil), true)
+        eq(bar.value:IsShown(), false)
+        eq(bar.detail:GetWidth(), bar.track:GetWidth())
+    end
+    local secret = {}
+    s.env.issecretvalue = function(value) return value == secret end
+    bar.value.GetUnboundedStringWidth = function() return secret end
+    eq(bar:Layout("Title", "Detail", "123"), true)
+    eq(bar.value:IsShown(), false)
+    eq(bar.detail:GetWidth(), bar.track:GetWidth())
     eq(#E.Diagnostics.List(), 0)
 end

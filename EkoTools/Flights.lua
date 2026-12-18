@@ -72,6 +72,37 @@ local function hover(tip)
     end
 end
 
+local function coordinate(value)
+    return not secret(value) and type(value) == "number" and math.abs(value) < math.huge
+end
+
+-- UnitPosition gives signed world yards. Its third result is a placeholder
+-- for altitude. Compare only horizontal movement within one world, including
+-- map 0 (Eastern Kingdoms). A bad sample breaks the pair.
+local function speed(trip, elapsed)
+    if trip.noPosition then return end
+    local dt = trip.sampled and elapsed - trip.sampled
+    if dt and dt >= 0 and dt < 0.5 then return trip.speed end
+    trip.sampled, trip.speed = elapsed, nil
+    local ok, x, y, z, map = pcall(UnitPosition, "player")
+    if not ok then
+        trip.noPosition = true
+        return
+    end
+    if not coordinate(x) or not coordinate(y) or not coordinate(z) or not T.number(map) or map % 1 ~= 0 then
+        trip.map = nil
+        return
+    end
+    if dt and dt > 0 and dt <= 1.5 and map == trip.map then
+        local dx, dy = x-trip.x, y-trip.y
+        local yardsPerSecond = math.sqrt(dx*dx + dy*dy) / dt
+        -- Discard jumps well beyond normal taxi speeds, never cap the reading.
+        if yardsPerSecond <= 200 then trip.speed = math.floor(yardsPerSecond + 0.5) end
+    end
+    trip.x, trip.y, trip.map = x, y, map
+    return trip.speed
+end
+
 -- Control and mount events may precede the taxi flag. Only the player's
 -- destination request arms a bounded fallback, cancelled on departure.
 local function update(returned)
@@ -89,8 +120,8 @@ local function update(returned)
             return
         end
         if timeout then timeout:Cancel() end
-        trip, pending, timeout = pending, nil, nil
-        trip.started = now
+        trip = { route = pending, started = now, noPosition = type(UnitPosition) ~= "function" }
+        pending, timeout = nil, nil
         T.CancelSample()
         local tick = guard("OnUpdate", update)
         events:SetScript("OnUpdate", function(_, elapsed)
@@ -108,7 +139,7 @@ local function update(returned)
         -- The flag and PLAYER_CONTROL_GAINED may arrive in either order.
         -- Hide immediately, but allow a short gap to confirm the observation.
         if trip.returned and now - trip.returned < 0.5 then
-            T.Record(trip, trip.duration or elapsed)
+            T.Record(trip.route, trip.duration or elapsed)
             stop()
         elseif not trip.duration then
             trip.duration = elapsed
@@ -119,7 +150,8 @@ local function update(returned)
     elseif trip.duration or elapsed < 0 or elapsed >= 3600 then
         stop()
     else
-        T.Display(trip, elapsed)
+        local current = speed(trip, elapsed)
+        if trip then T.Display(trip.route, elapsed, current) end
     end
 end
 

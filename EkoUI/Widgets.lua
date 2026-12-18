@@ -270,21 +270,37 @@ function W.ProgressBar()
     W.Fill(bar, W.ink)
     bar.title = W.Label(bar, 12, 8, 1, 0)
     bar.detail = W.Label(bar, 12, 8, 1, 0, W.font.small, W.muted)
+    bar.value = W.Label(bar, 12, 8, 1, 0, W.font.small, W.accent, "RIGHT")
     bar.track = W.Block(bar, 12, 0, 1, 6, W.raised)
     bar.fill = W.Block(bar, 12, 0, 1, 6, W.accent)
     bar.title:SetWordWrap(true)
     bar.detail:SetWordWrap(true)
-    function bar:Layout(title, detail)
+    bar.value:SetWordWrap(false)
+    function bar:Layout(title, detail, value)
         local width = math.max(1, math.min(400, UIParent:GetWidth()-56))
         self.title:SetText(title)
         self.title:SetSize(width, 0)
+        -- Reserve a single right-aligned value and let the detail wrap.
+        -- Keep the full detail width if the value cannot fit safely.
+        local reserve = 0
+        self.value:SetText(value or "")
+        if value then
+            local w = self.value:GetUnboundedStringWidth()
+            if not (issecretvalue and issecretvalue(w)) and type(w) == "number" and w > 0 and w + 12 <= width/2 then
+                reserve = math.ceil(w) + 12
+                self.value:SetSize(reserve-12, 0)
+            end
+        end
+        self.value:SetShown(reserve > 0)
         self.detail:SetText(detail)
-        self.detail:SetSize(width, 0)
+        self.detail:SetSize(width-reserve, 0)
         local titleHeight, detailHeight = self.title:GetStringHeight(), self.detail:GetStringHeight()
         if issecretvalue and (issecretvalue(titleHeight) or issecretvalue(detailHeight)) then return false end
         local y = 12 + titleHeight
         self.detail:ClearAllPoints()
         self.detail:SetPoint("TOPLEFT", 12, -y)
+        self.value:ClearAllPoints()
+        self.value:SetPoint("TOPRIGHT", -12, -y)
         y = y + detailHeight + 8
         self:SetSize(width+24, y+14)
         self.track:ClearAllPoints()
