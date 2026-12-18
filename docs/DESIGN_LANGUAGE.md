@@ -84,7 +84,9 @@ The shared components follow [shadcn/ui’s approach to composition](https://ui.
 
 ### Composing controls
 
-Use `W.Field(parent, x, y, width, limit)` for a 38-unit single-line input. Place a permanent localized label above it. Escape and dismissal clear focus. Use `W.Search` for filters. The places dialog keeps its fields, Save or Apply, Go and Undo fixed while the six result rows scroll with `W.Scrollbar`. Collapse the results area for waypoints alone. Use a dark selected row with a silver marker so the second column stays readable.
+Use `W.Field(parent, x, y, width, limit)` for a 38-unit single-line input. Place a permanent localized label above it. Escape and dismissal clear focus. Use `W.Search` for filters.
+
+In the [places dialog](../EkoMaps/Panel.lua), group the fields and enabled actions on one inset. Keep them fixed while the six result rows scroll with `W.Scrollbar`. Collapse the results area for waypoints alone. Give guide entries the full row. Keep coordinates in a separate right-aligned column and show full names and locations on hover. Use a dark selected row with a silver marker. Reserve three lines below the list or form for translated instructions and warnings.
 
 Use `W.GroupRow(parent, x, y, width, height, divided)` to group related fields. Set `divided` on each row after the first for a 16-unit inset divider. Use `W.Separator` between regions. Keep the dialog and module names at title size. Use `W.Section` for the quieter icon and body-size group heading. For a switch with an explanation, use `W.SwitchRow(parent, x, y, width, symbol, label, hint, change, divided)`. Update the returned row with `row:SetHint(text)` and `row.toggle:SetValue(value, enabled)`. The title and up to two lines of help center together within 76 units.
 

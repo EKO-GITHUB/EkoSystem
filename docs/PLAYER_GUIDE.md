@@ -178,6 +178,8 @@ Choose **Move bar** to see a sample even with flight timing off. Drag the sample
 
 Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Character** for the switches and sliders. If you use Leatrix Maps, Mapster, OpenMap, HandyNotes or TomTom, choose which addon should provide each feature. EkoMaps leaves their settings alone.
 
+Type **/ekomap** to open the tools you’ve enabled. With only **Waypoints** on, the window shows a compact coordinate form. In **Saved pins** and **Map guide**, a silver bar marks the selected row. Hover a row to read the full name, map and coordinates.
+
 ### World map
 
 - Adjust **Window size** and **Window opacity**. **Fade when moving** lowers opacity to at most 45% while you move. These controls affect the windowed map only. Set both sliders to 100% and switch off fading to restore the window.
