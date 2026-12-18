@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoMaps\Media\EkoMaps.tga
 ## Author: EKO
-## Version: 0.11.0
+## Version: 0.12.0
 ## Notes: Set up the world map, coordinates and pins with /eko.
 ## Notes-deDE: Weltkarte, Koordinaten und Markierungen mit /eko einrichten.
 ## Notes-esES: Configura el mapa del mundo, las coordenadas y los marcadores con /eko.
@@ -34,6 +34,7 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Places.lua
 Navigation.lua
+Commands.lua
 Panel.lua
 MapArt.lua
 Terrain.lua

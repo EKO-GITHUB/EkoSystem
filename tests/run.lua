@@ -18,6 +18,7 @@ local localized = {
     "tests/tools/npc_services.lua",
     "tests/maps/places.lua",
     "tests/maps/panel.lua",
+    "tests/maps/arrow.lua",
 }
 
 local perClient = {
@@ -85,6 +86,7 @@ local perClient = {
     "tests/maps/window.lua",
     "tests/maps/window_guards.lua",
     "tests/maps/navigation.lua",
+    "tests/maps/commands.lua",
     "tests/maps/terrain.lua",
     "tests/maps/style.lua",
 

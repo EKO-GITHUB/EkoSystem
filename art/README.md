@@ -17,6 +17,8 @@ The EkoMaps pin replaces the unused star at cell 30 in Settings.svg. Its outline
 
 Map markers reuse the pin and compass masks with a one-unit ink contour for legibility. The expand and restore symbols use paired two-unit corner strokes drawn by `W.ButtonSkin`. No additional image files ship.
 
+The rotating waypoint arrow is original EkoUI line art in [W.Waypoint](../EkoUI/Widgets.lua). Two white strokes meet above a silver shaft on midnight. The widget rotates the endpoints around the center in UI units. It needs no image export or external asset.
+
 The terrain preview loads the player’s own game textures by file ID. See [terrain data](../docs/research/map-art.md) for the source builds and index generator. No terrain images are exported or packaged.
 
 The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.

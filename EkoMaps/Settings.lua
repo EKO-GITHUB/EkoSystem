@@ -13,7 +13,8 @@ M.options = {
     { key = "terrain", label = L.terrain, default = false, help = L.terrainHint },
     { key = "minimap", section = L.navigation, symbol = "compass", label = L.minimap, default = false },
     { key = "pins", label = L.pins, default = false, help = L.hint, keywords = L.search .. " " .. L.edit },
-    { key = "navigation", label = L.navigation, default = false, help = L.usage, keywords = L.place },
+    { key = "navigation", label = L.navigation, default = false, help = L.usage,
+        keywords = L.place .. " " .. L.wayHelp .. " /waypoint /tomtom /tway /tomtomway" },
 }
 M.guidance = L.hint
 M.blocked = {}
@@ -99,12 +100,17 @@ function M.refresh()
     end
     M.moving = M.active and M.read(IsPlayerMoving) == true
     M.worldChanged()
-    if M.view then events:UnregisterEvent("ADDON_LOADED") end
+    if M.navigation then E.Listen(events, "ADDON_LOADED")
+    elseif M.view then events:UnregisterEvent("ADDON_LOADED") end
     M.refreshPanel()
     travel()
 end
 
 events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, event, first, action)
+    if event == "ADDON_LOADED" and M.navigation then
+        M.updateCommands()
+        if M.view then return end
+    end
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
         if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then M.blocked.Skin = true end
@@ -120,7 +126,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         M.worldChanged()
         events:SetScript("OnUpdate", nil)
         if M.mini then M.mini:Hide() end
-        if M.route then M.route:Hide() end
+        M.updateRoute()
     elseif not InCombatLockdown() then
         if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
             M.moving = event == "PLAYER_STARTED_MOVING"
@@ -144,7 +150,11 @@ function M:Apply(settings)
     M.terrain = settings.terrain == true
     M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
     M.active = M.world or M.minimap
-    if not M.navigation then M.destination = nil M.endSample() end
+    if not M.navigation then
+        M.destination, M.destinationLabel = nil, nil
+        M.endSample()
+    end
+    M.updateCommands()
     M.refresh()
 end
 
