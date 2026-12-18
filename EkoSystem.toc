@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga
 ## Author: EKO
-## Version: 0.8.0
+## Version: 0.9.0
 ## Notes: Profiles and module controls. Open with /eko.
 ## Notes-deDE: Profile und Module. Öffnen mit /eko.
 ## Notes-esES: Perfiles y módulos. Abre con /eko.

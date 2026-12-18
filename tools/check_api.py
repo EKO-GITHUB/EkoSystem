@@ -26,9 +26,11 @@ SYSTEMS = {
     "SystemTime": "GetServerTime GetTime",
     "Locale": "GetLocale",
     "UITimer": "After NewTimer",
-    "FrameScript": "issecretvalue",
+    "FrameScript": "issecretvalue issecrettable",
     "GameCursor": "GetCursorInfo ClearCursor ResetCursor",
-    "RestrictedActions": "InCombatLockdown",
+    "RestrictedActions": "InCombatLockdown IsAddOnRestrictionActive",
+    "RestrictedActionsConstants": "AddOnRestrictionType",
+    "Instance": "IsInInstance",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
@@ -51,7 +53,7 @@ SYSTEMS = {
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown",
+    "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown",
     "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
@@ -65,6 +67,9 @@ SYSTEMS = {
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
+    "GossipInfo": "GetOptions GetNumAvailableQuests GetNumActiveQuests ForceGossip SelectOption "
+                  "SelectOptionByIndex GossipOptionUIInfo GossipOptionStatus",
+    "GossipConstants": "GossipOptionRecFlags",
     # Counts, links, affordability, extended costs and the purchase globals
     # lack generated declarations. Watch their native callers below.
     "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
@@ -177,6 +182,10 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/PaperDollFrame.lua",
     "Blizzard_UIPanels_Game/Shared/PlayerInteractionFrameManager.lua",
+    # Native single-option handling, orderIndex selection and custom dialogue.
+    "Blizzard_UIPanels_Game/Mainline/CustomGossipFrameBase.lua",
+    "Blizzard_UIPanels_Game/Mainline/GossipFrame.lua",
+    "Blizzard_UIPanels_Game/Shared/GossipFrameShared.lua",
     "Blizzard_ProjectConstants/Blizzard_ProjectConstants.toc",
     "Blizzard_ProjectConstants/Camelot/ProjectConstants.lua",
     "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua",

@@ -17,7 +17,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoAuras | Visible status effects | Player buffs, debuffs and permitted reminders |
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
-| EkoTools | Travel and small utilities | Flight time estimates, progress, ground speed and bar placement |
+| EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. |
 
 EkoUI, EkoBags, EkoMerchant and EkoTools ship together. The three feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
@@ -187,6 +187,12 @@ The reviewed [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda6
 Keep the opening list in memory. On `MERCHANT_UPDATE` and `BAG_UPDATE_DELAYED`, match the longest surviving suffix of the previous list at the start of the new one. Only count appended quantities. Only a full list may drop older rows. Discard ambiguous changes, missing or restricted reads, reversals and lost context. Require both event sources, matching quantities and zero remaining copies, including a final bag check at close. Either event may arrive first. Sales by other addons can generate the same evidence.
 
 Save only item IDs and completed visit counts in `EkoBagsDB.junkVisits`, shared across this client’s account. At 1,024 IDs, discard a lowest count to make room for a new ID. Never save bag snapshots or merchant identities. Stop observing when disabled. On the fifth eligible visit use `B.Rules.set` and local chat. An edit clears the ID’s progress and pending observation. A per-item Reset requires five fresh qualifying visits to learn again. Undo restores the previous rule and completed count without reviving pending observations. Only `/eko reset all` and its Undo replace the entire root. Learning has no sale path.
+
+### NPC services
+
+[Services.lua](../EkoTools/Services.lua) handles one ordinary service on the first gossip page. See the [reviewed client and addon behavior](research/npc-services.md). The Account and Character switch starts Off, has its own listeners and never enables travel, selling or inventory features. An actual merchant opening still follows the separate EkoMerchant visit rules.
+
+Consume the opening even if Shift, quests, another option, combat or unavailable data prevent selection. Recheck a safe candidate once on the next frame, after other listeners have run. Compare the NPC GUID, base service icon, optional ID and order index. Require the visible standard frame and a live gossip interaction. Cancel on interruption, another selection, close or disable. Leave Blizzard’s automatic path and all confirmation handling intact. A denied or failed request stops service selection for the session.
 
 ### Flight paths
 

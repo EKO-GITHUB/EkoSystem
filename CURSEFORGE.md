@@ -4,7 +4,7 @@ Choose any combination of EkoBags, EkoMerchant and EkoTools. For example, you ca
 
 ## Getting started
 
-Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options and flight timing are off by default.
+Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options, flight timing and automatic NPC services are off by default.
 
 In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchant loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. All three actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
 
@@ -32,12 +32,13 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoTools
 
+- Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop can trigger **Auto-sell junk** if you enabled it in EkoMerchant.
 - Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 
 ## EkoUI
 
-- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools and flight paths.
+- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services and flight paths.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
 - **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank lists, recorded flight times, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.

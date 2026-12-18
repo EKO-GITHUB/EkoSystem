@@ -1,17 +1,17 @@
-# EkoSystem 0.8.0
+# EkoSystem 0.9.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
 - [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines bags, arranges bank and guild bank slots, and tracks gold across characters. Search a read-only copy of your character bank from your bags.
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) lets you search a merchant’s stock, review junk and choose what to keep or sell.
-- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) estimates travel time when you hover over a flight path and shows your progress and speed in flight.
+- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.8.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.9.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 
-EkoBags, selling and flight timers are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation when you open a merchant.
+EkoBags, selling, flight timers and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
 
 [Player guide](docs/PLAYER_GUIDE.md) · [Upgrading](docs/PLAYER_GUIDE.md#upgrading) · [Diagnostics](docs/PLAYER_GUIDE.md#diagnostics) · [Contributing](CONTRIBUTING.md)
