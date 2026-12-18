@@ -164,10 +164,22 @@ return function(newClient, eq, forever)
     eq(s.dropped, first)
     s.cursor = nil
     s.fire("CURSOR_CHANGED")
+    -- A new guild tab can load after another member's update. Trust the
+    -- icons on the current page and keep Blizzard's physical slot IDs.
+    guild.tab, guild.items = 5, {}
+    guild:Update()
+    eq(tile.number:GetText(), "+98")
+    eq(last:IsVisible(), false)
+    guild.items[98] = true
+    guild:Update()
+    eq(last:IsVisible(), true)
+    eq(last:GetID(), 98)
+    eq(first:IsVisible(), false)
     guild.tab, guild.items = 2, { true }
     guild:Update()
     eq(tile.number:GetText(), "+97")
     eq(last:IsVisible(), false)
+    eq(first:IsVisible(), true)
     for _, mode in ipairs({ "log", "moneylog", "tabinfo" }) do
         guild.mode = mode
         guild:Update()

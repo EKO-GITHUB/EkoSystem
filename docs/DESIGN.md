@@ -79,6 +79,8 @@ EkoBags records carried money in copper by character GUID in the client’s acco
 
 ### Live bank windows
 
+See the [bank edge cases](research/banks.md) from both clients and other bag addons.
+
 [Banks.lua](../EkoBags/Banks.lua) observes the selected page of Blizzard’s bank or guild bank. Loading EkoBags is the opt-in. The adapter never queries other pages, saves bank contents, invokes a transfer or requests a bank sort. Check the Banker, CharacterBanker, AccountBanker and GuildBanker interactions in addition to window visibility before sorting carried items. Cancel an opening and any key packing as soon as a bank opens, even if it closes before the next frame.
 
 Both clients use the bank panel’s active item pool. The [Forever template](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/BankFrame.xml#L59-L124) reserves a lower area for bags, cost and purchase. Its [page generator](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua#L1076-L1142) can span bank bags and resizes for up to 88 slots. [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua#L1065-L1174) can regenerate a selected tab as capacity arrives and places slots down columns. On both clients, check `C_Bank.CanViewBank`, the lock reason and prompts, then order active buttons by bank tab and container slot. After generation or release, discard old anchors and visibility while restoring scale, which the pool retains.
