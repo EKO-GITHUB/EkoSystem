@@ -199,7 +199,8 @@ Turning on a world map feature styles the window and navigation controls. Use th
 Turn on a world map feature or change **Window size** or **Window opacity** to use the window controls. They appear outside combat on the smaller map. Maximizing the map gives Blizzard control of the full screen.
 
 - **Drag the middle of the title bar** to move the window. All characters on this account share its position. **Right-click the title bar** to reset the position.
-- **Drag the triangle at the bottom right** to resize from the top left. It updates **Window size** from 75% to 130% in steps of 5%. The tooltip shows which setting changes. The grip updates Account unless you already have a Character override. Move the window inward to leave room for a larger size. The map can shrink to fit the screen when the quest log opens.
+- **Hold the left mouse button on the bottom-right triangle** and drag. The map resizes as you move, keeping the top left fixed. Release to save **Window size** in 5% steps from 75% to 130%. The tooltip shows which setting changes. The grip updates Account unless you already have a Character override.
+- Move the window inward to leave room for a larger size. If the screen or quest log leaves too little room for the normal map, 100% means the size that fits. You can still drag inward to shrink it. A larger saved size returns when there’s room.
 - **Undo** in settings reverses the last move, resize or position reset. Turning off all world map features and returning both sliders to 100% restores the native window. EkoMaps remembers your position for next time.
 - **Fade when moving** lowers **Window opacity** to at most 45% while you move.
 - **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
