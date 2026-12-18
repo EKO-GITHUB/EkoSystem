@@ -9,6 +9,8 @@ B.deferDisable = true
 
 function B:Apply(settings)
     self.settings = settings
+    self.bankSettings = { columns = settings.bankColumns, slotSize = settings.bankSlotSize,
+        reverse = settings.bankReverse, empty = settings.bankEmpty, bags = settings.bankBags ~= false }
     if not V.available() then self:Disable() return end
     local manager = ContainerFrameSettingsManager
     if not manager:IsUsingCombinedBags() then
@@ -55,6 +57,27 @@ B.options = {
     }, help = L.emptyHint },
     { key = "count", label = L.count, default = true },
 }
+
+-- A bank field inherits the corresponding resolved bag preference until
+-- the player edits it. Never copy those preferences into SavedVariables.
+local function bankOption(key, source)
+    for _, opt in ipairs(B.options) do
+        if opt.key == source then
+            return { key = key, label = opt.label, inherit = source, default = opt.default,
+                slider = opt.slider, choices = opt.choices, help = opt.help }
+        end
+    end
+end
+local columns = bankOption("bankColumns", "columns")
+columns.section, columns.symbol = L.bankLayout, "bank"
+B.subpage = {
+    label = L.bankLayout, symbol = "bank", guidance = L.bankHint,
+    options = { columns, bankOption("bankSlotSize", "slotSize"),
+        bankOption("bankReverse", "reverse"), bankOption("bankEmpty", "empty") },
+}
+if WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
+    table.insert(B.subpage.options, { key = "bankBags", label = L.bankBags, default = true, help = L.bankBagsHint })
+end
 
 B.guidance = L.hint
 function B:Hint()

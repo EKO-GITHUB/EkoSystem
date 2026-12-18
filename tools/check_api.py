@@ -56,7 +56,7 @@ SYSTEMS = {
     "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown IsModifierKeyDown",
     "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
-    "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
+    "SimpleFrameAPI": "IsClampedToScreen SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
                       "CreateTexture CreateFontString GetRegions GetAlpha SetAlpha GetID SetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
@@ -111,7 +111,7 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.lua",
     "Blizzard_Minimap/Mainline/Minimap.lua",
-    # Native window anchoring, drawer transitions and outer quest tabs.
+    # World map and bank anchoring, drawer transitions and outer quest tabs.
     "Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua",
     "Blizzard_UIPanels_Game/Camelot/QuestMapFrameOverrides.lua",
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrameOverrides.lua",
@@ -209,6 +209,8 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/BankFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua",
     "Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.xml",
+    # The bank anchor is assigned after OnShow and can change on other panel opens.
+    "Blizzard_UIPanels_Game/BankFrameRegistration.lua",
     "Blizzard_GuildBankUI/Blizzard_GuildBankUI.toc",
     "Blizzard_GuildBankUI/Blizzard_GuildBankUI_Bootstrap.lua",
     "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.lua",

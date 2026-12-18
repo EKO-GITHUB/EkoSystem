@@ -13,7 +13,8 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
 - In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
 - Replace empty slots with a single free-space count. Drag an item to reveal the available slots.
-- Use your bag layout at the bank and guild bank. Slot size, columns, order and empty slots adapt to the current page. Blizzard’s tabs, search, permissions and logs stay in place. EkoBags never moves bank items.
+- Drag your character or account bank by its title. Use the gear to change slot size, columns, order or empty slots independently of your bags. On Forever, hide the bank bag slots and purchase row while keeping the contents accessible.
+- The guild bank follows your bag layout. Blizzard controls tabs, search, permissions and logs. EkoBags never moves bank items.
 - Hover over your coins to see your total gold and each character’s last recorded balance.
 - Visit your character bank, then click the **Bank** icon just left of the settings gear at the top of your bags to search what you last stored there. Click it again to close the saved list. The list is read-only. Visit the bank to make changes. Guild and account storage are excluded.
 - **Sort on opening** uses Blizzard’s bag sort and moves keys to the first free keyring slots in their current order. Turn it off to keep your key placement and sort bags manually.

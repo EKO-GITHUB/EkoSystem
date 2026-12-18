@@ -1,6 +1,11 @@
 if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
+L.bankLayout = "Layout della banca"
+L.bankHint = "Ogni opzione della banca segue quella delle borse finché non la modifichi. Ripristinala per tornare a usare quella delle borse."
+L.bankBags = "Mostra gli slot delle borse in banca"
+L.bankBagsHint = "Mostra le borse equipaggiate in banca e il prezzo del prossimo slot. Se le nascondi, gli oggetti restano visibili."
+L.bankMoveHint = "Trascina per spostare la banca per tutti i personaggi. Clic destro per ripristinare la posizione."
 L.assign = "Assegnazione borse"
 L.assignHint = "In «Separate», clicca sui cursori accanto al nome della borsa per assegnare i tipi di oggetti."
 L.assignNote = "Scegli i tipi di oggetti per questa borsa. Verranno usati al prossimo riordino senza spostare nulla ora."

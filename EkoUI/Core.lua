@@ -33,9 +33,9 @@ end
 
 local function apply(module)
     local settings = {}
-    for _, opt in ipairs(module.options) do
+    for _, opt in ipairs(module.allOptions) do
         if not opt.action then
-            settings[opt.key] = P.resolve(E.db, E.context, module.name, opt.key, opt.default)
+            settings[opt.key] = P.option(E.db, E.context, module.name, opt)
         end
     end
     settings.role = P.role(E.db, E.context, module.name)
@@ -64,13 +64,19 @@ function E.Register(module)
     assert(type(module.name) == "string" and module.Apply and module.Disable and module.options)
     for _, current in ipairs(E.modules) do assert(current.name ~= module.name) end
     P.configure(module)
+    module.allOptions = module.options
+    if module.subpage then
+        module.allOptions = {}
+        for _, opt in ipairs(module.options) do table.insert(module.allOptions, opt) end
+        for _, opt in ipairs(module.subpage.options) do table.insert(module.allOptions, opt) end
+    end
     table.insert(E.modules, module)
     if E.context then E.Refresh() end
 end
 
 function E.Edit(module, scope, key, value)
     if InCombatLockdown() or not E.context or module.failed then return end
-    for _, opt in ipairs(module.options or {}) do
+    for _, opt in ipairs(module.allOptions or module.options or {}) do
         if opt.key == key and opt.action then return end
     end
     local undo = P.set(E.db, E.context, module.name, scope, key, value)

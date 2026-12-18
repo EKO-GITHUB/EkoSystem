@@ -93,6 +93,18 @@ local function attach(grid, frame)
         hooksecurefunc(frame, "Update", update)
     else
         assert(host.GenerateItemSlotsForSelectedTab and host.SetItemDisplayEnabled and host.RefreshAllItemsForSelectedTab)
+        -- The UI panel manager can replace the bank anchor even after
+        -- OnShow or when an unrelated panel opens. Observe only this frame.
+        local function reposition()
+            if updating or not enabled or grid.host ~= host or not grid.active or grid.active.releasing
+                or InCombatLockdown() or grid.blocked then return end
+            updating = grid
+            local ok = pcall(B.BankWindow.place, grid)
+            if not ok or grid.blocked then Grid.release(grid) end
+            updating = nil
+        end
+        grid.reposition = reposition
+        hooksecurefunc(frame, "SetPoint", reposition)
         hooksecurefunc(host, "GenerateItemSlotsForSelectedTab", function()
             if enabled and grid.host == host then refresh(grid, true) end
         end)
@@ -120,7 +132,7 @@ local function discover()
     refresh(guild)
 end
 
-local writes = { SetPoint = true, SetSize = true, SetScale = true, SetShown = true, SetAlpha = true,
+local writes = { SetPoint = true, SetSize = true, SetScale = true, SetShown = true, SetAlpha = true, SetClampedToScreen = true,
     CreateTexture = true, SetColorTexture = true, SetFont = true, SetTextColor = true, SetShadowOffset = true }
 
 events:SetScript("OnEvent", function(_, event, source, action)
@@ -146,12 +158,13 @@ events:SetScript("OnEvent", function(_, event, source, action)
             or source == types.AccountBanker or source == types.CharacterBanker) then V.cancelSort() end
     elseif event == "PLAYER_REGEN_ENABLED" or event == "GAME_PAD_ACTIVE_CHANGED" then
         discover()
+    elseif event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED" then
+        refresh(bank)
     elseif event == "ITEM_LOCK_CHANGED" then
-        if bank.active and B.settings.empty ~= "slots" then refresh(bank) end
+        if bank.active and B.bankSettings.empty ~= "slots" then refresh(bank) end
     elseif bank.active or guild.active then
-        local compact = event == "CURSOR_CHANGED" and Grid.compact()
-        if bank.active and (event ~= "CURSOR_CHANGED" or compact ~= bank.active.compact) then refresh(bank) end
-        if guild.active and (event ~= "CURSOR_CHANGED" or compact ~= guild.active.compact) then refresh(guild) end
+        if bank.active and (event ~= "CURSOR_CHANGED" or Grid.compact(bank) ~= bank.active.compact) then refresh(bank) end
+        if guild.active and (event ~= "CURSOR_CHANGED" or Grid.compact(guild) ~= guild.active.compact) then refresh(guild) end
     end
 end)
 
@@ -162,6 +175,7 @@ function B.Banks.watch(wanted)
         if enabled then
             for _, event in ipairs({ "ADDON_LOADED", "BANKFRAME_OPENED", "GUILDBANKFRAME_OPENED",
                 "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "CURSOR_CHANGED", "ITEM_LOCK_CHANGED",
+                "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED",
                 "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
                 "GAME_PAD_ACTIVE_CHANGED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
                 E.Listen(events, event)

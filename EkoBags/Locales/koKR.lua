@@ -1,6 +1,11 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.bankLayout = "은행 배치"
+L.bankHint = "은행 설정은 직접 변경할 때까지 가방 설정을 따릅니다. 각 설정을 초기화하면 다시 가방 설정을 따릅니다."
+L.bankBags = "은행 가방 칸 표시"
+L.bankBagsHint = "은행에 장착한 가방과 다음 칸의 구매 가격을 표시합니다. 가방을 숨겨도 보관한 아이템은 계속 표시됩니다."
+L.bankMoveHint = "드래그하여 모든 캐릭터의 은행 위치를 변경합니다. 우클릭하면 위치가 초기화됩니다."
 L.assign = "가방 분류 설정"
 L.assignHint = "가방별 보기에서 가방 이름 옆의 조절 아이콘을 클릭하여 아이템 유형을 지정하세요."
 L.assignNote = "이 가방에 넣을 아이템 유형을 여러 개 선택할 수 있습니다. 정리할 때 적용되며 지금은 아이템이 이동하지 않습니다."

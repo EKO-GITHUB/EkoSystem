@@ -34,14 +34,25 @@ local function matches(a, b)
 end
 Grid.point, Grid.matches, Grid.near = point, matches, near
 
--- Reserve Blizzard's search, title, money and purchase rows. Camelot grows
--- the actual panel for tall pages and keeps its bank bags above the footer.
+local function preferences(grid)
+    if grid.guild then return B.settings end
+    return B.bankSettings
+end
+
+-- Only the character/account bank can resize. Keep the guild window,
+-- its seven parent columns, permission display and log tabs in place.
 local function geometry(grid, slots)
-    local host, settings = grid.host, B.settings
-    local width = known(host:GetWidth()) - 44
-    local top = grid.guild and 60 or 88
-    local bottom = grid.guild and 60 or (known(grid.frame.BagText) and 120 or 78)
-    local height = known(host:GetHeight()) - top - bottom
+    local host, settings = grid.host, preferences(grid)
+    local width, height, layout
+    local top, bottom = 60, 60
+    if grid.guild then
+        width, height = known(host:GetWidth()), known(host:GetHeight())
+    else
+        layout = B.BankWindow.bounds(grid)
+        width, height = layout.maxWidth, layout.maxHeight
+        top, bottom = layout.tab and 116 or 88, layout.bottom
+    end
+    width, height = width-44, height-top-bottom
     local size, columns = settings.slotSize, settings.columns
     if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then size = 100 end
     local pitch, minimum = V.pitch*size/100, V.pitch*V.slotSize.min/100
@@ -63,6 +74,13 @@ local function geometry(grid, slots)
     end
     columns = math.max(math.ceil(slots/maxRows), math.min(math.floor(columns), maxColumns))
     pitch = fit(columns)
+    if layout then
+        layout.width = math.max(layout.minWidth, math.ceil(columns*pitch)+44)
+        width = layout.width-44
+        layout.stacked = layout.tab and layout.width < 680
+        if not layout.stacked then top = 88 end
+        layout.height = top+bottom+math.ceil(math.ceil(slots/columns)*pitch)
+    end
     local scale = pitch/V.pitch
     local left = 22 + (width-columns*pitch)/2
     local pad = (pitch-37*scale)/2
@@ -71,7 +89,7 @@ local function geometry(grid, slots)
         local y = top + pad + math.floor((index-1)/columns)*pitch
         return { "TOPLEFT", host, "TOPLEFT", x/factor, -y/factor }
     end
-    return scale, position
+    return scale, position, layout
 end
 
 local surfaces, tiles, summaries = {}, {}, {}
@@ -111,9 +129,8 @@ function Grid.tile(button, show)
     elseif show then tiles[button] = W.Slot(button) end
 end
 
-local function prepare(grid)
+local function prepare(grid, state)
     local host, frame = grid.host, grid.frame
-    local state = { slots = {}, art = {}, fills = {} }
     state.fills[1] = surface(frame, 1, W.ink, 0, 0, 0)
     if grid.guild then
         fade(state, frame, frame.RedMarbleBG)
@@ -124,7 +141,6 @@ local function prepare(grid)
     else
         B.BankStyle.prepare(grid, state)
     end
-    return state
 end
 
 local function snapshot(button, parent)
@@ -174,17 +190,17 @@ local function place(grid, button, saved, target, scale)
     end
 end
 
-function Grid.compact()
-    local mode = B.settings.empty
+function Grid.compact(grid)
+    local mode = preferences(grid).empty
     if mode ~= "none" and mode ~= "summary" or not GetCursorInfo then return false end
     local ok, kind = pcall(GetCursorInfo)
     return ok and not (issecretvalue and issecretvalue(kind)) and kind == nil
 end
 
 function Grid.draw(grid, buttons)
-    local settings = B.settings
-    local compact = Grid.compact()
-    local state = grid.active or prepare(grid)
+    local settings = preferences(grid)
+    local compact = Grid.compact(grid)
+    local state = grid.active or { slots = {}, art = {}, fills = {} }
     assert(not state.size or state.size == #buttons)
     state.size = #buttons
     state.compact = compact
@@ -211,11 +227,21 @@ function Grid.draw(grid, buttons)
         if saved.hide then free = free+1 else visible[#visible+1] = button end
     end
     local summary = free > 0 and settings.empty == "summary"
-    local scale, position = geometry(grid, math.max(1, #visible + (summary and 1 or 0)))
+    local scale, position, layout = geometry(grid, math.max(1, #visible + (summary and 1 or 0)))
+    if state.layout and (layout.width ~= state.layout.width or layout.height ~= state.layout.height
+        or layout.bags ~= state.layout.bags) then
+        -- Rebuild from the unstyled geometry, never from our previous size.
+        Grid.release(grid)
+        assert(not grid.active and not grid.blocked)
+        return Grid.draw(grid, buttons)
+    end
+    state.layout = layout
     if not grid.active then
+        prepare(grid, state)
         grid.active = state
         paint(grid, state)
     end
+    if layout then B.BankWindow.place(grid) end
     for i, button in ipairs(visible) do
         assert(not grid.blocked)
         place(grid, button, state.slots[button], position(i, scale), scale)
@@ -268,6 +294,7 @@ function Grid.release(grid, retired)
     local state = grid.active
     if not state then return end
     state.releasing = true
+    if state.layout then B.BankWindow.stop(grid) end
     if retired then
         for _, saved in pairs(state.slots) do saved.retired = true end
     end
@@ -275,11 +302,12 @@ function Grid.release(grid, retired)
     if state.tile then state.tile:Hide() end
     for _, texture in ipairs(state.fills) do texture:Hide() end
     if state.controls then B.BankStyle.release(state) end
+    if state.anchor then pcall(B.BankWindow.restore, grid, state) end
     for button, saved in pairs(state.slots) do
         if pcall(restoreSlot, button, saved) then state.slots[button] = nil end
     end
     for region, saved in pairs(state.art) do
         if pcall(restoreArt, region, saved) then state.art[region] = nil end
     end
-    if not next(state.slots) and not next(state.art) and not state.controls then grid.active = nil end
+    if not next(state.slots) and not next(state.art) and not state.controls and not state.anchor then grid.active = nil end
 end

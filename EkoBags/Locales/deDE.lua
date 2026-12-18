@@ -1,6 +1,11 @@
 if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
+L.bankLayout = "Banklayout"
+L.bankHint = "Die Bank übernimmt deine Tascheneinstellungen, bis du sie hier änderst. Setze einen Wert zurück, um wieder die Tascheneinstellung zu verwenden."
+L.bankBags = "Banktaschenplätze anzeigen"
+L.bankBagsHint = "Zeigt angelegte Banktaschen und den nächsten Kaufpreis. Beim Ausblenden bleiben die eingelagerten Gegenstände sichtbar."
+L.bankMoveHint = "Ziehen, um die Bank für alle Charaktere zu verschieben. Rechtsklick setzt die Position zurück."
 L.assign = "Taschenzuweisung"
 L.assignHint = "Unter „Getrennt“ kannst du über die Regler neben dem Taschennamen Gegenstandstypen zuweisen."
 L.assignNote = "Wähle die Gegenstandstypen für diese Tasche. Die Zuweisung gilt beim Sortieren und verschiebt jetzt nichts."

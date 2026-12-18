@@ -91,11 +91,15 @@ Opening your backpack in combat also shows your equipped reagent bag and any key
 
 ### Bank and guild bank
 
-With EkoBags enabled, open your character bank, account bank or guild bank as usual. The current page uses the midnight and silver style and follows **Slots per row**, **Slot size**, **Slot order** and **Empty slots**. EkoBags adjusts the width and size of the grid to fit between Blizzard’s controls. Your saved settings stay the same. **+ Count** counts free slots on that page. Pick up an item to see all the drop targets.
+Open your character or account bank and **drag the title** to move it. Both banks share a position across characters, separate from your bags. Right-click the title to return to Blizzard’s position. **Undo** reverses the last move or reset.
 
-In your character or account bank, search below the bank name. The button next to search runs Blizzard’s bank sort when you click it. Use the usual tabs, tooltips and item actions. On Forever, bank bag slots and the next purchase price appear above your coins. On Retail, the selected tab name appears in the header.
+Click the gear beside the bank’s X or open **/eko → EkoBags → Bank layout**. **Slots per row**, **Slot size**, **Slot order** and **Empty slots** each follow your bags until you change that setting. An Account bank setting applies to all characters unless you override it under Character. Reset a Character setting to inherit the Account bank choice. With both bank overrides cleared, the setting follows your bags again. The saved bank list stays read-only and uses its own layout.
 
-Guild access, withdrawal limits, logs and tab information still come from WoW. Locked tabs, purchase screens and restricted views keep Blizzard’s layout. Bank styling pauses in combat.
+The window resizes around the current page and leaves room for tabs, search and money. If space is tight, EkoBags fits the grid to your screen without changing saved preferences. **+ Count** counts free slots on that page. Pick up an item to see the real drop targets.
+
+On Forever, **Show bank bag slots** starts on. Turn it off to hide the equipped bags, empty bag sockets, price and purchase button. You still have access to their contents. Turn it back on to equip or buy another bank bag slot. On Retail, the selected tab name appears above the grid. The button next to search runs Blizzard’s bank sort only when you click it.
+
+The guild bank still follows your bag settings. WoW controls access, withdrawal limits, logs and tab information. Locked tabs, purchase screens and restricted views keep Blizzard’s layout. Bank styling pauses in combat.
 
 Changing the layout leaves every item in its original slot. EkoBags never transfers or sorts bank items. **Sort on opening** skips carried bags during bank and guild bank visits.
 
