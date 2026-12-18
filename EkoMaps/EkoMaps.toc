@@ -37,5 +37,6 @@ Navigation.lua
 Panel.lua
 MapArt.lua
 Terrain.lua
+Style.lua
 World.lua
 Settings.lua

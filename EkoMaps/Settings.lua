@@ -22,7 +22,7 @@ M.deferDisable = true
 function M:Hint()
     local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
     local addons = {}
-    for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes" }) do
+    for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes", "Questie" }) do
         if M.read(loaded, name) then addons[#addons+1] = name end
     end
     if next(M.blocked) or M.minimap and not M.available(Minimap) or M.world and not M.available(WorldMapFrame) then
@@ -34,26 +34,29 @@ end
 
 local function coordinates()
     if not M.minimap or InCombatLockdown() or not M.available(Minimap) then
+        M.minimapStyle(false)
         if M.mini then M.mini:Hide() end
         return
     end
     if not M.mini then
         local f = CreateFrame("Frame", nil, Minimap)
         f:EnableMouse(false)
-        f:SetPoint("BOTTOM", Minimap, "BOTTOM", 0, 18)
+        f:SetPoint("TOP", Minimap, "BOTTOM", 0, -4)
         W.Fill(f, W.ink)
-        f.label = W.Label(f, 4, 0, 1, 24, W.font.small, W.white, "CENTER")
+        W.Glyph(f, 6, 4, 16, "EkoMaps")
+        f.label = W.Label(f, 26, 0, 1, 24, W.font.small, W.white, "CENTER")
         f.label:SetWordWrap(false)
         M.mini = f
     end
     local p = M.position(M.zone())
+    M.minimapStyle(p ~= nil)
     M.mini:SetShown(p ~= nil)
     if p then
         local label = M.mini.label
         label:SetText(M.pair(p))
         local width = math.ceil(label:GetUnboundedStringWidth())+2
         label:SetSize(width, 24)
-        M.mini:SetSize(width+8, 24)
+        M.mini:SetSize(width+34, 24)
     end
 end
 
@@ -90,10 +93,8 @@ function M.refresh()
             for _, name in ipairs({ "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING", "PLAYER_CONTROL_GAINED",
                 "PLAYER_CONTROL_LOST", "PLAYER_MOUNT_DISPLAY_CHANGED" }) do E.Listen(events, name) end
         end
-        if M.scale ~= 100 or M.opacity ~= 100 or M.fade then
-            E.Listen(events, "ADDON_ACTION_BLOCKED")
-            E.Listen(events, "ADDON_ACTION_FORBIDDEN")
-        end
+        E.Listen(events, "ADDON_ACTION_BLOCKED")
+        E.Listen(events, "ADDON_ACTION_FORBIDDEN")
     end
     M.moving = M.active and M.read(IsPlayerMoving) == true
     M.worldChanged()
@@ -105,6 +106,7 @@ end
 events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, event, first, action)
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
+        if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then M.blocked.Skin = true end
         for _, key in ipairs({ "Scale", "Alpha" }) do
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end

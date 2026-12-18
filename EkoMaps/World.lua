@@ -39,10 +39,32 @@ local function setProperty(key, factor)
     if factor == 1 then view[key] = nil end
 end
 
+-- Even when mapFade is off, Blizzard's driver writes alpha back toward 1
+-- every frame. Temporarily remove just this map while we own its opacity.
+local function handOffFade(windowed)
+    local map, driver = view.map, PlayerMovementFrameFader
+    if not driver or not driver.RemoveFrame or not driver.AddDeferredFrame
+        or not M.available(map) or read(map.IsProtected, map) ~= false then return end
+    local owns = windowed and (M.fade or M.opacity ~= 100) and not M.blocked.Alpha
+        and view.Alpha ~= false
+    if owns and not view.detached then
+        view.detached = pcall(driver.RemoveFrame, map)
+    elseif not owns and view.detached then
+        if read(map.IsVisible, map) then
+            -- Match WorldMapMixin:OnShow. OnHide removes the registration.
+            pcall(driver.AddDeferredFrame, map, 0.5, 1, 0.5, function()
+                return GetCVarBool("mapFade") and not map:IsMouseOver()
+            end)
+        end
+        view.detached = nil
+    end
+end
+
 function M.style()
     if not view or InCombatLockdown() then return end
     local map = view.map
     local windowed = view.visible and M.available(map) and read(map.IsMaximized, map) == false
+    handOffFade(windowed)
     local alpha = M.opacity
     if M.fade and M.moving then alpha = math.min(45, alpha) end
     setProperty("Scale", windowed and M.scale/100 or 1)
@@ -74,14 +96,10 @@ end
 local function pin(canvas, index, active)
     local frame = view.pool[index]
     if not frame then
-        frame = CreateFrame("Frame", nil, canvas)
-        frame:SetSize(22, 22)
-        frame:EnableMouse(false)
-        W.Fill(frame, W.ink)
-        frame.glyph = W.Glyph(frame, 1, 1, 20, "EkoMaps")
+        frame = W.MapMarker(canvas)
         view.pool[index] = frame
     end
-    W.SetGlyph(frame.glyph, active and "compass" or "EkoMaps", active and W.warning or W.accent)
+    frame:SetDestination(active)
     local levels = read(view.map.GetPinFrameLevelsManager, view.map)
     local level = M.table(levels) and read(levels.GetFrameLevelStart, levels, "PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
     if positive(level) then frame:SetFrameLevel(level + (active and 1 or 0)) end
@@ -141,7 +159,13 @@ local function updateText()
     local p = M.cursor()
     local coords
     if M.coords then
-        coords = L.player .. " " .. M.pair(M.position(view.id)) .. "    " .. L.cursor .. " " .. M.pair(p)
+        local here, there = M.pair(M.position(view.id)), M.pair(p)
+        if view.headerCoords then
+            view.numbers.here:SetText(here)
+            view.numbers.there:SetText(there)
+        else
+            coords = L.player .. " " .. here .. "    " .. L.cursor .. " " .. there
+        end
     end
     local region = nearPin(p) or (M.explore and M.region(p))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
@@ -170,22 +194,59 @@ local tick = E.Diagnostics.Guard(M, "world", "OnUpdate", function(_, dt)
 end)
 
 local function layout()
-    local map = view.map
-    local button = view.button
+    local map, button, info = view.map, view.button, view.info
+    local width = read(map.GetWidth, map)
+    local full = read(map.IsMaximized, map)
     button:ClearAllPoints()
-    local bottom = read(map.GetBottom, map)
-    if positive(bottom) and bottom > 44 and not read(map.IsMaximized, map) then
-        button:SetSize(148, 28)
-        button.label:Show()
-        button:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 0, -4)
-    else
-        -- The title's left margin is clear of the navbar and native actions.
-        button:SetSize(36, 28)
+    button.glyph:ClearAllPoints()
+    view.gear:Hide()
+    view.title:Hide()
+    view.numbers:Hide()
+    view.headerCoords = false
+    if view.styled and positive(width) and width >= 340 then
+        -- The native 67-unit spacer reserves 24 units for the title and
+        -- 33 for navigation. Keep both of Blizzard's right-hand buttons.
         button.label:Hide()
-        button:SetPoint("TOPLEFT", map, "TOPLEFT", read(map.IsMaximized, map) and 8 or 92, 0)
+        button:SetSize(full and 28 or 44, full and 24 or 48)
+        button:SetPoint("TOPLEFT", map, "TOPLEFT", full and 8 or 10, full and 0 or -8)
+        button.glyph:SetSize(full and 20 or 26, full and 20 or 26)
+        button.glyph:SetPoint("CENTER")
+        view.gear:Show()
+        local start = full and 42 or 96
+        local remaining = width-start-88
+        if M.coords then
+            local numbers = view.numbers
+            numbers:Measure()
+            if remaining >= numbers:GetWidth()+120 then
+                remaining = remaining-numbers:GetWidth()-8
+                numbers:Show()
+                view.headerCoords = true
+            end
+        end
+        if view.skin.title then
+            local title = view.title
+            title:ClearAllPoints()
+            title:SetPoint("TOPLEFT", map, "TOPLEFT", start, 0)
+            title:SetSize(remaining, 24)
+            title:SetText(L.world)
+            title:Show()
+        end
+    else
+        -- Unsupported or protected layouts keep the native title intact.
+        local bottom = read(map.GetBottom, map)
+        local outside = positive(bottom) and bottom > 44 and not full
+        button:SetSize(outside and 148 or 36, 28)
+        button.label:SetShown(outside)
+        button.glyph:SetSize(20, 20)
+        button.glyph:SetPoint("TOPLEFT", 10, -4)
+        if outside then
+            button:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 0, -4)
+        else
+            button:SetPoint("TOPLEFT", map, "TOPLEFT", full and 8 or 92, 0)
+        end
     end
-    view.info.value = nil
-    view.info:Hide()
+    info.value = nil
+    info:Hide()
 end
 
 local function attach(map, scroll, canvas)
@@ -205,6 +266,17 @@ local function attach(map, scroll, canvas)
     button:HookScript("OnHide", W.HideTooltip)
     button:HookScript("OnLeave", W.HideTooltip)
     view.button = button
+    view.title = W.Label(root, 0, 0, 1, 24, W.font.title)
+    view.title:SetWordWrap(false)
+    view.numbers = W.MapCoordinates(root, L.player, L.cursor)
+    view.numbers:SetPoint("TOPRIGHT", map, "TOPRIGHT", -86, 0)
+    local gear = W.Action(root, 0, 0, 24, 24, "general", nil, M.settings, "ghost")
+    gear:ClearAllPoints()
+    gear:SetPoint("TOPRIGHT", map, "TOPRIGHT", -54, 0)
+    gear:HookScript("OnEnter", function(self) W.ShowTooltip(self, E.L.title) end)
+    gear:HookScript("OnLeave", W.HideTooltip)
+    gear:HookScript("OnHide", W.HideTooltip)
+    view.gear = gear
     local info = CreateFrame("Frame", nil, root)
     info:SetPoint("BOTTOM", scroll, "BOTTOM", 0, 48)
     info:EnableMouse(false)
@@ -222,7 +294,13 @@ local function attach(map, scroll, canvas)
         end
     end
     local refreshMap = E.Diagnostics.Guard(M, "world", "Refresh", refresh)
-    for _, event in ipairs({ "OnShow", "OnHide", "OnSizeChanged" }) do map:HookScript(event, refreshMap) end
+    map:HookScript("OnShow", function()
+        -- OnMapChanged may precede the native fader registration on show.
+        view.detached = nil
+        refreshMap()
+    end)
+    map:HookScript("OnHide", refreshMap)
+    map:HookScript("OnSizeChanged", refreshMap)
     canvas:HookScript("OnSizeChanged", refreshMap)
     if hooksecurefunc then
         if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", refreshMap) end
@@ -245,6 +323,7 @@ function M.worldChanged()
     if not view then return end
     view.visible = visible and view.map == map and M.available(view.scroll) and M.available(view.canvas)
     M.style()
+    view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)
     view.root:SetScript("OnUpdate", nil)
     if M.terrain and view.visible then M.ShowTerrain(map) else M.ClearTerrain() end
