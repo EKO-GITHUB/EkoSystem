@@ -224,13 +224,13 @@ local function pairsOf(upper, small)
 end
 pairsOf("ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸŒẞ", "àáâãäåæçèéêëìíîïñòóôõöùúûüýÿœß")
 pairsOf("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
-local function fold(text)
+function E.FoldText(text)
     return ((strlower or string.lower)(text):gsub("[^\128-\191][\128-\191]*", lower))
 end
 
 function E.Matches(text, search)
-    local haystack = fold(text)
-    for term in fold(search):gmatch("%S+") do
+    local haystack = E.FoldText(text)
+    for term in E.FoldText(search):gmatch("%S+") do
         if not haystack:find(term, 1, true) then return false end
     end
     return true

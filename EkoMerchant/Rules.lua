@@ -40,7 +40,6 @@ function R.list(rule)
             items[#items+1] = { id = id, name = type(name) == "string" and name or "#" .. id, rule = rule }
         end
     end
-    table.sort(items, function(a, b) return a.id < b.id end)
     return items
 end
 
