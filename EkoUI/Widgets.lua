@@ -28,7 +28,7 @@ local glyphs = {
     order = 16, eye = 17, review = 18, bolt = 19,
     font = 20, compass = 21, info = 22, down = 23,
     check = 24, next = 25, prev = 26, warning = 27,
-    bank = 28, sliders = 29, star = 30, up = 31,
+    bank = 28, sliders = 29, EkoMaps = 30, up = 31,
 }
 W.panel = rgb("10203A")
 W.override = rgb("92CBFF")
@@ -62,7 +62,7 @@ function W.SetIcon(region, asset)
 end
 
 function W.SetGlyph(region, name, tint)
-    local cell = glyphs[name] or glyphs.star
+    local cell = glyphs[name] or glyphs.general
     local x, y = cell % 8, math.floor(cell / 8)
     region:SetTexture(W.sheet)
     region:SetTexCoord(x/8, (x+1)/8, y/4, (y+1)/4)
@@ -1055,7 +1055,8 @@ function W.SearchSkin(box)
     end
 end
 
-function W.Search(parent, x, y, width, changed, placeholder)
+-- Plain, single-line input. Leave a permanent label beside or above it.
+function W.Field(parent, x, y, width, limit)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetPoint("TOPLEFT", x, -y)
     box:SetSize(width, 38)
@@ -1063,10 +1064,18 @@ function W.Search(parent, x, y, width, changed, placeholder)
     box:SetFontObject(GameFontHighlight)
     readable(box, W.font.body)
     box:SetTextColor(unpack(W.white))
-    box:SetTextInsets(40, 42, 0, 0)
-    box:SetMaxLetters(120)
+    box:SetTextInsets(10, 10, 0, 0)
+    box:SetMaxLetters(limit)
     W.Fill(box, W.surface)
     box.focus = focusLine(box, width, 38, box)
+    box:SetScript("OnEscapePressed", box.ClearFocus)
+    box:HookScript("OnHide", box.ClearFocus)
+    return box
+end
+
+function W.Search(parent, x, y, width, changed, placeholder)
+    local box = W.Field(parent, x, y, width, 120)
+    box:SetTextInsets(40, 42, 0, 0)
     box.icon = W.Glyph(box, 10, 9, 20, "search")
     local hint = W.Label(box, 40, 0, width-82, 38, nil, W.muted)
     hint:SetText(placeholder or E.L.search)

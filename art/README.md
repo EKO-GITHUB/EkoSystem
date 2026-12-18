@@ -1,6 +1,6 @@
 # EkoSystem artwork
 
-The silver E, satchel, coins and wrench share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. The wrench and settings sheet are original hand-authored SVGs. Only TGA exports ship in the ZIP. The previous Minimap.png and Modules.png remain here for reference.
+The silver E, satchel, coins, pin and wrench share a four-point star and midnight background. These PNGs are the original square sources created for EKO with OpenAI’s built-in image generation tool. The pin, wrench and settings sheet are original hand-authored SVGs. Only TGA exports ship in the ZIP. The previous Minimap.png and Modules.png remain here for reference.
 
 | Source | In-game use | Export |
 | --- | --- | --- |
@@ -8,9 +8,12 @@ The silver E, satchel, coins and wrench share a four-point star and midnight bac
 | [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
 | [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
 | [<img src="EkoTools.svg" width="72" alt="Wrench and star">](EkoTools.svg) | EkoTools AddOns entry | [EkoTools.tga](../EkoTools/Media/EkoTools.tga) |
+| [<img src="EkoMaps.svg" width="72" alt="Pin with star cutout">](EkoMaps.svg) | EkoMaps AddOns entry and places panel | [EkoMaps.tga](../EkoMaps/Media/EkoMaps.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
+
+The EkoMaps pin replaces the unused star at cell 30 in Settings.svg. Its outline also marks personal pins on the map. The compass marks a destination. Both use the shared settings sheet.
 
 The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.
 
@@ -29,6 +32,7 @@ magick art/EkoSystem.png -strip -resize 64x64 -alpha off -type TrueColor -depth 
 magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/EkoBags.tga
 magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
 magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoTools/Media/EkoTools.tga
+magick -density 384 art/EkoMaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMaps/Media/EkoMaps.tga
 magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
 ```
 

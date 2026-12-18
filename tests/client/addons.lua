@@ -52,7 +52,9 @@ return function(s)
     end
 
     env.C_AddOns = {
-        DoesAddOnExist = function(name) return name == "EkoBags" or name == "EkoMerchant" or name == "EkoTools" end,
+        DoesAddOnExist = function(name)
+            return name == "EkoBags" or name == "EkoMerchant" or name == "EkoTools" or name == "EkoMaps"
+        end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
         GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
     }

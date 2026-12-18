@@ -1,0 +1,27 @@
+# World map research
+
+## Player workflows
+
+The [CurseForge Map & Minimap list sorted by popularity](https://www.curseforge.com/wow/search?categories=map-minimap&class=addons&page=1&pageSize=50&sortBy=popularity) includes general map tools, navigation and specialist overlays. The ordering changes. These references informed different parts of EkoMaps.
+
+| Reference | Adopted idea |
+| --- | --- |
+| [Mapster](https://www.curseforge.com/wow/addons/mapster) | Scale and opacity on the native world map, coordinates and exploration information |
+| [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) | Independent settings, movement fade and finding places on a map |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) | Enter a destination as a coordinate pair and receive distance and direction |
+| [HandyNotes](https://www.curseforge.com/wow/addons/handynotes) | Personal points tied to specific maps |
+| [OpenMap](https://www.curseforge.com/wow/addons/openmap) | Reach tools from the world map, search places and preserve the quest log |
+
+No third-party source code, graphics or map databases were imported. The guide is assembled from each client’s own responses for the displayed map. The settings hint suggests avoiding overlap. No other addon is changed.
+
+## Reviewed interfaces
+
+Reviewed the [Forever source](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns) and [Retail source](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns). The generated declarations in [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated) agree on the map functions used. Retail includes an additional unseen-glow field on AreaPOIInfo. Only the name and normalized position are used. EkoMaps never marks an icon seen.
+
+- Both WorldMap implementations create a scroll child beneath the title and navbar, size fullscreen separately and register a deferred movement fader. Apply scale and alpha only on a visible window, keep the previous values and read back changes. Release on close, maximize or disable, deferring native changes through lockdown. Yield to external changes. Keep the native map fade preference untouched.
+- The [Forever scroll controller](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_MapCanvas/MapCanvas_ScrollContainerMixin.lua) and [Retail scroll controller](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_MapCanvas/MapCanvas_ScrollContainerMixin.lua) differ in gamepad cursor rendering. Both normalize the mouse against the scaled canvas and process left and right clicks. Require an unmodified middle press over the unobstructed canvas to prefill the editor. All markers are Eko-owned mouse-transparent frames on the native scroll child. Match MapCanvas.ApplyPinPosition by dividing canvas offsets by each marker’s own scale. Scrolling moves the parent. Zoom changes the inverse scale and offsets.
+- WorldMapCoordsPanel uses GetPlayerMapPosition on the displayed map. EkoMaps never substitutes coordinates from a different map. The minimap uses GetBestMapForUnit independently. For a destination, multiply the two normalized deltas by GetMapWorldSize’s separate yard dimensions before computing the distance and compass octant. Without positions or dimensions, fall back to the available coordinates. Movement events drive the travel display. Only a visible map tracks the mouse.
+- MapUtil.FindBestAreaNameAtMouse reads explored area IDs at a Vector2D and looks up their localized names. A missing result gives no evidence that a player still needs to discover anything. GetMapInfoAtPosition can provide a region name without an exploration claim. The map link, dungeon entrance and area POI providers use the same positions and names as the guide. Missing or restricted entries are skipped.
+- Blizzard's WaypointLocationDataProvider consults WorldMapTrackingPinDisabled and CanSetUserWaypointOnMap for native waypoints. EkoMaps has no native waypoint or super-tracking requests. Its destination is a session-local reference for a private marker and distance display. Clearing, disabling and reloading leave native pins, CVars, input and quest tracking alone.
+
+The harness exercises these contracts with both client mocks. Real frame layering, blocked actions, gamepad interactions and client-specific map data still need in-game observation. See the [verification checklist](../VERIFY.md#optional-in-game-checks).

@@ -1,6 +1,6 @@
-**EkoSystem** brings customizable bags, merchant tools, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
+**EkoSystem** brings customizable bags, merchant tools, world map navigation, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
 
-Choose any combination of EkoBags, EkoMerchant and EkoTools. For example, you can review junk at the vendor while keeping your favorite bag addon.
+Choose any combination of EkoBags, EkoMerchant, EkoTools and EkoMaps. For example, you can review junk at the vendor while keeping your favorite bag addon.
 
 ## Getting started
 
@@ -36,12 +36,18 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 
+## EkoMaps
+
+- All map features start off. Resize or fade the windowed world map and show player and cursor coordinates. Minimap coordinates work independently.
+- Middle-click the map to name a pin. Use **/ekomap** to search your account’s pins, save your position or browse the map guide for landmarks and dungeon entrances.
+- Follow one destination with a compass bearing and distance where available. Use **/ekomap 42.5 61** to set a destination and **/ekomap clear** to stop. Blizzard tracking stays intact.
+
 ## EkoUI
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services and flight paths.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank lists, recorded flight times, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank lists, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

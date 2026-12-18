@@ -4,7 +4,7 @@ local window, selected, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
-    { "EkoBags", true }, { "EkoMerchant", true }, { "EkoTools", true },
+    { "EkoBags", true }, { "EkoMerchant", true }, { "EkoTools", true }, { "EkoMaps", true },
     { "EkoFrames" }, { "EkoPlates" }, { "EkoBars" }, { "EkoAuras" },
     { "EkoCooldowns" }, { "EkoChat" },
 }
@@ -501,11 +501,13 @@ local function build()
     W.Block(f, 225, 72, 1, 612, W.raised)
     f.generalTab = W.Nav(f, 72, L.general, "general", nil, function() selectTab(nil) end)
     f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
+    -- Ten entries can include three distinct inactive headings. Preserve
+    -- full-size buttons and spend the remaining space on group headings.
     local known, top = {}, 128
     local function add(name, module, status)
         f.entries[#f.entries+1] = { name = name, status = status, module = module }
         f.tabs[name] = W.Nav(f, top, name, name, status, function() selectTab(module) end)
-        top = top + (status and 46 or 56)
+        top = top + f.tabs[name]:GetHeight()
     end
     for _, m in ipairs(E.modules) do
         known[m.name] = true
@@ -523,11 +525,11 @@ local function build()
     f.statusLabels = {}
     for i, status in ipairs({ L.unloaded, L.absent, L.planned }) do
         if #inactive[i] > 0 then
-            W.Separator(f, 24, top+6, 180)
-            local heading = W.Label(f, 28, top+10, 182, 30, W.font.small, W.muted)
+            W.Separator(f, 24, top+2, 180)
+            local heading = W.Label(f, 28, top+4, 182, 28, W.font.small, W.muted)
             heading:SetText(status)
             f.statusLabels[i] = heading
-            top = top+40
+            top = top+32
             for _, name in ipairs(inactive[i]) do add(name, nil, status) end
         end
     end

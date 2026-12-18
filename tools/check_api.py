@@ -19,7 +19,7 @@ SYSTEMS = {
     "ClassColor": "GetClassColor",
     "ColorUtil": "WrapTextInColor",
     "Connection": "GetRealmName",
-    "PlayerScript": "GetMoney IsInGuild",
+    "PlayerScript": "GetMoney IsInGuild IsPlayerMoving",
     "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage InChatMessagingLockdown",
     "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
@@ -53,7 +53,7 @@ SYSTEMS = {
     "SimpleScriptRegionResizingAPI": "SetSize SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
-    "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown",
+    "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown IsModifierKeyDown",
     "KeyBindings": "GetSearchTagsForAction",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
@@ -65,7 +65,7 @@ SYSTEMS = {
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "RegisterForClicks IsEnabled SetEnabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus SetScript",
+                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus IsMouseOver SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "GossipInfo": "GetOptions GetNumAvailableQuests GetNumActiveQuests ForceGossip SelectOption "
                   "SelectOptionByIndex GossipOptionUIInfo GossipOptionStatus",
@@ -83,13 +83,33 @@ SYSTEMS = {
     "SharedTraits": "GetConfigInfo GenerateImportString GetConfigIDByTreeID GetNodeInfo TraitNodeInfo",
     "LegacyConstants": "LegacyConsts",
     "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState",
-    "Map": "GetMapWorldSize",
+    "Map": "GetMapWorldSize GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition "
+           "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo",
+    "MapExploration": "GetExploredAreaIDsAtPosition",
+    "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",
+    "EncounterJournal": "GetDungeonEntrancesForMap DungeonEntranceMapInfo",
     "CVar": "GetCVarBool",
     "EventUtils": "IsEventValid",
     "AddOns": "DoesAddOnExist IsAddOnLoaded GetAddOnMetadata",
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    # Native map transitions, canvas transforms, movement fade and guide data.
+    "Blizzard_WorldMap/Blizzard_WorldMap.lua",
+    "Blizzard_WorldMap/Blizzard_WorldMap.xml",
+    "Blizzard_WorldMap/Camelot/Blizzard_WorldMap.lua",
+    "Blizzard_WorldMap/Blizzard_WorldMapTemplates.lua",
+    "Blizzard_MapCanvas/Blizzard_MapCanvas.lua",
+    "Blizzard_MapCanvas/Blizzard_MapCanvas.xml",
+    "Blizzard_MapCanvas/MapCanvas_PinFrameLevelsManager.lua",
+    "Blizzard_MapCanvas/MapCanvas_ScrollContainerMixin.lua",
+    "Blizzard_SharedXML/Vector2D.lua",
+    "Blizzard_FrameXMLBase/PlayerMovementFrameFader.lua",
+    "Blizzard_FrameXMLUtil/Mainline/MapUtil.lua",
+    "Blizzard_SharedMapDataProviders/WaypointLocationDataProvider.lua",
+    "Blizzard_SharedMapDataProviders/MapLinkDataProvider.lua",
+    "Blizzard_SharedMapDataProviders/DungeonEntranceDataProvider.lua",
+    "Blizzard_SharedMapDataProviders/AreaPOIDataProvider.lua",
     # Native stack capture, error dispatch, dates and selectable reports.
     # debugstack, date and xpcall have no generated signatures.
     "Blizzard_SharedXMLBase/FunctionUtil.lua",
@@ -222,7 +242,9 @@ def inspect(archive):
     required.update(FRAME_FILES)
     for path in ROOT.glob("Eko*/*.lua"):
         for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
-            # Tooltip anchors and purchase dialog names are FrameXML constants.
+            # Tooltip anchors, map pin levels and purchase dialogs are FrameXML constants.
+            if event == "PIN_FRAME_LEVEL_WAYPOINT_LOCATION":
+                continue
             if event.startswith(("ANCHOR_", "CONFIRM_PURCHASE_")) or event == "CONFIRM_HIGH_COST_ITEM":
                 continue
             key = "event." + event
