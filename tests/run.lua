@@ -71,6 +71,7 @@ local perClient = {
     "tests/merchant/drop_guards.lua",
     "tests/merchant/discard_guards.lua",
     "tests/merchant/sale_pages.lua",
+    "tests/merchant/rule_scroll.lua",
     "tests/merchant/skin.lua",
     "tests/merchant/skin_fallback.lua",
     "tests/merchant/stock_actions.lua",

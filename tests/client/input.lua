@@ -38,4 +38,10 @@ return function(s)
         assert(f:IsEnabled(), label)
         f.handlers.OnClick(f)
     end
+
+    function s.clickButton(button)
+        s.mouseDown(button)
+        if button.handlers.OnMouseUp then button.handlers.OnMouseUp(button, "LeftButton") end
+        button.handlers.OnClick(button, "LeftButton", false)
+    end
 end

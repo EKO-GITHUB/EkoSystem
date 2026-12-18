@@ -21,9 +21,9 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoMerchant
 
 - Search all the stock in the merchant’s current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
-- Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Review gray items and your own picks before selling the stacks shown.
-- Choose **Keep** to protect every copy or **Mark junk** to add an item of any quality to the Sell list. Edit both account-wide lists even when the items are out of your bags.
-- Use **Reset** in **Manage items** to clear one item’s rule and learning progress across the account. Gray items count as junk again and can auto-sell on your next visit. **Undo** restores the previous rule and completed visits.
+- Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
+- Click the **check mark** to protect every copy or the **bin** to mark an item of any quality as junk. Scroll and edit both account-wide lists even when the items are out of your bags.
+- Click the **circular arrow** to reset one item’s rule and learning progress across the account. Gray items count as junk again and can auto-sell on your next visit. **Undo** restores the previous rule and completed visits.
 - Hover over a bag item and press your junk key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
 - When your regular bags are full, click the warning triangle to review the cheapest eligible single gray item, even with selling off. Check its name and vendor value before choosing **Delete item**. This permanently deletes one item for no money. Stacks, Keep entries, quest items and excluded bags are protected.
 - **Learn which items are junk** starts off. Pick up an item and sell every copy on five separate merchant visits to add it to the account Sell list automatically. Equipment can qualify. Keep protects items, and Quick sell never counts toward learning. Learning leaves your selling options unchanged.

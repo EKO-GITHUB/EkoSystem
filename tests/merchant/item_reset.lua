@@ -1,12 +1,9 @@
 local buybackClient = dofile("tests/merchant/fixtures/buyback.lua")
 local drag = dofile("tests/merchant/fixtures/drag.lua")
 
-local function click(button)
-    button.handlers.OnClick(button)
-end
-
 return function(newClient, eq)
     local s, g, E, M = buybackClient(newClient)
+    local click = s.clickButton
     local R, L = M.Rules, M.L
     E.Edit(M, "account", "learn", true)
     local db = R.ensure()
