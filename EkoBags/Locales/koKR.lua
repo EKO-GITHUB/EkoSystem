@@ -1,6 +1,7 @@
 if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
+L.bags = "가방"
 L.bankLayout = "은행 배치"
 L.bankHint = "은행 설정은 직접 변경할 때까지 가방 설정을 따릅니다. 각 설정을 초기화하면 다시 가방 설정을 따릅니다."
 L.bankBags = "은행 가방 칸 표시"

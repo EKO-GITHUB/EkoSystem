@@ -306,7 +306,8 @@ local function searchResults(f)
                 else
                     parts[#parts+1] = L.yes .. " " .. L.no
                 end
-                local prefix = destination and (destination.label .. "   /   ") or ""
+                local pageLabel = (destination or m).pageLabel
+                local prefix = pageLabel and (pageLabel .. "   /   ") or ""
                 add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination)
             end
         end
@@ -485,6 +486,7 @@ local function build()
     local f = W.Panel("EkoSystemOptions", width, height, L.title, nil, 1.15)
     f.onClose = function()
         E.CancelPreview()
+        if selected and selected.subpage then subpage, highlight = nil, nil end
         f.draft = nil
         f.search:ClearFocus()
         f.search:SetText("")
@@ -570,6 +572,16 @@ local function build()
     f.diagnosticHint:SetText(L.helpErrors)
     f.undo = W.Action(f, 846, 76, 170, 34, "undo", L.undo, E.Undo)
     f.scopeLabel = W.Label(f.content, left+2, 70, 206, 46, W.font.title)
+    -- Page tabs share the module caption's space and keep the editing scope.
+    f.pageTabs = {}
+    local function switchPage(button)
+        if subpage == button.destination then return end
+        subpage, highlight, moveFrom = button.destination, nil, nil
+        E.Redraw()
+    end
+    for i = 1, 2 do
+        f.pageTabs[i] = W.Button(f.content, left+(i-1)*104, 76, 102, 34, "", switchPage):SetVariant("tab")
+    end
     for i = 1, 2 do
         local index = i
         f.scopes[i] = W.Action(f.content, 450+(i-1)*192, 76, 190, 34, i == 1 and "account" or "character", "", function()
@@ -677,7 +689,16 @@ function E.Redraw()
     local role = P.role(db, ctx, name, preview)
     local caption = scope == "role" and L[role] or ctx.labels[scope]
     local available = P.key(db, ctx, name, scope, preview) ~= nil
+    f.scopeLabel:SetShown(not selected.subpage)
     f.scopeLabel:SetText(#order > 2 and (caption or title(ctx, scope)) or name)
+    for i, button in ipairs(f.pageTabs) do
+        button:SetShown(selected.subpage ~= nil)
+        if selected.subpage then
+            button.destination = i == 2 and selected.subpage or nil
+            W.SetFittedText(button.label, (button.destination or selected).pageLabel)
+            button:SetState(subpage == button.destination)
+        end
+    end
     for i, button in ipairs(f.scopes) do
         local key = order[i]
         button:SetShown(key ~= nil)
@@ -717,16 +738,6 @@ function E.Redraw()
             row = makeRow(f.content, y, height, opt)
             rows[i] = row
             if opt.section then row.section = W.Section(f.content, left, y-36, 780, opt.symbol, opt.section) end
-            if i == 1 and row.section and selected.subpage then
-                local nextPage = not subpage and selected.subpage or nil
-                row.section.label:SetSize(464, 36)
-                row.link = W.Action(row.section, 508, 2, 272, 32, nextPage and nextPage.symbol or "prev",
-                    nextPage and nextPage.label or name, function()
-                        if not row.link:IsVisible() then return end
-                        subpage, highlight, moveFrom = nextPage, nil, nil
-                        E.Redraw()
-                    end)
-            end
         end
         y = y + height
         row:Show()

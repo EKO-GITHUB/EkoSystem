@@ -1,6 +1,7 @@
 if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
+L.bags = "Taschen"
 L.bankLayout = "Banklayout"
 L.bankHint = "Die Bank übernimmt deine Tascheneinstellungen, bis du sie hier änderst. Setze einen Wert zurück, um wieder die Tascheneinstellung zu verwenden."
 L.bankBags = "Banktaschenplätze anzeigen"

@@ -1,6 +1,7 @@
 if GetLocale() ~= "esMX" then return end
 local _, B = ...
 local L = B.L
+L.bags = "Bolsas"
 L.bankLayout = "Diseño del banco"
 L.bankHint = "Cada ajuste del banco sigue el de tus bolsas hasta que lo cambies. Restablécelo para volver a usar el de las bolsas."
 L.bankBags = "Mostrar ranuras de bolsas del banco"

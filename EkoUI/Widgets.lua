@@ -336,6 +336,16 @@ function W.Label(parent, x, y, width, height, font, color, justify)
     return s
 end
 
+-- Keep short navigation labels on one line, including after a font change.
+function W.SetFittedText(label, text)
+    local style, width = textStyles[label], label:GetWidth()
+    if style.fitWidth == width and label:GetText() == text then return end
+    label:SetWordWrap(false)
+    label:SetText(text)
+    style.fitWidth = width
+    W.PreviewFont(label, E.db.typeface, E.db.fontSize)
+end
+
 -- Map markers have an ink contour for contrast on both parchment and dark
 -- terrain. Leave the land inside and around each symbol visible.
 function W.MapMarker(canvas)
