@@ -188,6 +188,7 @@ FRAME_FILES = [
     "Blizzard_Menu/MenuTemplates.lua",
     "Blizzard_Menu/Menu.lua",
     "Blizzard_AddOnList/AddonList.lua",
+    # PanelResizeButton mouse-down/up and IconSelectorPopup's GLOBAL_MOUSE_UP.
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.lua",
     "Blizzard_Minimap/Mainline/Minimap.xml",

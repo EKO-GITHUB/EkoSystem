@@ -311,9 +311,9 @@ local function attach(map, scroll, canvas)
 
     -- Post-hooks cannot be removed. They are installed once and inert when
     -- their feature is off. Never register native canvas click handlers.
-    local function refresh()
+    local function refresh(resized)
         if M.world and not InCombatLockdown() then
-            M.worldChanged()
+            M.worldChanged(resized == true)
             M.refreshGuide()
         end
     end
@@ -324,8 +324,9 @@ local function attach(map, scroll, canvas)
         refreshMap()
     end)
     map:HookScript("OnHide", refreshMap)
-    map:HookScript("OnSizeChanged", refreshMap)
-    canvas:HookScript("OnSizeChanged", refreshMap)
+    local function resize() refreshMap(true) end
+    map:HookScript("OnSizeChanged", resize)
+    canvas:HookScript("OnSizeChanged", resize)
     if hooksecurefunc then
         if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", refreshMap) end
         if map.OnCanvasScaleChanged then
@@ -337,7 +338,7 @@ local function attach(map, scroll, canvas)
     end
 end
 
-function M.worldChanged()
+function M.worldChanged(resized)
     local map = WorldMapFrame
     local visible = M.world and not InCombatLockdown() and M.available(map) and read(map.IsVisible, map)
     if M.world and not view and not InCombatLockdown() and M.available(map) then
@@ -346,7 +347,7 @@ function M.worldChanged()
     end
     if not view then return end
     view.visible = visible and view.map == map and M.available(view.scroll) and M.available(view.canvas)
-    M.Window.update()
+    M.Window.update(resized)
     M.style()
     view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)

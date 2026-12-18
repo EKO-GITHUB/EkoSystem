@@ -19,6 +19,7 @@ end
 local function stop()
     if not drag then return end
     drag.handle:SetScript("OnUpdate", nil)
+    if drag.listening then grip:UnregisterEvent("GLOBAL_MOUSE_UP") end
     drag = nil
 end
 
@@ -70,10 +71,11 @@ local function scaleScope()
 end
 
 local function bounds()
-    local w, h = read(map.GetWidth, map), read(map.GetHeight, map)
+    local width, height = read(map.GetWidth, map), read(map.GetHeight, map)
     local sw, sh = read(UIParent.GetWidth, UIParent), read(UIParent.GetHeight, UIParent)
-    if not positive(w) or not positive(h) or not positive(sw) or not positive(sh) then return end
+    if not positive(width) or not positive(height) or not positive(sw) or not positive(sh) then return end
     -- Quest tabs extend past the frame. The grip and map tools sit below it.
+    local w = width
     local log = map.QuestLog
     if M.secret(log) or log and not M.available(log) then return end
     if log and read(log.IsShown, log) then
@@ -81,7 +83,7 @@ local function bounds()
         if not positive(extra) then return end
         w = w + extra + 8
     end
-    return w, h+48, sw, sh
+    return w, height+48, sw, sh, width, height
 end
 
 local function clamp(value, limit)
@@ -106,12 +108,21 @@ local function layout()
         return
     end
     if view.Scale == false then return end
-    local w, h, sw, sh = bounds()
+    local w, h, sw, sh, mapWidth = bounds()
     if not w then return end
+    if drag then
+        if not close(w, drag.w) or not close(h, drag.h) or not close(mapWidth, drag.mapWidth)
+            or not close(sw, drag.sw) or not close(sh, drag.sh) then return end
+        -- At native size there is no applied property to check for takeover.
+        if not view.Scale and not close(current, drag.base) then view.Scale = false return end
+    end
     local base = view.Scale and view.Scale.base or current
     local p = drag or position()
     local percent = drag and drag.percent or M.scale
-    local scale = math.min(base*percent/100, sw/w, sh/h)
+    -- On small screens even 75% of the native map can exceed the viewport.
+    -- Use the fitted window as 100% so dragging inward still works.
+    local fit = math.min(sw/w, sh/h)
+    local scale = math.min(math.min(base, fit)*percent/100, fit)
     writing = true
     property("Scale", scale/base)
     writing = nil
@@ -122,12 +133,15 @@ local function layout()
     x = clamp(p and p.x*sw or original.x, sw-w*scale)
     y = clamp(p and p.y*sh or original.y, sh-h*scale)
     if not place(x/scale, y/scale) then return end
-    if drag then drag.x, drag.y = x/sw, y/sh end
+    if drag and drag.handle == header then drag.x, drag.y = x/sw, y/sh end
     return true
 end
 
-function Window.update()
+function Window.update(resized)
     if writing then return end
+    -- SetScale can also deliver map and canvas size callbacks next frame.
+    -- Keep the gesture only while the original bounds and ownership hold.
+    if resized and drag and layout() then return end
     stop()
     controls(layout() == true)
 end
@@ -138,47 +152,63 @@ local function mouse()
     if not ok or M.secret(carried) or carried ~= nil then return end
     local x, y = read(GetCursorPosition)
     local scale = read(UIParent.GetEffectiveScale, UIParent)
-    if M.number(x) and M.number(y) and positive(scale) then return x/scale, -y/scale end
+    if M.number(x) and M.number(y) and positive(scale) then return x/scale, -y/scale, scale end
 end
 
-local function move()
+local function resize(d, dx, dy, finishing)
+    -- Follow the map diagonal. The extra clearance limits growth but
+    -- isn't part of the distance from the fixed corner to the grip.
+    local w, h = d.mapWidth, d.mapHeight
+    local delta = (dx*w + dy*h)/(w*w + h*h)
+    local value = math.max(range.min, math.min((d.scale+delta)*100/d.normal, d.maximum))
+    if not finishing then return value end
+
+    local step = range.step
+    local nearest = math.floor(value/step+0.5)*step
+    local maximum = math.floor(d.maximum/step+0.00001)*step
+    local snapped = math.min(nearest, maximum)
+    -- A click or a return to the visible size keeps a larger saved
+    -- preference intact when the window was fitted to the screen.
+    if snapped < range.min or close(value*d.normal/100, d.scale) or close(snapped*d.normal/100, d.scale) then
+        return M.scale
+    end
+    return snapped
+end
+
+local function move(finishing)
     if not drag then return end
-    local x, y = mouse()
-    if not x or not drag.handle:IsVisible() then Window.update() return end
     local d = drag
+    local x, y, uiScale = mouse()
+    if not x or uiScale ~= d.uiScale or not d.handle:IsVisible() then Window.update() return end
     local dx, dy = x-d.mx, y-d.my
     if d.handle == grip then
-        -- Project the mouse delta onto the diagonal to preserve the map's
-        -- aspect ratio. Only offer steps that fit from this top left.
-        local delta = (dx*d.w + dy*d.h)/(d.w*d.w + d.h*d.h)
-        local step = range.step
-        local value = math.floor((d.scale+delta)*100/d.base/step+0.5)*step
-        local limit = math.min((d.sw-d.left)/d.w, (d.sh-d.top)/d.h)
-        local maximum = math.min(range.max, math.floor(limit*100/d.base/step+0.00001)*step)
-        if maximum < range.min then return end
-        if delta >= 0 and maximum*d.base/100 < d.scale-0.001 then
-            d.percent = M.scale
-        else
-            d.percent = math.max(range.min, math.min(value, maximum))
-        end
+        d.percent = resize(d, dx, dy, finishing)
     else
         d.x, d.y = (d.left+dx)/d.sw, (d.top+dy)/d.sh
     end
     if not layout() or d.handle == grip and M.blocked.Scale then Window.update() end
 end
 
-local tick = E.Diagnostics.Guard(M, "window", "OnUpdate", move, stop)
+local tick
 local function start(handle)
     if drag or not handle:IsVisible() then return end
-    local mx, my = mouse()
+    local mx, my, uiScale = mouse()
     if not mx or not layout() or not original then return end
-    local w, h, sw, sh = bounds()
+    local w, h, sw, sh, mapWidth, mapHeight = bounds()
     local x, y = anchor()
     local scale = read(map.GetScale, map)
     if not w or not x or not positive(scale) then return end
     W.HideTooltip(handle)
-    drag = { handle = handle, mx = mx, my = my, scale = scale, base = original.base,
-        w = w, h = h, sw = sw, sh = sh, left = x*scale, top = y*scale, x = x*scale/sw, y = y*scale/sh }
+    local base = view.Scale and view.Scale.base or scale
+    drag = { handle = handle, mx = mx, my = my, scale = scale, base = base, uiScale = uiScale,
+        mapWidth = mapWidth, mapHeight = mapHeight, w = w, h = h, sw = sw, sh = sh,
+        left = x*scale, top = y*scale, x = x*scale/sw, y = y*scale/sh }
+    if handle == grip then
+        drag.normal = math.min(base, sw/w, sh/h)
+        local limit = math.min((sw-drag.left)/w, (sh-drag.top)/h)
+        drag.maximum = math.min(range.max, limit*100/drag.normal)
+        drag.listening = E.Listen(grip, "GLOBAL_MOUSE_UP")
+    end
     handle:SetScript("OnUpdate", tick)
 end
 
@@ -201,7 +231,7 @@ end
 
 local function finish(handle)
     if not drag or handle ~= drag.handle then return end
-    move()
+    move(true)
     local d = drag
     stop()
     if not d or not M.editable() then return end
@@ -212,6 +242,22 @@ local function finish(handle)
     elseif d.percent and d.percent ~= M.scale then
         saveSize(d)
     end
+end
+
+tick = E.Diagnostics.Guard(M, "window", "OnUpdate", function(self)
+    if not drag or drag.handle ~= self then return end
+    if self == grip then
+        -- Recover a missed release only after observing the held button.
+        -- A mouse-down callback can precede the first positive sample.
+        local down = read(IsMouseButtonDown, "LeftButton")
+        if down then drag.held = true
+        elseif down == false and drag.held then finish(self) return end
+    end
+    move()
+end, stop)
+
+local function release(self, button)
+    if not M.secret(button) and button == "LeftButton" then finish(self) end
 end
 
 local function reset(self, button)
@@ -234,7 +280,7 @@ local function reanchor(_, from, parent, to)
     if from ~= "TOPLEFT" or parent ~= "UIParent" or to ~= "TOPLEFT" then
         yielded = read(map.IsMaximized, map) == false
     end
-    controls(layout() == true)
+    Window.update(true)
 end
 
 function Window.attach(world, setProperty)
@@ -250,6 +296,13 @@ function Window.attach(world, setProperty)
     end)
     grip = W.ResizeGrip(view.root)
     grip:SetPoint("TOPRIGHT", map, "BOTTOMRIGHT", 0, 0)
+    grip:HookScript("OnMouseDown", E.Diagnostics.Guard(M, "window", "OnMouseDown", function(self, button)
+        if not M.secret(button) and button == "LeftButton" then start(self) end
+    end, stop))
+    grip:HookScript("OnMouseUp", E.Diagnostics.Guard(M, "window", "OnMouseUp", release, stop))
+    grip:SetScript("OnEvent", E.Diagnostics.Guard(M, "window", "GLOBAL_MOUSE_UP", function(self, _, button)
+        release(self, button)
+    end, stop))
     grip:HookScript("OnEnter", function(self)
         if not drag then W.ShowTooltip(self, L.scale .. "  ·  " .. E.L[scaleScope()], L.windowHint) end
     end)
