@@ -16,6 +16,7 @@ function B:Apply(settings)
         manager:OnCombinedBagSettingChanged(true)
     end
     V.enable()
+    B.BankHistory.enable()
     I.watch(true)
     B.Banks.watch(true)
 end
@@ -24,6 +25,7 @@ function B:Disable()
     B.Banks.watch(false)
     I.watch(false)
     V.disable()
+    B.BankHistory.disable()
     if changed then
         changed = nil
         local manager = ContainerFrameSettingsManager

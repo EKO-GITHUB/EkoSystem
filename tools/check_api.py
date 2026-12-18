@@ -30,7 +30,6 @@ SYSTEMS = {
     "GameCursor": "GetCursorInfo ClearCursor",
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
-    "Bank": "CanViewBank FetchBankLockedReason",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
                  "GetContainerItemQuestInfo GetContainerItemPurchaseInfo ItemPurchaseInfo "
                  "GetBagSlotFlag SetBagSlotFlag GetBackpackSellJunkDisabled "
@@ -39,7 +38,9 @@ SYSTEMS = {
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
-    "ItemConstants": "ItemClass ItemQuiverSubclass",
+    "ItemConstants": "ItemClass ItemQuiverSubclass BankType",
+    "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
+            "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",
     "ItemConstants_Mainline": "InventoryConstants",
     "SimpleRegionAPI": "SetVertexColor GetScale SetScale GetAlpha SetAlpha",
     "SimpleTextureBaseAPI": "SetTexture SetDesaturated SetTexCoord SetColorTexture",

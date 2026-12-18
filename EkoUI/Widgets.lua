@@ -249,9 +249,10 @@ function W.FontList()
     return list
 end
 
-function W.Label(parent, x, y, width, height, font, color, justify)
+function W.Label(parent, x, y, width, height, font, color, justify, layout)
     local s = parent:CreateFontString(nil, "OVERLAY", font or W.font.body)
     readable(s, font)
+    textStyles[s].layout = layout
     s:SetPoint("TOPLEFT", x, -y)
     s:SetSize(width, height)
     s:SetJustifyH(justify or "LEFT")
@@ -967,7 +968,7 @@ function W.SearchSkin(box)
     end
 end
 
-function W.Search(parent, x, y, width, changed)
+function W.Search(parent, x, y, width, changed, placeholder)
     local box = CreateFrame("EditBox", nil, parent)
     box:SetPoint("TOPLEFT", x, -y)
     box:SetSize(width, 38)
@@ -981,7 +982,7 @@ function W.Search(parent, x, y, width, changed)
     box.focus = focusLine(box, width, 38, box)
     box.icon = W.Glyph(box, 10, 9, 20, "search")
     local hint = W.Label(box, 40, 0, width-82, 38, nil, W.muted)
-    hint:SetText(E.L.search)
+    hint:SetText(placeholder or E.L.search)
     local function clear() box:SetText("") box:ClearFocus() end
     box.clear = W.Close(box, width-35, 3, clear, E.L.clear)
     box.clear:Hide()
