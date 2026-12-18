@@ -23,6 +23,8 @@ The terrain preview loads the player’s own game textures by file ID. See [terr
 
 The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.
 
+The saved character bank reuses the same building glyph. `W.ReadOnlySlot` loads saved item icon IDs and the client’s `Interface\Common\WhiteIconFrame` quality border from Blizzard’s `ItemButtonTemplate.xml` at runtime. Neither is exported.
+
 The settings update indicator combines the existing `down` chevron with a stem and baseline drawn by `W.UpdateIcon`. It reuses Settings.tga without a separate export.
 
 The original bin silhouette in [Widgets.lua](../EkoUI/Widgets.lua) uses silver and midnight rectangles. `W.JunkBadge` uses the 13-unit version on item slots. `W.DropTarget` draws the same bin at twice the size and uses the existing `check` and `reset` symbols from Settings.tga for the other two bag actions. No additional export is needed.

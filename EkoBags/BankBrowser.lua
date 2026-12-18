@@ -4,89 +4,242 @@ local W, L = E.Widgets, B.L
 local Browser = {}
 B.BankBrowser = Browser
 local panel
-local rows, pitch = 9, 36
 
-local function describe(row)
-    if row.item and row:IsVisible() then W.ShowTooltip(row, row.item.name, L.bankQuantity:format(row.item.count)) end
-end
-
-local function draw()
-    local offset = panel.scroll:GetValue()
-    for i, row in ipairs(panel.rows) do
-        local item = panel.matches[offset+i]
-        row.item = item
-        W.SetIcon(row.icon, item and item.icon)
-        row.name:SetText(item and item.name or "")
-        row.count:SetText(item and tostring(item.count) or "")
-        row:SetShown(item ~= nil)
-        if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(row) then
-            if item then describe(row) else W.HideTooltip(row) end
+-- Forever fills 88-slot pages across equipped bank bags. Retail keeps each
+-- character tab separate. Split oversized or legacy data into bounded grids.
+local function pages(saved, forever)
+    local result = {}
+    if not saved then return result end
+    local offset, index = 0, 1
+    local limit = forever and 88 or 160
+    for _, section in ipairs(saved.sections or { { last = saved.capacity or #saved.items } }) do
+        while offset < section.last do
+            local size = math.min(limit, section.last-offset)
+            local page = { size = size, name = section.name }
+            result[#result+1] = page
+            while index <= #saved.items do
+                local item = saved.items[index]
+                local position = saved.capacity and item.position or index
+                if position > offset + size then break end
+                page[position-offset] = item
+                index = index + 1
+            end
+            offset = offset + size
         end
     end
+    return result
 end
 
-local function filter(query, offset)
-    local f = panel
-    if not f or not f:IsShown() then return end
-    local saved = f.saved
-    f.matches = {}
-    for _, item in ipairs(saved and saved.items or {}) do
-        if query == "" or E.Matches(item.name, query) then f.matches[#f.matches+1] = item end
+local function clearSlots(f, used)
+    for i = used+1, #f.slots do
+        f.slots[i]:SetItem(nil)
+        f.slots[i]:Hide()
     end
-    local total = saved and #saved.items or 0
-    f.empty:SetShown(#f.matches == 0)
-    f.empty:SetText(not saved and L.bankFirst or total == 0 and L.bankEmpty or L.bankNoMatch)
-    f.number:SetText(total > 0 and L.bankStacks:format(#f.matches, total) or "")
-    f.scroll:Configure(#f.matches, offset or 0)
-    draw()
+    f.summary:Hide()
+end
+
+local function draw(f)
+    local page = f.pages[f.index]
+    local size = page and page.size or 0
+    local multiple = #f.pages > 1
+    f.prev:SetShown(multiple)
+    f.next:SetShown(multiple)
+    f.prev:SetState(false, f.index > 1)
+    f.next:SetState(false, f.index < #f.pages)
+    f.page:SetText(multiple and f.index .. " / " .. #f.pages or "")
+    f.tab.label:SetText(page and page.name or "")
+    f.tab:SetShown(page ~= nil and page.name ~= nil)
+    if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(f.tab) then
+        W.ShowTooltip(f.tab, f.tab.label:GetText())
+    end
+
+    local grid = B.BankLayout
+    local settings = grid.settings()
+    local compact = settings.empty == "none" or settings.empty == "summary"
+    local used, free = 0, 0
+    for i = 1, size do
+        local item = page[settings.reverse and size-i+1 or i]
+        if compact and not item then
+            free = free+1
+        else
+            used = used+1
+            local tile = f.slots[used] or W.ReadOnlySlot(f)
+            f.slots[used] = tile
+            tile:SetItem(item, item and L.bankQuantity:format(item.count))
+        end
+    end
+    clearSlots(f, used)
+    local summary = free > 0 and settings.empty == "summary"
+    local count = used + (summary and 1 or 0)
+    local bounds = B.BankWindow.savedBounds(f.forever)
+    local scale, position, layout = grid.geometry(f, math.max(1, count), settings, bounds)
+    local width = layout.width
+    f.gridHeight = f.saved and layout.height-layout.bottom or 108
+    f.gridWidth = width
+    f.close:SetPoint("TOPLEFT", width-48, -6)
+    local inline = f.tab:IsShown() and not layout.stacked
+    f.title:SetSize(width-144-(inline and 310 or 0), 32)
+    f.tab:ClearAllPoints()
+    if layout.stacked then
+        f.tab:SetPoint("TOP", 0, -82)
+    else
+        f.tab:SetPoint("TOP", f, "TOPRIGHT", -244, -6)
+    end
+    f.search:SetFieldWidth(width-32)
+    f.empty:SetSize(width-32, 48)
+    f.divider:SetSize(width-32, 1)
+    f.money:SetSize(width-200, 32)
+    for i = 1, used do
+        local tile = f.slots[i]
+        tile:SetScale(scale)
+        tile.count:SetScale(1/scale)
+        tile:SetPoint(unpack(position(i, scale)))
+        tile:Show()
+    end
+    if summary then
+        f.summary:SetSize(37*scale, 37*scale)
+        f.summary:SetPoint(unpack(position(count, 1)))
+        f.summary:SetCount(free, L.openSlots:format(free))
+        f.summary:Show()
+    end
+end
+
+-- Replace the purchase controls with a persistent read-only notice. Give
+-- translated search results another line if the timestamp needs the room.
+local function footer(f)
+    local width = f.gridWidth
+    local room = width-88
+    local stamp = math.ceil(f.stamp:GetUnboundedStringWidth())+2
+    local split = stamp+12+f.number:GetUnboundedStringWidth() > room
+    f.warning:SetSize(room, 0)
+    local warning = math.max(48, math.ceil(f.warning:GetStringHeight())+4)
+    f.warning:SetSize(room, warning)
+    f.stamp:SetPoint("TOPLEFT", 46, -warning)
+    f.stamp:SetSize(split and room or stamp, 24)
+    local y = warning+(split and 24 or 0)
+    local w = split and room or room-stamp-12
+    f.number:SetPoint("TOPLEFT", split and 46 or stamp+58, -y)
+    f.number:SetSize(w, 0)
+    local line = math.max(24, math.ceil(f.number:GetStringHeight())+2)
+    f.number:SetSize(w, line)
+    local height = y+line
+    f.notice:SetSize(width-32, height)
+    f.edge:SetSize(3, height)
+    f:SetSize(width, f.gridHeight+height+48)
+end
+
+-- A query can find a stack on a different page. Keep positions fixed and
+-- allow manual paging even through pages with no matches.
+local function filter(query, redraw)
+    local f = panel
+    if not f or not f:IsVisible() then return end
+    local matches, count, first, current = {}, 0
+    for n, page in ipairs(f.pages) do
+        for i = 1, page.size do
+            local item = page[i]
+            if item and (query == "" or E.Matches(item.name, query)) then
+                matches[item] = true
+                count = count+1
+                first = first or n
+                if n == f.index then current = true end
+            end
+        end
+    end
+    if not redraw and query ~= "" and first and not current then
+        f.index, redraw = first, true
+    end
+    if redraw then draw(f) end
+    for _, tile in ipairs(f.slots) do
+        tile.searchOverlay:SetShown(tile.item ~= nil and not matches[tile.item])
+    end
+    local total = f.saved and #f.saved.items or 0
+    f.number:SetText(total == 0 and "" or count == 0 and L.bankNoMatch or L.bankStacks:format(count, total))
+    footer(f)
+end
+
+local function step(delta)
+    panel.index = panel.index + delta
+    filter(panel.search:GetText(), true)
 end
 
 function Browser.refresh()
-    if not panel or not panel:IsVisible() then return end
-    panel.saved = B.BankHistory.saved()
-    local saved = panel.saved
-    panel.stamp:SetText(saved and L.bankSaved:format(E.Diagnostics.Time(saved.time)) or "")
+    local f = panel
+    if not f or not f:IsVisible() then return end
+    local saved = B.BankHistory.saved()
+    f.saved = saved
+    f.pages = pages(saved, f.forever)
+    f.index = math.max(1, math.min(f.index, #f.pages))
+    f.stamp:SetText(saved and L.bankSaved:format(E.Diagnostics.Time(saved.time)) or "")
+    local copper = saved and saved.copper
+    f.money:SetText(copper and GetMoneyString and GetMoneyString(copper, true) or "")
     local searchable = saved and #saved.items > 0
-    if not searchable then panel.search:ClearFocus() end
-    panel.search:SetShown(searchable == true)
-    filter(panel.search:GetText(), panel.scroll:GetValue() or 0)
+    if not searchable then
+        f.search:ClearFocus()
+        if f.search:GetText() ~= "" then f.search:SetText("") end
+    end
+    f.search:SetShown(searchable == true)
+    f.divider:SetShown(saved ~= nil)
+    f.empty:SetShown(not searchable)
+    f.empty:SetText(saved and L.bankEmpty or L.bankFirst)
+    filter(f.search:GetText(), true)
 end
 
 local function build()
-    local f = W.Panel("EkoBagsBankBrowser", 760, 558, L.bankTitle, B.icon)
-    local notice = W.GroupRow(f, 16, 56, 728, 80)
-    W.Block(notice, 0, 0, 3, 80, W.warning)
-    W.Glyph(notice, 16, 28, 24, "warning", W.warning)
-    f.warning = W.Label(notice, 52, 4, 660, 72, W.font.body, W.warning)
+    local forever = E.context.client == "Forever"
+    local width = B.BankWindow.savedBounds(forever).minWidth
+    local f = W.Panel("EkoBagsBankBrowser", width, 460, BANK or L.bankTitle)
+    f.forever, f.index, f.slots = forever, 1, {}
+    W.SetGlyph(f.icon, "bank")
+    f.icon:SetSize(24, 24)
+    f.icon:SetPoint("TOPLEFT", 16, -10)
+    f.title:SetPoint("TOPLEFT", 50, -6)
+    f.title:SetWordWrap(false)
+    f.settings = B.BankStyle.settings(f)
+    f.tab = CreateFrame("Frame", nil, f)
+    f.tab:SetSize(300, 32)
+    f.tab.label = W.Label(f.tab, 0, 0, 300, 32, nil, W.accent, "CENTER")
+    f.tab.label:SetWordWrap(false)
+    f.tab:EnableMouse(true)
+    f.tab:SetScript("OnEnter", function(tab) W.ShowTooltip(tab, tab.label:GetText()) end)
+    f.tab:SetScript("OnLeave", W.HideTooltip)
+    f.tab:SetScript("OnHide", W.HideTooltip)
+
+    f.search = W.Search(f, 16, 46, width-32, filter, L.bankSearch, 32)
+    f.empty = W.Label(f, 16, 38, width-32, 48, nil, W.muted, "CENTER")
+    local notice = W.GroupRow(f, 16, 0, width-32, 72)
+    notice:ClearAllPoints()
+    notice:SetPoint("BOTTOMLEFT", 16, 42)
+    f.notice = notice
+    f.edge = W.Block(notice, 0, 0, 3, 72, W.warning)
+    W.Glyph(notice, 12, 12, 24, "warning", W.warning)
+    f.warning = W.Label(notice, 46, 0, width-88, 48, W.font.body, W.warning)
     f.warning:SetText(L.bankReadOnly)
-    f.search = W.Search(f, 16, 144, 444, function(query) filter(query) end, L.bankSearch)
-    f.number = W.Label(f, 468, 144, 276, 38, W.font.small, W.muted, "RIGHT")
-    f.list = CreateFrame("Frame", nil, f)
-    f.list:SetSize(728, rows*pitch+4)
-    f.list:SetPoint("TOPLEFT", 16, -190)
-    f.scroll = W.Scrollbar(f.list, rows, pitch, draw)
-    f.empty = W.Label(f.list, 24, 94, 680, 104, nil, W.muted, "CENTER")
-    f.rows = {}
-    for i = 1, rows do
-        -- Plain frames swallow clicks without exposing native bag or item actions.
-        local row = W.GroupRow(f.list, 0, 2+(i-1)*pitch, 704, pitch, i > 1)
-        row.icon = W.Icon(row, 12, 6, 24)
-        row.name = W.Label(row, 48, 0, 516, pitch)
-        row.name:SetWordWrap(false)
-        row.count = W.Label(row, 572, 0, 116, pitch, nil, W.accent, "RIGHT")
-        row:EnableMouse(true)
-        row:SetScript("OnEnter", describe)
-        row:SetScript("OnLeave", W.HideTooltip)
-        row:SetScript("OnHide", W.HideTooltip)
-        f.rows[i] = row
+    f.stamp = W.Label(notice, 46, 48, width-88, 24, W.font.small, W.muted)
+    f.number = W.Label(notice, 0, 0, 1, 24, W.font.small, W.muted, "RIGHT")
+    W.OnFontChanged(f.stamp, function()
+        if f:IsVisible() and f.gridWidth then footer(f) end
+    end)
+    f.summary = W.CountSlot(f)
+    f.prev = W.Action(f, 0, 0, 32, 32, "prev", nil, function() step(-1) end, "ghost")
+    f.page = W.Label(f, 0, 0, 88, 32, nil, W.white, "CENTER")
+    f.next = W.Action(f, 0, 0, 32, 32, "next", nil, function() step(1) end, "ghost")
+    f.money = W.Label(f, 0, 0, width-200, 32, nil, W.white, "RIGHT")
+    local function place(region, x, y)
+        region:ClearAllPoints()
+        region:SetPoint("BOTTOMLEFT", x, y)
     end
-    f.stamp = W.Label(f, 16, 518, 728, 32, W.font.small, W.muted, "RIGHT")
+    f.divider = W.Separator(f, 0, 0, width-32)
+    place(f.divider, 16, 35)
+    place(f.prev, 16, 2)
+    place(f.page, 48, 2)
+    place(f.next, 136, 2)
+    place(f.money, 184, 2)
+    f:HookScript("OnEvent", function() filter(f.search:GetText(), true) end)
     f.onClose = function()
         f.search:ClearFocus()
         f.search:SetText("")
-        f.saved, f.matches = nil, {}
-        f.scroll:Configure(0, 0)
-        draw()
+        f.saved, f.pages, f.index = nil, nil, 1
+        clearSlots(f, 0)
     end
     return f
 end

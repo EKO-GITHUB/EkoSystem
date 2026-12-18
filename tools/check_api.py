@@ -176,6 +176,8 @@ FRAME_FILES = [
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.xml",
+    # Saved bank tiles use the static bag quality palette without an item lookup.
+    "Blizzard_Colors/Mainline/ColorConstants.lua",
     "Blizzard_SharedXML/Shared/Slider/MinimalSlider.lua",
     "Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.lua",
     "Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml",

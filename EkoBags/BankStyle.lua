@@ -63,8 +63,8 @@ local function action(state, parent, button, symbol, width)
     return saved
 end
 
-local function settings(frame)
-    return B.View.headerAction(frame, frame.CloseButton, "general", B.L.bankLayout, function(self)
+function Style.settings(frame)
+    return B.View.headerAction(frame, frame.CloseButton or frame.close, "general", B.L.bankLayout, function(self)
         if self:IsVisible() and B.active and not InCombatLockdown() then
             EkoSystem.OpenModule(B, B.subpage)
         end
@@ -102,7 +102,7 @@ local function header(grid, state, frame, panel)
     title:SetSize(space, 32)
     local close = frame.CloseButton
     move(action(state, frame, close, "close", 32), close, "TOPRIGHT", frame, "TOPRIGHT", -16, -6)
-    local gear = visual(state, frame, "settings", settings)
+    local gear = visual(state, frame, "settings", Style.settings)
     visual(state, frame, "drag", B.BankWindow.header, grid, title, gear)
 
     local box = frame.BankItemSearchBox

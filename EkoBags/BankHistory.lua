@@ -7,6 +7,8 @@ local visit, enabled, hooked
 local bank = Enum and Enum.BankType and Enum.BankType.Character
 local bags = Enum and Enum.BagIndex
 local interactions = Enum and Enum.PlayerInteractionType
+-- Bound work even for corrupt SavedVariables or a bogus container size.
+local maxCapacity = 4096
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -31,10 +33,12 @@ local function character()
     if ok and known(current, guid) then return guid end
 end
 
--- A saved row contains display data only. It never identifies a live slot.
+-- Position is an ordinal across the entire display. Never retain a live
+-- container ID, item location, button or link.
 local function valid(item)
     return not secret(item) and type(item) == "table" and integer(item.id, 1)
         and integer(item.count, 1) and integer(item.icon, 1) and text(item.name)
+        and not secret(item.quality) and (item.quality == nil or integer(item.quality, 0))
 end
 
 function H.saved()
@@ -43,9 +47,29 @@ function H.saved()
     if not guid or type(history) ~= "table" then return end
     local saved = history[guid]
     if type(saved) ~= "table" or not integer(saved.time, 1) or not integer(saved.tabs, 1)
-        or type(saved.items) ~= "table" then return end
+        or type(saved.items) ~= "table" or #saved.items > maxCapacity then return end
+    -- Older snapshots contain stacks in display order without free space.
+    if saved.capacity ~= nil and (not integer(saved.capacity, 1) or saved.capacity > maxCapacity) then return end
+    if saved.copper ~= nil and not integer(saved.copper, 0) then return end
+    if saved.sections ~= nil then
+        if type(saved.sections) ~= "table" or #saved.sections ~= saved.tabs or saved.tabs > maxCapacity then return end
+        local last = 0
+        for i = 1, saved.tabs do
+            local section = saved.sections[i]
+            if type(section) ~= "table" or not integer(section.last, last+1)
+                or (section.name ~= nil and not text(section.name)) then return end
+            last = section.last
+        end
+        if last ~= saved.capacity then return end
+    end
+    local previous = 0
     for i = 1, #saved.items do
-        if not valid(saved.items[i]) then return end
+        local item = saved.items[i]
+        if not valid(item) then return end
+        if saved.capacity then
+            if not integer(item.position, previous+1) or item.position > saved.capacity then return end
+            previous = item.position
+        end
     end
     return saved
 end
@@ -70,15 +94,15 @@ end
 -- Camelot can sell a bag position before the player equips a bag there.
 -- Its base container and Retail's purchased tabs must always have capacity.
 local function unusedBag(index)
-    if index == 1 or not known(C_Bank.ShouldUsePlayerBagsInBank(), true) then return false end
+    if index == 1 then return false end
     local location = ItemLocation:CreateFromBagAndSlot(bags.Characterbanktab, index)
     return known(C_Item.DoesItemExist(location), false)
 end
 
-local function readTab(session, items, id, index)
+local function readTab(session, items, id, index, offset, usesBags)
     local size = C.GetContainerNumSlots(id)
-    if not integer(size, 0) then return end
-    if size == 0 then return unusedBag(index) end
+    if not integer(size, 0) or size + offset > maxCapacity then return end
+    if size == 0 then return usesBags and unusedBag(index) and 0 end
     local free = C.GetContainerNumFreeSlots(id)
     if not integer(free, 0) or free > size then return end
     local before = #items
@@ -89,7 +113,8 @@ local function readTab(session, items, id, index)
         if visit ~= session or secret(itemID) then return end
         if info ~= nil then
             if type(info) ~= "table" or not known(info.isLocked, false) or not known(info.itemID, itemID) then return end
-            local item = { id = itemID, count = info.stackCount, icon = info.iconFileID, name = info.itemName }
+            local item = { id = itemID, count = info.stackCount, icon = info.iconFileID, name = info.itemName,
+                position = offset + slot, quality = info.quality }
             if not valid(item) then
                 if integer(itemID, 1) then session.waiting = itemID end
                 return
@@ -101,7 +126,7 @@ local function readTab(session, items, id, index)
         end
     end
     -- A missing item record is not proof of an empty slot during a load.
-    return #items - before == size - free
+    if #items - before == size - free then return size end
 end
 
 local function capture(session, opening)
@@ -116,21 +141,34 @@ local function capture(session, opening)
     if history ~= nil and type(history) ~= "table" then return end
     local old = history and history[session.guid]
     if type(old) == "table" and integer(old.tabs, 1) and count < old.tabs then return end
-    local items = {}
+    local usesBags = C_Bank.ShouldUsePlayerBagsInBank()
+    if secret(usesBags) or type(usesBags) ~= "boolean" then return end
+    local items, capacity = {}, 0
+    local sections = not usesBags and {} or nil
     for index = 1, count do
         local tab = tabs[index]
         local id = bags["CharacterBankTab_" .. index]
         if not integer(id, 1) or secret(tab) or type(tab) ~= "table" or not known(tab.ID, id)
-            or not known(tab.bankType, bank) or not readTab(session, items, id, index) then return end
+            or not known(tab.bankType, bank) then return end
+        local size = readTab(session, items, id, index, capacity, usesBags)
+        if not size then return end
+        capacity = capacity + size
+        if sections then
+            sections[index] = { last = capacity, name = text(tab.name) and tab.name or nil }
+        end
     end
     -- Opening can briefly expose full capacity with no contents. Wait for
-    -- the opening pass or a real update before replacing an older list.
+    -- the opening pass or a real update before replacing an older snapshot.
     if opening and #items == 0 and old then return end
     local now = GetServerTime()
     if not integer(now, 1) or not accessible(session)
         or not known(C_Bank.FetchNumPurchasedBankTabs(bank), count) or visit ~= session then return end
     session.db.bankHistory = history or {}
-    session.db.bankHistory[session.guid] = { time = now, tabs = count, items = items }
+    local balances = session.db.bagMoney
+    local player = type(balances) == "table" and balances[session.guid]
+    local copper = type(player) == "table" and integer(player.copper, 0) and player.copper or nil
+    session.db.bankHistory[session.guid] = { time = now, tabs = count, items = items,
+        capacity = capacity, sections = sections, copper = copper }
     return true
 end
 

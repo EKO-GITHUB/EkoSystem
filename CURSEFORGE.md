@@ -16,7 +16,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Drag your character or account bank by its title. Use the gear to change slot size, columns, order or empty slots independently of your bags. On Forever, hide the bank bag slots and purchase row while keeping the contents accessible.
 - The guild bank follows your bag layout. Blizzard controls tabs, search, permissions and logs. EkoBags never moves bank items.
 - Hover over your coins to see your total gold and each character’s last recorded balance.
-- Visit your character bank, then click the **Bank** icon just left of the settings gear at the top of your bags to search what you last stored there. Click it again to close the saved list. The list is read-only. Visit the bank to make changes. Guild and account storage are excluded.
+- Visit your character bank, then click **Bank** beside the bag settings gear. The read-only grid shows the last saved contents and time. Search by name to dim other items or use the arrows to change pages. Click **Bank** again to close the grid. Guild and account storage are excluded.
 - **Sort on opening** uses Blizzard’s bag sort and moves keys to the first free keyring slots in their current order. Turn it off to keep your key placement and sort bags manually.
 
 ## EkoMerchant
@@ -49,7 +49,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths and maps.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank lists, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

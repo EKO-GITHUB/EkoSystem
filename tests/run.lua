@@ -40,6 +40,7 @@ local perClient = {
     "tests/bags/money.lua",
     "tests/bags/bank_history.lua",
     "tests/bags/bank_history_guards.lua",
+    "tests/bags/bank_grid.lua",
     "tests/bags/position.lua",
     "tests/bags/slot_size.lua",
     "tests/bags/screen_fit.lua",

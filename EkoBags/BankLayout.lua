@@ -34,29 +34,32 @@ local function matches(a, b)
 end
 Grid.point, Grid.matches, Grid.near = point, matches, near
 
-local function preferences(grid)
-    if grid.guild then return B.settings end
+function Grid.settings(grid)
+    if grid and grid.guild then return B.settings end
     return B.bankSettings
 end
 
 -- Only the character/account bank can resize. Keep the guild window,
 -- its seven parent columns, permission display and log tabs in place.
-local function geometry(grid, slots)
-    local host, settings = grid.host, preferences(grid)
-    local width, height, layout
-    local top, bottom = 60, 60
-    if grid.guild then
-        width, height = known(host:GetWidth()), known(host:GetHeight())
-    else
-        layout = B.BankWindow.bounds(grid)
+function Grid.geometry(host, slots, settings, layout)
+    local width, height, top, bottom
+    if layout then
         width, height = layout.maxWidth, layout.maxHeight
         top, bottom = layout.tab and 116 or 88, layout.bottom
+    else
+        width, height = known(host:GetWidth()), known(host:GetHeight())
+        top, bottom = 60, 60
     end
     width, height = width-44, height-top-bottom
     local size, columns = settings.slotSize, settings.columns
     if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then size = 100 end
     local pitch, minimum = V.pitch*size/100, V.pitch*V.slotSize.min/100
     local maxColumns = math.min(V.columns.max, math.floor(width/minimum))
+    -- On tiny displays the read-only window can scale as a whole. A live
+    -- bank that cannot fit must still fall back to Blizzard's own layout.
+    if layout and layout.saved then
+        height = math.max(height, math.ceil(math.ceil(slots/maxColumns)*minimum))
+    end
     local maxRows = math.floor(height/minimum)
     assert(maxRows > 0 and maxColumns >= V.columns.min and slots <= maxRows*maxColumns)
     local function fit(count)
@@ -191,14 +194,14 @@ local function place(grid, button, saved, target, scale)
 end
 
 function Grid.compact(grid)
-    local mode = preferences(grid).empty
+    local mode = Grid.settings(grid).empty
     if mode ~= "none" and mode ~= "summary" or not GetCursorInfo then return false end
     local ok, kind = pcall(GetCursorInfo)
     return ok and not (issecretvalue and issecretvalue(kind)) and kind == nil
 end
 
 function Grid.draw(grid, buttons)
-    local settings = preferences(grid)
+    local settings = Grid.settings(grid)
     local compact = Grid.compact(grid)
     local state = grid.active or { slots = {}, art = {}, fills = {} }
     assert(not state.size or state.size == #buttons)
@@ -227,7 +230,9 @@ function Grid.draw(grid, buttons)
         if saved.hide then free = free+1 else visible[#visible+1] = button end
     end
     local summary = free > 0 and settings.empty == "summary"
-    local scale, position, layout = geometry(grid, math.max(1, #visible + (summary and 1 or 0)))
+    local slots = math.max(1, #visible + (summary and 1 or 0))
+    local bounds = not grid.guild and B.BankWindow.bounds(grid) or nil
+    local scale, position, layout = Grid.geometry(grid.host, slots, settings, bounds)
     if state.layout and (layout.width ~= state.layout.width or layout.height ~= state.layout.height
         or layout.bags ~= state.layout.bags) then
         -- Rebuild from the unstyled geometry, never from our previous size.

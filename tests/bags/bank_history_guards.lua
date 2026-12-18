@@ -13,6 +13,26 @@ return function(newClient, eq, forever)
     local saved = B.BankHistory.saved
     local good = saved()
     eq(#good.items, 2)
+    -- Bad ordinals and page boundaries must never hide or duplicate stacks
+    -- in a plausible-looking grid. Browsing cannot repair the saved data.
+    local function corrupt(owner, key, value)
+        local original = owner[key]
+        owner[key] = value
+        eq(saved(), nil)
+        eq(E.db.bankHistory["Player-1"], good)
+        owner[key] = original
+        eq(saved(), good)
+    end
+    corrupt(good, "capacity", 1000000)
+    corrupt(good, "copper", -1)
+    corrupt(good.items[2], "position", nil)
+    corrupt(good.items[2], "position", good.items[1].position)
+    corrupt(good.items[2], "position", good.capacity+1)
+    if not forever then
+        corrupt(good.sections[1], "last", 0)
+        corrupt(good.sections[2], "last", good.capacity-1)
+        corrupt(good.sections[1], "name", {})
+    end
     local opaque = setmetatable({}, {
         __index = function() error("restricted field") end,
         __tostring = function() error("restricted string") end,
@@ -52,6 +72,8 @@ return function(newClient, eq, forever)
     invalid(api, "FetchPurchasedBankTabData", failure)
     invalid(api, "FetchPurchasedBankTabData", restricted)
     invalid(api, "FetchNumPurchasedBankTabs", restricted)
+    invalid(api, "ShouldUsePlayerBagsInBank", restricted)
+    invalid(api, "ShouldUsePlayerBagsInBank", failure)
     invalid(state, "count", 0)
     invalid(state, "count", 3)
     invalid(state, "tabs", { state.tabs[1] })
@@ -70,6 +92,7 @@ return function(newClient, eq, forever)
     invalid(s.sizes, 7, 0)
     invalid(s.sizes, 7, 1.5)
     invalid(s.sizes, 7, opaque)
+    invalid(s.sizes, 7, 1000000)
     invalid(c, "GetContainerNumFreeSlots", function() return 0 end)
     invalid(c, "GetContainerNumFreeSlots", restricted)
     invalid(c, "GetContainerItemInfo", function() end)
@@ -86,6 +109,7 @@ return function(newClient, eq, forever)
     invalid(b[2], "itemName", "")
     invalid(b[2], "stackCount", 0)
     invalid(b[2], "stackCount", 2.5)
+    invalid(b[2], "quality", opaque)
     invalid(b[2], "iconFileID", 0)
     invalid(b[2], "isLocked", true)
     invalid(b[2], "itemID", -1)
@@ -121,9 +145,11 @@ return function(newClient, eq, forever)
     state.bags[3] = false
     s.fire("BAG_CONTAINER_UPDATE")
     eq(saved().tabs, forever and 3 or 2)
+    eq(saved().capacity, 6)
     s.sizes[8], state.bags[3] = 3, true
     s.fire("BAG_CONTAINER_UPDATE")
     eq(saved().tabs, 3)
+    eq(saved().capacity, 9)
     good = saved()
 
     -- Loss of access during a read or a close inside the read retires it.
