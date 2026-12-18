@@ -28,7 +28,7 @@ local glyphs = {
     order = 16, eye = 17, review = 18, bolt = 19,
     font = 20, compass = 21, info = 22, down = 23,
     check = 24, next = 25, prev = 26, warning = 27,
-    key = 28, sliders = 29, star = 30, up = 31,
+    bank = 28, sliders = 29, star = 30, up = 31,
 }
 W.panel = rgb("10203A")
 W.override = rgb("92CBFF")
@@ -249,10 +249,9 @@ function W.FontList()
     return list
 end
 
-function W.Label(parent, x, y, width, height, font, color, justify, layout)
+function W.Label(parent, x, y, width, height, font, color, justify)
     local s = parent:CreateFontString(nil, "OVERLAY", font or W.font.body)
     readable(s, font)
-    textStyles[s].layout = layout
     s:SetPoint("TOPLEFT", x, -y)
     s:SetSize(width, height)
     s:SetJustifyH(justify or "LEFT")

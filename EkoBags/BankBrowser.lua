@@ -91,7 +91,7 @@ local function build()
     return f
 end
 
-local function open(button)
+function Browser.open(button)
     if not B.active or B.failed or InCombatLockdown() or E.InventoryCursor() ~= nil then return end
     W.HideTooltip(button)
     panel = panel or build()
@@ -100,20 +100,11 @@ local function open(button)
     W.FocusWindow(panel)
 end
 
-local function close()
+function Browser.close()
     if panel then panel:Hide() end
 end
 
 function Browser.pause(paused)
-    if paused then close() end
+    if paused then Browser.close() end
     if B.View.panel then B.View.panel.bank:SetState(false, not paused) end
-end
-
-function Browser.attach(cover)
-    local button = W.Action(cover, 16, 0, 108, 30, "eye", L.bank, open)
-    button:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.bankTitle, L.bankReadOnly) end)
-    button:HookScript("OnLeave", W.HideTooltip)
-    button:HookScript("OnHide", W.HideTooltip)
-    cover:HookScript("OnHide", close)
-    cover.bank = button
 end

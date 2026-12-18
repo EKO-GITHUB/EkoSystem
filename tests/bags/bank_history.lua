@@ -130,7 +130,8 @@ return function(newClient, eq, forever)
     reload.fire("PLAYER_LOGIN")
     r.ContainerFrameCombinedBags:Show()
     reload.tick()
-    reload.click(module.L.bank)
+    local button = module.View.panel.bank
+    button.handlers.OnClick(button)
     local f = r.EkoBagsBankBrowser
     eq(f.rows[1].name.text, "Item 102")
     eq(f.rows[1].icon.texture, 10102)

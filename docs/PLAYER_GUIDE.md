@@ -73,7 +73,7 @@ The title bar shows **EkoBags** followed by your character’s name in their cla
 
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
-**Click Bank in the bag footer** to see the last saved contents of this character’s bank. Look for the eye icon when space is tight. First, visit your character bank with EkoBags enabled. Each visit updates the list as items change. Check the time at the bottom of the window. If WoW cannot provide a complete list, EkoBags keeps the last good one. Guild and account banks are excluded.
+**Visit your character bank** with EkoBags enabled to save its contents. To view the list later, click the building icon just left of the settings gear at the top right of your bags. Its tooltip says **Bank**. Each visit updates the list as items change. Check the time at the bottom of the window. If WoW cannot provide a complete list, EkoBags keeps the last good one. Guild and account banks are excluded.
 
 **This view is read-only. Visit the bank to make changes.** Search by item name, scroll with the wheel or drag the scrollbar. Hover for a stack’s full name and quantity. The search applies only to the saved list. Escape clears a focused search, then closes the window. Closing the bags or entering combat also closes it.
 
