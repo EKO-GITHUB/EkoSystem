@@ -1,6 +1,43 @@
 local install = dofile("tests/bags/fixtures/character_bank.lua")
+local native = dofile("tests/bags/fixtures/banks.lua")
+
+local function checkLiveLayout(newClient, eq, forever)
+    local s = newClient()
+    local bank, panel = native(s, forever)
+    local state = install(s, forever)
+    local first, second = state.addTab(16), state.addTab(16)
+    first[3], first[12], second[1] = state.item(41), state.item(42), state.item(43)
+    panel.items[3], panel.items[12], panel.items[17] = true, true, true
+    -- Retail renders one tab. Forever shows both bags together.
+    panel.kind = s.env.Enum.BankType.Character
+    panel:GenerateItemSlotsForSelectedTab(forever and 32 or 16)
+    s.addBag(0, 3)
+    local E, B = s.load(false, "EkoMerchant")
+    s.fire("PLAYER_LOGIN")
+    E.Edit(B, "account", "reverse", true)
+    E.Edit(B, "account", "empty", "summary")
+    state.open()
+    s.env.ContainerFrameCombinedBags:Show()
+    s.tick()
+    eq(bank.Background:GetAlpha(), 0)
+    eq(panel.pool[1]:IsShown(), false)
+    eq(panel.pool[12].point[4] < panel.pool[3].point[4], true)
+    s.click(B.L.bank)
+    local browser = s.env.EkoBagsBankBrowser
+    eq(browser.warning:IsVisible(), true)
+    for i = 1, 3 do
+        eq(browser.rows[i].item.id, 40+i)
+        eq(browser.rows[i].handlers.OnClick, nil)
+    end
+    panel.pool[12].handlers.OnClick(panel.pool[12])
+    eq(s.clicked, panel.pool[12])
+    state.close()
+    eq(s.sorts, 0)
+    eq(#s.errors, 0)
+end
 
 return function(newClient, eq, forever)
+    checkLiveLayout(newClient, eq, forever)
     local s = newClient()
     local g = s.env
     local state = install(s, forever)
