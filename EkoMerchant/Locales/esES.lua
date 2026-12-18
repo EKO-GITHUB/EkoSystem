@@ -2,6 +2,12 @@ if GetLocale() ~= "esES" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "Buscar artículos"
+L.vendorEmpty = "Este comerciante no tiene artículos."
+L.vendorNoMatch = "No se encontraron artículos."
+L.inStock = "Quedan %d"
+L.soldOut = "Agotado"
+
 L.discard = "Borrar un objeto gris"
 L.discardHint = "Revisa el objeto gris válido de menor valor para liberar un hueco. Se omiten los montones."
 L.discardValue = "Valor de venta  ·  %s"

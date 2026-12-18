@@ -27,7 +27,7 @@ SYSTEMS = {
     "Locale": "GetLocale",
     "UITimer": "After NewTimer",
     "FrameScript": "issecretvalue",
-    "GameCursor": "GetCursorInfo ClearCursor",
+    "GameCursor": "GetCursorInfo ClearCursor ResetCursor",
     "RestrictedActions": "InCombatLockdown",
     "ActionBarFrame": "ShouldShowKeyring",
     "Container": "ContainerIDToInventoryID GetBagName GetContainerNumSlots GetContainerNumFreeSlots GetContainerItemInfo GetContainerItemID "
@@ -56,7 +56,7 @@ SYSTEMS = {
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture CreateFontString GetRegions GetAlpha SetAlpha GetID IsShown SetShown IsVisible",
+                      "CreateTexture CreateFontString GetRegions GetAlpha SetAlpha GetID SetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
@@ -65,9 +65,13 @@ SYSTEMS = {
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
-    # GetNumBuybackItems and GetBuybackItemInfo lack generated declarations.
-    # Their native callers are watched in Mainline/MerchantFrame.lua below.
-    "MerchantFrame": "GetBuybackItemID",
+    # Counts, links, affordability, extended costs and the purchase globals
+    # lack generated declarations. Watch their native callers below.
+    "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
+    "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo",
+    "TooltipInfo": "GetMerchantItem GetMerchantCostItem",
+    "InputInterfaceStyle": "GetCurrentStyle",
+    "InputConstants": "InputDeviceInterfaceType",
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
     "ClassTalents": "GetActiveConfigID GetLastSelectedSavedConfigID",
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
@@ -163,6 +167,15 @@ FRAME_FILES = [
     "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.xml",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml",
+    # Native split callback order, currency containers, gamepad transitions
+    # and consumers of the merchant cursor and its original offer index.
+    "Blizzard_FrameXML/Mainline/StackSplitFrame.lua",
+    "Blizzard_FrameXML/Mainline/StackSplitFrame.xml",
+    "Blizzard_FrameXMLUtil/CurrencyContainer.lua",
+    "Blizzard_SharedXML/InputUtil.lua",
+    "Blizzard_ActionBar/WoWLabs/ActionButtonOverrides.lua",
+    "Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua",
+    "Blizzard_UIPanels_Game/Mainline/PaperDollFrame.lua",
     "Blizzard_UIPanels_Game/Shared/PlayerInteractionFrameManager.lua",
     "Blizzard_ProjectConstants/Blizzard_ProjectConstants.toc",
     "Blizzard_ProjectConstants/Camelot/ProjectConstants.lua",
@@ -200,7 +213,8 @@ def inspect(archive):
     required.update(FRAME_FILES)
     for path in ROOT.glob("Eko*/*.lua"):
         for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
-            if event.startswith("ANCHOR_"):  # GameTooltip:SetOwner anchor constants
+            # Tooltip anchors and purchase dialog names are FrameXML constants.
+            if event.startswith(("ANCHOR_", "CONFIRM_PURCHASE_")) or event == "CONFIRM_HIGH_COST_ITEM":
                 continue
             key = "event." + event
             required.add(key)

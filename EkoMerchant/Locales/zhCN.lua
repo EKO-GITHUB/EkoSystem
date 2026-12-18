@@ -2,6 +2,12 @@ if GetLocale() ~= "zhCN" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "搜索商品"
+L.vendorEmpty = "此商人没有商品。"
+L.vendorNoMatch = "没有匹配的商品。"
+L.inStock = "剩余 %d"
+L.soldOut = "已售罄"
+
 L.discard = "删除一件灰色物品"
 L.discardHint = "查看符合条件且售价最低的灰色物品，腾出一个格子。跳过堆叠的物品。"
 L.discardValue = "商人收购价  ·  %s"

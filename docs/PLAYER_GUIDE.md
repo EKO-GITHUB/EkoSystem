@@ -103,7 +103,11 @@ Changing the layout leaves every item in its original slot. EkoBags never transf
 
 When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
 
-Blizzard’s filters, paging, repair, currencies, tooltips and shortcuts work as usual. Styling waits until combat ends. If WoW restricts the window, EkoMerchant leaves the original artwork in place. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
+On the **Merchant** tab, type part of a name in **Search stock** to find offers from any page in Blizzard’s current filter. Use the wheel or drag the scrollbar. Enter leaves the search field. Escape or the **×** clears it. Each row shows the price per bundle, the quantity for bundles larger than one and any stock limit. Hover over the row for the full tooltip or an alternate cost for its details.
+
+Right-click a row to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **Review junk** still uses pages so you can check each batch before selling.
+
+During combat, with gamepad controls or when EkoMerchant can’t verify the window or its offers, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
 
 Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 

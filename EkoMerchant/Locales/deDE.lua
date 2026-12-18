@@ -2,6 +2,12 @@ if GetLocale() ~= "deDE" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "Angebot durchsuchen"
+L.vendorEmpty = "Dieser Händler hat keine Waren."
+L.vendorNoMatch = "Keine passenden Artikel."
+L.inStock = "Noch %d"
+L.soldOut = "Ausverkauft"
+
 L.discard = "Grauen Gegenstand löschen"
 L.discardHint = "Prüfe den günstigsten geeigneten grauen Gegenstand, um einen Platz zu schaffen. Stapel werden übersprungen."
 L.discardValue = "Verkaufswert  ·  %s"

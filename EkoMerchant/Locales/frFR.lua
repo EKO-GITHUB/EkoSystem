@@ -2,6 +2,12 @@ if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "Rechercher un article"
+L.vendorEmpty = "Ce marchand n’a aucun article."
+L.vendorNoMatch = "Aucun article trouvé."
+L.inStock = "Stock : %d"
+L.soldOut = "Épuisé"
+
 L.discard = "Supprimer un objet gris"
 L.discardHint = "Vérifiez l’objet gris admissible le moins cher pour libérer une place. Les piles sont ignorées."
 L.discardValue = "Prix de vente  ·  %s"
