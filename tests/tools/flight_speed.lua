@@ -84,6 +84,30 @@ return function(newClient, eq, forever)
     F.advance(0.5)
     expect(20)
 
+    -- A jump and its correction are unreliable. Sustained fast motion
+    -- should still display the measured speed, even at 2,000 yards/s.
+    x = 4000
+    F.advance(0.5)
+    expect(nil)
+    x = 3000
+    F.advance(0.5)
+    expect(nil)
+    x = 2000
+    F.advance(0.5)
+    expect(2000)
+    map, x = 2, 1000
+    F.advance(0.5)
+    expect(nil)
+    x = 0
+    F.advance(0.5)
+    expect(nil)
+    x = -1000
+    F.advance(0.5)
+    expect(2000)
+    x = -1010
+    F.advance(0.5)
+    expect(20)
+
     -- A missing, restricted or malformed result erases the baseline. Two
     -- good positions must follow before the readout can return.
     for _, values in ipairs({
@@ -111,7 +135,7 @@ return function(newClient, eq, forever)
     expect(nil)
     eq(failures, 1)
     F.land()
-    eq(E.db.flightTimes[next(E.db.flightTimes)], g.GetTime()-started)
+    eq(E.db.flightTimes[next(E.db.flightTimes)], math.floor(g.GetTime()-started+0.5))
 
     -- An unknown duration still allows motion. Combat restrictions can
     -- remove the reading without taking down the elapsed time.

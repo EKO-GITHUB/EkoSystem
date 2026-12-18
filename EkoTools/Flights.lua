@@ -76,6 +76,19 @@ local function coordinate(value)
     return not secret(value) and type(value) == "number" and math.abs(value) < math.huge
 end
 
+-- A teleport or a correction can look like a fast flight. For unusual
+-- speeds, require two similar velocities in a row.
+local function measuredSpeed(vx, vy, lastVX, lastVY)
+    local value = math.sqrt(vx*vx + vy*vy)
+    if not T.number(value) then return end
+    if value <= 200 then return math.floor(value + 0.5) end
+    if lastVX then
+        local dx, dy = vx-lastVX, vy-lastVY
+        if dx*dx + dy*dy <= (value/4)^2 then return math.floor(value + 0.5), vx, vy end
+    end
+    return nil, vx, vy
+end
+
 -- UnitPosition gives signed world yards. Its third result is a placeholder
 -- for altitude. Compare only horizontal movement within one world, including
 -- map 0 (Eastern Kingdoms). A bad sample breaks the pair.
@@ -83,7 +96,8 @@ local function speed(trip, elapsed)
     if trip.noPosition then return end
     local dt = trip.sampled and elapsed - trip.sampled
     if dt and dt >= 0 and dt < 0.5 then return trip.speed end
-    trip.sampled, trip.speed = elapsed, nil
+    local lastVX, lastVY = trip.fastVX, trip.fastVY
+    trip.sampled, trip.speed, trip.fastVX, trip.fastVY = elapsed, nil, nil, nil
     local ok, x, y, z, map = pcall(UnitPosition, "player")
     if not ok then
         trip.noPosition = true
@@ -94,10 +108,8 @@ local function speed(trip, elapsed)
         return
     end
     if dt and dt > 0 and dt <= 1.5 and map == trip.map then
-        local dx, dy = x-trip.x, y-trip.y
-        local yardsPerSecond = math.sqrt(dx*dx + dy*dy) / dt
-        -- Discard jumps well beyond normal taxi speeds, never cap the reading.
-        if yardsPerSecond <= 200 then trip.speed = math.floor(yardsPerSecond + 0.5) end
+        local vx, vy = (x-trip.x)/dt, (y-trip.y)/dt
+        trip.speed, trip.fastVX, trip.fastVY = measuredSpeed(vx, vy, lastVX, lastVY)
     end
     trip.x, trip.y, trip.map = x, y, map
     return trip.speed
