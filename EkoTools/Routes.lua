@@ -1,26 +1,11 @@
 local _, T = ...
 local E = EkoSystem
-local function secret(value)
-    return issecretvalue and issecretvalue(value)
-end
-T.secret = secret
-
-local function number(value)
-    return not secret(value) and type(value) == "number" and value >= 0 and value < math.huge
-end
-T.number = number
+local secret, number, read = T.secret, T.number, T.read
 
 local function id(value)
     return number(value) and value > 0 and value % 1 == 0
 end
 T.id = id
-
-local function read(fn, ...)
-    if type(fn) ~= "function" then return end
-    local ok, a, b = pcall(fn, ...)
-    if ok and not secret(a) and not secret(b) then return a, b end
-end
-T.read = read
 
 -- Store each speed separately. An unavailable Adventure tree must not turn
 -- into a positive or negative Frequent Flier observation.

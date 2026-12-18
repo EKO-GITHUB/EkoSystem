@@ -13,16 +13,16 @@ local function stop()
     if T.bar then T.bar:Hide() end
 end
 
-function T:Disable()
-    self.active, session, recent = false, nil, nil
+local function disable()
+    T.active, session, recent = false, nil, nil
     events:UnregisterAllEvents()
     stop()
-    self.CancelSample()
+    T.CancelSample()
 end
 
 local function suspend()
     blocked = true
-    T:Disable()
+    disable()
 end
 
 local function guard(event, fn)
@@ -187,7 +187,7 @@ local function selected(slot)
     update()
 end
 
-local function onEvent(_, event, name)
+local function onEvent(_, event, name, action)
     if event == "TAXIMAP_OPENED" then
         stop()
         session, recent = {}, nil
@@ -210,7 +210,7 @@ local function onEvent(_, event, name)
         session, recent = nil, nil
         stop()
     elseif (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN")
-        and not secret(name) and name == T.name then
+        and not secret(name) and name == T.name and not T.IsServiceAction(action) then
         suspend()
     end
 end
@@ -240,34 +240,16 @@ local function enable()
         "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_DEAD", "PLAYER_LEAVING_WORLD",
         "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN",
     }) do
-        if not E.Listen(events, event) then return T:Disable() end
+        if not E.Listen(events, event) then return disable() end
     end
     T.active = true
     if visible(TaxiFrame) or visible(FlightMapFrame) then session = {} end
 end
 
-T.scopes = { "account", "character" }
-T.options = {
-    { key = "flightPaths", section = L.travel, symbol = "compass", label = L.paths, default = false, help = L.hint },
-    { key = "placeBar", label = L.placement, button = L.move, help = L.moveHint, action = T.MoveBar },
-}
-T.guidance = L.credit
-function T:Hint()
-    if self.enabled and not self.active then return L.paths .. "   /   " .. E.L.unavailable end
-    if self.active and C_AddOns and C_AddOns.IsAddOnLoaded then
-        for _, name in ipairs({ "InFlight", "InFlight_Load", "TaxiTimer", "ForeverFlightPath" }) do
-            if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.paths) end
-        end
-    end
-    return L.credit
-end
-
-function T:Apply(settings)
+function T.SetFlights(enabled)
+    T.enabled = enabled
+    if not enabled then return disable() end
     T.CancelSample()
-    self.enabled = settings.flightPaths == true
-    if not self.enabled then return self:Disable() end
-    if not self.active then enable() end
-    if self.bar then self.bar.dirty = true end
+    if not T.active then enable() end
+    if T.bar then T.bar.dirty = true end
 end
-
-E.Register(T)

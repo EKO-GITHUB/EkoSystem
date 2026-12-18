@@ -3,20 +3,20 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoTools\Media\EkoTools.tga
 ## Author: EKO
-## Version: 0.8.0
-## Notes: See flight times and track your trip with /eko.
-## Notes-deDE: Flugzeiten und Fortschrittsbalken mit /eko einrichten.
-## Notes-esES: Configura los tiempos de vuelo y la barra de progreso con /eko.
-## Notes-esMX: Configura los tiempos de vuelo y la barra de progreso con /eko.
-## Notes-frFR: Configurez les durées de vol et la barre de progression avec /eko.
-## Notes-itIT: Configura la durata dei voli e la barra di avanzamento con /eko.
-## Notes-koKR: /eko에서 비행 시간과 진행 막대를 설정합니다.
-## Notes-ptBR: Configure a duração dos voos e a barra de progresso com /eko.
-## Notes-ptPT: Configura a duração dos voos e a barra de progresso com /eko.
-## Notes-ruRU: Настройте время полёта и индикатор прогресса через /eko.
-## Notes-zhCN: 输入 /eko 设置飞行时间和进度条。
-## Notes-zhTW: 輸入 /eko 設定飛行時間與進度條。
-## Notes-enGB: See flight times and track your trip with /eko.
+## Version: 0.9.0
+## Notes: Set up flight times and NPC services with /eko.
+## Notes-deDE: Flugzeiten und NSC-Dienste mit /eko einrichten.
+## Notes-esES: Configura los tiempos de vuelo y los servicios de PNJ con /eko.
+## Notes-esMX: Configura los tiempos de vuelo y los servicios de PNJ con /eko.
+## Notes-frFR: Configurez les durées de vol et les services des PNJ avec /eko.
+## Notes-itIT: Configura la durata dei voli e i servizi dei PNG con /eko.
+## Notes-koKR: /eko에서 비행 시간과 NPC 서비스를 설정합니다.
+## Notes-ptBR: Configure a duração dos voos e os serviços de PNJs com /eko.
+## Notes-ptPT: Configura a duração dos voos e os serviços de PNJs com /eko.
+## Notes-ruRU: Настройте время полёта и услуги НИП через /eko.
+## Notes-zhCN: 输入 /eko 设置飞行时间和NPC服务。
+## Notes-zhTW: 輸入 /eko 設定飛行時間與 NPC 服務。
+## Notes-enGB: Set up flight times and NPC services with /eko.
 ## Dependencies: EkoSystem
 
 Init.lua
@@ -36,3 +36,5 @@ Locales\zhTW.lua
 Routes.lua
 FlightBar.lua
 Flights.lua
+Services.lua
+Settings.lua

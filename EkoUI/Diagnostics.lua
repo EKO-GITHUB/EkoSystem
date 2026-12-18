@@ -291,7 +291,7 @@ local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
     ClearCursor = true, DeleteItem = true, SetBagSlotFlag = true, SendAddonMessage = true,
     SetAlpha = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
-    TakeTaxiNode = true, TaxiRequestEarlyLanding = true,
+    TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }
 local events = CreateFrame("Frame")
 events:SetScript("OnEvent", function(_, event, source, action)

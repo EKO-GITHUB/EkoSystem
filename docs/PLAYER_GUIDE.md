@@ -156,6 +156,14 @@ You can turn learning off for the account or a character. This preserves existin
 
 ## EkoTools
 
+### Auto-open NPC services
+
+Turn on **/eko → EkoTools → Dialogue → Auto-open NPC services** for your account or character. It starts **Off**. Talk to Gunther Weller in Stormwind to go straight to his shop, or to a banker to see your bank. EkoTools also recognizes trainers and flight masters. It opens the service only when it’s the sole choice on the first page and there are no available or active quests.
+
+Hold **Shift** before talking to the NPC to keep EkoTools from choosing. WoW’s own shortcuts still work. EkoTools leaves other dialogue, confirmations and follow-up pages to you. It skips combat, instances and restricted interactions. If another addon also chooses dialogue, use only one of these features.
+
+You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchant. **If you enabled Auto-sell junk in EkoMerchant, opening the shop this way can sell items without confirmation.**
+
 ### Flight paths
 
 Turn on **/eko → EkoTools → Travel → Flight paths** for your account or character. The switch starts **Off**. At a flight master, hover over a reachable destination to see the estimated time alongside Blizzard’s fare. Choose the flight as usual. Once you take off, a bar near the top of the screen shows your destination, progress and estimated time remaining. It disappears when you land or request an early stop.
