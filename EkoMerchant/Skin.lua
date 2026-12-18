@@ -27,6 +27,7 @@ local function check(region, parent)
     end
     return region
 end
+skin.check = check
 
 -- Collect the entire window before changing any visible art. In particular,
 -- the name and price anchors are BACKGROUND regions in MerchantItemTemplate.

@@ -2,6 +2,12 @@ if GetLocale() ~= "ruRU" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "Поиск товаров"
+L.vendorEmpty = "У продавца нет товаров."
+L.vendorNoMatch = "Товары не найдены."
+L.inStock = "Осталось: %d"
+L.soldOut = "Распродано"
+
 L.discard = "Удалить серый предмет"
 L.discardHint = "Проверьте самый дешёвый подходящий серый предмет, чтобы освободить одну ячейку. Стопки пропускаются."
 L.discardValue = "Цена продажи  ·  %s"

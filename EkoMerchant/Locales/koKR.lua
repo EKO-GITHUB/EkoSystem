@@ -2,6 +2,12 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "상품 검색"
+L.vendorEmpty = "판매 중인 상품이 없습니다."
+L.vendorNoMatch = "일치하는 상품이 없습니다."
+L.inStock = "재고 %d개"
+L.soldOut = "품절"
+
 L.discard = "회색 아이템 삭제"
 L.discardHint = "가방 한 칸을 비울 수 있는 가장 저렴한 회색 아이템을 확인합니다. 여러 개가 겹쳐 있는 아이템은 제외됩니다."
 L.discardValue = "상점 판매가  ·  %s"

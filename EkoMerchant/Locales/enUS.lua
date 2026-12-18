@@ -1,6 +1,12 @@
 local _, B = ...
 local L = B.L
 
+L.vendorSearch = "Search stock"
+L.vendorEmpty = "This merchant has no items."
+L.vendorNoMatch = "No matching items."
+L.inStock = "%d left"
+L.soldOut = "Sold out"
+
 L.discard = "Delete a gray item"
 L.discardHint = "Review the cheapest eligible gray item to free one slot. Stacks are skipped."
 L.discardValue = "Vendor value  ·  %s"

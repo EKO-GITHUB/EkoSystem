@@ -44,6 +44,7 @@ return function(s)
     end
 
     function Frame:GetID() return self.id end
+    function Frame:SetID(id) self.id = id end
     function Frame:GetWidth() return self.width or 1920 end
     function Frame:GetHeight() return self.height or 1080 end
     function Frame:SetSize(w, h)

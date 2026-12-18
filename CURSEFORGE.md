@@ -20,7 +20,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoMerchant
 
-- EkoMerchant automatically gives Blizzard’s shop and buyback tabs a midnight and silver look whenever the module is enabled, even if you previously turned styling off. Your controls stay in place and your selling preferences stay the same.
+- Search all the stock in the merchant’s current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
 - Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Review gray items and your own picks before selling the stacks shown.
 - Choose **Keep** to protect every copy or **Mark junk** to add an item of any quality to the Sell list. Edit both account-wide lists even when the items are out of your bags.
 - Use **Reset** in **Manage items** to clear one item’s rule and learning progress across the account. Gray items count as junk again and can auto-sell on your next visit. **Undo** restores the previous rule and completed visits.
