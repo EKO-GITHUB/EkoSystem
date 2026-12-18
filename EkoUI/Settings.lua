@@ -223,12 +223,16 @@ local function fold(text)
     return ((strlower or string.lower)(text):gsub("[^\128-\191][\128-\191]*", lower))
 end
 
-local function matches(text)
+function E.Matches(text, search)
     local haystack = fold(text)
-    for term in fold(query):gmatch("%S+") do
+    for term in fold(search):gmatch("%S+") do
         if not haystack:find(term, 1, true) then return false end
     end
     return true
+end
+
+local function matches(text)
+    return E.Matches(text, query)
 end
 
 local generalSymbols = { minimap = "compass", updates = "info", motion = "bolt", diagnostics = "review" }

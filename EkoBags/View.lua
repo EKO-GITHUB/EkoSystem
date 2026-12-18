@@ -579,6 +579,26 @@ local function manualSort()
     end
 end
 
+local pitch = 42
+V.pitch = pitch
+local fullFooter = 10*pitch+32
+-- Both clients reserve up to 168 units for coins. Refit the bank label
+-- after a font change, even if the player hasn't moved any items.
+local function fitFooter()
+    if not original or not original.footerY then return end
+    local width, y = original.width, original.footerY
+    local left = B.settings.sort and 16 or 52
+    local room = width-left-16-(width < fullFooter and 0 or 168)
+    local measured = cover.count:GetUnboundedStringWidth()
+    local compact = cover.count:IsShown() and (secret(measured) or measured > room-112)
+    local buttonWidth = compact and 40 or 108
+    place(cover.bank, "TOPLEFT", nil, left, -y-8)
+    resize(cover.bank, buttonWidth, 30)
+    shown(cover.bank.label, not compact)
+    place(cover.count, "TOPLEFT", nil, left+buttonWidth+4, -y-10)
+    resize(cover.count, room-buttonWidth-4, 26)
+end
+
 local function makeCover()
     local f = CreateFrame("Frame", nil, host)
     f:Hide()
@@ -590,12 +610,13 @@ local function makeCover()
     f.icon = W.Glyph(f, 16, 10, 24, "EkoBags")
     f.title = W.Label(f, 50, 6, 1, 32, W.font.title)
     f.title:SetWordWrap(false)
-    f.count = W.Label(f, 16, 0, 208, 26, W.font.small, W.muted)
+    f.count = W.Label(f, 16, 0, 208, 26, W.font.small, W.muted, nil, fitFooter)
     f.sort = W.Action(f, 16, 0, 32, 30, "order", nil, manualSort, "ghost")
     f.sort:Hide()
     f.sort:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.sortNow, L.hint) end)
     f.sort:HookScript("OnLeave", W.HideTooltip)
     f.sort:HookScript("OnHide", W.HideTooltip)
+    B.BankBrowser.attach(f)
     f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -16, -6)
@@ -653,9 +674,7 @@ local function fitGrid(width, height, position)
     end
 end
 
-local pitch = 42
-V.pitch = pitch
-local function gridScale(size, position, columns, rows, fixed, footer)
+local function gridScale(size, position, columns, rows, fixed)
     if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then return 1 end
     if size <= 100 then return size/100 end
     -- Limit enlargement before the window's small-screen fallback can
@@ -666,7 +685,7 @@ local function gridScale(size, position, columns, rows, fixed, footer)
     if rows > 0 then
         limit = math.min(limit, math.floor((h-fixed)/rows))
         local step = math.min(limit, math.floor(pitch*size/100+0.5))
-        if footer and columns*step < 10*pitch then
+        if columns*step+32 < fullFooter then
             limit = math.min(limit, math.floor((h-fixed-30)/rows))
         end
     end
@@ -711,8 +730,7 @@ local function draw(fromNative)
     end
     local position = P.current()
     local footer = (settings.sort and 12 or 16) + host:CalculateExtraHeight()
-    local hasControls = (settings.count and settings.empty == "slots") or not settings.sort
-    local factor = gridScale(settings.slotSize, position, columns, rows, y+headings*30+footer, hasControls)
+    local factor = gridScale(settings.slotSize, position, columns, rows, y+headings*30+footer)
     local step = math.floor(pitch*factor+0.5)
     local width = math.max(V.columns.min*pitch, columns*step) + 32
     local x = 18 + (width-32-columns*step)/2
@@ -772,10 +790,10 @@ local function draw(fromNative)
     for i = summaries+1, #cover.summaries do shown(cover.summaries[i], false) end
     place(cover.footerRule, "TOPLEFT", nil, 16, -y-4)
     resize(cover.footerRule, width-32, 1)
-    place(cover.count, "TOPLEFT", nil, settings.sort and 16 or 60, -y-10)
     if not settings.sort then place(cover.sort, "TOPLEFT", nil, 16, -y-8) end
-    -- Reserve a separate line for Blizzard's money display on narrow grids.
-    local stacked = width < 10*pitch+32 and hasControls
+    original.footerY = y
+    fitFooter()
+    local stacked = width < fullFooter
     local height = y + footer + (stacked and 30 or 0)
     if P.moved and not position then
         P.moved = nil
