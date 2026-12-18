@@ -193,6 +193,12 @@ end
 local function switch(key)
     tab, page = key, 1
     local sale = tab == "sale"
+    -- Give the hint and Refresh a single row when there is no batch to sell.
+    panel.refresh:ClearAllPoints()
+    panel.refresh:SetPoint("TOPLEFT", sale and 190 or 598, sale and -382 or -422)
+    panel.note:ClearAllPoints()
+    panel.note:SetPoint("TOPLEFT", 18, sale and -422 or -382)
+    panel.note:SetSize(sale and 748 or 564, sale and 76 or 116)
     for _, row in ipairs(panel.rows) do
         row:SetSize(sale and 748 or 724, 32)
         row.keep:ClearAllPoints()
