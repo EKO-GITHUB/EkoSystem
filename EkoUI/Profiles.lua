@@ -146,6 +146,17 @@ function Profiles.resolve(db, ctx, module, option, default, preview, through)
     return default, "default"
 end
 
+-- A linked option follows the other field only while it has no value
+-- of its own. Resolve both through the scope being edited.
+function Profiles.option(db, ctx, module, opt, preview, through)
+    local fallback = opt.default
+    if opt.inherit then
+        fallback = Profiles.resolve(db, ctx, module, opt.inherit, fallback, preview, through)
+    end
+    local value, source = Profiles.resolve(db, ctx, module, opt.key, fallback, preview, through)
+    return value, source, fallback
+end
+
 -- Undo records point to the exact field edited, even after a character changes spec.
 local function write(t, key, value)
     local old = t[key]

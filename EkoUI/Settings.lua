@@ -1,6 +1,6 @@
 local _, E = ...
 local W, L, P = E.Widgets, E.L, E.Profiles
-local window, selected, preview, moveFrom, highlight
+local window, selected, subpage, preview, moveFrom, highlight
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
@@ -13,8 +13,8 @@ local function title(ctx, key)
     return key == "slot" and ctx.slotTitle or L[key]
 end
 
-local function selectTab(module, key)
-    selected, highlight = module, key
+local function selectTab(module, key, destination)
+    selected, highlight, subpage = module, key, destination
     if module then window.draft = nil end
     if not key or not module or not P.allows(module.name, scope) then scope = "account" end
     preview, moveFrom, page = nil, nil, 1
@@ -150,8 +150,11 @@ local function updateRow(row, opt, editable)
         return
     end
     local name, ctx, db = selected.name, E.context, E.db
-    local value, source = P.resolve(db, ctx, name, opt.key, opt.default, preview, scope)
-    local active, winner = P.resolve(db, ctx, name, opt.key, opt.default, preview)
+    local value, source, fallback = P.option(db, ctx, name, opt, preview, scope)
+    local active, winner = P.option(db, ctx, name, opt, preview)
+    if opt.inherit and source == "default" and winner == "default" and active ~= value then
+        winner = select(2, P.resolve(db, ctx, name, opt.inherit, opt.default, preview))
+    end
     local overridden = source == scope
     local shadowed = winner ~= source
     local parent = "default"
@@ -160,11 +163,13 @@ local function updateRow(row, opt, editable)
         if P.key(db, ctx, name, key, preview) then parent = key end
     end
     -- Matching an inherited value hides the action without forgetting a saved choice.
-    local baseline = opt.default
+    local baseline = fallback
     if overridden and parent ~= "default" then
-        baseline = P.resolve(db, ctx, name, opt.key, opt.default, preview, parent)
+        baseline = P.option(db, ctx, name, opt, preview, parent)
     end
-    local canReset = overridden and value ~= baseline
+    -- Removing an explicit link override matters even when both values
+    -- happen to match today.
+    local canReset = overridden and (opt.inherit ~= nil or value ~= baseline)
     local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
         if opt.slider then return W.SliderText(opt.slider, v) end
@@ -175,7 +180,7 @@ local function updateRow(row, opt, editable)
         return tostring(v)
     end
     row.detail = title(ctx, source) .. "  ·  " .. describe(value)
-    row.resetHint = scope == "account" and (L.default .. "   ·   " .. describe(opt.default))
+    row.resetHint = scope == "account" and ((opt.inherit and L.inherit or L.default) .. "   ·   " .. describe(fallback))
         or (L.removeOverride .. "   ·   " .. title(ctx, scope))
     if showPath then
         row.path.from:SetText(title(ctx, shadowed and scope or parent))
@@ -239,10 +244,10 @@ local generalSymbols = { minimap = "compass", updates = "info", motion = "bolt",
 
 local function searchResults(f)
     local results, other, ctx = {}, {}, E.context
-    local function add(label, text, module, key, status)
+    local function add(label, text, module, key, status, destination)
         if matches(label .. " " .. text) then
             local list = matches(label) and results or other
-            list[#list+1] = { label = label, module = module, key = key, status = status,
+            list[#list+1] = { label = label, module = module, key = key, status = status, subpage = destination,
                 symbol = (module and module.name) or (status and label) or generalSymbols[key] or "font" }
         end
     end
@@ -278,9 +283,10 @@ local function searchResults(f)
             end
             local shared = table.concat(info, " ")
             local section = ""
-            for _, opt in ipairs(m.options) do
+            for i, opt in ipairs(m.allOptions) do
+                local destination = i > #m.options and m.subpage or nil
                 section = opt.section or section
-                local parts = { shared, section, opt.keywords or "", opt.help or "" }
+                local parts = { shared, section, opt.keywords or "", opt.help or "", destination and destination.guidance or "" }
                 if opt.action then
                     parts[#parts+1] = opt.button
                 elseif opt.slider then
@@ -300,7 +306,8 @@ local function searchResults(f)
                 else
                     parts[#parts+1] = L.yes .. " " .. L.no
                 end
-                add(m.name .. "   /   " .. opt.label, table.concat(parts, " "), m, opt.key)
+                local prefix = destination and (destination.label .. "   /   ") or ""
+                add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination)
             end
         end
     end
@@ -601,7 +608,7 @@ local function build()
                 f.draft = { typeface = result.key.path, fontSize = (f.draft or E.db).fontSize }
             end
         end
-        selectTab(result.module, result.key)
+        selectTab(result.module, result.key, result.subpage)
     end
     for i = 1, 9 do
         local b = W.Button(f.matches, left, 120+(i-1)*54, 780, 50, "", jump)
@@ -685,29 +692,41 @@ function E.Redraw()
         end
     end
     local editable = not locked and not selected.failed
+    local group = subpage or name
     for module, set in pairs(f.rows) do
-        if module ~= name then
+        if module ~= group then
             for _, row in ipairs(set) do
                 row:Hide()
                 if row.section then row.section:Hide() end
             end
         end
     end
-    local rows = f.rows[name] or {}
-    f.rows[name] = rows
+    local rows = f.rows[group] or {}
+    f.rows[group] = rows
     local hint = selected.Hint and selected:Hint()
     local warning = hint ~= selected.guidance and hint or nil
     f.notice = locked and L.locked or selected.failed and L.failed or not available and L.unavailable or warning
-    f.guidance = hint
-    local dense = #selected.options > 8
+    f.guidance = subpage and subpage.guidance or hint
+    local options = (subpage or selected).options
+    local dense = #options > 8
     local y, height, gap = 116, (roles or dense) and 44 or 48, dense and 6 or 8
-    for i, opt in ipairs(selected.options) do
+    for i, opt in ipairs(options) do
         local row = rows[i]
         if opt.section then y = y + 36 + (i > 1 and gap or 0) end
         if not row then
             row = makeRow(f.content, y, height, opt)
             rows[i] = row
             if opt.section then row.section = W.Section(f.content, left, y-36, 780, opt.symbol, opt.section) end
+            if i == 1 and row.section and selected.subpage then
+                local nextPage = not subpage and selected.subpage or nil
+                row.section.label:SetSize(464, 36)
+                row.link = W.Action(row.section, 508, 2, 272, 32, nextPage and nextPage.symbol or "prev",
+                    nextPage and nextPage.label or name, function()
+                        if not row.link:IsVisible() then return end
+                        subpage, highlight, moveFrom = nextPage, nil, nil
+                        E.Redraw()
+                    end)
+            end
         end
         y = y + height
         row:Show()
@@ -738,11 +757,11 @@ function E.Toggle()
     E.Redraw()
 end
 
-function E.OpenModule(module)
+function E.OpenModule(module, destination)
     if not E.context then return end
     if not window or not window:IsShown() then E.Toggle() end
     W.FocusWindow(window)
-    selectTab(module)
+    selectTab(module, nil, destination)
 end
 
 function E.AddSettingsEntry()

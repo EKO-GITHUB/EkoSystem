@@ -1,6 +1,11 @@
 if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
+L.bankLayout = "銀行配置"
+L.bankHint = "銀行各項設定預設沿用背包設定。個別變更後，重設該項即可再次沿用背包設定。"
+L.bankBags = "顯示銀行背包欄位"
+L.bankBagsHint = "顯示已裝備的銀行背包和下一個欄位的購買價格。隱藏後仍可查看所有存放的物品。"
+L.bankMoveHint = "拖曳可為所有角色移動銀行視窗。點擊右鍵可重設位置。"
 L.assign = "背包分配"
 L.assignHint = "在「分開顯示」模式下，點選背包名稱旁的滑桿圖示來指定物品類型。"
 L.assignNote = "可以為此背包選擇多種物品類型。分配會在整理時生效，現在不會移動物品。"

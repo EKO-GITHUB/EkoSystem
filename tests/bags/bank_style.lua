@@ -50,6 +50,7 @@ return function(newClient, eq, forever)
             eq(bank.BagCost:GetAlpha(), 1)
         else
             eq(panel.Header.point[5], -36)
+            eq(panel.TabSettingsMenu:IsClampedToScreen(), false)
         end
     end
 
@@ -130,9 +131,12 @@ return function(newClient, eq, forever)
         retired:Hide()
         retired:ClearAllPoints()
     else
-        eq(panel.Header.point[5], -12)
+        eq(panel.Header.point[5], -86)
         eq(panel.Header.Text:GetText(), "Supplies")
         eq(panel.AutoDepositFrame.IncludeReagentsCheckbox:IsVisible(), true)
+        eq(panel.TabSettingsMenu:IsClampedToScreen(), true)
+        eq(panel.TabSettingsMenu:IsShown(), false)
+        eq(panel.TabSettingsMenu.point[4], 40)
         eq(bank.TabSystem:IsVisible(), true)
     end
     panel.kind = g.Enum.BankType.Account

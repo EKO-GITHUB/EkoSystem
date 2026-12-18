@@ -2,6 +2,7 @@
 return function(s, forever)
     local g = s.env
     local bank = g.BankFrame
+    bank:SetPoint("TOPLEFT", g.UIParent, "TOPLEFT", 16, -96)
     local function child(parent, name, kind)
         local f = g.CreateFrame(kind or "Frame", nil, parent)
         parent[name] = f
@@ -67,6 +68,8 @@ return function(s, forever)
     child(search, "clearButton", "Button")
     search:SetScript("OnTextChanged", function(self) s.bankFilter = self:GetText() end)
     local panel = child(bank, "BankPanel")
+    panel:SetSize(forever and 480 or 738, 460)
+    bank:SetSize(panel:GetWidth(), panel:GetHeight())
     child(panel, "NineSlice")
     child(panel, "EdgeShadows")
     child(panel, "PurchasePrompt"):Hide()
@@ -79,6 +82,11 @@ return function(s, forever)
     action(money, "WithdrawButton", 105, 21, "Retirer")
     action(money, "DepositButton", 105, 21, "Déposer")
     if forever then
+        bank.bankPageTabPool = { active = {} }
+        function bank.bankPageTabPool:EnumerateActive() return pairs(self.active) end
+        local tab = child(bank, "Page")
+        tab:SetSize(48, 46)
+        bank.bankPageTabPool.active[tab] = true
         bank.BagText, bank.BagCost = bank:CreateFontString(), bank:CreateFontString()
         bank.BagText:SetText("Emplacements")
         bank.BagCost:SetText("Coût")
@@ -98,10 +106,22 @@ return function(s, forever)
             bank.sockets[i], bank.itemButtonBagPool.active[socket] = socket, true
         end
     else
+        panel.bankTabPool = { active = {} }
+        function panel.bankTabPool:EnumerateActive() return pairs(self.active) end
+        local tab = child(panel, "Tab")
+        tab:SetSize(32, 32)
+        panel.bankTabPool.active[tab] = true
+        child(panel, "PurchaseTab")
+        local menu = child(panel, "TabSettingsMenu")
+        menu:Hide()
+        menu:SetPoint("TOPLEFT", panel, "TOPRIGHT", 40, 5)
+        function menu:IsClampedToScreen() return self.clamped == true end
+        function menu:SetClampedToScreen(value) self.clamped = value end
         child(panel, "Header"):SetPoint("TOP", panel, "TOP", 0, -36)
         panel.Header.Text = panel.Header:CreateFontString()
         panel.Header.Text:SetText("Supplies")
         local deposit = child(panel, "AutoDepositFrame")
+        deposit:SetPoint("BOTTOM", panel.NineSlice, "BOTTOM", 0, 10)
         action(deposit, "DepositButton", 256, 24, "Déposer les objets")
         child(deposit, "IncludeReagentsCheckbox")
         child(bank, "TabSystem")
@@ -131,9 +151,11 @@ return function(s, forever)
     function panel:GenerateItemSlotsForSelectedTab(size, firstBag)
         release()
         self.size = size
-        local height = forever and 460 + math.max(0, math.ceil(size/8)-6)*47 or 460
-        self:SetSize(forever and 480 or 738, height)
-        bank:SetSize(self:GetWidth(), height)
+        if forever then
+            local height = 460 + math.max(0, math.ceil(size/8)-6)*47
+            bank:SetSize(self:GetWidth(), height)
+            self:SetSize(self:GetWidth(), height)
+        end
         for i = 1, size do
             local button = self.pool[i] or slot(self)
             self.pool[i] = button

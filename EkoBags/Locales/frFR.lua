@@ -1,6 +1,11 @@
 if GetLocale() ~= "frFR" then return end
 local _, B = ...
 local L = B.L
+L.bankLayout = "Disposition de la banque"
+L.bankHint = "La banque reprend les réglages de vos sacs. Modifiez chaque réglage séparément ou réinitialisez-le pour suivre vos sacs à nouveau."
+L.bankBags = "Afficher les sacs de banque"
+L.bankBagsHint = "Affiche les sacs équipés à la banque et le prix du prochain emplacement. Les objets restent visibles si vous masquez les sacs."
+L.bankMoveHint = "Faites glisser la banque pour la déplacer pour tous vos personnages. Clic droit pour réinitialiser sa position."
 L.assign = "Affectation des sacs"
 L.assignHint = "En mode « Par sac », cliquez sur les curseurs à côté du nom du sac pour lui affecter des types d’objets."
 L.assignNote = "Choisissez les types d’objets pour ce sac. Ces choix guident le tri sans déplacer les objets maintenant."

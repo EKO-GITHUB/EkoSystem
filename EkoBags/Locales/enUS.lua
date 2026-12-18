@@ -1,5 +1,10 @@
 local _, B = ...
 local L = B.L
+L.bankLayout = "Bank layout"
+L.bankHint = "Each bank setting follows your bags until you change it. Reset a setting to follow your bags again."
+L.bankBags = "Show bank bag slots"
+L.bankBagsHint = "Show equipped bank bags and the next purchase price. Hiding them keeps all stored items visible."
+L.bankMoveHint = "Drag to move the bank for all characters. Right-click to reset its position."
 L.assign = "Bag assignments"
 L.assignHint = "Choose By bag, then click the sliders beside a bag name to assign item types."
 L.assignNote = "Choose any combination of item types for this bag. Assignments guide sorting without moving items now."

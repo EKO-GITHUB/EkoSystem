@@ -63,7 +63,15 @@ local function action(state, parent, button, symbol, width)
     return saved
 end
 
-local function header(state, frame, panel)
+local function settings(frame)
+    return B.View.headerAction(frame, frame.CloseButton, "general", B.L.bankLayout, function(self)
+        if self:IsVisible() and B.active and not InCombatLockdown() then
+            EkoSystem.OpenModule(B, B.subpage)
+        end
+    end)
+end
+
+local function header(grid, state, frame, panel)
     fade(state, frame, frame.PortraitContainer)
     fade(state, frame, frame.TitleContainer)
     visual(state, frame, "icon", W.Glyph, 16, 10, 24, "bank")
@@ -73,17 +81,29 @@ local function header(state, frame, panel)
     local account = known(panel:GetActiveBankType()) == Enum.BankType.Account
     title:SetText(account and ACCOUNT_BANK_PANEL_TITLE or BANK)
     title:SetWordWrap(false)
-    local width = known(panel:GetWidth())
-    local space = width-106
+    local width = state.layout.width
+    local space = width-144
     if known(panel.Header) then
         local tab = panel.Header
-        move(control(state, panel, tab), tab, "TOP", panel, "TOPRIGHT", -208, -12)
-        space = space-310
+        -- Retail opens its native tab editor to the right of the bank.
+        -- Keep it reachable after a drag without owning its anchor.
+        local menu = known(panel.TabSettingsMenu)
+        if menu and known(check(menu, panel):IsClampedToScreen()) == false then
+            control(state, panel, menu).clamp = true
+        end
+        if state.layout.stacked then
+            move(control(state, panel, tab), tab, "TOP", panel, "TOP", 0, -86)
+        else
+            move(control(state, panel, tab), tab, "TOP", panel, "TOPRIGHT", -244, -12)
+            space = space-310
+        end
     end
     assert(space > 0)
     title:SetSize(space, 32)
     local close = frame.CloseButton
     move(action(state, frame, close, "close", 32), close, "TOPRIGHT", frame, "TOPRIGHT", -16, -6)
+    local gear = visual(state, frame, "settings", settings)
+    visual(state, frame, "drag", B.BankWindow.header, grid, title, gear)
 
     local box = frame.BankItemSearchBox
     local search = control(state, frame, box, width-92, 32)
@@ -102,14 +122,28 @@ local function bagRow(state, frame, panel)
         check(region, frame)
         if region.GetAtlas and known(region:GetAtlas()) == "bank-divider" then fade(state, frame, region) end
     end
+    fade(state, frame, frame.BagText)
+    fade(state, frame, frame.BagCost)
+    -- OnHide unregisters BAG_CONTAINER_UPDATE on sockets and PLAYER_MONEY
+    -- on the price. Keep Blizzard's visibility, events and final purchase
+    -- logic intact. Move both the artwork and hit areas beyond the screen.
+    local function conceal(parent, region)
+        local corner = Grid.point(check(region, parent))[1]
+        assert(corner == "LEFT" or corner == "TOPLEFT")
+        move(control(state, parent, region), region, corner, UIParent, "TOPRIGHT", 128, 0)
+    end
+    if not state.layout.bags then
+        for socket in known(frame.itemButtonBagPool):EnumerateActive() do conceal(frame, socket) end
+        conceal(panel, panel.MoneyDisplay)
+        conceal(panel, panel.PurchaseButton)
+        return
+    end
     for socket in known(frame.itemButtonBagPool):EnumerateActive() do
         local saved = control(state, frame, socket)
         Grid.slotArt(state, socket)
         saved.socket = true
     end
     divider(state, frame, 112)
-    fade(state, frame, frame.BagText)
-    fade(state, frame, frame.BagCost)
     local bags = visual(state, frame, "bags", W.Label, 0, 0, 126, 40, nil, W.accent)
     bags:ClearAllPoints()
     bags:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 16, 66)
@@ -130,10 +164,13 @@ end
 function Style.prepare(grid, state)
     local frame, panel = grid.frame, grid.host
     state.controls = {}
+    local layout = state.layout
+    control(state, UIParent, frame, layout.width, layout.height).window = true
+    control(state, frame, panel, layout.width, layout.height).window = true
     for _, key in ipairs({ "Background", "Bg", "TopTileStreaks", "NineSlice" }) do fade(state, frame, frame[key]) end
     fade(state, panel, panel.NineSlice)
     fade(state, panel, panel.EdgeShadows)
-    header(state, frame, panel)
+    header(grid, state, frame, panel)
     divider(state, frame, 35)
     local money = panel.MoneyFrame
     move(control(state, panel, money), money, "BOTTOMRIGHT", panel, "BOTTOMRIGHT", -16, 5)
@@ -144,6 +181,10 @@ function Style.prepare(grid, state)
         bagRow(state, frame, panel)
     elseif known(panel.AutoDepositFrame) then
         local deposit = check(panel.AutoDepositFrame, panel)
+        -- The checkbox and its two-line label extend right of the button.
+        if layout.width < 738 then
+            move(control(state, panel, deposit), deposit, "BOTTOM", panel, "BOTTOMLEFT", 144, 40)
+        end
         action(state, deposit, deposit.DepositButton, nil, 256)
     end
 end
@@ -155,6 +196,10 @@ end
 function Style.apply(grid, state)
     for region, saved in pairs(state.controls) do
         assert(not grid.blocked)
+        if saved.clamp then
+            region:SetClampedToScreen(true)
+            assert(not grid.blocked and known(region:IsClampedToScreen()))
+        end
         if saved.target then
             region:SetPoint(unpack(saved.target))
             assert(not grid.blocked and Grid.matches(Grid.point(region), saved.target))
@@ -170,18 +215,32 @@ function Style.apply(grid, state)
 end
 
 local function restore(region, saved)
-    check(saved.parent)
+    if saved.parent ~= UIParent then check(saved.parent) end
     check(region, saved.parent)
     if saved.face then saved.face:Hide() end
     if saved.socket then Grid.tile(region, false) end
+    if saved.clamp and known(region:IsClampedToScreen()) then
+        region:SetClampedToScreen(false)
+        assert(known(region:IsClampedToScreen()) == false)
+    end
     if saved.skin then
         check(region.Instructions, region)
         saved.skin(false)
     end
-    if saved.width and sizeIs(region, saved.width, saved.height) then region:SetSize(saved.w, saved.h) end
+    if saved.window then
+        -- Forever generates a new height but carries the old width across
+        -- pages. Restore each dimension only if it still belongs to us.
+        local w, h = known(region:GetWidth()), known(region:GetHeight())
+        local width = Grid.near(w, saved.width) and saved.w or w
+        local height = Grid.near(h, saved.height) and saved.h or h
+        if width ~= w or height ~= h then region:SetSize(width, height) end
+    elseif saved.width and sizeIs(region, saved.width, saved.height) then
+        region:SetSize(saved.w, saved.h)
+    end
     if saved.target and known(region:GetNumPoints()) == 1 and Grid.matches(Grid.point(region), saved.target) then
         check(saved.point[2])
         region:SetPoint(unpack(saved.point))
+        assert(Grid.matches(Grid.point(region), saved.point))
     end
 end
 

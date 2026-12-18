@@ -590,6 +590,7 @@ local function headerAction(parent, right, symbol, tooltip, click)
     button:HookScript("OnHide", W.HideTooltip)
     return button
 end
+V.headerAction = headerAction
 
 local function makeCover()
     local f = CreateFrame("Frame", nil, host)
