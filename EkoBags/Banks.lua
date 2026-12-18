@@ -120,8 +120,8 @@ local function discover()
     refresh(guild)
 end
 
-local writes = { SetPoint = true, SetScale = true, SetShown = true, SetAlpha = true,
-    CreateTexture = true, SetColorTexture = true }
+local writes = { SetPoint = true, SetSize = true, SetScale = true, SetShown = true, SetAlpha = true,
+    CreateTexture = true, SetColorTexture = true, SetFont = true, SetTextColor = true, SetShadowOffset = true }
 
 events:SetScript("OnEvent", function(_, event, source, action)
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then

@@ -32,14 +32,15 @@ local function matches(a, b)
     return a[1] == b[1] and a[2] == b[2] and a[3] == b[3]
         and near(a[4], b[4]) and near(a[5], b[5])
 end
+Grid.point, Grid.matches, Grid.near = point, matches, near
 
 -- Reserve Blizzard's search, title, money and purchase rows. Camelot grows
 -- the actual panel for tall pages and keeps its bank bags above the footer.
 local function geometry(grid, slots)
     local host, settings = grid.host, B.settings
     local width = known(host:GetWidth()) - 44
-    local top = grid.guild and 60 or 62
-    local bottom = grid.guild and 60 or (known(grid.frame.BagText) and 146 or 72)
+    local top = grid.guild and 60 or 88
+    local bottom = grid.guild and 60 or (known(grid.frame.BagText) and 120 or 78)
     local height = known(host:GetHeight()) - top - bottom
     local size, columns = settings.slotSize, settings.columns
     if type(size) ~= "number" or size < V.slotSize.min or size > V.slotSize.max then size = 100 end
@@ -88,28 +89,41 @@ local function surface(host, index, color, x, y, bottom)
     return check(cached[index], host)
 end
 
+local function fade(state, parent, region)
+    check(region, parent)
+    local alpha = known(region:GetAlpha())
+    assert(type(alpha) == "number")
+    state.art[region] = { parent = parent, alpha = alpha }
+end
+Grid.fade = fade
+
+-- Camelot can replace the inherited normal texture with its own atlas.
+-- Leave IconBorder, DisabledOverlay, cooldowns and search shading alone.
+function Grid.slotArt(state, button)
+    if known(button.Background) then fade(state, button, button.Background) end
+    if known(button.NormalTexture) then fade(state, button, button.NormalTexture) end
+    local normal = known(button:GetNormalTexture())
+    if normal and normal ~= button.NormalTexture then fade(state, button, normal) end
+end
+
+function Grid.tile(button, show)
+    if tiles[button] then tiles[button](show)
+    elseif show then tiles[button] = W.Slot(button) end
+end
+
 local function prepare(grid)
     local host, frame = grid.host, grid.frame
     local state = { slots = {}, art = {}, fills = {} }
-    local function fade(parent, region)
-        check(region, parent)
-        state.art[region] = known(region:GetAlpha())
-    end
-    if grid.guild then
-        fade(frame, frame.RedMarbleBG)
-        fade(frame, frame.BlackBG)
-        for _, column in ipairs(frame.Columns) do fade(column, column.Background) end
-    else
-        fade(frame, frame.Background)
-        fade(frame, frame.Bg)
-        fade(frame, frame.TopTileStreaks)
-        fade(frame, frame.NineSlice)
-        fade(host, host.NineSlice)
-        fade(host, host.EdgeShadows)
-    end
     state.fills[1] = surface(frame, 1, W.ink, 0, 0, 0)
-    state.fills[2] = surface(host, 2, W.panel, 16, 58, grid.guild and 58 or 36)
-    state.fills[3] = surface(frame, 3, W.accent, grid.guild and 20 or 60, 25)
+    if grid.guild then
+        fade(state, frame, frame.RedMarbleBG)
+        fade(state, frame, frame.BlackBG)
+        for _, column in ipairs(frame.Columns) do fade(state, column, column.Background) end
+        state.fills[2] = surface(host, 2, W.panel, 16, 58, 58)
+        state.fills[3] = surface(frame, 3, W.accent, 20, 25)
+    else
+        B.BankStyle.prepare(grid, state)
+    end
     return state
 end
 
@@ -128,6 +142,7 @@ local function snapshot(button, parent)
 end
 
 local function paint(grid, state)
+    if state.controls then B.BankStyle.apply(grid, state) end
     for region in pairs(state.art) do
         assert(not grid.blocked)
         region:SetAlpha(0)
@@ -154,7 +169,7 @@ local function place(grid, button, saved, target, scale)
         assert(not grid.blocked)
     end
     if not saved.tiled then
-        if tiles[button] then tiles[button](true) else tiles[button] = W.Slot(button) end
+        Grid.tile(button, true)
         saved.tiled = true
     end
 end
@@ -182,6 +197,7 @@ function Grid.draw(grid, buttons)
         if not saved then
             assert(not grid.active)
             saved = snapshot(button, parent)
+            Grid.slotArt(state, button)
             state.slots[button] = saved
         else
             check(button, saved.parent)
@@ -230,7 +246,7 @@ local function restoreSlot(button, saved)
     check(saved.parent)
     check(button, saved.parent)
     check(saved.count, button)
-    if tiles[button] then tiles[button](false) end
+    Grid.tile(button, false)
     if not near(known(button:GetScale()), saved.scale) then button:SetScale(saved.scale) end
     if not near(known(saved.count:GetScale()), saved.text) then saved.count:SetScale(saved.text) end
     -- A released pool button has no anchors. A reacquired one already has
@@ -243,8 +259,9 @@ local function restoreSlot(button, saved)
     if saved.hidden and not known(button:IsShown()) then button:Show() end
 end
 
-local function restoreArt(region, alpha)
-    if known(check(region):GetAlpha()) == 0 then region:SetAlpha(alpha) end
+local function restoreArt(region, saved)
+    check(saved.parent)
+    if known(check(region, saved.parent):GetAlpha()) == 0 then region:SetAlpha(saved.alpha) end
 end
 
 function Grid.release(grid, retired)
@@ -257,11 +274,12 @@ function Grid.release(grid, retired)
     if not pcall(check, grid.frame) or not pcall(check, grid.host) then return end
     if state.tile then state.tile:Hide() end
     for _, texture in ipairs(state.fills) do texture:Hide() end
+    if state.controls then B.BankStyle.release(state) end
     for button, saved in pairs(state.slots) do
         if pcall(restoreSlot, button, saved) then state.slots[button] = nil end
     end
-    for region, alpha in pairs(state.art) do
-        if pcall(restoreArt, region, alpha) then state.art[region] = nil end
+    for region, saved in pairs(state.art) do
+        if pcall(restoreArt, region, saved) then state.art[region] = nil end
     end
-    if not next(state.slots) and not next(state.art) then grid.active = nil end
+    if not next(state.slots) and not next(state.art) and not state.controls then grid.active = nil end
 end
