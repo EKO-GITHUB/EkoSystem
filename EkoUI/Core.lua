@@ -91,6 +91,7 @@ end
 
 function E.Undo()
     if E.undo and not InCombatLockdown() then
+        E.Widgets.FinishMotion()
         E.undo()
         E.undo = nil
         E.Refresh()
@@ -98,6 +99,7 @@ function E.Undo()
 end
 
 local function replaceData(db, bags)
+    E.Widgets.FinishMotion()
     E.CancelPreview()
     E.db, EkoUIDB, EkoBagsDB = db, db, bags
     E.Diagnostics.Load()
@@ -194,6 +196,7 @@ local function onEvent(self, event, unit)
         run(addon, "minimap", event, E.SetupMinimap)
         run(addon, "updates", event, E.SetupUpdates)
     elseif event == "PLAYER_REGEN_DISABLED" then
+        E.Widgets.FinishMotion()
         E.CancelPreview()
         E.Redraw()
     elseif event == "PLAYER_REGEN_ENABLED" then

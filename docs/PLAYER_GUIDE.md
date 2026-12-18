@@ -24,6 +24,8 @@ Type `/eko`, click the silver **E** on the minimap or open **Settings → AddOns
 
 When settings, EkoBags and the EkoMerchant review window overlap, click any visible part of a window to bring it to the front. The bag settings gear also brings an already open settings window forward.
 
+**General → Switch animations** starts off. Turn it on to see the thumb slide when you click a switch anywhere in EkoSystem. You can click again to reverse it immediately. The setting takes effect on click. All characters on this client share the preference.
+
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
 
 ### Account and character settings

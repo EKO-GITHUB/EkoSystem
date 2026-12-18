@@ -66,12 +66,8 @@ local function inspect(button, hint)
 end
 
 local function makeRow(parent, y, height, opt)
-    local row = CreateFrame("Frame", nil, parent)
+    local row = W.GroupRow(parent, left, y, 780, height, not opt.section)
     local top = (height-32)/2
-    row:SetPoint("TOPLEFT", left, -y)
-    row:SetSize(780, height)
-    W.Fill(row, W.panel)
-    if not opt.section then W.Block(row, 16, 0, 748, 1, W.raised) end
     row.focus = W.Block(row, 0, 0, 3, height, W.accent)
     row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
     row.title = W.Label(row, 16, 0, 366, height)
@@ -82,7 +78,7 @@ local function makeRow(parent, y, height, opt)
         highlight, moveFrom = opt.key, nil
         E.Edit(selected, scope, opt.key, value)
     end
-    row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, W.panel, W.override)
+    row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, "ghost", W.override)
     inspect(row.reset, function() return row.resetHint end)
     local function details()
         return opt.help or (row.detail and (opt.label .. "   /   " .. row.detail)) or opt.label
@@ -91,7 +87,7 @@ local function makeRow(parent, y, height, opt)
     local function choice(i, count, label, action, help)
         local span = math.floor(342 / count)
         local b = W.Button(row, 386 + (i-1)*span, top, span-3, 32, label, action)
-        b.rest = W.ink
+        if not opt.action then b:SetVariant("field") end
         if not opt.sequence then inspect(b, help and function() return help end or details) end
         row.controls[i] = b
         return b
@@ -235,23 +231,25 @@ local function matches(text)
     return true
 end
 
+local generalSymbols = { minimap = "compass", updates = "info", motion = "bolt", diagnostics = "review" }
+
 local function searchResults(f)
     local results, other, ctx = {}, {}, E.context
     local function add(label, text, module, key, status)
         if matches(label .. " " .. text) then
             local list = matches(label) and results or other
             list[#list+1] = { label = label, module = module, key = key, status = status,
-                symbol = (module and module.name) or (status and label) or (key == "updates" and "info")
-                    or (key == "diagnostics" and "review")
-                    or (key and "font" or "compass") }
+                symbol = (module and module.name) or (status and label) or generalSymbols[key] or "font" }
         end
     end
     local common = table.concat({ L.title, L.close, L.search, L.clear, L.undo, L.account,
         L.locked, L.unavailable, ctx.client, ctx.labels.character or "" }, " ")
     add(L.general .. "   /   " .. L.minimap,
-        common .. " " .. L.interface .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""))
+        common .. " " .. L.interface .. " " .. L.mapHint .. " " .. L.yes .. " " .. L.no .. " " .. (f.empty:IsShown() and L.empty or ""), nil, "minimap")
     add(L.general .. "   /   " .. L.updates,
         common .. " " .. L.interface .. " " .. L.updateHint .. " " .. L.yes .. " " .. L.no, nil, "updates")
+    add(L.general .. "   /   " .. L.motion,
+        common .. " " .. L.interface .. " " .. L.motionHint .. " " .. L.yes .. " " .. L.no, nil, "motion")
     add(L.general .. "   /   " .. L.diagnostics, table.concat({ common, L.helpErrors, L.debug, L.helpDebug,
         L.copyReport, L.clearErrors, L.helpClearErrors, L.yes, L.no, "/eko errors clear /eko debug" }, " "), nil, "diagnostics")
     add(L.general .. "   /   " .. L.fontSize, common .. " " .. L.typography .. " " .. L.font .. " 12 13 14 15 16 17 18 19 20", nil, "fontSize")
@@ -372,7 +370,7 @@ local function redrawFonts(f)
     f.fontSize:SetText(tostring(size))
     local valid = W.PreviewFont(f.sample, draft.typeface, draft.fontSize)
     f.sample:SetText(valid and (L.sample .. "   ·   0123456789") or L.unavailable)
-    f.fontApply:SetState(f.draft ~= nil and valid, not locked and valid and f.draft ~= nil)
+    f.fontApply:SetState(false, not locked and valid and f.draft ~= nil)
     f.fontCancel:SetState(false, f.draft ~= nil)
     local custom = draft.typeface ~= nil or size ~= 15
     f.fontReset:SetShown(custom)
@@ -388,15 +386,15 @@ local function buildFonts(f)
         f.draft = { typeface = d.typeface, fontSize = math.min(20, math.max(12, (d.fontSize or 15) + delta)) }
         redrawFonts(f)
     end
-    W.Section(parent, left, 312, 780, "font", L.typography)
-    W.Block(parent, left, 348, 780, 96, W.panel)
-    W.Block(parent, left+16, 396, 748, 1, W.raised)
-    W.Label(parent, left+16, 348, 266, 48):SetText(L.font)
-    W.Label(parent, left+16, 396, 266, 48):SetText(L.fontSize)
-    f.fontSmaller = W.Button(parent, 802, 403, 54, 34, "−", function() step(-1) end)
-    f.fontSize = W.Label(parent, 856, 403, 90, 34, nil, W.white, "CENTER")
-    f.fontLarger = W.Button(parent, 946, 403, 54, 34, "+", function() step(1) end)
-    f.fontSmaller.rest, f.fontLarger.rest = W.ink, W.ink
+    W.Section(parent, left, 388, 780, "font", L.typography)
+    W.Block(parent, left, 424, 780, 152, W.panel)
+    W.Separator(parent, left+16, 472, 748)
+    W.Separator(parent, left+16, 520, 748)
+    W.Label(parent, left+16, 424, 266, 48):SetText(L.font)
+    W.Label(parent, left+16, 472, 266, 48):SetText(L.fontSize)
+    f.fontSmaller = W.Button(parent, 802, 479, 54, 34, "−", function() step(-1) end):SetVariant("field")
+    f.fontSize = W.Label(parent, 856, 479, 90, 34, nil, W.white, "CENTER")
+    f.fontLarger = W.Button(parent, 946, 479, 54, 34, "+", function() step(1) end):SetVariant("field")
     -- Catch outside clicks only while the list is visible, below the field and the list.
     f.dismissFonts = CreateFrame("Frame", nil, parent)
     f.dismissFonts:Hide()
@@ -405,7 +403,7 @@ local function buildFonts(f)
     f.dismissFonts:SetFrameLevel(parent:GetFrameLevel()+6)
     f.dismissFonts:EnableMouse(true)
     f.dismissFonts:SetScript("OnMouseDown", function() closeFonts(f) end)
-    f.face, f.fontMenu = W.Dropdown(parent, 536, 353, 464, function()
+    f.face, f.fontMenu = W.Dropdown(parent, 536, 429, 464, function()
         if f.fontMenu:IsShown() then closeFonts(f) return end
         local face, offset = (f.draft or E.db).typeface, 0
         for i, item in ipairs(f.fonts) do
@@ -421,7 +419,7 @@ local function buildFonts(f)
         drawFontRows(f)
         f.dismissFonts:Show()
         f.fontMenu:Show()
-    end)
+    end, true)
     f.face:SetFrameLevel(parent:GetFrameLevel()+8)
     f.face:HookScript("OnEnter", function(self)
         W.ShowTooltip(self, self.label:GetText(), (f.draft or E.db).typeface)
@@ -435,33 +433,41 @@ local function buildFonts(f)
         redrawFonts(f)
     end
     for i = 1, fontRows do
-        local b = W.Button(f.fontMenu, 2, 2+(i-1)*fontRowHeight, 460, fontRowHeight, "", choose)
+        local b = W.Button(f.fontMenu, 2, 2+(i-1)*fontRowHeight, 460, fontRowHeight, "", choose):SetVariant("item")
         b.label:ClearAllPoints()
         b.label:SetPoint("TOPLEFT", 12, 0)
         b.label:SetJustifyH("LEFT")
         b:HookScript("OnEnter", describeFont)
         b:HookScript("OnLeave", W.HideTooltip)
-        b:HookScript("OnHide", function(self) self.hover = nil W.HideTooltip(self) end)
+        b:HookScript("OnHide", W.HideTooltip)
         f.fontChoices[i] = b
     end
     f.fontScroll = W.Scrollbar(f.fontMenu, fontRows, fontRowHeight, function() drawFontRows(f) end)
-    W.Section(parent, left, 456, 780, "eye", L.preview)
-    W.Block(parent, left, 492, 780, 66, W.panel)
-    f.sample = W.Label(parent, left+16, 492, 748, 66, nil, W.white, "CENTER")
-    f.fontApply = W.Button(parent, 846, 578, 170, 38, L.apply, function()
+    W.Label(parent, left+16, 520, 196, 56):SetText(L.preview)
+    f.sample = W.Label(parent, left+220, 520, 544, 56, nil, W.white, "RIGHT")
+    f.fontApply = W.Button(parent, 846, 588, 170, 38, L.apply, function()
         if not f.draft then return end
         local draft = f.draft
         f.draft = nil
         W.ApplyFont(draft.typeface, draft.fontSize)
-    end)
-    f.fontCancel = W.Button(parent, 668, 578, 170, 38, L.back, function()
+    end):SetVariant("primary")
+    f.fontCancel = W.Button(parent, 668, 588, 170, 38, L.back, function()
         f.draft = nil
         redrawFonts(f)
     end)
-    f.fontReset = W.Action(parent, left, 578, 210, 38, "reset", L.default, function()
+    f.fontReset = W.Action(parent, left, 588, 210, 38, "reset", L.default, function()
         f.draft = nil
         W.ApplyFont(nil, nil)
-    end)
+    end, "ghost")
+end
+
+local function setMotion(value)
+    if InCombatLockdown() or E.db.animateSwitches == value then return end
+    local previous = E.db.animateSwitches
+    E.undo = function() E.db.animateSwitches = previous end
+    E.db.animateSwitches = value
+    if not value then W.FinishMotion() end
+    E.Redraw()
 end
 
 local function build()
@@ -487,7 +493,7 @@ local function build()
         if text ~= "" then E.CancelPreview() end
         E.Redraw()
     end)
-    W.Block(f, 16, 58, 1000, 1, W.raised)
+    W.Separator(f, 16, 58, 1000)
     W.Block(f, 225, 72, 1, 612, W.raised)
     f.generalTab = W.Nav(f, 72, L.general, "general", nil, function() selectTab(nil) end)
     f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
@@ -513,7 +519,7 @@ local function build()
     f.statusLabels = {}
     for i, status in ipairs({ L.unloaded, L.absent, L.planned }) do
         if #inactive[i] > 0 then
-            W.Block(f, 24, top+6, 180, 1, W.raised)
+            W.Separator(f, 24, top+6, 180)
             local heading = W.Label(f, 28, top+10, 182, 30, W.font.small, W.muted)
             heading:SetText(status)
             f.statusLabels[i] = heading
@@ -533,19 +539,13 @@ local function build()
     W.Glyph(f.general, 612, 83, 20, "account")
     W.Label(f.general, 640, 76, 182, 34, nil, W.muted):SetText(L.account)
     W.Section(f.general, left, 116, 780, "sliders", L.interface)
-    W.Block(f.general, left, 152, 780, 152, W.panel)
-    W.Block(f.general, left+16, 228, 748, 1, W.raised)
-    f.mapIcon = W.Glyph(f.general, left+16, 176, 28, "compass")
-    W.Label(f.general, left+60, 154, 560, 26):SetText(L.minimap)
-    f.mapHint = W.Label(f.general, left+60, 180, 564, 46, W.font.small, W.muted)
-    f.mapToggle = W.Switch(f.general, 876, 174, E.ToggleMinimap)
-    f.updateFocus = W.Block(f.general, left, 229, 3, 75, W.accent)
-    W.Glyph(f.general, left+18, 254, 24, "info")
-    W.Label(f.general, left+60, 230, 560, 26):SetText(L.updates)
-    f.updateHint = W.Label(f.general, left+60, 256, 564, 46, W.font.small, W.muted)
-    f.updateToggle = W.Switch(f.general, 876, 250, E.ToggleUpdates)
+    f.map = W.SwitchRow(f.general, left, 152, 780, "compass", L.minimap, L.mapHint, E.ToggleMinimap)
+    f.updates = W.SwitchRow(f.general, left, 228, 780, "info", L.updates, L.updateHint, E.ToggleUpdates, true)
+    f.mapIcon, f.mapToggle = f.map.icon, f.map.toggle
+    f.updateFocus, f.updateHint, f.updateToggle = f.updates.focus, f.updates.hint, f.updates.toggle
+    f.motion = W.SwitchRow(f.general, left, 304, 780, "bolt", L.motion, L.motionHint, setMotion, true)
     buildFonts(f)
-    W.Block(f.general, left, 634, 780, 1, W.raised)
+    W.Separator(f.general, left, 634, 780)
     f.diagnostics = W.Action(f.general, left, 646, 242, 38, "review", L.diagnostics, function(self)
         if self:IsVisible() and self:IsEnabled() and not InCombatLockdown() then
             E.Diagnostics.Call("EkoSystem", "diagnostics", "OnClick", E.Diagnostics.Open)
@@ -570,19 +570,19 @@ local function build()
             end
             highlight, moveFrom = nil, nil
             E.Redraw()
-        end)
+        end, "tab")
     end
     f.hintBar = pane()
-    W.Block(f.hintBar, left, 634, 780, 1, W.raised)
-    f.hintIcon = W.Glyph(f.hintBar, left+2, 653, 20, "info")
-    f.hint = W.Label(f.hintBar, left+34, 636, 744, 58, W.font.small, W.muted)
+    W.Separator(f.hintBar, left, 634, 780)
+    f.hintIcon = W.Glyph(f.hintBar, left+2, 659, 20, "info")
+    f.hint = W.Label(f.hintBar, left+34, 636, 744, 66, W.font.small, W.muted)
     f.roles = pane()
     f.role = W.Button(f.roles, left, 602, 360, 34, "", previewRole)
     f.apply = W.Button(f.roles, 606, 602, 170, 34, L.apply, function()
         local role = preview
         preview = nil
         if role then E.Bind(selected, role) end
-    end)
+    end):SetVariant("primary")
     f.cancel = W.Button(f.roles, 786, 602, 170, 34, L.back, function() preview = nil E.Redraw() end)
     f.note = W.Label(f.roles, left, 640, 760, 48, nil, W.muted)
 
@@ -599,7 +599,7 @@ local function build()
     end
     for i = 1, 9 do
         local b = W.Button(f.matches, left, 120+(i-1)*54, 780, 50, "", jump)
-        b.rest = W.panel
+        b:SetVariant("item")
         b.icon = W.Glyph(b, 16, 14, 22, "search")
         b.label:ClearAllPoints()
         b.label:SetPoint("TOPLEFT", 54, 0)
@@ -647,10 +647,14 @@ function E.Redraw()
     f.undo:SetShown(not searching)
     f.undo:SetState(false, not locked and not preview and not f.draft and E.undo ~= nil)
     f.mapToggle:SetValue(E.mapButton and not db.mapHidden, E.mapButton ~= nil and not locked)
-    f.mapHint:SetText(not E.mapButton and L.unavailable or locked and L.locked or L.mapHint)
+    f.map.focus:SetShown(highlight == "minimap")
+    f.map:SetHint(not E.mapButton and L.unavailable or locked and L.locked or L.mapHint)
     f.updateFocus:SetShown(highlight == "updates")
     f.updateToggle:SetValue(db.shareVersions == true, not locked and (E.canShareVersions or db.shareVersions == true))
-    f.updateHint:SetText(not E.canShareVersions and L.unavailable or locked and L.locked or L.updateHint)
+    f.updates:SetHint(not E.canShareVersions and L.unavailable or locked and L.locked or L.updateHint)
+    f.motion.focus:SetShown(highlight == "motion")
+    f.motion.toggle:SetValue(db.animateSwitches == true, not locked)
+    f.motion:SetHint(locked and L.locked or L.motionHint)
     f.diagnosticHint:SetShown(not f.empty:IsShown())
     if searching then showResults(f) return end
     if not selected then redrawFonts(f) return end

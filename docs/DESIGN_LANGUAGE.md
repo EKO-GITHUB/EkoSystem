@@ -74,9 +74,37 @@ Use UIParent logical units. Start with a 4-unit rhythm, 8 between related groups
 
 ## 4. Interaction rules
 
+The shared components follow [shadcn/ui’s approach to composition](https://ui.shadcn.com/docs) and its [paired surface and text colors](https://ui.shadcn.com/docs/theming). EkoUI owns the Lua implementations. The design and motion guidance comes from [Emil Kowalski’s skills](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills), particularly `emil-design-eng`, `animate` and `interrupt-ui`. No browser runtime or additional addon is required.
+
+### Composing controls
+
+Use `W.GroupRow(parent, x, y, width, height, divided)` to group related fields. Set `divided` on each row after the first for a 16-unit inset divider. Use `W.Separator` between regions. Keep the dialog and module names at title size. Use `W.Section` for the quieter icon and body-size group heading. For a switch with an explanation, use `W.SwitchRow(parent, x, y, width, symbol, label, hint, change, divided)`. Update the returned row with `row:SetHint(text)` and `row.toggle:SetValue(value, enabled)`. The title and up to two lines of help center together within 76 units.
+
+Choose a variant by purpose. `W.Button(...):SetVariant(name)` and `W.Action(parent, x, y, width, height, symbol, label, click, variant)` share the same `W.theme` pairs. Call `button:SetState(selected, enabled)` for the current state. Keep custom behavior in the click callback. Add tooltip and input handlers with `HookScript` so the shared press and cleanup handlers still run.
+
+| Variant | Use |
+| --- | --- |
+| `primary` | One ready action per task, such as Apply or Copy report. Silver when enabled, quiet when unavailable. |
+| `secondary` | Default for an ordinary button, including Cancel and Refresh. |
+| `ghost` | Close, reset and other low-emphasis actions on a dark background. Keep the full target when the resting fill is hidden. |
+| `tab` | Navigation among peers, including scopes and review tabs. |
+| `item` | A full-width entry in a menu or search results. |
+| `field` | Inset selection and stepping controls on a panel. |
+| `destructive` | Delete item and Clear errors. Use a warning label and state the consequence. Retain all action-specific safety checks. |
+
+Use selection for a persistent choice. A primary action gets its emphasis from availability. For example, the ready state for `Apply` can be expressed independently of the current selection.
+
+```lua
+local apply = W.Button(parent, x, y, 170, 38, L.apply, commit):SetVariant("primary")
+apply:SetState(false, valid and hasChanges)
+```
+
+### Feedback
+
 | State | What the player sees and what code may do |
 | --- | --- |
 | Rest and hover | Surface becomes raised on hover. Icon-only controls get a brighter rim and a localized tooltip. Hover must never commit a change. |
+| Press and focus | A left press changes the fill in place. Release, leave, disable and hide clear the press. A silver underline marks the focused search or report field and the open font list. Preserve Escape and native selection. |
 | Selected or ready | Silver fill, ink label and a 3-unit leading marker. Use an explicit state label or a clearly scoped action. Preserve hit area and position. |
 | Disabled | Dim to 72%, block clicks and explain unavailable context, combat or missing capability nearby. Hidden controls cannot accept clicks. |
 | Preview | Show the affected module, role and binding. Apply commits only that module. Cancel, close, combat or a context change discards preview. Undo restores the previous settings edit. |
@@ -93,7 +121,11 @@ In By bag, keep eligible headings visible even when empty slots are hidden. Rese
 
 General → Update notifications defaults to On. Preserve an explicit Off and exchange version numbers with guild, party and raid members only while enabled. Use a single local chat line outside combat and a quiet 24-unit `W.UpdateIcon` six units after the measured settings title. Its tooltip names the available version. Reserve space before the client label and keep the icon visible across tabs and searches until the installed version catches up or the player opts out.
 
-Prefer event-driven updates. Pool repeating rows. Clear stale state when recycling, close owned tooltips and cancel outstanding work when hidden. Per-frame scripts are allowed only while actively dragging or rendering an approved time-sensitive display. Do not poll while idle. Keep changes instant by default. Motion must never carry essential information.
+Prefer event-driven updates. Pool repeating rows. Clear stale state when recycling, close owned tooltips and cancel outstanding work when hidden. Per-frame scripts are allowed only during a drag, an active switch transition or an approved time-sensitive display. Do not poll while idle.
+
+**General → Switch animations** defaults to Off for each client account. When enabled, clicking a switch slides only its thumb over 140 ms with ease-in-out timing. The value, track, localized state and action change immediately. Keep keyboard navigation, dialogs, drag releases, inventory changes, sales, prices and gameplay displays immediate.
+
+`W.Transition(owner, W.motion.feedback, draw)` returns a function that takes a numeric target and an optional animation flag. Call it once without the flag to establish the position. Pass true on a direct switch click. A reversal starts from the last drawn position. Pass false for a programmatic change or to settle before reusing a control. The owner must be an EKO frame. Draw only the affected artwork. Never move a hit target or trigger an action from a draw callback. Hiding the owner settles its transition. Opting out, combat entry, reset and Undo settle all active transitions. The shared clock detaches when idle.
 
 ## 5. Rules by module
 

@@ -136,11 +136,11 @@ local function build()
     f.rows = {}
     for i, item in ipairs(categories) do
         local y, flag = 98 + (i-1)*44, item.flag
-        W.Block(f, 16, y, 488, 44, W.panel)
-        if i > 1 then W.Block(f, 32, y, 456, 1, W.raised) end
-        W.Label(f, 32, y, 316, 44):SetText(item.name)
-        local toggle = W.Switch(f, 364, y+6, function(value) change(flag, value) end)
-        f.rows[i] = { flag = flag, toggle = toggle }
+        local row = W.GroupRow(f, 16, y, 488, 44, i > 1)
+        W.Label(row, 16, 0, 316, 44):SetText(item.name)
+        row.toggle = W.Switch(row, 348, 6, function(value) change(flag, value) end)
+        row.flag = flag
+        f.rows[i] = row
     end
     f.note = W.Label(f, 20, bottom+4, 480, 70, W.font.small, W.muted)
     f.onClose = function() f.owner = nil end
@@ -163,13 +163,12 @@ function A.bind(label, bag)
     local button = label.assign
     if not button and not bag then return end
     if not button then
-        button = W.Action(label, 0, 0, 32, 28, "sliders", nil, open, W.panel)
+        button = W.Action(label, 0, 0, 32, 28, "sliders", nil, open, "ghost")
         button:ClearAllPoints()
         button:SetPoint("RIGHT")
         button:HookScript("OnEnter", describe)
         button:HookScript("OnLeave", W.HideTooltip)
         button:HookScript("OnHide", function(self)
-            self.hover = nil
             W.HideTooltip(self)
             if panel and panel.owner == self then A.close() end
         end)

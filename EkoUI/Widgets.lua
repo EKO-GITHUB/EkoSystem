@@ -33,6 +33,21 @@ local glyphs = {
 W.panel = rgb("10203A")
 W.override = rgb("92CBFF")
 
+-- A treatment always supplies both halves of a readable pair. A ghost control
+-- borrows the dark surface beneath it until the pointer enters.
+W.theme = {
+    primary = { background = W.accent, foreground = W.ink },
+    secondary = { background = W.surface, foreground = W.white },
+    ghost = { foreground = W.muted },
+    destructive = { background = W.surface, foreground = W.warning },
+    tab = { background = W.panel, foreground = W.muted },
+    item = { background = W.panel, foreground = W.white },
+    field = { background = W.ink, foreground = W.white },
+    hover = { background = W.raised, foreground = W.white },
+    pressed = { background = W.ink, foreground = W.accent },
+    disabledAlpha = 0.72,
+}
+
 function W.Message(source, message)
     print("|cff" .. silver .. source .. "|r  " .. message)
 end
@@ -178,7 +193,10 @@ function W.PreviewFont(region, face, size)
 end
 
 function W.RefreshFonts()
-    for region, style in pairs(textStyles) do applyFont(region, style, E.db.typeface, E.db.fontSize) end
+    for region, style in pairs(textStyles) do
+        applyFont(region, style, E.db.typeface, E.db.fontSize)
+        if style.layout then style.layout() end
+    end
 end
 
 function W.ApplyFont(face, size)
@@ -347,40 +365,101 @@ function W.Breadcrumb(parent, x, y, width)
     return f
 end
 
+function W.Separator(parent, x, y, width)
+    return W.Block(parent, x, y, width, 1, W.raised)
+end
+
+-- Neighbouring rows share one surface and an inset divider.
+function W.GroupRow(parent, x, y, width, height, divided)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetPoint("TOPLEFT", x, -y)
+    row:SetSize(width, height)
+    W.Fill(row, W.panel)
+    if divided then W.Separator(row, 16, 0, width-32) end
+    return row
+end
+
 function W.Section(parent, x, y, width, symbol, text)
     local f = CreateFrame("Frame", nil, parent)
     f:SetPoint("TOPLEFT", x, -y)
     f:SetSize(width, 36)
-    f.icon = W.Glyph(f, 2, 7, 22, symbol)
-    f.label = W.Label(f, 34, 0, width-40, 36, W.font.title, W.accent)
+    f.icon = W.Glyph(f, 2, 8, 20, symbol)
+    f.label = W.Label(f, 30, 0, width-36, 36, W.font.body, W.accent)
     f.label:SetText(text)
     return f
 end
 
+local function enabledButton(button)
+    local enabled = button:IsEnabled()
+    return not (issecretvalue and issecretvalue(enabled)) and enabled
+end
+
 local function paint(button)
-    local active, enabled = button.selected, button:IsEnabled()
-    local bg = active and (button.tint or W.accent) or (button.hover and W.raised or button.rest or W.surface)
-    local fg = active and W.ink or W.white
-    if button.nav and active then bg, fg = W.surface, W.white end
+    local active, enabled, variant = button.selected, enabledButton(button), button.variant
+    if not enabled then button.hover, button.pressed = nil, nil end
+    local hover, pressed = button.hover, button.pressed
+    local bright = active or (variant == "primary" and enabled)
+    local normal = button.style
+    if variant == "primary" and not enabled then normal = W.theme.secondary end
+    local pair = pressed and W.theme.pressed or hover and W.theme.hover or normal
+    local bg, fg = pair.background, pair.foreground
     if button.thumb then
-        bg, fg = W.panel, active and W.white or W.muted
-        button.track:SetColorTexture(unpack(active and W.accent or W.raised))
-        button.thumb:SetColorTexture(unpack(active and W.ink or W.accent))
-        button.track:SetAlpha(button.hover and 1 or 0.9)
+        bg, fg = nil, active and W.white or W.muted
+        local track = active and (hover and W.white or W.accent) or W.raised
+        button.track:SetColorTexture(unpack(track))
+        button.thumb:SetColorTexture(unpack(active and W.ink or hover and W.white or W.accent))
+        button.track:SetAlpha(pressed and 0.7 or hover and 1 or 0.9)
+    elseif bright then
+        if button.nav then
+            bg, fg = pressed and W.ink or hover and W.raised or W.surface, W.white
+        else
+            bg = button.tint or (pressed and W.muted or hover and W.white or W.theme.primary.background)
+            fg = W.theme.primary.foreground
+        end
+    elseif variant == "destructive" then
+        fg = normal.foreground
     end
-    button.bg:SetColorTexture(unpack(bg))
+    button.bg:SetShown(bg ~= nil)
+    if bg then button.bg:SetColorTexture(unpack(bg)) end
     button.label:SetTextColor(unpack(fg))
-    if button.glyph then button.glyph:SetVertexColor(unpack(active and fg or button.color or W.accent)) end
-    button.marker:SetShown(active == true and not button.thumb)
-    button:SetAlpha(enabled and 1 or 0.72)
+    if button.glyph then button.glyph:SetVertexColor(unpack(not bright and button.color or fg)) end
+    button.marker:SetShown(bright and not button.thumb)
+    button:SetAlpha(enabled and 1 or W.theme.disabledAlpha)
+end
+
+local function setVariant(self, variant)
+    local style = W.theme[variant]
+    assert(type(style) == "table" and style.foreground, "Unknown button variant")
+    self.variant, self.style = variant, style
+    paint(self)
+    return self
+end
+
+local function clearPointer(self)
+    if not self.hover and not self.pressed then return end
+    self.hover, self.pressed = nil, nil
+    paint(self)
+end
+
+local function press(self, key)
+    if (issecretvalue and issecretvalue(key)) or key ~= "LeftButton" or not enabledButton(self) then return end
+    self.pressed = true
+    paint(self)
+end
+
+local function release(self)
+    if not self.pressed then return end
+    self.pressed = nil
+    paint(self)
 end
 
 -- Keep an unexpected click failure local to that control. A fresh click
 -- can invoke it again. Gameplay actions enforce their own stop conditions.
 local function clickHandler(click)
     if not click then return end
-    return function(...)
-        E.Diagnostics.Call("EkoSystem", "controls", "OnClick", click, ...)
+    return function(self, ...)
+        if not enabledButton(self) or not self:IsVisible() then return end
+        E.Diagnostics.Call("EkoSystem", "controls", "OnClick", click, self, ...)
     end
 end
 
@@ -388,16 +467,20 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     local b = CreateFrame("Button", nil, parent)
     b:SetPoint("TOPLEFT", x, -y)
     b:SetSize(width, height)
-    b.bg = W.Fill(b, W.surface)
+    b.bg = W.Fill(b, W.theme.secondary.background)
     if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
     local inset = icon and 30 or 4
-    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, nil, "CENTER")
+    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
     b.label:SetText(text)
     b.marker = W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
+    b.variant, b.style, b.SetVariant = "secondary", W.theme.secondary, setVariant
     b:SetScript("OnClick", clickHandler(click))
     b:SetScript("OnEnter", function(self) self.hover = true paint(self) end)
-    b:SetScript("OnLeave", function(self) self.hover = nil paint(self) end)
+    b:SetScript("OnLeave", clearPointer)
+    b:SetScript("OnHide", clearPointer)
+    b:SetScript("OnMouseDown", press)
+    b:SetScript("OnMouseUp", release)
     b.SetState = function(self, active, enabled, tint)
         self.selected, self.tint = active, tint
         self:SetEnabled(enabled ~= false)
@@ -446,9 +529,9 @@ function W.DropTarget(parent, y, size, symbol, title, hint, receive)
     return b
 end
 
-function W.Action(parent, x, y, width, height, symbol, label, action, rest, tint)
+function W.Action(parent, x, y, width, height, symbol, label, action, variant, tint)
     local b = W.Button(parent, x, y, width, height, label or "", action)
-    b.rest, b.color = rest, tint
+    b.color = tint
     local inset = label and 10 or (width-20)/2
     b.glyph = W.Glyph(b, inset, (height-20)/2, 20, symbol, tint)
     if label then
@@ -456,8 +539,13 @@ function W.Action(parent, x, y, width, height, symbol, label, action, rest, tint
         b.label:SetPoint("TOPLEFT", 30, 0)
         b.label:SetSize(width-34, height)
     end
-    paint(b)
-    return b
+    -- Older callers passed a resting surface in this position.
+    if type(variant) == "table" then
+        b.style = { background = variant, foreground = W.white }
+        paint(b)
+        return b
+    end
+    return b:SetVariant(variant or "secondary")
 end
 
 function W.ShowTooltip(owner, title, hint)
@@ -529,7 +617,7 @@ function W.IconButton(parent, asset, click, title, hint)
 end
 
 function W.Close(parent, x, y, click, hint)
-    local b = W.Button(parent, x, y, 32, 32, "", click)
+    local b = W.Button(parent, x, y, 32, 32, "", click):SetVariant("ghost")
     for _, sign in ipairs({ -1, 1 }) do
         local line = b:CreateLine(nil, "OVERLAY")
         line:SetColorTexture(unpack(W.white))
@@ -537,42 +625,132 @@ function W.Close(parent, x, y, click, hint)
         line:SetStartPoint("CENTER", b, -6, sign*6)
         line:SetEndPoint("CENTER", b, 6, -sign*6)
     end
-    b:SetScript("OnEnter", function(self)
-        self.hover = true
-        paint(self)
-        W.ShowTooltip(self, hint or E.L.close)
-    end)
-    b:SetScript("OnLeave", function(self) self.hover = nil paint(self) W.HideTooltip(self) end)
-    b:SetScript("OnHide", W.HideTooltip)
+    b:HookScript("OnEnter", function(self) W.ShowTooltip(self, hint or E.L.close) end)
+    b:HookScript("OnLeave", W.HideTooltip)
+    b:HookScript("OnHide", W.HideTooltip)
     return b
 end
 
+-- One clock for active visual transitions. It never owns a click, a saved
+-- value or a completion callback. Retarget from the last rendered position.
+W.motion = { feedback = 0.14 }
+local clock, moving = CreateFrame("Frame"), {}
+
+local function stop(t)
+    moving[t] = nil
+    if not next(moving) then clock:SetScript("OnUpdate", nil) end
+end
+
+local function finish(t)
+    if moving[t] then stop(t) end
+    t.value = t.target
+    E.Diagnostics.Call("EkoSystem", "motion", "Finish", t.draw, t.value)
+end
+
+function W.FinishMotion()
+    for t in pairs(moving) do finish(t) end
+end
+
+local function advance(_, elapsed)
+    for t in pairs(moving) do
+        t.elapsed = t.elapsed + elapsed
+        if t.elapsed >= t.duration then
+            finish(t)
+        else
+            local p = t.elapsed/t.duration
+            -- Smooth acceleration and deceleration between the two stops.
+            t.value = t.from + (t.target-t.from) * p*p*(3-2*p)
+            if not E.Diagnostics.Call("EkoSystem", "motion", "OnUpdate", t.draw, t.value) then stop(t) end
+        end
+    end
+end
+
+function W.Transition(owner, duration, draw)
+    local t = { draw = draw, duration = duration }
+    owner:HookScript("OnHide", function() if moving[t] then finish(t) end end)
+    return function(target, animate)
+        if moving[t] and t.target == target and animate then return end
+        t.target = target
+        if animate and E.db and E.db.animateSwitches == true and not InCombatLockdown()
+            and owner:IsVisible() and t.value and t.value ~= target and duration > 0 then
+            t.elapsed, t.from = 0, t.value
+            if not next(moving) then clock:SetScript("OnUpdate", advance) end
+            moving[t] = true
+        elseif moving[t] or t.value ~= target then
+            finish(t)
+        end
+    end
+end
+
 function W.Switch(parent, x, y, change)
-    local b = W.Button(parent, x, y, 124, 32, "", function(self) change(not self.value) end)
-    b.track = W.Block(b, 68, 3, 56, 26, W.raised)
+    local b = W.Button(parent, x, y, 124, 32, "")
+    b.track = W.Block(b, 80, 5, 44, 22, W.raised)
     b.thumb = b:CreateTexture(nil, "OVERLAY")
-    b.thumb:SetSize(18, 18)
+    b.thumb:SetSize(16, 16)
+    local move = W.Transition(b, W.motion.feedback, function(offset)
+        b.thumb:ClearAllPoints()
+        b.thumb:SetPoint("TOPLEFT", offset, -8)
+    end)
     b.label:ClearAllPoints()
     b.label:SetPoint("TOPLEFT", 0, 0)
-    b.label:SetSize(58, 32)
+    b.label:SetSize(70, 32)
     b.label:SetJustifyH("RIGHT")
-    b:SetScript("OnDragStart", function() end)
+    b:SetScript("OnClick", function(self, key)
+        if not enabledButton(self) or not self:IsVisible() then return end
+        self.pointer = not (issecretvalue and issecretvalue(key)) and key == "LeftButton"
+        E.Diagnostics.Call("EkoSystem", "controls", "OnClick", change, not self.value)
+        self.pointer = nil
+    end)
+    b:SetScript("OnDragStart", clearPointer)
     b:RegisterForDrag("LeftButton")
     b:SetScript("OnDragStop", function(self)
-        if self:IsEnabled() then
+        if enabledButton(self) and self:IsVisible() then
             local cx = self:GetCenter()
-            if cx then change(GetCursorPosition()/self:GetEffectiveScale() >= cx+34) end
+            if cx then change(GetCursorPosition()/self:GetEffectiveScale() >= cx+40) end
         end
     end)
     b.SetValue = function(self, value, enabled)
+        local previous = self.value
         self.value = not not value
         self:SetState(self.value, enabled)
-        self.marker:Hide()
-        self.thumb:ClearAllPoints()
-        self.thumb:SetPoint("TOPLEFT", self.value and 102 or 72, -7)
         self.label:SetText(self.value and E.L.yes or E.L.no)
+        if previous ~= self.value or not enabledButton(self) then
+            move(self.value and 105 or 83, self.pointer and enabledButton(self))
+        end
     end
     return b
+end
+
+function W.SwitchRow(parent, x, y, width, symbol, label, hint, change, divided)
+    local row = W.GroupRow(parent, x, y, width, 76, divided)
+    row.focus = W.Block(row, 0, 0, 3, 76, W.accent)
+    row.focus:Hide()
+    row.icon = W.Glyph(row, 16, 26, 24, symbol)
+    row.title = W.Label(row, 56, 2, width-212, 26)
+    row.title:SetText(label)
+    row.hint = W.Label(row, 56, 28, width-212, 46, W.font.small, W.muted)
+    -- Keep a one-line hint with its title and allow a second translated line.
+    local function layout()
+        row.hint:SetSize(width-212, 46)
+        local h = row.hint:GetStringHeight()
+        if (issecretvalue and issecretvalue(h)) or not h or h <= 0 then return end
+        h = h <= 23 and 24 or 46
+        local top = math.floor((76-26-h)/2)
+        row.title:ClearAllPoints()
+        row.title:SetPoint("TOPLEFT", 56, -top)
+        row.hint:ClearAllPoints()
+        row.hint:SetPoint("TOPLEFT", 56, -top-26)
+        row.hint:SetSize(width-212, h)
+    end
+    function row:SetHint(text)
+        if self.hint:GetText() == text then return end
+        self.hint:SetText(text)
+        layout()
+    end
+    textStyles[row.hint].layout = layout
+    row:SetHint(hint)
+    row.toggle = W.Switch(row, width-140, 22, change)
+    return row
 end
 
 function W.SliderText(range, value)
@@ -623,7 +801,7 @@ function W.Slider(parent, x, y, width, range, change)
     function slider:Refresh(value, enabled)
         self.saved = value
         self:SetEnabled(enabled)
-        self:SetAlpha(enabled and 1 or 0.5)
+        self:SetAlpha(enabled and 1 or W.theme.disabledAlpha)
         self:SetValue(type(value) == "number" and value or first)
         preview(self, self:GetValue())
     end
@@ -661,6 +839,19 @@ function W.Scrollbar(parent, rows, rowHeight, change)
     return slider
 end
 
+-- A single inset edge makes focus visible without shifting the field or
+-- replacing text selection, Escape or any native edit box behaviour.
+local function focusLine(parent, width, height, edit)
+    local edge = W.Block(parent, 0, height-2, width, 2, W.accent)
+    edge:Hide()
+    if edit then
+        edit:HookScript("OnEditFocusGained", function() edge:Show() end)
+        edit:HookScript("OnEditFocusLost", function() edge:Hide() end)
+    end
+    parent:HookScript("OnHide", function() edge:Hide() end)
+    return edge
+end
+
 -- Native multiline selection permits keyboard copy without touching the
 -- clipboard. Keep the report immutable and discard any typed or pasted input.
 function W.ReportBox(parent, x, y, width, rows)
@@ -687,6 +878,7 @@ function W.ReportBox(parent, x, y, width, rows)
     end)
     scroll:SetScrollChild(box)
     view.box = box
+    view.focus = focusLine(view, width-24, rows*step+4, box)
     local range = 0
     view.slider = W.Scrollbar(view, rows, step, function()
         scroll:SetVerticalScroll(math.min(range, view.slider:GetValue()*step))
@@ -715,23 +907,28 @@ function W.ReportBox(parent, x, y, width, rows)
 end
 
 -- One focusable field with a separate list layer. The caller owns selection.
-function W.Dropdown(parent, x, y, width, toggle)
-    local field = W.Button(parent, x, y, width, 38, "", toggle)
-    field.rest = W.ink
+function W.Dropdown(parent, x, y, width, toggle, above)
+    local field = W.Button(parent, x, y, width, 38, "", toggle):SetVariant("field")
     field.label:ClearAllPoints()
     field.label:SetPoint("TOPLEFT", 12, 0)
     field.label:SetSize(width-52, 38)
     field.label:SetJustifyH("LEFT")
     field.arrow = W.Glyph(field, width-30, 9, 20, "down")
-    field:SetState(false)
+    field.focus = focusLine(field, width, 38)
     local list = CreateFrame("Frame", nil, parent)
     list:Hide()
     list:SetFrameLevel(parent:GetFrameLevel()+10)
-    list:SetPoint("TOPLEFT", x, -y-40)
+    if above then list:SetPoint("BOTTOMLEFT", field, "TOPLEFT", 0, 2)
+    else list:SetPoint("TOPLEFT", field, "BOTTOMLEFT", 0, -2) end
     list:EnableMouse(true)
     W.Fill(list, W.raised)
-    list:SetScript("OnShow", function() W.SetGlyph(field.arrow, "up") end)
-    list:SetScript("OnHide", function() W.SetGlyph(field.arrow, "down") end)
+    local function opened(open)
+        W.SetGlyph(field.arrow, open == (above == true) and "down" or "up")
+        field.focus:SetShown(open)
+    end
+    list:SetScript("OnShow", function() opened(true) end)
+    list:SetScript("OnHide", function() opened(false) end)
+    opened(false)
     return field, list
 end
 
@@ -781,6 +978,7 @@ function W.Search(parent, x, y, width, changed)
     box:SetTextInsets(40, 42, 0, 0)
     box:SetMaxLetters(120)
     W.Fill(box, W.surface)
+    box.focus = focusLine(box, width, 38, box)
     box.icon = W.Glyph(box, 10, 9, 20, "search")
     local hint = W.Label(box, 40, 0, width-82, 38, nil, W.muted)
     hint:SetText(E.L.search)
@@ -800,7 +998,8 @@ end
 function W.Nav(parent, y, label, symbol, status, click)
     local height = status and 44 or 52
     local b = W.Button(parent, 16, y, 200, height, label, click)
-    b.nav, b.rest = true, W.ink
+    b.nav = true
+    b:SetVariant("ghost")
     b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)
     b.marker:SetColorTexture(unpack(W.accent))
     b.label:ClearAllPoints()

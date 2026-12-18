@@ -30,6 +30,29 @@ return function(s, eq, E)
     eq(window.mapToggle.label.shadow, 0)
     eq(window.mapToggle.label.fontSize, 15)
 
+    window.search:SetText(E.L.minimap)
+    window.search.handlers.OnEnterPressed(window.search)
+    eq(window.map.focus:IsVisible(), true)
+    for _, term in ipairs({ E.L.motion, E.L.motionHint }) do
+        window.search:SetText(term)
+        eq(window.results[1].result.key, "motion")
+        window.search.handlers.OnEnterPressed(window.search)
+        eq(window.map.focus:IsVisible(), false)
+        eq(window.motion.focus:IsVisible(), true)
+        eq(window.motion.toggle.value, false)
+    end
+    eq(window.motion.hint:GetText(), E.L.motionHint)
+    for _, size in ipairs({ 12, 20 }) do
+        E.Widgets.ApplyFont(nil, size)
+        for _, row in ipairs({ window.map, window.updates, window.motion }) do
+            eq(row.title:GetStringHeight() <= row.title:GetHeight(), true)
+            eq(row.hint:GetStringHeight() <= row.hint:GetHeight(), true)
+            eq(-row.title.point[3]+row.title:GetHeight() <= -row.hint.point[3], true)
+            eq(-row.hint.point[3]+row.hint:GetHeight() <= row:GetHeight(), true)
+        end
+    end
+    E.Widgets.ApplyFont(nil, nil)
+
     checkFonts(s, eq, E, window)
 
     map.handlers.OnEnter(map)

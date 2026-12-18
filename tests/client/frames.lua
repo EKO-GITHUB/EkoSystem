@@ -83,7 +83,11 @@ return function(s)
     end
     function Frame:GetText() return self.text or "" end
     function Frame:SetMultiLine(value) self.multiline = value end
-    function Frame:SetFocus() s.typing = self end
+    function Frame:SetFocus()
+        if s.typing == self then return end
+        s.typing = self
+        if self.handlers.OnEditFocusGained then self.handlers.OnEditFocusGained(self) end
+    end
     function Frame:ClearFocus()
         if s.typing ~= self then return end
         s.typing = nil
@@ -112,7 +116,10 @@ return function(s)
         return self.fontSize * lines
     end
     function Frame:GetShadowOffset() return 1, -1 end
-    function Frame:GetTextColor() return 1, 1, 1, 1 end
+    function Frame:GetTextColor()
+        if self.fg then return unpack(self.fg) end
+        return 1, 1, 1, 1
+    end
     function Frame:SetFont(path, size)
         if path == "broken.ttf" then return false end
         self.fontPath, self.fontSize = path, size
@@ -158,7 +165,8 @@ return function(s)
     end
     function Frame:SetColorTexture(...) self.color = { ... } end
     function Frame:CreateFontString() return env.CreateFrame("FontString", nil, self) end
-    for _, key in ipairs({ "SetTextColor", "SetFontObject",
+    function Frame:SetTextColor(...) self.fg = { ... } end
+    for _, key in ipairs({ "SetFontObject",
         "SetTextInsets", "SetMaxLetters", "SetAutoFocus", "SetJustifyV", "SetThickness",
         "SetStartPoint", "SetEndPoint",
         "SetJustifyH", "SetAllPoints",
