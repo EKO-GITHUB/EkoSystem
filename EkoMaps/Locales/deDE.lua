@@ -4,6 +4,7 @@ local L = M.L
 
 L.world = "Weltkarte"
 L.scale = "Fenstergröße"
+L.windowHint = "Ziehe am Titel, um das Fenster zu verschieben. Ein Rechtsklick darauf setzt die Position zurück. Ziehe am Dreieck unten rechts, um die Größe zu ändern."
 L.opacity = "Deckkraft des Fensters"
 L.fade = "Bei Bewegung abblenden"
 L.style = "Nur im Fenster. Bei Bewegung sinkt die Deckkraft auf höchstens 45 %. Zum Zurücksetzen beide Regler auf 100 % stellen und Abblenden ausschalten."

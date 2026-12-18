@@ -4,6 +4,7 @@ local L = M.L
 
 L.world = "Mapa del mundo"
 L.scale = "Tamaño de ventana"
+L.windowHint = "Arrastra el título para mover la ventana. Haz clic derecho en él para restablecer la posición. Arrastra el triángulo inferior derecho para cambiar el tamaño."
 L.opacity = "Opacidad de ventana"
 L.fade = "Atenuar al moverte"
 L.style = "Solo en ventana. Al moverte, la opacidad baja al 45 % como máximo. Para restaurarla, pon ambos controles al 100 % y desactiva la atenuación."

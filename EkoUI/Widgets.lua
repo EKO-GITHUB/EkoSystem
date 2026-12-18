@@ -720,6 +720,22 @@ function W.IconButton(parent, asset, click, title, hint)
     return b
 end
 
+-- The triangular ridges stay inside the same hit area on hover and press.
+function W.ResizeGrip(parent)
+    local grip = W.Button(parent, 0, 0, 24, 24, "")
+    grip:ClearAllPoints()
+    grip:RegisterForDrag("LeftButton")
+    for length = 4, 16, 6 do
+        local line = grip:CreateLine(nil, "OVERLAY")
+        line:SetColorTexture(unpack(W.accent))
+        line:SetThickness(2)
+        line:SetStartPoint("BOTTOMRIGHT", grip, -4-length, 4)
+        line:SetEndPoint("BOTTOMRIGHT", grip, -4, 4+length)
+    end
+    grip:HookScript("OnDragStop", clearPointer)
+    return grip
+end
+
 local function closeMark(b)
     for _, sign in ipairs({ -1, 1 }) do
         local line = b:CreateLine(nil, "OVERLAY")

@@ -22,11 +22,6 @@ local function setProperty(key, factor)
     end
     local base = state and state.base or current
     local target = base * factor
-    if key == "Scale" and factor > 1 then
-        local w, h = read(map.GetWidth, map), read(map.GetHeight, map)
-        if not positive(w) or not positive(h) then return end
-        target = math.max(base, math.min(target, (UIParent:GetWidth()-32)/w, (UIParent:GetHeight()-80)/h))
-    end
     if math.abs(target-current) > 0.0001 then
         if not pcall(set, map, target) then M.blocked[key] = true return end
         local actual = read(get, map)
@@ -67,7 +62,6 @@ function M.style()
     handOffFade(windowed)
     local alpha = M.opacity
     if M.fade and M.moving then alpha = math.min(45, alpha) end
-    setProperty("Scale", windowed and M.scale/100 or 1)
     setProperty("Alpha", windowed and alpha/100 or 1)
     if not view.visible then
         if view.Scale == false then view.Scale = nil end
@@ -259,6 +253,7 @@ local function attach(map, scroll, canvas)
     root:SetFrameLevel(map:GetFrameLevel()+20)
     root:EnableMouse(false)
     view.root = root
+    M.Window.attach(view, setProperty)
     local button = W.Action(root, 0, 0, 148, 28, "EkoMaps", M.name, function() M.open() end)
     button:HookScript("OnEnter", function(self)
         W.ShowTooltip(self, M.name, (M.pins or M.navigation) and L.hint or L.world)
@@ -322,6 +317,7 @@ function M.worldChanged()
     end
     if not view then return end
     view.visible = visible and view.map == map and M.available(view.scroll) and M.available(view.canvas)
+    M.Window.update()
     M.style()
     view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)

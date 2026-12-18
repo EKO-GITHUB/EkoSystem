@@ -4,6 +4,7 @@ local L = M.L
 
 L.world = "Mapa-múndi"
 L.scale = "Tamanho da janela"
+L.windowHint = "Arraste o título para mover a janela. Clique nele com o botão direito para restaurar a posição. Arraste o triângulo no canto inferior direito para redimensionar."
 L.opacity = "Opacidade da janela"
 L.fade = "Atenuar em movimento"
 L.style = "Só em janela. Em movimento, a opacidade cai para no máximo 45%. Para restaurar, defina os dois controles em 100% e desative a atenuação."

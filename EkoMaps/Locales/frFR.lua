@@ -4,6 +4,7 @@ local L = M.L
 
 L.world = "Carte du monde"
 L.scale = "Taille de la fenêtre"
+L.windowHint = "Faites glisser le titre pour déplacer la fenêtre. Un clic droit dessus rétablit sa position. Faites glisser le triangle en bas à droite pour la redimensionner."
 L.opacity = "Opacité de la fenêtre"
 L.fade = "Estomper en mouvement"
 L.style = "En fenêtre uniquement. En mouvement, l’opacité descend à 45 % maximum. Pour rétablir la carte, réglez les deux curseurs à 100 % et désactivez l’effet."

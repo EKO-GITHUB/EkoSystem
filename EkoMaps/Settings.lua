@@ -4,7 +4,7 @@ local W = E.Widgets
 
 M.options = {
     { key = "scale", section = L.world, symbol = "EkoMaps", label = L.scale, default = 100,
-        slider = { min = 75, max = 130, step = 5, suffix = "%" }, help = L.style },
+        slider = M.Window.range, help = L.windowHint },
     { key = "opacity", label = L.opacity, default = 100,
         slider = { min = 40, max = 100, step = 5, suffix = "%" }, help = L.style },
     { key = "fade", label = L.fade, default = false, help = L.style },
@@ -93,6 +93,7 @@ function M.refresh()
             for _, name in ipairs({ "PLAYER_STARTED_MOVING", "PLAYER_STOPPED_MOVING", "PLAYER_CONTROL_GAINED",
                 "PLAYER_CONTROL_LOST", "PLAYER_MOUNT_DISPLAY_CHANGED" }) do E.Listen(events, name) end
         end
+        if M.world then E.Listen(events, "INPUT_DEVICE_INTERFACE_TRANSITION") end
         E.Listen(events, "ADDON_ACTION_BLOCKED")
         E.Listen(events, "ADDON_ACTION_FORBIDDEN")
     end
@@ -107,7 +108,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
         if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then M.blocked.Skin = true end
-        for _, key in ipairs({ "Scale", "Alpha" }) do
+        for _, key in ipairs({ "Scale", "Alpha", "Point" }) do
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end
     elseif event == "MAP_EXPLORATION_UPDATED" then
@@ -136,7 +137,8 @@ local function percent(value, low, high)
 end
 
 function M:Apply(settings)
-    M.scale, M.opacity = percent(settings.scale, 75, 130), percent(settings.opacity, 40, 100)
+    local range = M.Window.range
+    M.scale, M.opacity = percent(settings.scale, range.min, range.max), percent(settings.opacity, 40, 100)
     M.fade, M.coords, M.explore = settings.fade == true, settings.coords == true, settings.explore == true
     M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
     M.terrain = settings.terrain == true

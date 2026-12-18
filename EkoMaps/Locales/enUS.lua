@@ -3,6 +3,7 @@ local L = M.L
 
 L.world = "World map"
 L.scale = "Window size"
+L.windowHint = "Drag the title to move the window. Right-click it to reset the position. Drag the bottom-right triangle to resize."
 L.opacity = "Window opacity"
 L.fade = "Fade when moving"
 L.style = "Windowed map only. Movement dims the map to at most 45% opacity. Set both sliders to 100% and turn off fading to restore the map."
