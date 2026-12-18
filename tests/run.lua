@@ -2,6 +2,7 @@
 local makeClient = dofile("tests/client.lua")
 local localized = {
     "tests/core/error_viewer.lua",
+    "tests/core/sidebar.lua",
     "tests/integration/session.lua",
     "tests/integration/bindings.lua",
     "tests/integration/reset_all.lua",

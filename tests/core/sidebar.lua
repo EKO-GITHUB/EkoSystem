@@ -1,0 +1,93 @@
+return function(newClient, eq)
+    local s = newClient()
+    s.addBag(0, 12)
+    local E, B = s.load()
+    s.loadAddon("EkoMaps")
+    s.loadAddon("EkoTools")
+    s.fire("PLAYER_LOGIN")
+    E.Toggle()
+    local f, W = s.env.EkoSystemOptions, E.Widgets
+    local bags = f.tabs.EkoBags
+    local function color(actual, expected)
+        for i = 1, 4 do eq(actual[i], expected[i]) end
+    end
+    local function check(button, text, selected, fill)
+        eq(button.label:IsVisible(), true)
+        eq(button.label:GetText(), text)
+        eq(button.marker:IsVisible(), selected)
+        eq(button.icon:IsVisible(), true)
+        color(button.label.fg, (selected or fill) and W.white or W.muted)
+        eq(button.bg:IsVisible(), selected or fill ~= nil)
+        if selected or fill then color(button.bg.color, fill or W.surface) end
+        if selected then
+            color(button.marker.color, W.accent)
+            -- The opaque selection fill must stay below all three foreground regions.
+            local face = button.label:GetParent()
+            eq(face:GetFrameLevel() > button.bg:GetParent():GetFrameLevel(), true)
+            eq(face:GetParent(), button)
+            eq(face:IsMouseEnabled(), false)
+            eq(button.marker:GetParent(), face)
+            eq(button.icon:GetParent(), face)
+            eq(button.label.point[2] >= button.icon.point[2] + button.icon:GetWidth(), true)
+            eq(button.label.point[2] + button.label:GetWidth() <= button:GetWidth(), true)
+        end
+    end
+    local function checkPage(key)
+        check(bags, B.name, true)
+        local row = f.rows[key][1]
+        eq(row.link:IsVisible(), true)
+        eq(row.link:GetParent(), row.section)
+        eq(row.section:GetParent(), f.content)
+        eq(row.section.point[2] + row.section:GetWidth() <= f:GetWidth() - 16, true)
+        eq(row.section.label.point[2] + row.section.label:GetWidth() <= row.link.point[2], true)
+        eq(row.link.point[2] + row.link:GetWidth() <= row.section:GetWidth(), true)
+        for _, item in ipairs(f.rows[key]) do
+            eq(item.point[2] > bags.point[2] + bags:GetWidth(), true)
+            eq(item.point[2] + item:GetWidth() <= f:GetWidth() - 16, true)
+        end
+        return row.link
+    end
+
+    check(bags, B.name, false)
+    bags.handlers.OnEnter(bags)
+    check(bags, B.name, false, W.raised)
+    s.clickButton(bags)
+    check(bags, B.name, true, W.raised)
+    s.mouseDown(bags)
+    check(bags, B.name, true, W.ink)
+    bags.handlers.OnLeave(bags)
+    local bank = checkPage(B.name)
+    s.clickButton(bank)
+    local back = checkPage(B.subpage)
+    eq(back.label:GetText(), B.name)
+    s.clickButton(f.scopes[2])
+    check(bags, B.name, true)
+    s.clickButton(back)
+    checkPage(B.name)
+    f.search:SetText(B.L.bankLayout .. " " .. B.L.slotSize .. " 125%")
+    check(bags, B.name, false)
+    f.search.handlers.OnEnterPressed(f.search)
+    checkPage(B.subpage)
+    for _, size in ipairs({ 12, 20 }) do
+        W.ApplyFont("AddOns/Aurora.ttf", size)
+        eq(bags.label.fontSize, size)
+        eq(bags.label.fontPath, "AddOns/Aurora.ttf")
+        eq(bags.label:GetUnboundedStringWidth() <= bags.label:GetWidth(), true)
+        check(bags, B.name, true)
+    end
+    for _, name in ipairs({ "EkoMaps", "EkoMerchant", "EkoTools" }) do
+        s.clickButton(f.tabs[name])
+        check(f.tabs[name], name, true)
+        check(bags, B.name, false)
+    end
+    s.clickButton(f.generalTab)
+    check(f.generalTab, E.L.general, true)
+    check(bags, B.name, false)
+    s.env.ContainerFrameCombinedBags:Show()
+    s.tick()
+    s.clickButton(B.View.panel.settings)
+    eq(f:GetFrameStrata(), "DIALOG")
+    checkPage(B.name)
+    eq(#s.errors, 0)
+    eq(#E.Diagnostics.List(), 0)
+end
