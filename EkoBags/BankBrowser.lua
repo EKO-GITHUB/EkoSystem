@@ -91,13 +91,13 @@ local function build()
     return f
 end
 
-function Browser.open(button)
-    if not B.active or B.failed or InCombatLockdown() or E.InventoryCursor() ~= nil then return end
+function Browser.toggle(button)
     W.HideTooltip(button)
+    if panel and panel:IsShown() then return Browser.close() end
+    if not B.active or B.failed or InCombatLockdown() or E.InventoryCursor() ~= nil then return end
     panel = panel or build()
     panel:Show()
     Browser.refresh()
-    W.FocusWindow(panel)
 end
 
 function Browser.close()
