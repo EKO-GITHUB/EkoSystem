@@ -71,6 +71,7 @@ local perClient = {
 
     "tests/tools/flight_guards.lua",
     "tests/tools/flight_routes.lua",
+    "tests/tools/flight_speed.lua",
     "tests/tools/community.lua",
 
     "tests/integration/reset_guards.lua",

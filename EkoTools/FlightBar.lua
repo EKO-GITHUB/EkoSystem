@@ -19,10 +19,11 @@ local function position(bar)
     bar:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, y)
 end
 
-local function render(bar, title, detail, fraction)
-    if not bar:IsShown() or bar.last ~= detail or bar.dirty then
-        if not bar:Layout(title, detail) then return bar:Hide() end
-        bar.last = detail
+local function render(bar, title, detail, fraction, speed)
+    if not bar:IsShown() or bar.last ~= detail or bar.lastSpeed ~= speed or bar.dirty then
+        local value = speed and L.speed:format(speed)
+        if not bar:Layout(title, detail, value) then return bar:Hide() end
+        bar.last, bar.lastSpeed = detail, speed
         position(bar)
         bar.dirty = nil
     end
@@ -30,7 +31,7 @@ local function render(bar, title, detail, fraction)
     bar:Show()
 end
 
-function T.Display(route, elapsed)
+function T.Display(route, elapsed, speed)
     if not T.bar then T.bar = W.ProgressBar() end
     local total = route.seconds
     local detail
@@ -39,7 +40,7 @@ function T.Display(route, elapsed)
     else
         detail = L.elapsed:format(T.Time(math.floor(elapsed)))
     end
-    render(T.bar, route.name, detail, total and elapsed / total)
+    render(T.bar, route.name, detail, total and elapsed / total, speed)
 end
 
 -- Only a sample opened from settings accepts input. A flight is never
@@ -97,6 +98,6 @@ function T.MoveBar(button)
     E.Listen(sample, "PLAYER_REGEN_DISABLED")
     E.Listen(sample, "UI_SCALE_CHANGED")
     E.Listen(sample, "DISPLAY_SIZE_CHANGED")
-    render(sample, L.sample, L.remaining:format("1:20", "2:00"), 1/3)
+    render(sample, L.sample, L.remaining:format("1:20", "2:00"), 1/3, 30)
     if not sample:IsShown() then T.CancelSample() end
 end
