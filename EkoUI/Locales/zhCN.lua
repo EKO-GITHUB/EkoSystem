@@ -3,6 +3,8 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.motion = "开关动画"
+L.motionHint = "点击开关时，滑块会平滑移动。设置立即生效。"
 L.updates = "更新提醒"
 L.updateHint = "与公会、小队和团队成员分享版本号，检查是否有新版本。"
 L.updateAvailable = "有新版本可用（%s）。"

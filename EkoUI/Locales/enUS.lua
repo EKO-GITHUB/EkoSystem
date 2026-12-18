@@ -3,6 +3,8 @@ M.L = {}
 local L = M.L
 
 L.title = "EkoSystem"
+L.motion = "Switch animations"
+L.motionHint = "Slide the thumb when you click a switch. Changes take effect immediately."
 L.updates = "Update notifications"
 L.updateHint = "Share your version with your guild, party and raid to find newer versions."
 L.updateAvailable = "A new version is available (%s)."

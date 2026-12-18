@@ -3,6 +3,8 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.motion = "스위치 애니메이션"
+L.motionHint = "스위치를 클릭하면 손잡이가 부드럽게 움직입니다. 변경 사항은 즉시 적용됩니다."
 L.updates = "업데이트 알림"
 L.updateHint = "길드, 파티 및 공격대와 버전 정보를 공유하여 새 버전을 확인합니다."
 L.updateAvailable = "새 버전이 있습니다(%s)."

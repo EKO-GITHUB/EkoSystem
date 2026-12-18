@@ -182,9 +182,9 @@ local function createDialog()
     dialog.warning:SetWordWrap(true)
     dialog.warning:SetText(L.discardWarning)
     dialog.cancel = W.Button(dialog, 16, 224, 248, 36, E.L.back, D.cancel)
-    dialog.confirm = W.Action(dialog, 272, 224, 248, 36, "warning", L.discardConfirm, confirm, nil, W.warning)
+    dialog.confirm = W.Action(dialog, 272, 224, 248, 36, "warning", L.discardConfirm, confirm, "destructive")
     dialog.confirm:RegisterForClicks("LeftButtonUp")
-    dialog.confirm:SetScript("OnMouseDown", function(self, key)
+    dialog.confirm:HookScript("OnMouseDown", function(self, key)
         pressed = nil
         if not pending or not known(key, "LeftButton") then return end
         local ok, allowed = E.Diagnostics.Call(addon, "discard", "OnMouseDown", canPress, self)

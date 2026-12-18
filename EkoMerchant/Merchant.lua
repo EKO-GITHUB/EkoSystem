@@ -75,7 +75,7 @@ function M.UpdateQuick()
     if not I.saleAvailable() then caption = E.L.unavailable end
     if #offered > 0 then caption = quickText(L.quickSell, offered) end
     quick.label:SetText(caption)
-    quick:SetState(#offered > 0, #offered > 0)
+    quick:SetState(false, #offered > 0)
 end
 
 local function quickSell(selection)
@@ -131,7 +131,7 @@ local function merchantOpened(opening)
         launcher = W.Button(MerchantFrame, 0, 0, 184, 32, L.review, M.Toggle, B.icon)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
-        quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", function() quickSell(offered) end)
+        quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", function() quickSell(offered) end):SetVariant("primary")
         quick:SetScript("OnShow", E.Diagnostics.Guard(B, "quick", "OnShow", function()
             if not visit or not visit.waiting then return end
             local selection = visit.opening

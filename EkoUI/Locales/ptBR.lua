@@ -3,6 +3,8 @@ local _, M = ...
 local L = M.L
 
 L.title = "EkoSystem"
+L.motion = "Animações dos interruptores"
+L.motionHint = "Ao clicar, o botão desliza. A alteração é aplicada imediatamente."
 L.updates = "Avisos de atualização"
 L.updateHint = "Compartilhe sua versão com a guilda, o grupo e a raide para detectar atualizações."
 L.updateAvailable = "Uma nova versão está disponível (%s)."

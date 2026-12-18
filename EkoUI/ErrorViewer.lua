@@ -23,17 +23,13 @@ function D.Refresh()
     f.prev:SetState(false, index > 1)
     f.next:SetState(false, index < #list)
     f.clear:SetState(false, record ~= nil)
-    f.copy:SetState(record ~= nil, record ~= nil)
+    f.copy:SetState(false, record ~= nil)
     f.report:SetReport(record and D.Report(record) or "")
 end
 
 local function build()
     local f = W.Panel("EkoSystemDiagnostics", 824, 618, L.diagnostics)
-    W.Block(f, 16, 58, 792, 76, W.panel)
-    W.Glyph(f, 32, 84, 24, "sliders")
-    W.Label(f, 72, 60, 574, 26):SetText(L.debug)
-    W.Label(f, 72, 86, 574, 46, W.font.small, W.muted):SetText(L.helpDebug)
-    f.debug = W.Switch(f, 668, 80, D.ToggleDebug)
+    f.debug = W.SwitchRow(f, 16, 58, 792, "sliders", L.debug, L.helpDebug, D.ToggleDebug).toggle
 
     f.summary = W.Label(f, 16, 142, 548, 40, nil, W.accent)
     local function step(delta)
@@ -50,15 +46,15 @@ local function build()
     f.report = W.ReportBox(f, 32, 202, 768, 12)
     f.hint = W.Label(f, 16, 512, 792, 48, W.font.small, W.muted, "CENTER")
     f.hint:SetText(L.errorPrivacy)
-    f.report.box:SetScript("OnEditFocusLost", function() f.hint:SetText(L.errorPrivacy) end)
+    f.report.box:HookScript("OnEditFocusLost", function() f.hint:SetText(L.errorPrivacy) end)
     f.clear = W.Action(f, 16, 564, 264, 38, "reset", L.clearErrors, function(self)
         if self:IsEnabled() and self:IsVisible() and not InCombatLockdown() then D.Clear() end
-    end)
+    end, "destructive")
     f.copy = W.Button(f, 544, 564, 264, 38, L.copyReport, function(self)
         if not self:IsEnabled() or not self:IsVisible() or InCombatLockdown() then return end
         local ok = pcall(f.report.SelectReport, f.report)
         f.hint:SetText(ok and L.copyHint or L.unavailable)
-    end)
+    end):SetVariant("primary")
     f:HookScript("OnShow", function(self) E.Listen(self, "PLAYER_REGEN_DISABLED") end)
     f:HookScript("OnEvent", function(self, event)
         if event == "PLAYER_REGEN_DISABLED" then self:Hide() end
