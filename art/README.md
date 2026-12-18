@@ -12,6 +12,8 @@ The silver E, satchel, coins and wrench share a four-point star and midnight bac
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
+The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.
+
 The settings update indicator combines the existing `down` chevron with a stem and baseline drawn by `W.UpdateIcon`. It reuses Settings.tga without a separate export.
 
 The original bin silhouette in [Widgets.lua](../EkoUI/Widgets.lua) uses silver and midnight rectangles. `W.JunkBadge` uses the 13-unit version on item slots. `W.DropTarget` draws the same bin at twice the size and uses the existing `check` and `reset` symbols from Settings.tga for the other two bag actions. No additional export is needed.

@@ -89,7 +89,7 @@ function P.attach(container, cover, anchor)
     host, place = container, anchor
     header = CreateFrame("Frame", nil, cover)
     header:SetPoint("TOPLEFT")
-    header:SetPoint("BOTTOMRIGHT", cover.settings, "BOTTOMLEFT", -4, -4)
+    header:SetPoint("BOTTOMRIGHT", cover.bank, "BOTTOMLEFT", -4, -4)
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", start)

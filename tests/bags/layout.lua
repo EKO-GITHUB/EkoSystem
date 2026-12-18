@@ -51,7 +51,7 @@ return function(newClient, eq, forever)
     local title = bags.View.panel.title
     eq(title.text, "EkoBags - |cffffffffIris|r")
     eq(title.wordWrap, false)
-    eq(title:GetWidth(), host:GetWidth()-144)
+    eq(title:GetWidth(), host:GetWidth()-182)
     eq(s.forbidden:IsShown(), true)
     eq(s.unrelated:IsShown(), true)
     eq(host.AddSlotsButton:IsShown(), false)
