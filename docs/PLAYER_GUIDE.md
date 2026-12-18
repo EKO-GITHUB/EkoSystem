@@ -117,6 +117,8 @@ During combat, with gamepad controls or when EkoMerchant can’t verify the wind
 
 Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 
+All four Trash tabs list items alphabetically by name, ignoring capitalization. Items without a name appear at the end by ID. This order leaves your bag slots and Quick sell unchanged.
+
 Scroll **Bags**, **Keep list** and **Sell list** with the wheel or drag the scrollbar. Hover over an icon to see its action and the item it affects.
 
 - **Bags** shows each carried item ID once, even across several bags or stacks. The header counts item types. Prices are per item. A dash means there’s no single known positive vendor price.

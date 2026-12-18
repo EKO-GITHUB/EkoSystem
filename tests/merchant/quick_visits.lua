@@ -8,7 +8,7 @@ return function(newClient, eq)
     core.Refresh()
     eq(#s.sold, 0)
     s.fire("MERCHANT_SHOW")
-    eq(#s.sold, 8)
+    eq(table.concat(s.sold, ","), "1,2,3,4,5,6,7,8")
     local button = merchant.Merchant.quick
     eq(button.label.text, merchant.L.limitReached)
     core.Edit(merchant, "account", "quick", false)

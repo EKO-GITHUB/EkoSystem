@@ -11,6 +11,30 @@ local function editingList()
     return tab == "keep" or tab == "sell"
 end
 
+local function byName(a, b)
+    if a.sortName ~= b.sortName then
+        if not a.sortName then return false end
+        if not b.sortName then return true end
+        return a.sortName < b.sortName
+    end
+    if a.id ~= b.id then return a.id < b.id end
+    if a.bag ~= b.bag then return a.bag < b.bag end
+    return (a.slot or 0) < (b.slot or 0)
+end
+
+-- Only order the dialog's fresh rows. Keep unnamed items last by numeric ID.
+local function sortItems(items)
+    for _, item in ipairs(items) do
+        local fallback = "#" .. item.id
+        if type(item.name) ~= "string" or item.name == "" or item.name == fallback then
+            item.name = fallback
+        else
+            item.sortName = E.FoldText(item.name)
+        end
+    end
+    table.sort(items, byName)
+end
+
 -- Keep the first slot for revalidation. Only group copies in the rule editor.
 local function carriedKinds()
     local stacks, _, pending = I.scan(nil, true)
@@ -123,6 +147,7 @@ function V.refresh(message, reset)
     else
         items = R.list(tab)
     end
+    sortItems(items)
     stale, visible, panel.pending = false, {}, pending
     panel.sale:SetState(sale, true)
     panel.bags:SetState(tab == "bags", true)
