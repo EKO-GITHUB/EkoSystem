@@ -111,6 +111,10 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.lua",
     "Blizzard_Minimap/Mainline/Minimap.lua",
+    # Native window anchoring, drawer transitions and outer quest tabs.
+    "Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua",
+    "Blizzard_UIPanels_Game/Camelot/QuestMapFrameOverrides.lua",
+    "Blizzard_UIPanels_Game/Mainline/QuestMapFrameOverrides.lua",
     "Blizzard_MapCanvas/Blizzard_MapCanvas.lua",
     "Blizzard_MapCanvas/Blizzard_MapCanvas.xml",
     "Blizzard_MapCanvas/MapCanvas_DataProviderBase.lua",

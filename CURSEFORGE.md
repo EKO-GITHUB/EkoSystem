@@ -38,7 +38,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoMaps
 
-- All map features start off. Resize or fade the windowed world map and show player and cursor coordinates. Minimap coordinates work independently.
+- All map features start off. Drag the world map by its title and resize it with the triangle at the bottom right. Adjust opacity, fade the window while moving and show player and cursor coordinates. Minimap coordinates work independently.
 - Preview unexplored terrain in gray on supported zone maps. Visit each area to discover it in color.
 - Middle-click the map to name a pin. Use **/ekomap** to search your account’s pins, save your position or browse the map guide for landmarks and dungeon entrances.
 - Follow one destination with a compass bearing and distance where available. Use **/ekomap 42.5 61** to set a destination and **/ekomap clear** to stop. Blizzard tracking stays intact.

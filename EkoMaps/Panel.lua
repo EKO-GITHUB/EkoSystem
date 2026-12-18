@@ -43,6 +43,7 @@ local function draw()
             row.coords:SetText(coords)
             describe(row.pick, p.name, location .. "   ·   " .. coords)
             describe(row.remove, L.remove, p.name)
+            describe(row.go, L.go, p.name .. "   ·   " .. coords)
             row.pick:SetState(p == f.source, true)
         end
     end
@@ -62,7 +63,7 @@ end
 -- Only feature changes and switching lists affect the columns. Keep the
 -- editor and footer still while filtering, selecting or scrolling.
 local function layout(f)
-    local browse = M.pins or M.explore
+    local browse = not f.quick and (M.pins or M.explore)
     local edit = M.pins or M.navigation
     local both = M.pins and M.navigation
     local editorHeight = edit and 136 or 108
@@ -89,8 +90,8 @@ local function layout(f)
     f.go:SetVariant(M.pins and "secondary" or "primary")
 
     local top = 56+editorHeight+12
-    f.pins:SetShown(M.pins)
-    f.explore:SetShown(M.explore)
+    f.pins:SetShown(browse and M.pins)
+    f.explore:SetShown(browse and M.explore)
     f.search:SetShown(browse)
     f.list:SetShown(browse)
     if browse then
@@ -109,7 +110,10 @@ end
 
 local function columns(guide)
     for _, row in ipairs(panel.rows) do
-        local w = guide and row:GetWidth() or 672
+        local room = guide and row:GetWidth() or 672
+        local w = room - (M.navigation and 40 or 0)
+        row.go:SetShown(M.navigation)
+        move(row.go, room-36, 2)
         local coords = w-16-coordinateWidth
         local location = coords-12-locationWidth
         row.remove:SetShown(not guide)
@@ -193,7 +197,10 @@ end
 local function commit(previous, p, name)
     if M.change(previous, p, name) then
         panel.undoEdit = E.undo
+        panel.quick = nil
+        layout(panel)
         refreshList(false)
+        return true
     else
         status(L.invalid)
     end
@@ -225,6 +232,11 @@ local function editor(f)
         local p = M.position(M.zone())
         if not p then return status(E.L.unavailable) end
         selectPoint(p)
+        if M.pins then
+            local label = M.mapName(p.id) .. " " .. M.pair(p)
+            f.name:SetText(M.pinName(label) or M.pair(p))
+            f.name:HighlightText()
+        end
         f.name:SetFocus()
     end)
     f.new = W.Button(group, 0, 0, 252, 38, L.new, function() selectPoint() end)
@@ -258,6 +270,13 @@ local function results(f)
         row.location:SetWordWrap(false)
         row.coords = W.Label(row.pick, 0, 0, coordinateWidth, 36, W.font.small, W.accent, "RIGHT")
         row.coords:SetWordWrap(false)
+        row.go = tooltip(W.Action(row, 0, 2, 36, 36, "compass", nil, function()
+            local p = row.pointData
+            if p and M.navigation then
+                -- Keep session state independent of the saved list.
+                M.navigate({ id = p.id, x = p.x, y = p.y, name = p.name })
+            end
+        end))
         row.remove = tooltip(W.Button(row, 680, 4, 136, 32, L.remove, function()
             if not f.browse and row.pointData then commit(row.pointData) end
         end):SetVariant("destructive"))
@@ -285,7 +304,14 @@ local function build()
     for _, box in ipairs({ f.name, f.x, f.y, f.search }) do
         box:SetScript("OnEnterPressed", box.ClearFocus)
     end
+    f.name:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        if not M.editable() or not M.pins then return end
+        local p = entered()
+        if p and commit(f.selected, p, self:GetText()) then f:Hide() end
+    end)
     f.onClose = function()
+        f.quick = nil
         M.endSample()
         M.updateRoute()
         f.source, f.selected, f.guide, f.matches = nil, nil, nil, {}
@@ -294,17 +320,25 @@ local function build()
     end
 end
 
-function M.open(point)
+function M.open(point, saved)
     if M.failed or InCombatLockdown() then return end
     if not M.editable() or not (M.pins or M.navigation or M.explore) then return M.settings() end
     if not panel then build() end
+    panel.quick = point ~= nil and not saved
     layout(panel)
     refreshList(M.explore and not M.pins)
     panel:Show()
     W.FocusWindow(panel)
     if point then
-        selectPoint(point)
-        if M.pins then panel.name:SetFocus() end
+        selectPoint(point, saved)
+        if M.pins then
+            if not saved then
+                local label = M.mapName(point.id) .. " " .. M.pair(point)
+                panel.name:SetText(M.pinName(label) or M.pair(point))
+            end
+            panel.name:SetFocus()
+            panel.name:HighlightText()
+        end
     end
 end
 
@@ -312,6 +346,7 @@ function M.refreshPanel()
     if not panel or not panel:IsShown() then return end
     if not M.editable() or not (M.pins or M.navigation or M.explore) then panel:Hide() return end
     layout(panel)
+    columns(panel.browse)
     status(panel.warning)
     if panel.selected then
         local exists

@@ -30,7 +30,7 @@ local function knownTextures(id)
     return known
 end
 
-local function draw(region)
+local function draw(region, highlight)
     local width, height, index = region[3], region[4], 5
     for y = 0, height-1, 256 do
         for x = 0, width-1, 256 do
@@ -38,13 +38,13 @@ local function draw(region)
             used = used+1
             tiles[used] = tile
             W.SetMapTile(tile, region[index], region[1]+x, region[2]+y,
-                math.min(256, width-x), math.min(256, height-y))
+                math.min(256, width-x), math.min(256, height-y), highlight)
             index = index + 1
         end
     end
 end
 
-local function render(map)
+local function render(map, highlight)
     local id = map:GetMapID()
     if not M.id(id) then return end
     local artID = C_Map.GetMapArtID(id)
@@ -73,14 +73,37 @@ local function render(map)
     local known = knownTextures(id)
     if not known then return end
     -- The generator verifies each region has a unique first tile in this art.
+    local missing = 0
     for _, region in ipairs(art) do
-        if not known[region[5]] then draw(region) end
+        if not known[region[5]] then
+            draw(region, highlight)
+            missing = missing+1
+        end
     end
+    return missing
 end
 
-function M.ShowTerrain(map)
+function M.ShowTerrain(map, highlight)
     M.ClearTerrain()
     if not M.available(map) or not issecretvalue or not issecrettable or not C_MapExplorationInfo
         or not C_MapExplorationInfo.GetExploredMapTextures or InCombatLockdown() then return end
-    if not pcall(render, map) then M.ClearTerrain() end
+    local ok, count = pcall(render, map, highlight)
+    if ok then return count end
+    M.ClearTerrain()
+end
+
+-- An inspection lasts for one map opening. Never change the saved preference
+-- or claim that a missing texture is a quest or an achievement.
+function M.updateTerrain()
+    local view = M.view
+    if not view then return end
+    view.missing = nil
+    if not view.visible then view.inspect = false end
+    if view.visible and (M.terrain or view.inspect) then
+        view.missing = M.ShowTerrain(view.map, view.inspect)
+    else
+        M.ClearTerrain()
+    end
+    view.eye:SetState(view.inspect, true)
+    if GameTooltip and GameTooltip:IsOwned(view.eye) then view.describeEye(view.eye) end
 end
