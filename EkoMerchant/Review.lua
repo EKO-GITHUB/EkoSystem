@@ -3,7 +3,7 @@ local E = EkoSystem
 local W, L, I, R = E.Widgets, B.L, B.Inventory, B.Rules
 local V = {}
 B.Review = V
-local PAGE_SIZE = 8
+local ROWS, PITCH = 8, 34
 local panel, tab, page, visible, stale
 local events = CreateFrame("Frame")
 
@@ -11,73 +11,96 @@ local function editingList()
     return tab == "keep" or tab == "sell"
 end
 
-local function edit(row, button, rule)
-    if stale or not row.item or not button:IsVisible() or not button:IsEnabled() or B.Merchant.selling then return end
-    local item = row.item
-    if rule == "reset" then
-        if editingList() then
-            if R.get(item.id) ~= tab then return end
-        elseif tab == "bags" then
-            -- A slot can change before BAG_UPDATE_DELAYED reaches the dialog.
-            local ok, live = pcall(B.BagItems.ReadSlot, item.bag, item.slot)
-            if not ok or not live or live.itemID ~= item.id or live.stackCount ~= item.count
-                or (issecretvalue and issecretvalue(live.hyperlink)) or live.hyperlink ~= item.link
-                or R.get(item.id) ~= item.rule then return V.invalidate(L.stale) end
-        else
-            return
+-- Keep the first slot for revalidation. Only group copies in the rule editor.
+local function carriedKinds()
+    local stacks, _, pending = I.scan(nil, true)
+    local items, byID = {}, {}
+    for _, stack in ipairs(stacks) do
+        local first = byID[stack.id]
+        local unit = stack.value / stack.count
+        if not first then
+            items[#items+1] = stack
+            byID[stack.id] = stack
+            stack.unitPrice = unit
+        elseif first.unitPrice ~= unit then
+            -- Variants of one item ID need not have the same vendor value.
+            first.unitPrice = nil
         end
-        return R.reset(item.id, item.link or item.name)
     end
+    return items, pending
+end
+
+local function edit(row, button)
+    local item, rule = button.selection, button.rule
+    button.selection = nil
+    if stale or not item or item ~= row.item or B.Merchant.selling then return end
+    if editingList() then
+        if R.get(item.id) ~= tab then return V.refresh() end
+    else
+        -- A slot can change before BAG_UPDATE_DELAYED reaches the dialog.
+        local ok, live = pcall(B.BagItems.ReadSlot, item.bag, item.slot)
+        if not ok or not live or live.itemID ~= item.id or live.stackCount ~= item.count
+            or (issecretvalue and issecretvalue(live.hyperlink)) or live.hyperlink ~= item.link
+            or R.get(item.id) ~= item.rule then return V.invalidate(L.stale) end
+    end
+    if rule == "reset" then return R.reset(item.id, item.link or item.name) end
     if rule == item.rule then rule = nil end
     R.set(item.id, item.name, rule)
 end
 
--- Fit localized actions from the right, leaving the full sale row untouched.
-local function layout(row)
-    local right = 746
-    local function place(button)
-        local text = button.label:GetUnboundedStringWidth()
-        if (issecretvalue and issecretvalue(text)) or type(text) ~= "number" then text = 160 end
-        local width = math.min(176, math.max(tab == "bags" and 88 or 124, math.ceil(text)+16))
-        button:ClearAllPoints()
-        button:SetPoint("TOPLEFT", right-width, -2)
-        button:SetSize(width, 28)
-        button.label:SetSize(width-8, 28)
-        right = right-width-6
+local function amount(item)
+    if editingList() then return "#" .. item.id end
+    if tab == "bags" then
+        local price = item.unitPrice
+        return price and price > 0 and L.unitPrice:format(GetMoneyString(price, true)) or "—"
     end
-    if tab ~= "sale" then place(row.reset) end
-    if tab == "bags" then place(row.other) end
-    place(row.action)
-    local amount = math.min(174, right-156)
-    row.itemName:SetSize(right-amount-46, 32)
-    row.amount:ClearAllPoints()
-    row.amount:SetPoint("TOPLEFT", right-amount-2, 0)
-    row.amount:SetSize(amount, 32)
+    return GetMoneyString(item.value, true)
 end
 
-local function price(item)
-    return item.value > 0 and GetMoneyString(item.value, true) or "—"
+local function describe(row)
+    if stale or not row.item then return end
+    local price = tab == "bags" and ("   " .. row.amount:GetText()) or ""
+    W.ShowTooltip(row, row.item.name, "#" .. row.item.id .. price)
+end
+
+local function setAction(button, item)
+    button.selection = nil
+    button:SetShown(item ~= nil)
+    if not item then
+        button:SetState(false, false)
+        button:SetTooltip(nil)
+        return
+    end
+    local selected = item.rule == button.rule
+    button:SetState(selected, true)
+    local id = "#" .. item.id
+    local detail = item.name == id and id or item.name .. "   " .. id
+    if button.rule == "reset" then detail = detail .. "\n" .. L.resetHint
+    elseif selected then detail = detail .. "\n" .. L.removeRule end
+    button:SetTooltip(button.action, detail)
 end
 
 local function showRow(row, item)
-    W.HideTooltip(row)
-    W.HideTooltip(row.reset)
     row.item = item
     row:SetShown(item ~= nil)
+    local sale = tab == "sale"
+    setAction(row.keep, item)
+    setAction(row.mark, not sale and item or nil)
+    setAction(row.reset, not sale and item or nil)
     if not item then return end
     local icon = item.icon
     if editingList() and C_Item and C_Item.GetItemIconByID then icon = C_Item.GetItemIconByID(item.id) end
     if issecretvalue and issecretvalue(icon) then icon = nil end
     W.SetIcon(row.icon, icon or B.icon)
-    row.itemName:SetText(item.count and (item.count .. " × " .. item.name) or item.name)
-    row.amount:SetText(editingList() and ("#" .. item.id) or price(item))
-    row.action.label:SetText(tab == "keep" and L.mark or L.keep)
-    row.action:SetState(item.rule == "keep", true)
-    row.other:SetShown(tab == "bags")
-    row.other:SetState(item.rule == "sell", true)
-    row.reset:SetShown(tab ~= "sale")
-    row.reset:SetState(false, true)
-    layout(row)
+    row.itemName:SetText(sale and (item.count .. " × " .. item.name) or item.name)
+    row.amount:SetText(amount(item))
+    if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(row) then describe(row) end
+end
+
+local function drawRules()
+    if not panel.items then return end
+    local offset = panel.scroll:GetValue()
+    for i, row in ipairs(panel.rows) do showRow(row, panel.items[offset+i]) end
 end
 
 local function note(message, pending)
@@ -89,21 +112,19 @@ local function note(message, pending)
     return message or (pending and L.partial) or (I.canSell() and L.click or L.away)
 end
 
-function V.refresh(message)
+function V.refresh(message, reset)
     if not panel or not panel:IsShown() then return end
     local items, total, pending
-    if editingList() then
-        items = R.list(tab)
+    local sale = tab == "sale"
+    if sale then
+        items, total, pending = I.scan()
+    elseif tab == "bags" then
+        items, pending = carriedKinds()
     else
-        items, total, pending = I.scan(nil, tab == "bags")
+        items = R.list(tab)
     end
     stale, visible, panel.pending = false, {}, pending
-    local pages = math.max(1, math.ceil(#items / PAGE_SIZE))
-    page = math.max(1, math.min(page, pages))
-    panel.number:SetText(page .. " / " .. pages)
-    panel.prev:SetState(false, page > 1)
-    panel.next:SetState(false, page < pages)
-    panel.sale:SetState(tab == "sale", true)
+    panel.sale:SetState(sale, true)
     panel.bags:SetState(tab == "bags", true)
     panel.kept:SetState(tab == "keep", true)
     panel.marked:SetState(tab == "sell", true)
@@ -111,33 +132,53 @@ function V.refresh(message)
         or tab == "bags" and L.noItems or L.none
     panel.empty:SetText(pending and L.partial or empty)
     panel.empty:SetShown(#items == 0)
-    panel.total:SetText(tab == "sale" and L.total:format(#items, GetMoneyString(total, true))
-        or tab == "bags" and L.stacks:format(#items) or L.rules:format(#items))
-    local sum = 0
-    for i, row in ipairs(panel.rows) do
-        local item = items[(page-1)*PAGE_SIZE + i]
-        showRow(row, item)
-        if item and tab == "sale" then
-            visible[#visible+1] = item
-            sum = sum + item.value
+    panel.prev:SetShown(sale)
+    panel.next:SetShown(sale)
+    panel.number:SetShown(sale)
+    panel.sell:SetShown(sale and B.Merchant.active)
+    -- Configure can fire OnValueChanged while clamping a shrinking list.
+    panel.items = nil
+    panel.scroll:Configure(sale and 0 or #items, reset and 0 or panel.scroll:GetValue() or 0)
+    if sale then
+        local pages = math.max(1, math.ceil(#items / ROWS))
+        page = math.max(1, math.min(page, pages))
+        panel.number:SetText(page .. " / " .. pages)
+        panel.prev:SetState(false, page > 1)
+        panel.next:SetState(false, page < pages)
+        panel.total:SetText(L.total:format(#items, GetMoneyString(total, true)))
+        local sum = 0
+        for i, row in ipairs(panel.rows) do
+            local item = items[(page-1)*ROWS + i]
+            showRow(row, item)
+            if item then
+                visible[#visible+1] = item
+                sum = sum + item.value
+            end
         end
+        panel.sell.label:SetText(L.sell:format(GetMoneyString(sum, true)))
+        panel.sell:SetState(false, #visible > 0 and I.canSell() and not B.Merchant.selling or false)
+    else
+        panel.sell:SetState(false, false)
+        panel.total:SetText((tab == "bags" and L.itemTypes or L.rules):format(#items))
+        panel.items = items
+        drawRules()
     end
-    local ready = #visible > 0 and I.canSell() and not B.Merchant.selling or false
-    panel.sell:SetShown(tab == "sale" and B.Merchant.active)
-    panel.sell.label:SetText(L.sell:format(GetMoneyString(sum, true)))
-    panel.sell:SetState(false, ready)
     panel.note:SetText(note(message, pending))
 end
 
 -- A bag event must never move a different batch under the player's cursor.
 function V.invalidate(message)
     if not panel or not panel:IsShown() or editingList() then return end
-    stale, visible = true, {}
+    stale, visible, panel.items = true, {}, nil
+    panel.scroll:Hide()
     panel.sell:Hide()
     for _, row in ipairs(panel.rows) do
-        row.action:SetState(false, false)
-        row.other:SetState(false, false)
-        row.reset:SetState(false, false)
+        W.HideTooltip(row)
+        for _, button in ipairs(row.actions) do
+            button.selection = nil
+            button:SetState(false, false)
+            button:SetTooltip(nil)
+        end
     end
     panel.note:SetText(message)
 end
@@ -151,42 +192,58 @@ end
 
 local function switch(key)
     tab, page = key, 1
-    V.refresh()
+    local sale = tab == "sale"
+    -- Give the hint and Refresh a single row when there is no batch to sell.
+    panel.refresh:ClearAllPoints()
+    panel.refresh:SetPoint("TOPLEFT", sale and 190 or 598, sale and -382 or -422)
+    panel.note:ClearAllPoints()
+    panel.note:SetPoint("TOPLEFT", 18, sale and -422 or -382)
+    panel.note:SetSize(sale and 748 or 564, sale and 76 or 116)
+    for _, row in ipairs(panel.rows) do
+        row:SetSize(sale and 748 or 724, 32)
+        row.keep:ClearAllPoints()
+        row.keep:SetPoint("TOPLEFT", sale and 712 or 616, -1)
+        row.itemName:SetSize(sale and 440 or 296, 32)
+        row.amount:ClearAllPoints()
+        row.amount:SetPoint("TOPLEFT", sale and 486 or 342, 0)
+        row.amount:SetSize(sale and 214 or 262, 32)
+    end
+    V.refresh(nil, true)
+end
+
+local function makeAction(row, x, rule, icon, action)
+    local button = W.BagAction(row, 1, 30, icon, nil, nil, function(self) edit(row, self) end)
+    button:ClearAllPoints()
+    button:SetPoint("TOPLEFT", x, -1)
+    button.rule, button.action = rule, action
+    -- A wheel step or refresh between press and release cancels the edit.
+    button:HookScript("OnMouseDown", function(self, key)
+        self.selection = nil
+        if (issecretvalue and issecretvalue(key)) or key ~= "LeftButton" then return end
+        if not stale and self:IsEnabled() and self:IsVisible() then self.selection = row.item end
+    end)
+    button:HookScript("OnLeave", function(self) self.selection = nil end)
+    button:HookScript("OnHide", function(self) self.selection = nil end)
+    return button
 end
 
 local function makeRow(parent, i)
     local row = CreateFrame("Frame", nil, parent)
-    row:SetSize(748, 32)
-    row:SetPoint("TOPLEFT", 18, -96-(i-1)*34)
+    row:SetPoint("TOPLEFT", 0, -2-(i-1)*PITCH)
     W.Fill(row, i % 2 == 1 and W.panel or W.ink)
     row.icon = W.Icon(row, 4, 4, 24, B.icon)
-    row.itemName = W.Label(row, 36, 0, 266, 32)
+    row.itemName = W.Label(row, 36, 0, 296, 32)
     row.itemName:SetWordWrap(false)
-    row.amount = W.Label(row, 310, 0, 174, 32, nil, W.muted, "RIGHT")
+    row.amount = W.Label(row, 342, 0, 262, 32, nil, W.muted, "RIGHT")
     row.amount:SetWordWrap(false)
     row:EnableMouse(true)
-    row:SetScript("OnEnter", function(self)
-        if self.item then
-            local amount = tab == "bags" and ("   " .. price(self.item)) or ""
-            W.ShowTooltip(self, self.item.name, "#" .. self.item.id .. amount)
-        end
-    end)
+    row:SetScript("OnEnter", describe)
     row:SetScript("OnLeave", W.HideTooltip)
     row:SetScript("OnHide", W.HideTooltip)
-    row.action = W.Button(row, 492, 2, 124, 28, L.keep, function(self)
-        edit(row, self, tab == "keep" and "sell" or "keep")
-    end)
-    row.other = W.Button(row, 622, 2, 124, 28, L.mark, function(self)
-        edit(row, self, "sell")
-    end)
-    row.reset = W.Button(row, 622, 2, 124, 28, L.reset, function(self)
-        edit(row, self, "reset")
-    end):SetVariant("ghost")
-    row.reset:HookScript("OnEnter", function(self)
-        if row.item then W.ShowTooltip(self, row.item.name, L.resetHint) end
-    end)
-    row.reset:HookScript("OnLeave", W.HideTooltip)
-    row.reset:HookScript("OnHide", W.HideTooltip)
+    row.keep = makeAction(row, 616, "keep", "check", L.keep)
+    row.mark = makeAction(row, 652, "sell", "junk", L.mark)
+    row.reset = makeAction(row, 688, "reset", "reset", L.reset)
+    row.actions = { row.keep, row.mark, row.reset }
     return row
 end
 
@@ -209,15 +266,13 @@ local function build()
     f.bags = W.Button(f, 206, 54, 183, 32, L.bags, function() switch("bags") end):SetVariant("tab")
     f.kept = W.Button(f, 394, 54, 183, 32, L.kept, function() switch("keep") end):SetVariant("tab")
     f.marked = W.Button(f, 582, 54, 184, 32, L.marked, function() switch("sell") end):SetVariant("tab")
-    f.empty = W.Label(f, 42, 190, 700, 80, nil, W.muted, "CENTER")
+    f.list = CreateFrame("Frame", nil, f)
+    f.list:SetPoint("TOPLEFT", 18, -94)
+    f.list:SetSize(748, ROWS*PITCH+4)
+    f.scroll = W.Scrollbar(f.list, ROWS, PITCH, drawRules)
+    f.empty = W.Label(f.list, 24, 96, 700, 80, nil, W.muted, "CENTER")
     f.rows = {}
-    for i = 1, PAGE_SIZE do f.rows[i] = makeRow(f, i) end
-    if hooksecurefunc then
-        hooksecurefunc(W, "RefreshFonts", function()
-            if not f:IsShown() then return end
-            for _, row in ipairs(f.rows) do if row.item then layout(row) end end
-        end)
-    end
+    for i = 1, ROWS do f.rows[i] = makeRow(f.list, i) end
     W.Separator(f, 18, 372, 748)
     f.prev = pageButton(f, 18, "prev", L.prevPage, -1)
     f.number = W.Label(f, 54, 382, 92, 36, nil, W.white, "CENTER")
@@ -227,8 +282,9 @@ local function build()
     f.note = W.Label(f, 18, 422, 748, 76, W.font.small, W.muted)
     f.onClose = function()
         events:UnregisterAllEvents()
-        visible = {}
-        for _, row in ipairs(f.rows) do row.item = nil end
+        visible, f.items = {}, nil
+        f.scroll:Configure(0, 0)
+        for _, row in ipairs(f.rows) do showRow(row, nil) end
     end
     return f
 end

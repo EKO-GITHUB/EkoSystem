@@ -37,7 +37,7 @@ function R.list(rule)
     local items = {}
     for id, name in pairs(EkoBagsDB and EkoBagsDB[rule] or {}) do
         if R.get(id) == rule then
-            items[#items+1] = { id = id, name = type(name) == "string" and name or "#" .. id }
+            items[#items+1] = { id = id, name = type(name) == "string" and name or "#" .. id, rule = rule }
         end
     end
     table.sort(items, function(a, b) return a.id < b.id end)

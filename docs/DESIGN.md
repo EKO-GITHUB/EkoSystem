@@ -119,13 +119,15 @@ Within the EkoMerchant private table, use [B.Rules](../EkoMerchant/Rules.lua) fo
 | Call | Result |
 | --- | --- |
 | `B.Rules.get(id)` | Returns `"keep"`, `"sell"` or nil. Keep wins a saved conflict. |
-| `B.Rules.list(rule)` | Returns effective `{ id, name }` entries in numeric ID order, including absent items. |
+| `B.Rules.list(rule)` | Returns effective `{ id, name, rule }` entries in numeric ID order, including absent items. |
 | `B.Rules.isJunk(id, quality)` | True for unprotected gray items or an explicit Sell rule. This says nothing about vendor eligibility. |
 | `B.Rules.set(id, name, rule)` | Set `"keep"`, `"sell"` or nil to clear both. Writes are mutually exclusive. |
 | `B.Rules.reset(id, label)` | Clear this ID’s rule and learning state, then report a change in local chat. Gray items immediately revert to junk. |
 | `B.Rules.toggle(id, quality, name)` | Mark any quality for sale. Unmark a gray item with Keep and a higher quality by clearing Sell. |
 
-Rule edits return a boolean, invalidate old selections and rebuild badges and displayed offers without submitting a sale. Changes to saved rules or completed visits register one settings Undo. A pending observation alone can be discarded without replacing Undo. An untouched ID needs no write. The Bags tab checks the live slot, link, ID, quantity and rule before Reset. The two saved lists check the current rule by ID even without a carried copy.
+Rule edits return a boolean, invalidate old selections and rebuild badges and displayed offers without submitting a sale. Changes to saved rules or completed visits register one settings Undo. A pending observation alone can be discarded without replacing Undo. An untouched ID needs no write.
+
+The Bags tab groups the management scan by item ID in first-seen order. Show the vendor price per item only when all copies agree. Keep the first stack for rechecking the live slot, link, ID, quantity and rule before any edit. The two saved lists check the current rule by ID even without a carried copy. Scroll these three lists with eight reusable rows. Refresh owned tooltips and cancel any pending click when a row changes. Keep the sale page and its exact stack selection separate.
 
 `B.Inventory.scan(keep)` returns eligible rows, total copper and a pending flag. Passing true as its second argument lists carried stacks for management, including protected stacks. These rows cannot be offered. `B.Inventory.offer(page, keep)` checks the entire page before starting, then checks each row before its request. Compare the rule revision, rule, slot, link, ID, quantity, quality, gear classification and value. The quick-sale equipment setting filters the same rows regardless of quality.
 

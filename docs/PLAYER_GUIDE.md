@@ -105,16 +105,18 @@ When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tab
 
 On the **Merchant** tab, type part of a name in **Search stock** to find offers from any page in Blizzard’s current filter. Use the wheel or drag the scrollbar. Enter leaves the search field. Escape or the **×** clears it. Each row shows the price per bundle, the quantity for bundles larger than one and any stock limit. Hover over the row for the full tooltip or an alternate cost for its details.
 
-Right-click a row to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **Review junk** still uses pages so you can check each batch before selling.
+Right-click a row to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **To sell** still uses pages so you can check each batch before selling.
 
 During combat, with gamepad controls or when EkoMerchant can’t verify the window or its offers, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
 
 Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 
-- **Bags** shows your carried stacks. **Keep** protects all copies of that item ID. **Mark junk** puts an item of any quality on the Sell list. Each rule applies to every character on this account in this client, even when you edit from the Character tab. Selecting a highlighted choice again removes the rule.
-- **Keep list** and **Sell list** include items you no longer carry. Switch a rule or choose **Reset** on that item’s row.
-- **Reset** on any of these three tabs clears only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
-- **To sell** shows eligible junk, including marked items. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
+Scroll **Bags**, **Keep list** and **Sell list** with the wheel or drag the scrollbar. Hover over an icon to see its action and the item it affects.
+
+- **Bags** shows each carried item ID once, even across several bags or stacks. The header counts item types. Prices are per item. A dash means there’s no single known positive vendor price.
+- **Keep list** and **Sell list** include items you no longer carry. On all three tabs, the **check mark** protects every copy and the **bin** marks an item of any quality as junk. Click a highlighted icon again to remove the rule. Rules apply to every character on this account in this client, even when you edit from the Character tab.
+- The **circular arrow** resets only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
+- **To sell** shows each eligible stack separately. The check mark protects all copies of that item. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
 
 After assigning the [junk binding](#key-bindings), hover over a bag item of any quality and press your key to mark it as junk. Press again to unmark it. The rule applies to all copies across the account. Unmarking a gray item adds it to **Keep**. You’ll see the change in local chat.
 

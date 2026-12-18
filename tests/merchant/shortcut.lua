@@ -1,7 +1,5 @@
 local junkBadge = dofile("tests/merchant/fixtures/junk_badge.lua")
 
-local function click(button) button.handlers.OnClick(button) end
-
 return function(newClient, eq)
     local s = newClient()
     local g = s.env
@@ -57,14 +55,15 @@ return function(newClient, eq)
     s.bindings.R = "EKOMERCHANT_REVIEW"
     s.key("R")
     local panel = g.EkoMerchantReview
-    click(panel.rows[2].other)
+    s.clickButton(panel.rows[2].mark)
     eq(junkBadge(buttons[3]):IsVisible(), true)
-    click(panel.rows[1].action)
+    s.clickButton(panel.rows[1].keep)
     eq(badge:IsVisible(), false)
     eq(R.get(21), "keep")
+    s.mouseFocus = buttons[1]
     s.key("J")
     eq(R.get(21), "sell")
-    eq(panel.rows[1].other.selected, true)
+    eq(panel.rows[1].mark.selected, true)
     eq(badge:IsVisible(), true)
     g.SlashCmdList.EKOSYSTEM("reset all")
     eq(s.bindings.J, "EKOMERCHANT_TOGGLE_JUNK")

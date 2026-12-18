@@ -159,11 +159,11 @@ local function junkBin(parent, tint)
     local icon = CreateFrame("Frame", nil, parent)
     icon:EnableMouse(false)
     icon:SetSize(13, 13)
-    W.Block(icon, 5, 1, 3, 1, tint)
-    W.Block(icon, 2, 2, 9, 2, tint)
-    W.Block(icon, 3, 5, 7, 7, tint)
-    W.Block(icon, 5, 6, 1, 5, W.ink)
-    W.Block(icon, 7, 6, 1, 5, W.ink)
+    icon.handle = W.Block(icon, 5, 1, 3, 1, tint)
+    icon.lid = W.Block(icon, 2, 2, 9, 2, tint)
+    icon.body = W.Block(icon, 3, 5, 7, 7, tint)
+    icon.left = W.Block(icon, 5, 6, 1, 5, W.ink)
+    icon.right = W.Block(icon, 7, 6, 1, 5, W.ink)
     return icon
 end
 
@@ -596,7 +596,16 @@ local function paint(button)
     end
     button.bg:SetShown(bg ~= nil)
     if bg then button.bg:SetColorTexture(unpack(bg)) end
-    button.label:SetTextColor(unpack(fg))
+    if button.label then button.label:SetTextColor(unpack(fg)) end
+    if button.rim then button.rim:SetColorTexture(unpack(hover and W.white or W.raised)) end
+    if button.bin then
+        local bin, color, slots = button.bin, bright and fg or W.accent, bright and bg or W.ink
+        bin.handle:SetColorTexture(unpack(color))
+        bin.lid:SetColorTexture(unpack(color))
+        bin.body:SetColorTexture(unpack(color))
+        bin.left:SetColorTexture(unpack(slots))
+        bin.right:SetColorTexture(unpack(slots))
+    end
     if button.glyph then button.glyph:SetVertexColor(unpack(not bright and button.color or fg)) end
     button.marker:SetShown(bright and not button.thumb)
     button:SetAlpha(enabled and 1 or W.theme.disabledAlpha)
@@ -638,15 +647,7 @@ local function clickHandler(click)
     end
 end
 
-function W.Button(parent, x, y, width, height, text, click, icon)
-    local b = CreateFrame("Button", nil, parent)
-    b:SetPoint("TOPLEFT", x, -y)
-    b:SetSize(width, height)
-    b.bg = W.Fill(b, W.theme.secondary.background)
-    if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
-    local inset = icon and 30 or 4
-    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
-    b.label:SetText(text)
+local function buttonBehavior(b, height, click)
     b.marker = W.Block(b, 0, 0, 3, height, W.ink)
     b.marker:Hide()
     b.variant, b.style, b.SetVariant = "secondary", W.theme.secondary, setVariant
@@ -664,6 +665,18 @@ function W.Button(parent, x, y, width, height, text, click, icon)
     return b
 end
 
+function W.Button(parent, x, y, width, height, text, click, icon)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetPoint("TOPLEFT", x, -y)
+    b:SetSize(width, height)
+    b.bg = W.Fill(b, W.theme.secondary.background)
+    if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
+    local inset = icon and 30 or 4
+    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
+    b.label:SetText(text)
+    return buttonBehavior(b, height, click)
+end
+
 -- Bag actions share a footprint. Only rule targets opt in to receiving a drag.
 function W.BagAction(parent, y, size, symbol, title, hint, click, tint)
     local b = CreateFrame("Button", nil, parent)
@@ -672,34 +685,35 @@ function W.BagAction(parent, y, size, symbol, title, hint, click, tint)
     b.rim = W.Fill(b, W.raised)
     b.bg = W.Block(b, 1, 1, size-2, size-2, W.surface)
     if symbol == "junk" then
-        b.icon = junkBin(b, W.accent)
-        b.icon:SetScale(2)
-        b.icon:SetPoint("CENTER")
+        b.bin = junkBin(b, W.accent)
+        b.bin:SetScale(2)
+        b.bin:SetPoint("CENTER")
+        b.icon = b.bin
     else
         local inset = (size-24)/2
-        b.icon = W.Glyph(b, inset, inset, 24, symbol, tint)
+        b.color = tint or (symbol == "reset" and W.override or W.accent)
+        b.glyph = W.Glyph(b, inset, inset, 24, symbol, b.color)
+        b.icon = b.glyph
     end
     b:RegisterForClicks("LeftButtonUp")
-    b:SetScript("OnClick", function(self, button, down)
+    buttonBehavior(b, size, function(self, button, down)
+        if issecretvalue and (issecretvalue(button) or issecretvalue(down)) then return end
         if button == "LeftButton" and not down then click(self) end
     end)
-    b:SetScript("OnEnter", function(self)
-        self.rim:SetColorTexture(unpack(W.white))
-        self.bg:SetColorTexture(unpack(W.raised))
-        W.ShowTooltip(self, title, hint)
-    end)
-    local function clearHover(self)
-        self.rim:SetColorTexture(unpack(W.raised))
-        self.bg:SetColorTexture(unpack(W.surface))
-        W.HideTooltip(self)
+    function b:SetTooltip(newTitle, newHint)
+        title, hint = newTitle, newHint
+        if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(self) then
+            if title then W.ShowTooltip(self, title, hint) else W.HideTooltip(self) end
+        end
     end
-    b:SetScript("OnLeave", clearHover)
-    b:SetScript("OnHide", clearHover)
+    b:HookScript("OnEnter", function(self) W.ShowTooltip(self, title, hint) end)
+    b:HookScript("OnLeave", W.HideTooltip)
+    b:HookScript("OnHide", W.HideTooltip)
     return b
 end
 
 function W.DropTarget(parent, y, size, symbol, title, hint, receive)
-    local b = W.BagAction(parent, y, size, symbol, title, hint, receive, symbol == "reset" and W.override or W.accent)
+    local b = W.BagAction(parent, y, size, symbol, title, hint, receive)
     b:SetScript("OnReceiveDrag", receive)
     return b
 end

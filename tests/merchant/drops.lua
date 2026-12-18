@@ -113,6 +113,20 @@ return function(newClient, eq)
     -- copies. The open merchant's new offer still needs an explicit click.
     s.click(L.review)
     local panel = g.EkoMerchantReview
+    s.click(L.bags)
+    local row = panel.rows[1]
+    for _, pair in ipairs({ { row.keep, keep }, { row.reset, reset } }) do
+        local icon, target = pair[1].icon, pair[2].icon
+        eq(icon.texture, target.texture)
+        eq(icon:GetWidth(), target:GetWidth())
+        for i, coord in ipairs(target.coords) do eq(icon.coords[i], coord) end
+        local tint = pair[1].selected and W.ink or target.vertex
+        for i, value in ipairs(tint) do eq(icon.vertex[i], value) end
+    end
+    eq(row.mark.icon:GetWidth(), sell.icon:GetWidth())
+    eq(row.mark.icon:GetScale(), sell.icon:GetScale())
+    eq(row.mark.icon:IsMouseEnabled(), false)
+    s.click(L.sale)
     drop(1, reset)
     eq(R.get(21), nil)
     eq(junkBadge(buttons[1]):IsVisible(), true)
