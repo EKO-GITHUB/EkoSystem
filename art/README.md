@@ -23,6 +23,8 @@ The terrain preview loads the player’s own game textures by file ID. See [terr
 
 The dotted borders reuse the dot of the `info` symbol in [Settings.tga](../EkoUI/Media/Settings.tga). `W.MapDot` draws the same mask twice for the ink rim and white center.
 
+The exploration checklist uses the existing `check` glyph from the same sheet in green. The map highlights use translucent rectangular fills over the [discovery grid](../docs/research/map-art.md). No additional image export is needed.
+
 The EkoBags header uses the hand-drawn `bank` glyph in [Settings.svg](Settings.svg). Its triangular roof, four columns and base replace the unused key in the fifth cell of the last row. It ships in the shared [Settings.tga](../EkoUI/Media/Settings.tga) export.
 
 The saved character bank reuses the same building glyph. `W.ReadOnlySlot` loads saved item icon IDs and the client’s `Interface\Common\WhiteIconFrame` quality border from Blizzard’s `ItemButtonTemplate.xml` at runtime. Neither is exported.

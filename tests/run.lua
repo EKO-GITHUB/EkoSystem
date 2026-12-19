@@ -20,6 +20,7 @@ local localized = {
     "tests/tools/flight_paths.lua",
     "tests/tools/npc_services.lua",
     "tests/maps/places.lua",
+    "tests/maps/areas.lua",
     "tests/maps/panel.lua",
     "tests/maps/arrow.lua",
 }

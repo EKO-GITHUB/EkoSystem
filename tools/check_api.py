@@ -83,7 +83,7 @@ SYSTEMS = {
     "SharedTraits": "GetConfigInfo GenerateImportString GetConfigIDByTreeID GetNodeInfo TraitNodeInfo",
     "LegacyConstants": "LegacyConsts",
     "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState",
-    "Map": "GetMapWorldSize GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
+    "Map": "GetMapWorldSize GetWorldPosFromMapPos GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
            "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
     "MapConstants": "UIMapType",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",

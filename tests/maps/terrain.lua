@@ -5,6 +5,12 @@ local function checkArt(index, eq, forever)
         local first, centers = {}, {}
         for _, area in ipairs(art) do
             local x, y, w, h = unpack(area, 1, 4)
+            assert(#area.ids >= 1)
+            local ids = {}
+            for _, id in ipairs(area.ids) do
+                assert(id > 0 and id%1 == 0 and not ids[id])
+                ids[id] = true
+            end
             assert(x >= 0 and y >= 0 and w > 0 and h > 0)
             assert(x+w <= art.width and y+h <= art.height)
             assert(x < area.cx and area.cx < x+w and y < area.cy and area.cy < y+h)
@@ -156,6 +162,9 @@ return function(newClient, eq, forever)
     eq(tile.texture, first)
     local eye = M.view.eye
     local art = M.terrainIndex()[artID]
+    eq(art[1].ids[1], 1519)
+    eq(art[2].ids[1], forever and 60 or 120)
+    eq(art[2].ids[#art[2].ids], 60)
     eq(eye.selected, false)
     local create = pin.CreateTexture
     pin.CreateTexture = function() error("unavailable dot") end

@@ -4,7 +4,7 @@
 
 ## Data
 
-[MapArt.lua](../../EkoMaps/MapArt.lua) contains numeric offsets, dimensions, region centers and references to textures on the player's client. The index comes from [Wago's DB2 exports](https://wago.tools/db2/WorldMapOverlay), using [WorldMapOverlay](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlay.dbd) and [WorldMapOverlayTile](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlayTile.dbd) as the sources of region rectangles and tile IDs.
+[MapArt.lua](../../EkoMaps/MapArt.lua) contains numeric offsets, dimensions, region centers, area IDs and references to textures on the player's client. The index comes from [Wago's DB2 exports](https://wago.tools/db2/WorldMapOverlay), using [WorldMapOverlay](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlay.dbd) and [WorldMapOverlayTile](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlayTile.dbd) as the sources of region rectangles and tile IDs.
 
 | Client build | Distinct zone art IDs | Region images | Tile references |
 | --- | ---: | ---: | ---: |
@@ -21,7 +21,30 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d368666
 
 For a quick comparison, Elwynn Forest uses map 1429 with art 2153 on Forever and map 37 with art 41 on Retail. Both have twelve region images. Their tile counts and crops differ. On each client, compare gray terrain with newly discovered color, pan and zoom, change zones, then turn the option off.
 
-## Highlighting neighbors
+## Discovery cells
+
+The comparison with installed Leatrix Maps 1.60.44 showed why terrain cells are useful for discovery. A texture can extend far beyond the place the player needs to visit. The [EkoMaps grid](../../EkoMaps/MapCells.lua) comes independently from the local Forever 1.60.1.71542 and Retail 12.1.7.71586 terrain files. It contains only horizontal runs of relevant area IDs. No Leatrix source or data is included.
+
+To reproduce the inputs, read the local installations with [CascLib 3.0](https://github.com/ladislav-zezula/CascLib/tree/4971d363e665551ac4142f541e5f2d71f1cda653) in read-only mode. Resolve the world IDs from UiMapAssignment to root WDT file IDs using the [community listfile](https://github.com/wowdev/wow-listfile/releases/latest/download/community-listfile.csv). Each pair below gives the world ID followed by its WDT file ID.
+
+| Client | World and WDT pairs |
+| --- | --- |
+| Both | 0/775971, 1/782779 |
+| Forever | 2991/7198644 |
+| Retail | 530/828395, 571/822688, 646/816934, 648/787837, 870/805681, 1116/842315, 1220/957721, 1642/1436413, 1643/1433921, 1669/1516755, 1718/1574136, 2222/2852007, 2278/3074621, 2303/3221063, 2362/3446043, 2374/3546386, 2444/3694921, 2454/3846618, 2464/3994581, 2512/4269080, 2548/4540375, 2552/4540695, 2570/4637866, 2601/4914790, 2694/5413167, 2706/5498355, 2738/5665807, 2771/5803806, 2858/6378051 |
+
+1. Read the WDT MAID chunk as a 64 by 64 array in row order. The first little-endian unsigned 32-bit value in each 32-byte entry is the root ADT file ID. Skip missing files and zero IDs.
+2. Read each MCNK payload of that ADT. The little-endian unsigned 32-bit fields at offsets 4, 8 and 52 are the cell column, row and area ID. Keep complete 16 by 16 tiles.
+3. Write one comma-separated line per tile with no header. Start with world ID, tile column and tile row. Append the 256 area IDs from northwest to southeast in row order. The inputs were `wowf-terrain.csv` (1,796 rows) and `wow-terrain.csv` (15,409 rows). Keep these CSVs outside Git.
+4. Run `py tools/map_cells.py DB2_PATH TERRAIN_PATH --check` with the DB2 export directory above and the folder containing those two CSVs. Regenerate without `--check` after reviewing changed builds. The generator filters unrelated IDs, combines adjacent cells and packs the row, first column and length minus one into three 10-bit fields.
+
+## Matching the cursor, shading and checklist
+
+[Cells.lua](../../EkoMaps/Cells.lua) projects the two opposite corners of the displayed map with `C_Map.GetWorldPosFromMapPos`. The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated/MapDocumentation.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated/MapDocumentation.lua) declarations agree that this call can return nothing. Require two ordinary points in the same world, including world 0. Each cell spans 33⅓ yards. The column is `floor(512 - worldY * 0.03)` and the row is `floor(512 - worldX * 0.03)`. Clip the filled rectangles to the current map and draw steady dots on their outer edges and shared borders. Reuse the same grid for cursor lookup. The comparison with UiMapAssignment bounds found cells for 568 of 569 Forever images and 1,814 of 1,825 Retail images. Phases and client updates can change coverage.
+
+Give each exploration image one checklist entry. Resolve its primary ID and then any alternative IDs through `C_Map.GetAreaInfo` in the player's locale. A check uses the same first texture ID as the preview. When two images reference one cell, prefer its primary area and break ties with the nearer image center. For explored positions follow the game's `MapUtil.FindBestAreaNameAtMouse` on [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_FrameXMLUtil/Mainline/MapUtil.lua#L62-L73) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_FrameXMLUtil/Mainline/MapUtil.lua#L62-L73). Prefer the native localized name at the cursor. The game determines exploration credit.
+
+## Fallback for missing cells or unavailable projections
 
 The game supplies the shapes of the blue areas through the terrain textures. The exported rectangles do not describe the exact outline of each discovery. To estimate the dividing lines, the generator takes the center of each nonempty hit rectangle contained in the image. When several records share an image, it averages their distinct valid centers. An image without a valid hit rectangle uses its own center.
 

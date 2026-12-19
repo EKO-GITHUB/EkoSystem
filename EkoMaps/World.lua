@@ -166,7 +166,8 @@ local function updateText()
             coords = L.player .. " " .. here .. "    " .. L.cursor .. " " .. there
         end
     end
-    local region = nearPin(p) or (M.explore and M.region(p))
+    local terrain = view.inspect and view.eye:IsVisible() and view.terrain
+    local region = nearPin(p) or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
     if value ~= info.value then
@@ -192,13 +193,24 @@ local tick = E.Diagnostics.Guard(M, "world", "OnUpdate", function(_, dt)
     updateText()
 end)
 
+function M.updateMapText()
+    local active = view.visible and (M.coords or M.explore or view.inspect and view.eye:IsVisible() and view.terrain
+        or view.pool[1] and view.pool[1].position)
+    view.root:SetScript("OnUpdate", active and tick or nil)
+    if active then
+        updateText()
+    else
+        view.info.value = nil
+        view.info:Hide()
+    end
+end
+
 local function layout()
     local map, button, info = view.map, view.button, view.info
     local width = read(map.GetWidth, map)
     local full = read(map.IsMaximized, map)
     button:ClearAllPoints()
     button.glyph:ClearAllPoints()
-    view.eye:Hide()
     view.gear:Hide()
     view.title:Hide()
     view.numbers:Hide()
@@ -238,6 +250,7 @@ local function layout()
         end
     else
         -- Unsupported or protected layouts keep the native title intact.
+        view.eye:Hide()
         local bottom = read(map.GetBottom, map)
         local outside = positive(bottom) and bottom > 44 and not full
         button:SetSize(outside and 148 or 36, 28)
@@ -285,11 +298,11 @@ local function attach(map, scroll, canvas)
         if view.inspect then
             hint = view.missing and L.unexploredCount:format(view.missing) or E.L.unavailable
         end
-        W.ShowTooltip(self, L.highlight, hint)
+        if not view.visible or not self:IsVisible() or M.blocked.Terrain then return end
+        view.checklist = view.checklist or W.ChecklistTooltip(self)
+        view.checklist:Display(L.highlight, hint, M.terrainChecklist(view))
     end
     eye:HookScript("OnEnter", view.describeEye)
-    eye:HookScript("OnHide", W.HideTooltip)
-    eye:HookScript("OnLeave", W.HideTooltip)
     view.title = W.Label(root, 0, 0, 1, 24, W.font.title)
     view.title:SetWordWrap(false)
     view.numbers = W.MapCoordinates(root, L.player, L.cursor)
@@ -351,17 +364,12 @@ function M.worldChanged(resized)
     M.style()
     view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)
-    view.root:SetScript("OnUpdate", nil)
-    if view.visible then layout() end
-    M.updateTerrain()
-    if not view.visible then
+    if view.visible then
+        layout()
+        view.id = read(map.GetMapID, map)
+        refreshPins()
+    else
         for _, frame in ipairs(view.pool) do frame:Hide() end
-        return
     end
-    view.id = read(map.GetMapID, map)
-    refreshPins()
-    if M.coords or M.explore or view.pool[1] and view.pool[1].position then
-        updateText()
-        view.root:SetScript("OnUpdate", tick)
-    end
+    M.updateTerrain(resized)
 end
