@@ -121,7 +121,10 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end
     elseif event == "MAP_EXPLORATION_UPDATED" then
-        if M.view and M.view.visible and (M.terrain or M.view.inspect) then M.updateTerrain() end
+        local view = M.view
+        if view and view.visible and (M.terrain or view.inspect or view.checklist and view.checklist:IsShown()) then
+            M.updateTerrain()
+        end
     elseif event == "GLOBAL_MOUSE_DOWN" then
         M.pick(first)
     elseif event == "PLAYER_REGEN_DISABLED" then

@@ -42,7 +42,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 - All map features start off. Drag the world map by its title and resize it with the triangle at the bottom right. Adjust opacity, fade the window while moving and show player and cursor coordinates. Minimap coordinates work independently.
 - Preview unexplored terrain in gray on supported zone maps. Visit each area to discover it in color.
-- Click the eye to highlight unexplored areas in blinking blue. Dotted lines separate nearby areas. The map remembers your choice when you reopen it during the session.
+- Click the eye to highlight unexplored areas in blinking blue with dotted outlines. Hover over the map for area names or over the eye for a checklist. Explored areas have green checks and dimmer names. The map remembers your choice when you reopen it during the session.
 - Middle-click the map to name a pin. Use **/ekomap** to search your account’s pins, save your position or browse the map guide for landmarks and dungeon entrances.
 - Follow a compact arrow above your character. It turns with you and shows the destination and distance where available. Try **/ekomap 42.5 61** or a TomTom-style **/way 42.5 61 Camp** if that shortcut is free. **/ekomap clear** stops guidance. Blizzard tracking stays intact.
 

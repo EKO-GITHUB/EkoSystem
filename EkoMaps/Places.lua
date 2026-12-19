@@ -51,17 +51,25 @@ function M.pair(p)
     return p and ("%.1f, %.1f"):format(p.x*100, p.y*100) or "—"
 end
 
-function M.region(p)
+function M.areaName(id)
+    if M.id(id) then return text(read(C_Map and C_Map.GetAreaInfo, id)) end
+end
+
+function M.region(p, terrain)
     if not p then return end
     local v = read(CreateVector2D, p.x, p.y)
     if M.table(v) then
         local areas = read(C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition, p.id, v)
         if M.table(areas) then
             for _, id in ipairs(areas) do
-                local area = M.id(id) and text(read(C_Map and C_Map.GetAreaInfo, id))
+                local area = M.areaName(id)
                 if area then return L.explored:format(area) end
             end
         end
+    end
+    if terrain then
+        local name = M.terrainName(p, terrain)
+        if name or not M.explore then return name end
     end
     -- A missing area is inconclusive, including on maps without exploration.
     local info = read(C_Map and C_Map.GetMapInfoAtPosition, p.id, p.x, p.y)

@@ -14,6 +14,7 @@ W.accent = rgb(silver)
 W.muted = rgb("C1D2E8")
 W.white = rgb("F3F7FF")
 W.warning = rgb("FFD18A")
+W.success = rgb("79E5A5")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
@@ -94,7 +95,7 @@ local function edgeUV(size)
 end
 
 function W.MapTile(parent)
-    local t = parent:CreateTexture(nil, "BACKGROUND")
+    local t = parent:CreateTexture(nil, "BACKGROUND", nil, -1)
     t:Hide()
     t:SetDesaturated(true)
     t:SetAlpha(0.55)
@@ -125,6 +126,24 @@ function W.SetMapTile(tile, fileID, x, y, width, height, shade)
     if not tile:SetTexture(fileID, nil, nil, "TRILINEAR") then return false end
     tile:Show()
     return true
+end
+
+function W.MapCell(parent)
+    local t = parent:CreateTexture(nil, "BACKGROUND")
+    t:Hide()
+    return t
+end
+
+function W.SetMapCell(cell, rect, shade)
+    cell:Hide()
+    cell:ClearAllPoints()
+    if not rect then return end
+    local color = blues[shade] or W.override
+    cell:SetColorTexture(color[1], color[2], color[3], 0.65)
+    cell:SetAlpha(1)
+    cell:SetPoint("TOPLEFT", rect.x, -rect.y)
+    cell:SetSize(rect.w, rect.h)
+    cell:Show()
 end
 
 -- Reuse the dot of the information symbol. Keep both layers above the
@@ -845,6 +864,81 @@ end
 
 function W.HideTooltip(owner)
     if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
+-- Keep checkmarks fully opaque while dimming only the completed names.
+-- An owned tooltip also avoids consuming the game's tooltip or mouse input.
+function W.ChecklistTooltip(owner)
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:Hide()
+    f:EnableMouse(false)
+    f:SetFrameStrata("TOOLTIP")
+    f:SetClampedToScreen(true)
+    f:SetPoint("TOPLEFT", owner, "TOPRIGHT", 6, 0)
+    W.Fill(f, W.ink)
+    f.title = W.Label(f, 12, 10, 1, 0, W.font.body, W.accent)
+    f.hint = W.Label(f, 12, 0, 1, 0, W.font.small, W.muted)
+    f.hint:SetWordWrap(true)
+    f.rule = W.Separator(f, 12, 0, 1)
+    f.rows = {}
+    local function hide() f:Hide() end
+    owner:HookScript("OnHide", hide)
+    owner:HookScript("OnLeave", hide)
+
+    function f:Display(title, hint, items)
+        self.title:SetText(title)
+        self.hint:SetText(hint)
+        local columns = #items > 16 and 2 or 1
+        local rows = math.ceil(#items/columns)
+        local width, pitch = 0, 20
+        for i, item in ipairs(items) do
+            local row = self.rows[i]
+            if not row then
+                row = { label = W.Label(self, 0, 0, 1, 0, W.font.small),
+                    check = W.Glyph(self, 0, 0, 16, "check", W.success) }
+                row.label:SetWordWrap(false)
+                self.rows[i] = row
+            end
+            row.label:SetText(item.name)
+            row.label:SetAlpha(item.done and 0.6 or 1)
+            row.label:Show()
+            row.check:SetShown(item.done)
+            width = math.max(width, math.ceil(row.label:GetUnboundedStringWidth())+24)
+            row.label:SetSize(width-20, 0)
+            pitch = math.max(pitch, math.ceil(row.label:GetStringHeight())+4)
+        end
+        for i = #items+1, #self.rows do
+            self.rows[i].label:Hide()
+            self.rows[i].check:Hide()
+        end
+        local body = math.max(276, math.ceil(self.title:GetUnboundedStringWidth())+2,
+            columns*width+(columns-1)*12)
+        self.title:SetSize(body, 0)
+        local y = self.title:GetStringHeight()+14
+        self.hint:ClearAllPoints()
+        self.hint:SetPoint("TOPLEFT", 12, -y)
+        self.hint:SetSize(body, 0)
+        y = y+self.hint:GetStringHeight()+8
+        self.rule:SetShown(#items > 0)
+        self.rule:ClearAllPoints()
+        self.rule:SetPoint("TOPLEFT", 12, -y)
+        self.rule:SetSize(body, 1)
+        if #items > 0 then y = y+6 end
+        for i = 1, #items do
+            local row = self.rows[i]
+            local left = 12 + math.floor((i-1)/rows)*(width+12)
+            local top = y + ((i-1)%rows)*pitch
+            row.label:ClearAllPoints()
+            row.label:SetPoint("TOPLEFT", left+20, -top)
+            row.label:SetSize(width-20, pitch)
+            row.check:ClearAllPoints()
+            row.check:SetPoint("TOPLEFT", left, -top-(pitch-16)/2)
+        end
+        self:SetSize(body+24, y+rows*pitch+8)
+        self:SetScale(math.min(1, (UIParent:GetWidth()-32)/self:GetWidth(), (UIParent:GetHeight()-32)/self:GetHeight()))
+        self:Show()
+    end
+    return f
 end
 
 -- Saved characters can predate class tracking or belong to an unavailable class.
