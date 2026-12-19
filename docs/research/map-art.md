@@ -4,7 +4,7 @@
 
 ## Data
 
-[MapArt.lua](../../EkoMaps/MapArt.lua) contains only numeric offsets, dimensions and references to textures on the player's client. The index comes from [Wago's DB2 exports](https://wago.tools/db2/WorldMapOverlay), using [WorldMapOverlay](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlay.dbd) and [WorldMapOverlayTile](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlayTile.dbd) as the sources of region rectangles and tile IDs.
+[MapArt.lua](../../EkoMaps/MapArt.lua) contains numeric offsets, dimensions, region centers and references to textures on the player's client. The index comes from [Wago's DB2 exports](https://wago.tools/db2/WorldMapOverlay), using [WorldMapOverlay](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlay.dbd) and [WorldMapOverlayTile](https://github.com/wowdev/WoWDBDefs/blob/master/definitions/WorldMapOverlayTile.dbd) as the sources of region rectangles and tile IDs.
 
 | Client build | Distinct zone art IDs | Region images | Tile references |
 | --- | ---: | ---: | ---: |
@@ -20,3 +20,9 @@ Use the current art ID because quest phases can change a zone's image. Include o
 The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_SharedMapDataProviders/MapExplorationDataProvider.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_SharedMapDataProviders/MapExplorationDataProvider.lua) exploration providers each use one persistent map pin. Its position and scale follow the canvas. EkoMaps draws its own mouse-transparent textures below the pin's artwork, using the native row order and power-of-two edge crops. It omits discovered regions by their first file ID. Native discoveries stay in full color. The preview releases texture references on map changes and dismissal.
 
 For a quick comparison, Elwynn Forest uses map 1429 with art 2153 on Forever and map 37 with art 41 on Retail. Both have twelve region images. Their tile counts and crops differ. On each client, compare gray terrain with newly discovered color, pan and zoom, change zones, then turn the option off.
+
+## Highlighting neighbors
+
+The game supplies the shapes of the blue areas through the terrain textures. The exported rectangles do not describe the exact outline of each discovery. To estimate the dividing lines, the generator takes the center of each nonempty hit rectangle contained in the image. When several records share an image, it averages their distinct valid centers. An image without a valid hit rectangle uses its own center.
+
+EkoMaps constructs a Voronoi diagram for the current layout. It clips each shared edge to the overlap of the two images. Explored regions still participate in the geometry so discoveries remove the affected dots without shifting other borders. Each adjacent pair gets different blue tints. A single clock updates opacity at most 30 times per second while the map shows highlighted terrain. The player's map, discovered areas and dotted borders stay steady.

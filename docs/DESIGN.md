@@ -38,6 +38,8 @@ The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState
 
 ### Maps
 
+The eye starts off and retains its state on the EkoMaps view across map openings. Disabling world map features clears it. Keep the gray terrain preference in the existing profile. Draw the [approximate dividers](research/map-art.md) only between unexplored neighbors. Use a single animation clock on an EkoMaps frame while blue shading is visible. Leave the exploration pin's own update handler and opacity alone.
+
 The [window adapter](../EkoMaps/Window.lua) follows the opt-in world map. Save the top left as screen fractions in the account's `windowPosition` field. Keep the waypoint display's `position` separate. Resize the native map about its visible top left using the effective Window size scope. A drag updates only the preview until release. If a smaller screen or an open quest log has forced the window inward, keep the visible corner fixed when shrinking and undo both changes together. Dismissal, maximizing, combat and gamepad mode cancel pending edits.
 
 See the [map references and API review](research/maps.md). EkoMaps uses the native world map and one account list in the core profile. A pin edit replaces the array for Undo. Feature settings resolve per character. The current waypoint and guide results stay in memory. Respect existing tracking, quest controls and map input. Never transmit places. The [terrain index](research/map-art.md) identifies client textures for each supported zone layout. Preview tiles belong to EkoMaps. Clear their texture references on map changes, dismissal, combat or disable. Leave the game’s explored areas and party markers intact.
