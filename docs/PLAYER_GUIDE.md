@@ -204,7 +204,7 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 - **Undo** in settings reverses the last move, resize or position reset. Turning off all world map features and returning both sliders to 100% restores the native window. EkoMaps remembers your position for next time.
 - **Fade when moving** lowers **Window opacity** to at most 45% while you move.
 - **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
-- Click the **eye** at the top left to highlight unexplored areas in blue. Hover it to check how many remain on this map. Click again or close the map to return to your usual view.
+- Click the **eye** at the top left to make unexplored areas blink blue. Dotted lines show the approximate borders between neighboring unexplored areas. Hover over the eye to see how many remain. Click again to turn highlighting off. The map remembers either choice when you reopen it during the same session.
 - **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
 - **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
 

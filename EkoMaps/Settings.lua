@@ -113,7 +113,10 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
     end
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
-        if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then M.blocked.Skin = true end
+        if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then
+            M.blocked.Skin = true
+            M.stopTerrain()
+        end
         for _, key in ipairs({ "Scale", "Alpha", "Point" }) do
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end

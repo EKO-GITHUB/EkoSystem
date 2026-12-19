@@ -255,7 +255,7 @@ local function layout()
 end
 
 local function attach(map, scroll, canvas)
-    view = { map = map, scroll = scroll, canvas = canvas, pool = {} }
+    view = { map = map, scroll = scroll, canvas = canvas, pool = {}, inspect = false }
     M.view = view
     local root = CreateFrame("Frame", nil, map)
     root:Hide()
@@ -352,13 +352,13 @@ function M.worldChanged(resized)
     view.styled = M.mapStyle(view)
     view.root:SetShown(not not view.visible)
     view.root:SetScript("OnUpdate", nil)
+    if view.visible then layout() end
     M.updateTerrain()
     if not view.visible then
         for _, frame in ipairs(view.pool) do frame:Hide() end
         return
     end
     view.id = read(map.GetMapID, map)
-    layout()
     refreshPins()
     if M.coords or M.explore or view.pool[1] and view.pool[1].position then
         updateText()

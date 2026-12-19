@@ -101,7 +101,15 @@ function W.MapTile(parent)
     return t
 end
 
-function W.SetMapTile(tile, fileID, x, y, width, height, highlight)
+-- Give adjacent areas different shades of blue without changing the map art.
+local blues = { W.override }
+for _, mix in ipairs({ 0.6, 0.3, 0.15, 0.45 }) do
+    local tone = {}
+    for i = 1, 3 do tone[i] = W.override[i] + mix*(W.raised[i]-W.override[i]) end
+    blues[#blues+1] = tone
+end
+
+function W.SetMapTile(tile, fileID, x, y, width, height, shade)
     tile:Hide()
     tile:ClearAllPoints()
     if not fileID then
@@ -109,12 +117,41 @@ function W.SetMapTile(tile, fileID, x, y, width, height, highlight)
         return
     end
     -- Always reset the pooled tile when returning to the quiet gray preview.
-    if highlight then tile:SetVertexColor(unpack(W.override)) else tile:SetVertexColor(1, 1, 1, 1) end
-    tile:SetAlpha(highlight and 1 or 0.55)
+    if shade then tile:SetVertexColor(unpack(blues[shade] or W.override)) else tile:SetVertexColor(1, 1, 1, 1) end
+    tile:SetAlpha(shade and 1 or 0.55)
     tile:SetSize(width, height)
     tile:SetPoint("TOPLEFT", x, -y)
     tile:SetTexCoord(0, edgeUV(width), 0, edgeUV(height))
-    if tile:SetTexture(fileID, nil, nil, "TRILINEAR") then tile:Show() end
+    if not tile:SetTexture(fileID, nil, nil, "TRILINEAR") then return false end
+    tile:Show()
+    return true
+end
+
+-- Reuse the dot of the information symbol. Keep both layers above the
+-- preview and below discoveries, independent of the shading's alpha.
+function W.MapDot(parent)
+    local function disc(level, color)
+        local t = parent:CreateTexture(nil, "BACKGROUND", nil, level)
+        t:Hide()
+        if not t:SetTexture(W.sheet) then return end
+        t:SetTexCoord(412/512, 420/512, 143/256, 151/256)
+        t:SetVertexColor(unpack(color))
+        return t
+    end
+    local rim, center = disc(1, W.ink), disc(2, W.white)
+    if not rim or not center then return end
+    center:SetPoint("CENTER", rim)
+    return function(x, y, scale)
+        rim:Hide()
+        center:Hide()
+        rim:ClearAllPoints()
+        if not x then return end
+        rim:SetPoint("CENTER", parent, "TOPLEFT", x, -y)
+        rim:SetSize(9*scale, 9*scale)
+        center:SetSize(5*scale, 5*scale)
+        rim:Show()
+        center:Show()
+    end
 end
 
 function W.Fill(parent, color)
