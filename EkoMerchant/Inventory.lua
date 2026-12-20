@@ -47,11 +47,19 @@ end
 
 -- Only a known hidden frame can still be waiting for Blizzard's show handler.
 function I.merchantShown()
-    if not MerchantFrame then return end
+    if secret(MerchantFrame) or not MerchantFrame then return end
     local forbidden = MerchantFrame:IsForbidden()
     if secret(forbidden) or forbidden then return end
     local shown = MerchantFrame:IsShown()
     if not secret(shown) then return shown end
+end
+
+function I.merchantInteracting()
+    local check = C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType
+    local merchant = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.Merchant
+    if not check or not merchant then return false end
+    local ok, active = pcall(check, merchant)
+    return ok and not secret(active) and active == true
 end
 
 -- Observing a sale needs the same merchant context, even with both sale options off.
@@ -65,8 +73,7 @@ function I.merchantReady(opening)
         local visible, tab = MerchantFrame:IsVisible(), MerchantFrame.selectedTab
         if secret(visible) or not visible or secret(tab) or tab ~= 1 then return false end
     end
-    local ok, active = pcall(C_PlayerInteractionManager.IsInteractingWithNpcOfType, Enum.PlayerInteractionType.Merchant)
-    return ok and not secret(active) and active == true
+    return I.merchantInteracting()
 end
 
 function I.canSell()

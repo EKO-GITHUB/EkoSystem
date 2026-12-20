@@ -2,6 +2,10 @@ if GetLocale() ~= "itIT" then return end
 local _, B = ...
 local L = B.L
 
+L.repairs = "Riparazioni"
+L.repair = "Riparazione automatica"
+L.repairHint = "Ripara tutto l’equipaggiamento quando apri un negozio che offre il servizio. Usa solo il denaro di questo personaggio."
+
 L.vendorSearch = "Cerca articoli"
 L.vendorEmpty = "Questo mercante non ha articoli."
 L.vendorNoMatch = "Nessun articolo trovato."

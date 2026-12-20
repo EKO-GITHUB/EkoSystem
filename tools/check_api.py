@@ -232,6 +232,9 @@ FRAME_FILES = [
     "Blizzard_GuildBankUI/Blizzard_GuildBankUI_Bootstrap.lua",
     "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.lua",
     "Blizzard_GuildBankUI/Mainline/Blizzard_GuildBankUI.xml",
+    # Watch the native personal and guild button handlers and the whole
+    # declaration file until the three legacy repair globals are documented.
+    "Blizzard_APIDocumentationGenerated/MerchantFrameDocumentation.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml",
     # Native split callback order, currency containers, gamepad transitions

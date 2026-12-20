@@ -19,6 +19,6 @@ L.credit = "Durées de vol fournies par InFlight."
 
 L.dialogue = "Dialogues"
 L.services = "Accès direct aux services"
-L.servicesHint = "Ouvre la boutique, la banque, le maître ou la carte de vol si c’est le seul choix. Maintenez Maj pour passer. La vente auto reste active."
+L.servicesHint = "Ouvre la boutique, la banque, le maître ou la carte de vol si c’est le seul choix. Maintenez Maj pour passer. Les réglages de réparation et vente auto s’appliquent."
 L.serviceKeywords = "PNJ discussion marchand vendeur banquier maître de vol"
 L.serviceConflict = "%s choisit aussi les dialogues. Désactivez %s ici pour éviter une double sélection."

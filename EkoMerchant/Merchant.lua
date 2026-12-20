@@ -227,6 +227,7 @@ B.options = {
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
+    { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
 }
 
 function B:Apply(settings)
@@ -238,6 +239,7 @@ function B:Apply(settings)
         self.database = E.db
     end
     self.settings = settings
+    self.Repair.apply(settings.repair == true)
     self.BagItems.Apply()
     self.Discard.apply(true)
     self.BagDrops.Apply(true)
@@ -255,6 +257,7 @@ end
 
 function B:Disable()
     self.settings = nil
+    self.Repair.apply(false)
     self.Discard.apply(false)
     self.BagDrops.Apply(false)
     self.BagItems.Disable()
@@ -267,6 +270,9 @@ end
 
 B.guidance = L.quickHint
 function B:Hint()
+    if self.settings and self.settings.repair and self.Repair.blocked then
+        return L.repair .. "   /   " .. E.L.unavailable
+    end
     if self.settings and self.settings.learn and not self.Learning.active then
         return L.learn .. "   /   " .. E.L.unavailable
     end

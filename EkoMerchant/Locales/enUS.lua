@@ -1,6 +1,10 @@
 local _, B = ...
 local L = B.L
 
+L.repairs = "Repairs"
+L.repair = "Auto-repair equipment"
+L.repairHint = "Repair all equipment when you open a shop that offers repairs. Uses only this character’s money."
+
 L.vendorSearch = "Search stock"
 L.vendorEmpty = "This merchant has no items."
 L.vendorNoMatch = "No matching items."

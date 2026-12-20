@@ -10,6 +10,8 @@ Follow the [installation steps](../README.md#get-started). Check that all five a
 
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
+Starting in 0.22.0, **Auto-repair equipment** defaults to On for new and existing profiles. To pay for repairs manually, turn it off in **/eko → EkoMerchant → Repairs** before your next visit.
+
 If you enabled **Quick sell**, your choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchant → Trash → Auto-sell junk** in **/eko** before your next visit.
 
 If you’re upgrading from **alpha.5 or earlier**, check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
@@ -109,6 +111,10 @@ Changing the layout leaves every item in its original slot. EkoBags never transf
 
 ## EkoMerchant
 
+**Auto-repair equipment** starts on under **/eko → EkoMerchant → Repairs**. At a merchant who offers repairs, EkoMerchant requests Blizzard’s **Repair All** once when you open the shop. It spends your character’s money without confirmation and never uses guild funds. To use the guild repair button yourself, turn off automatic repairs for the account or character.
+
+If your character cannot afford the full cost, the game blocks repairs or you open the shop in combat, use Blizzard’s repair controls when available. Selling items and changing settings during a visit do not trigger another attempt. Undo restores the setting only. It cannot refund money.
+
 When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
 
 On the **Merchant** tab, type part of a name in **Search stock** to find offers from any page in Blizzard’s current filter. Use the wheel or drag the scrollbar. Enter leaves the search field. Escape or the **×** clears it. Each row shows the price per bundle, the quantity for bundles larger than one and any stock limit. Hover over the row for the full tooltip or an alternate cost for its details.
@@ -174,7 +180,7 @@ Turn on **/eko → EkoTools → Dialogue → Auto-open NPC services** for your a
 
 Hold **Shift** before talking to the NPC to keep EkoTools from choosing. WoW’s own shortcuts still work. EkoTools leaves other dialogue, confirmations and follow-up pages to you. It skips combat, instances and restricted interactions. If another addon also chooses dialogue, use only one of these features.
 
-You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchant. **If you enabled Auto-sell junk in EkoMerchant, opening the shop this way can sell items without confirmation.**
+You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchant. **With EkoMerchant loaded, the shop can spend personal funds on repairs and sell junk without confirmation.** Auto-repair starts on and Auto-sell junk starts off.
 
 ### Flight paths
 

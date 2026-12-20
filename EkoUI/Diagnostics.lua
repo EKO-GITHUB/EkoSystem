@@ -290,7 +290,7 @@ end
 -- actions from other addons and may provide a formatted argument list.
 local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
-    ClearCursor = true, DeleteItem = true, SetBagSlotFlag = true, SendAddonMessage = true,
+    ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true,
     SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }

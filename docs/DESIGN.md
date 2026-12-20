@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory, live bank windows and saved character banks | Style, grouping, display order and compact empty slots. Assignments, native sorting and keyring packing apply only to carried inventory. |
-| EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
+| EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Automatic repairs, review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
 | EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, travel markers, personal pins and one local waypoint |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
@@ -176,6 +176,10 @@ Use the shared inventory protections and account rules. Compare single gray item
 Both generated Item declarations mark `C_Item.DeleteItem(itemGUID)` as restricted and provide no result. The native [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_StaticPopup_Game/GameDialogDefs.lua#L1558-L1577) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_StaticPopup_Game/GameDialogDefs.lua#L1558-L1577) confirmation handlers support submitting a specific GUID. Use only that form on a deliberate confirmation click. Consume the selection before making one request. Never pick up an item, clear a cursor, respond to a Blizzard prompt, retry or infer success. Leave any further confirmation to the player. A blocked or forbidden action or thrown request disables deletion for the session independently of selling and rule edits.
 
 ### Merchant visits
+
+[Auto-repair](../EkoMerchant/Repair.lua) defaults to On at account scope with a character override. Track the first opening separately from the sale controls. Off releases all repair listeners. Re-enabling during a visit skips that visit. Only a live merchant interaction outside combat with a clear cursor can trigger a request. The frame may still be opening. Recheck the interaction and visit identity after checking the price and the character’s balance. Do not retry after a settings change, sale or failed read. A blocked or thrown request stops automatic repairs for the session independently of selling.
+
+Both [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml#L252-L271) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml#L252-L271) call `RepairAllItems()` for personal repairs. The guild button passes true. Check `CanMerchantRepair()` as the native merchant frame does. Require both a positive cost and permission from `GetRepairAllCost()`, and enough copper from `GetMoney()`. The generated declarations cover the merchant events, interaction check and player balance. The three repair globals lack declarations. Watch the full merchant API file and the Lua and XML callers. A normal return does not confirm a repair.
 
 Quick sell defaults to Off. A saved On authorizes an automatic batch without confirmation at each merchant opening.
 

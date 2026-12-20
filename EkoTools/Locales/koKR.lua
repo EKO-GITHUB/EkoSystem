@@ -19,6 +19,6 @@ L.credit = "비행 시간 데이터 제공 · InFlight"
 
 L.dialogue = "대화"
 L.services = "NPC 서비스 자동 열기"
-L.servicesHint = "선택지가 하나뿐이면 상점, 은행, 상급자 또는 비행 지도를 엽니다. Shift를 누르고 있으면 건너뜁니다. 잡동사니 자동 판매 설정은 그대로 적용됩니다."
+L.servicesHint = "선택지가 하나뿐이면 상점, 은행, 상급자 또는 비행 지도를 엽니다. Shift를 누르고 있으면 건너뜁니다. 자동 수리와 자동 판매 설정은 그대로 적용됩니다."
 L.serviceKeywords = "대화 상인 은행원 직업 전문가 비행 조련사"
 L.serviceConflict = "%s에서도 대화를 선택합니다. 중복 선택을 막으려면 여기에서 %s 기능을 끄세요."

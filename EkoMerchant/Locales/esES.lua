@@ -2,6 +2,10 @@ if GetLocale() ~= "esES" then return end
 local _, B = ...
 local L = B.L
 
+L.repairs = "Reparaciones"
+L.repair = "Reparar equipo automáticamente"
+L.repairHint = "Repara todo el equipo al abrir una tienda que ofrezca reparaciones. Solo se usa el dinero de este personaje."
+
 L.vendorSearch = "Buscar artículos"
 L.vendorEmpty = "Este comerciante no tiene artículos."
 L.vendorNoMatch = "No se encontraron artículos."
