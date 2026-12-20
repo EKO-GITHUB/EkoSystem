@@ -30,9 +30,25 @@ function M.Toggle()
     V.open(false)
 end
 
+-- A revalidated Keep click between requests cancels the rest of the batch.
+function M.RulesEditable()
+    return not M.selling or (visit and visit.batch and B.settings.sellAll == true)
+end
+
+-- A queued timer owns only its original selection. Clearing it also prevents
+-- an old callback from advancing a new sale in the same visit.
+local function cancelQuick()
+    if not visit then return end
+    visit.opening = nil
+    if visit.batch then
+        visit.batch, M.selling = nil, false
+        V.invalidate(L.stale)
+    end
+end
+
 function M.RulesChanged()
     B.Discard.cancel()
-    if visit then visit.opening = nil end
+    cancelQuick()
     offered = {}
     B.BagItems.Refresh()
     M.UpdateQuick()
@@ -40,9 +56,16 @@ function M.RulesChanged()
 end
 
 local function budget()
+    if B.settings.sellAll == true then return math.huge end
     local limit = B.settings.limit
     if type(limit) ~= "number" or not (limit >= 1) then return 0 end
     return math.min(12, math.floor(limit)) - visit.spent
+end
+
+local timerFailed
+local function quickAvailable()
+    return I.saleAvailable() and (B.settings.sellAll ~= true
+        or (not timerFailed and C_Timer and type(C_Timer.After) == "function"))
 end
 
 local function quickSelection()
@@ -70,9 +93,9 @@ function M.UpdateQuick()
     offered = {}
     cursor = E.InventoryCursor()
     if B.settings.quick ~= true then return end
-    if I.canSell() then offered = quickSelection() end
+    if quickAvailable() and I.canSell() then offered = quickSelection() end
     local caption = budget() <= 0 and L.limitReached or L.none
-    if not I.saleAvailable() then caption = E.L.unavailable end
+    if not quickAvailable() then caption = E.L.unavailable end
     if #offered > 0 then caption = quickText(L.quickSell, offered) end
     quick.label:SetText(caption)
     quick:SetState(false, #offered > 0)
@@ -80,9 +103,9 @@ end
 
 local function quickSell(selection)
     if M.selling or not M.active or not visit or B.settings.quick ~= true then return end
-    if #selection == 0 or #selection > budget() or not I.canSell() then return M.UpdateQuick() end
+    if #selection == 0 or #selection > budget() or not quickAvailable() or not I.canSell() then return M.UpdateQuick() end
     local current = visit
-    local gear, limit = B.settings.gear, B.settings.limit
+    local gear, limit, all = B.settings.gear, B.settings.limit, B.settings.sellAll
     offered = {}
     -- Charge the whole batch even on a partial or silent refusal.
     visit.spent = visit.spent + #selection
@@ -90,20 +113,43 @@ local function quickSell(selection)
     for _, row in ipairs(selection) do B.Learning.ignore(row.id) end
     M.selling = true
     quick:SetState(false, false)
-    local success, ok = E.Diagnostics.Call(B.name, "quick", "Sell", I.offer, selection, keep, function()
-        return M.active and visit == current and B.settings.quick == true
-            and B.settings.gear == gear and B.settings.limit == limit
-    end)
-    M.selling = false
-    if not success then
-        I.saleBlocked = true
+    current.batch = selection
+    local function active()
+        return M.active and visit == current and current.batch == selection and B.settings.quick == true
+            and B.settings.gear == gear and B.settings.limit == limit and B.settings.sellAll == all
     end
-    if visit ~= current then return end
-    local message = not I.saleAvailable() and L.merchantUnavailable
-        or (ok and quickText(L.quickCheck, selection) or L.stale)
-    if not I.saleBlocked then W.Message(B.name, message) end
-    V.invalidate(message)
-    M.UpdateQuick()
+    local index = all == true and 1 or nil
+    local advance
+    advance = E.Diagnostics.Guard(B, "quick", "Advance", function()
+        if not active() then return end
+        local success, ok
+        if quickAvailable() then
+            success, ok = E.Diagnostics.Call(B.name, "quick", "Sell", I.offer, selection, keep, active, index)
+            if not success then I.saleBlocked = true end
+        end
+        if not active() then return end
+        if ok and index and index < #selection and quickAvailable() then
+            local progress = L.selling:format(index, #selection)
+            quick.label:SetText(progress)
+            V.progress(progress)
+            index = index + 1
+            if E.Diagnostics.Call(B.name, "quick", "After", C_Timer.After, 0.1, advance) then return end
+            timerFailed = true
+        end
+        current.batch, M.selling = nil, false
+        local message = not I.saleAvailable() and L.merchantUnavailable
+            or not quickAvailable() and (L.sellAll .. "   /   " .. E.L.unavailable)
+            or (ok and quickText(L.quickCheck, selection) or L.stale)
+        if not I.saleBlocked then W.Message(B.name, message) end
+        V.invalidate(message)
+        M.UpdateQuick()
+    end, function()
+        I.saleBlocked = true
+        cancelQuick()
+        quick:SetState(false, false)
+        quick.label:SetText(E.L.unavailable)
+    end)
+    advance()
 end
 
 local function positionActions()
@@ -132,10 +178,11 @@ local function merchantOpened(opening)
         launcher:ClearAllPoints()
         launcher:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
         quick = W.Button(MerchantFrame, 0, 0, 322, 40, "", function() quickSell(offered) end):SetVariant("primary")
+        quick:HookScript("OnHide", E.Diagnostics.Guard(B, "quick", "OnHide", cancelQuick, suspend))
         quick:SetScript("OnShow", E.Diagnostics.Guard(B, "quick", "OnShow", function()
-            if not visit or not visit.waiting then return end
+            if not visit then return end
             local selection = visit.opening
-            visit.waiting, visit.opening = nil, nil
+            visit.opening = nil
             if selection then quickSell(selection) else M.UpdateQuick() end
         end, suspend))
         M.quick = quick
@@ -148,8 +195,7 @@ local function merchantOpened(opening)
     else
         -- Blizzard can show the parent after MERCHANT_SHOW. Freeze the opening
         -- batch now so late prices and newly acquired items cannot join it.
-        visit.waiting = true
-        if opening and B.settings.quick == true and I.saleAvailable() and not E.InventoryBusy() then
+        if opening and B.settings.quick == true and quickAvailable() and not E.InventoryBusy() then
             visit.opening = quickSelection()
         end
     end
@@ -157,6 +203,7 @@ end
 
 M:SetScript("OnEvent", E.Diagnostics.Guard(B, "merchant", nil, function(_, event)
     if event == "MERCHANT_CLOSED" then
+        cancelQuick()
         V.close()
         if launcher then launcher:Hide() end
         if quick then quick:Hide() end
@@ -167,8 +214,8 @@ M:SetScript("OnEvent", E.Diagnostics.Guard(B, "merchant", nil, function(_, event
         visit = { spent = 0 }
         merchantOpened(true)
     else
-        if visit and visit.opening and (event == "PLAYER_REGEN_DISABLED" or E.InventoryBusy()) then
-            visit.opening = nil
+        if visit and (visit.opening or visit.batch) and (event == "PLAYER_REGEN_DISABLED" or E.InventoryBusy()) then
+            cancelQuick()
         end
         if event == "CURSOR_CHANGED" and cursor == E.InventoryCursor() then return end
         if I.merchantShown() and B.settings.quick then M.UpdateQuick() end
@@ -198,6 +245,7 @@ function M.Enable()
 end
 
 function M.Disable()
+    cancelQuick()
     B.Rules.revision = B.Rules.revision + 1
     M.active = false
     M:UnregisterAllEvents()
@@ -225,14 +273,16 @@ B.options = {
     { key = "quick", label = L.quick, default = false, help = L.quickHint },
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
     { key = "limit", label = L.limit, default = 8, min = 1, max = 12, help = L.quickHint },
+    { key = "sellAll", label = L.sellAll, default = false, help = L.sellAllHint, warning = L.sellAllHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
 }
 
 function B:Apply(settings)
-    if visit and visit.opening and (not settings.quick or settings.gear ~= self.settings.gear
-        or settings.limit ~= self.settings.limit) then visit.opening = nil end
+    if visit and (visit.opening or visit.batch) and (not settings.quick or settings.gear ~= self.settings.gear
+        or settings.limit ~= self.settings.limit or settings.sellAll ~= self.settings.sellAll
+        or self.database ~= E.db) then cancelQuick() end
     -- Reset and Undo replace the root even when neither sale option was active.
     if self.database ~= E.db then
         V.close()
@@ -278,6 +328,9 @@ function B:Hint()
     end
     if self.settings and (self.settings.quick or self.settings.junk) and (not M.active or not I.saleAvailable()) then
         return L.merchantUnavailable
+    end
+    if self.settings and self.settings.quick and not quickAvailable() then
+        return L.sellAll .. "   /   " .. E.L.unavailable
     end
     if self.Skin.unavailable then return L.styleUnavailable end
     if C_AddOns and C_AddOns.IsAddOnLoaded then

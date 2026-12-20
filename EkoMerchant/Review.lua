@@ -57,7 +57,7 @@ end
 local function edit(row, button)
     local item, rule = button.selection, button.rule
     button.selection = nil
-    if stale or not item or item ~= row.item or B.Merchant.selling then return end
+    if stale or not item or item ~= row.item or not B.Merchant.RulesEditable() then return end
     if editingList() then
         if R.get(item.id) ~= tab then return V.refresh() end
     else
@@ -133,6 +133,7 @@ local function note(message, pending)
     if not I.canReview() then return L.merchantUnavailable end
     if not B.Merchant.active then return L.disabled end
     if not I.saleAvailable() then return L.merchantUnavailable end
+    if B.Merchant.selling then return B.Merchant.quick.label:GetText() end
     return message or (pending and L.partial) or (I.canSell() and L.click or L.away)
 end
 
@@ -189,6 +190,14 @@ function V.refresh(message, reset)
         drawRules()
     end
     panel.note:SetText(note(message, pending))
+end
+
+-- Leave rule controls in place between requests. A Keep press can span a
+-- timer tick, so edit rechecks the original slot on release.
+function V.progress(message)
+    if not panel or not panel:IsShown() or tab ~= "sale" then return end
+    panel.sell:SetState(false, false)
+    panel.note:SetText(message)
 end
 
 -- A bag event must never move a different batch under the player's cursor.

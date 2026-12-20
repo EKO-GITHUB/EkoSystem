@@ -195,11 +195,16 @@ end
 
 -- Never invoke the bulk vendor API. It cannot honor the player's per-item keep list.
 -- A request is not a receipt. The merchant and subsequent bag updates confirm sales.
-function I.offer(page, keep, current)
-    for _, row in ipairs(page) do
-        if not matches(row, keep) then return false end
+-- Paced sales offer one index per call. Validate the entire selection before
+-- the first request, then recheck the original row just before each request.
+function I.offer(page, keep, current, index)
+    if not index or index == 1 then
+        for _, row in ipairs(page) do
+            if not matches(row, keep) then return false end
+        end
     end
-    for _, row in ipairs(page) do
+    for i = index or 1, index or #page do
+        local row = page[i]
         if not matches(row, keep) or (current and not current()) then return false end
         requesting = true
         if not E.Diagnostics.Call(B.name, "sale", "UseContainerItem", C.UseContainerItem, row.bag, row.slot) then

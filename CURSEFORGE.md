@@ -32,6 +32,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - When your regular bags are full, click the warning triangle to review the eligible gray item or stack with the lowest total vendor value, even with selling off. Check the name, quantity and total before choosing **Delete item** or **Delete stack**. This permanently deletes everything in that slot for no money. Keep entries, quest items and excluded bags are protected.
 - **Learn which items are junk** starts off. Pick up an item and sell every copy on five separate merchant visits to add it to the account Sell list automatically. Equipment can qualify. Keep protects items, and Quick sell never counts toward learning. Learning leaves your selling options unchanged.
 - **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
+- **Sell all eligible stacks** starts off. Turn it on to remove the Quick sell limit and offer one stack at a time. Hover over the yellow triangle for the risk. **Only the last 12 stacks can be bought back.**
 - With **Auto-sell junk** on, drag an item to the **bin** to mark it as junk or the **check mark** to keep it. The **circular arrow** resets its rule and learning progress. Hover over each icon beside Blizzard’s bags or EkoBags for details. These buttons never move or sell anything.
 
 ## EkoTools

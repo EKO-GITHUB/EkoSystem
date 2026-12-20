@@ -16,6 +16,7 @@ return function(newClient, eq)
     local purchase = g.C_Container.GetContainerItemPurchaseInfo
     g.C_Container.GetContainerItemPurchaseInfo = nil
     core.Edit(merchant, "account", "junk", true)
+    core.Edit(merchant, "account", "sellAll", true)
     eq(merchant.Merchant.active, false)
     g.SlashCmdList.EKOMERCHANT()
     local panel = g.EkoMerchantReview

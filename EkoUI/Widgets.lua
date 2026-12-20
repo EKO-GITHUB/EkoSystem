@@ -15,7 +15,8 @@ W.muted = rgb("C1D2E8")
 W.white = rgb("F3F7FF")
 W.warning = rgb("FFD18A")
 W.success = rgb("79E5A5")
-W.pending = rgb("FFE465")
+W.yellow = rgb("FFE465")
+W.pending = W.yellow
 W.missing = rgb("FF7979")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
@@ -909,6 +910,18 @@ end
 
 function W.HideTooltip(owner)
     if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
+function W.WarningIcon(parent, x, y, title, hint)
+    local icon = CreateFrame("Frame", nil, parent)
+    icon:SetSize(24, 24)
+    icon:SetPoint("TOPLEFT", x, -y)
+    icon.glyph = W.Glyph(icon, 0, 0, 24, "warning", W.yellow)
+    icon:EnableMouse(true)
+    icon:SetScript("OnEnter", function(self) W.ShowTooltip(self, title, hint) end)
+    icon:SetScript("OnLeave", W.HideTooltip)
+    icon:SetScript("OnHide", W.HideTooltip)
+    return icon
 end
 
 -- Keep checkmarks fully opaque while dimming only the completed names.

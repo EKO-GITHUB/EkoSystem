@@ -9,6 +9,7 @@ return function(newClient, eq)
     eq(merchant.settings.junk, true)
     eq(merchant.settings.gear, false)
     eq(merchant.settings.limit, 8)
+    eq(merchant.settings.sellAll, false)
     eq(merchant.settings.quick, false)
     s.item(1, 10, 2, 10)
     s.gear["item:10"] = true
