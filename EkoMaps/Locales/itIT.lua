@@ -73,3 +73,4 @@ L.highlightUnavailable = "I dati di esplorazione non sono disponibili per questa
 L.fullyExplored = "Hai esplorato tutte le aree di questa mappa."
 L.unexploredCount = "Aree inesplorate in blu: %d"
 L.highlightHint = "Clicca per far lampeggiare le aree inesplorate in blu. Passa il puntatore sulla mappa per vedere i nomi. Le spunte indicano le aree esplorate. La scelta resta attiva quando riapri la mappa."
+L.checkAchievement = "Controlla i progressi dell'impresa per %s."

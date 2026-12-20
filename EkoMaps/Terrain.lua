@@ -2,23 +2,35 @@ local _, M = ...
 local W = EkoSystem.Widgets
 local owner, used, tiles = nil, 0, {}
 local clock, phase, elapsed, rendering
-local dots, visibleDots = {}, 0
-local cells, visibleCells, blinking = {}, 0, {}
+local blinking = {}
+local function pool(foreground)
+    return { foreground=foreground, dots={}, cells={}, visibleDots=0, visibleCells=0 }
+end
+local background, overlay = pool(false), pool(true)
+
+local function clear(layer)
+    for i = 1, layer.visibleDots do layer.dots[i]() end
+    for i = 1, layer.visibleCells do W.SetMapCell(layer.cells[i]) end
+    layer.visibleDots, layer.visibleCells = 0, 0
+end
 
 -- A single permanent pin is scaled, clipped and faded by the native canvas.
 -- Only pool our own textures. Dropping the asset releases high-resolution art.
 function M.ClearTerrain()
     if clock then clock:SetScript("OnUpdate", nil) end
-    for i = 1, visibleDots do dots[i]() end
-    visibleDots = 0
-    for i = 1, visibleCells do W.SetMapCell(cells[i]) end
-    visibleCells = 0
+    clear(background)
+    clear(overlay)
     for i = 1, #blinking do blinking[i] = nil end
     for i = 1, used do W.SetMapTile(tiles[i]) end
     used = 0
 end
 
 local function updateEye(view)
+    if view.terrain and view.terrain.art.objectives then
+        EkoSystem.Listen(M.events, "CRITERIA_UPDATE")
+    else
+        M.events:UnregisterEvent("CRITERIA_UPDATE")
+    end
     local enabled = view.missing ~= nil and view.missing > 0
     view.eye:SetState(enabled and view.inspect, enabled)
     if view.checklist and view.checklist:IsShown() then
@@ -78,7 +90,7 @@ local function divider(art, a, b)
             if not clip(2*(dx*u+dy*v), u*u+v*v-length*length/4) then return end
         end
     end
-    return { x = x+low*dx, y = y+low*dy, dx = dx, dy = dy, length = high-low, a = a[5], b = b[5] }
+    return { x = x+low*dx, y = y+low*dy, dx = dx, dy = dy, length = high-low, a = a, b = b }
 end
 
 local last, edges, shades
@@ -107,27 +119,29 @@ end
 
 local function borders(art, known, grid)
     local scale = art.width/1002
-    local function place(x, y)
-        local dot = dots[visibleDots+1] or W.MapDot(owner)
+    local function place(x, y, layer)
+        local index = layer.visibleDots+1
+        local dot = layer.dots[index] or W.MapDot(owner, layer.foreground)
         if not dot or M.blocked.Terrain then return false end
-        visibleDots = visibleDots+1
-        dots[visibleDots] = dot
+        layer.visibleDots, layer.dots[index] = index, dot
         dot(x, y, scale)
         return true
     end
     if grid then
         for _, point in ipairs(grid.dots) do
-            if not known[art[point[1]][5]] or point[2] and not known[art[point[2]][5]] then
-                if not place(point[3], point[4]) then return false end
+            local a, b = art[point[1]], art[point[2]]
+            if known[a] == false or known[b] == false then
+                local above = a.criterion and known[a] == false or b and b.criterion and known[b] == false
+                if not place(point[3], point[4], above and overlay or background) then return false end
             end
         end
     end
     for _, edge in ipairs(edges) do
-        if not known[edge.a] and not known[edge.b] then
+        if known[edge.a] == false and known[edge.b] == false then
             local count = math.floor(edge.length/(11*scale))
             for i = 1, count do
                 local offset = edge.length*(i-0.5)/count
-                if not place(edge.x+offset*edge.dx, edge.y+offset*edge.dy) then return false end
+                if not place(edge.x+offset*edge.dx, edge.y+offset*edge.dy, background) then return false end
             end
         end
     end
@@ -138,7 +152,24 @@ local function plain(value)
     if M.table(value) then return value end
 end
 
-local function knownTextures(id)
+-- A tileless discovery can appear as an empty texture group on the map.
+-- Only accept that exception for the exact reviewed overlay.
+local function tileless(area, files, empty)
+    if not empty or M.secret(area.offsetX) or M.secret(area.offsetY)
+        or M.secret(area.textureWidth) or M.secret(area.textureHeight) then return false end
+    for _, rect in ipairs(empty) do
+        if area.offsetX == rect[1] and area.offsetY == rect[2]
+            and area.textureWidth == rect[3] and area.textureHeight == rect[4] then
+            for _, file in ipairs(files) do
+                if M.secret(file) or file ~= 0 then return false end
+            end
+            return true
+        end
+    end
+    return false
+end
+
+local function knownTextures(id, empty)
     local explored = C_MapExplorationInfo.GetExploredMapTextures(id)
     if issecretvalue(explored) then return end
     if explored == nil then return {} end -- Map with no discoveries.
@@ -149,10 +180,36 @@ local function knownTextures(id)
         local files = plain(area.fileDataIDs)
         if not files then return end
         local first = files[1]
-        if not M.id(first) then return end
-        known[first] = true
+        if M.id(first) then
+            known[first] = true
+        elseif not tileless(area, files, empty) then return end
     end
     return known
+end
+
+-- Match the objective independently of its translated text and list order.
+-- Unknown progress must not count as either a discovery or a missing area.
+local function objectives(data)
+    local list = data.art.objectives
+    if not list then return end
+    local achievement = list[1].achievement
+    local count = M.read(GetAchievementNumCriteria, achievement)
+    if not M.id(count) or count > 100 or M.secret(GetAchievementCriteriaInfo)
+        or type(GetAchievementCriteriaInfo) ~= "function" then return end
+    for i = 1, count do
+        local ok, name, kind, done, _, _, _, _, asset, _, criterion =
+            pcall(GetAchievementCriteriaInfo, achievement, i)
+        if not ok or M.secret(criterion) or M.secret(kind) or M.secret(asset) then return end
+        for _, area in ipairs(list) do
+            if criterion == area.criterion or kind == 43 and asset == area.asset then
+                if not M.secret(done) and type(done) == "boolean" then
+                    data.known[area] = done
+                    data.names[area] = M.cleanName(name)
+                end
+                break
+            end
+        end
+    end
 end
 
 local function draw(region, shade)
@@ -190,8 +247,19 @@ local function snapshot(map)
         or issecretvalue(layer.tileWidth) or issecretvalue(layer.tileHeight)
         or layer.layerWidth ~= art.width or layer.layerHeight ~= art.height
         or layer.tileWidth ~= 256 or layer.tileHeight ~= 256 then return end
-    local known = knownTextures(id)
-    if known then return { id = id, art = art, known = known, names = {} } end
+    local textures = knownTextures(id, art.emptyOverlays)
+    if not textures then return end
+    local data = { id = id, art = art, known = {}, names = {}, textures = textures }
+    objectives(data)
+    for _, region in ipairs(art) do
+        -- An account achievement can precede this character's discovery.
+        -- A shared image needs both checks, except for unrelated preview art.
+        if not region.criterion then data.known[region] = textures[region[5]] == true
+        elseif region[5] and not region.previewOnly and not textures[region[5]] then
+            data.known[region] = false
+        end
+    end
+    return data
 end
 
 local function nameOf(data, area)
@@ -204,19 +272,39 @@ local function nameOf(data, area)
     return data.names[area] or ("#" .. area.ids[1])
 end
 
+-- The native hover name can describe the already discovered surface over
+-- an outstanding objective. Prefer the actual target only within its cells.
+function M.objectiveAt(p, data)
+    if not data.art.objectives or p.id ~= data.id then return end
+    local index = data.grid and M.cellAt(data.grid, p)
+    for _, area in ipairs(data.art.objectives) do
+        if data.known[area] == false then
+            if data.grid and data.grid.covered[area.index] then
+                if index == area.index then return nameOf(data, area) end
+            else
+                local box = area.fallback
+                local x, y = p.x*data.art.width, p.y*data.art.height
+                if x >= box.x and x < box.x+box.w and y >= box.y and y < box.y+box.h then return nameOf(data, area) end
+            end
+        end
+    end
+end
+
 function M.terrainChecklist(view)
     local data = view.terrain
-    local rows = {}
+    local rows, unknown = {}, {}
     if data then
         for _, area in ipairs(data.art) do
-            rows[#rows+1] = { name = nameOf(data, area), done = data.known[area[5]] == true }
+            local name = nameOf(data, area)
+            if data.known[area] == nil then unknown[#unknown+1] = name end
+            rows[#rows+1] = { name = name, done = data.known[area] == true }
         end
         table.sort(rows, function(a, b)
             if a.done ~= b.done then return b.done end
             return a.name < b.name
         end)
     end
-    return rows
+    return rows, #unknown > 0 and table.concat(unknown, ", ") or nil
 end
 
 -- Follow the same centers as the dotted dividers and reject the open
@@ -252,37 +340,44 @@ local function render(map, highlight, checkOnly)
     if not M.available(pin) or M.read(pin.IsProtected, pin) ~= false
         or M.read(pin.IsAnchoringRestricted, pin) ~= false or M.read(pin.GetMap, pin) ~= map
         or M.read(pin.GetParent, pin) ~= map:GetCanvas() then return end
-    -- The generator verifies each region has a unique first tile in this art.
     local missing = 0
     for _, region in ipairs(art) do
-        if not known[region[5]] then missing = missing+1 end
+        if known[region] == false then missing = missing+1 end
     end
     -- The eye and its tooltip need the same validated snapshot even with
     -- both layers off. Never allocate artwork or start a clock to check it.
     data.highlight = highlight and missing > 0
-    if checkOnly or missing == 0 then return missing, data end
-    if owner ~= pin then owner, tiles, dots, cells, clock = pin, {}, {}, {}, nil end
+    if checkOnly then return missing, data end
+    if owner ~= pin then owner, tiles, background, overlay, clock = pin, {}, pool(false), pool(true), nil end
+    local preview = M.terrain or not highlight
+    highlight = data.highlight
     local grid = highlight and M.cellMap(data.id, art)
     data.grid = grid
     if highlight then layout(art, grid) end
+    local function fill(rect, i)
+        local layer = art[i].criterion and overlay or background
+        local index = layer.visibleCells+1
+        local cell = layer.cells[index] or W.MapCell(owner, layer.foreground)
+        if not cell or M.blocked.Terrain then return false end
+        layer.visibleCells, layer.cells[index] = index, cell
+        W.SetMapCell(cell, rect, shades[i])
+        blinking[#blinking+1] = cell
+        return true
+    end
     for i, region in ipairs(art) do
-        if not known[region[5]] then
-            if grid and grid.covered[i] then
-                if M.terrain and not draw(region) then return end
-            elseif not draw(region, highlight and shades[i]) then return end
+        local fallback = highlight and known[region] == false and not (grid and grid.covered[i])
+        if fallback and (not region[5] or region.previewOnly or data.textures[region[5]]) then
+            if not fill(region.fallback, i) then return end
+            fallback = false
+        end
+        if region[5] and not data.textures[region[5]] and (preview or fallback) then
+            if not draw(region, fallback and shades[i]) then return end
         end
     end
     if highlight then
         if grid then
             for _, rect in ipairs(grid.rects) do
-                if not known[art[rect.i][5]] then
-                    local cell = cells[visibleCells+1] or W.MapCell(owner)
-                    if not cell or M.blocked.Terrain then return end
-                    visibleCells = visibleCells+1
-                    cells[visibleCells] = cell
-                    W.SetMapCell(cell, rect, shades[rect.i])
-                    blinking[#blinking+1] = cell
-                end
+                if known[art[rect.i]] == false and not fill(rect, rect.i) then return end
             end
         end
         if not borders(art, known, grid) then return end

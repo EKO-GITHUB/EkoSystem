@@ -73,3 +73,4 @@ L.highlightUnavailable = "Für diese Karte sind keine Erkundungsdaten verfügbar
 L.fullyExplored = "Du hast alle Gebiete auf dieser Karte erkundet."
 L.unexploredCount = "Unentdeckte Gebiete in Blau: %d"
 L.highlightHint = "Klicke, um unentdeckte Gebiete blau blinken zu lassen. Zeige auf die Karte, um Namen zu sehen. Häkchen markieren entdeckte Gebiete. Deine Auswahl bleibt beim erneuten Öffnen erhalten."
+L.checkAchievement = "Prüfe deinen Erfolgsfortschritt für %s."

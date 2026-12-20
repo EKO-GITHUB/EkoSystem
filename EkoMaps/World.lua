@@ -433,8 +433,13 @@ local function attach(map, scroll, canvas)
         if not view.missing then hint = L.highlightUnavailable
         elseif view.missing == 0 then hint = L.fullyExplored
         elseif view.inspect then hint = L.unexploredCount:format(view.missing) end
+        local rows, unknown = M.terrainChecklist(view)
+        if unknown then
+            local check = L.checkAchievement:format(unknown)
+            hint = view.missing == 0 and check or hint .. "\n" .. check
+        end
         view.checklist = view.checklist or W.ChecklistTooltip(self)
-        view.checklist:Display(L.highlight, hint, M.terrainChecklist(view))
+        view.checklist:Display(L.highlight, hint, rows)
     end
     eye:HookScript("OnEnter", view.describeEye)
     view.title = W.Label(root, 0, 0, 1, 24, W.font.title)

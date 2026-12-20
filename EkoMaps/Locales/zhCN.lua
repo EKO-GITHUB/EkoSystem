@@ -73,3 +73,4 @@ L.highlightUnavailable = "此地图没有可用的探索数据。请尝试打开
 L.fullyExplored = "你已探索此地图上的所有区域。"
 L.unexploredCount = "蓝色未探索区域：%d"
 L.highlightHint = "点击可让未探索区域闪烁蓝光。将鼠标悬停在地图上可查看区域名称。已探索区域带有对勾。重新打开地图时会保留你的选择。"
+L.checkAchievement = "请查看成就中%s的探索进度。"

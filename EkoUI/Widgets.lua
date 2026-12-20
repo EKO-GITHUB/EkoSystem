@@ -155,8 +155,8 @@ function W.SetMapTile(tile, fileID, x, y, width, height, shade)
     return true
 end
 
-function W.MapCell(parent)
-    local t = parent:CreateTexture(nil, "BACKGROUND")
+function W.MapCell(parent, foreground)
+    local t = parent:CreateTexture(nil, foreground and "OVERLAY" or "BACKGROUND")
     t:Hide()
     return t
 end
@@ -173,11 +173,10 @@ function W.SetMapCell(cell, rect, shade)
     cell:Show()
 end
 
--- Reuse the dot of the information symbol. Keep both layers above the
--- preview and below discoveries, independent of the shading's alpha.
-function W.MapDot(parent)
+-- Achievement objectives may still be missing over revealed artwork.
+function W.MapDot(parent, foreground)
     local function disc(level, color)
-        local t = parent:CreateTexture(nil, "BACKGROUND", nil, level)
+        local t = parent:CreateTexture(nil, foreground and "OVERLAY" or "BACKGROUND", nil, level)
         t:Hide()
         if not t:SetTexture(W.sheet) then return end
         t:SetTexCoord(412/512, 420/512, 143/256, 151/256)

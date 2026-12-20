@@ -72,3 +72,4 @@ L.highlightUnavailable = "Exploration data is unavailable on this map. Try openi
 L.fullyExplored = "You’ve explored every area on this map."
 L.unexploredCount = "Unexplored areas in blue: %d"
 L.highlightHint = "Click to make unexplored areas blink blue and hover over the map for names. Checks mark explored areas. The map remembers your choice when reopened."
+L.checkAchievement = "Check your achievement progress for %s."
