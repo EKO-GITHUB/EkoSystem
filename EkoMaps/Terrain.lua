@@ -18,16 +18,25 @@ function M.ClearTerrain()
     used = 0
 end
 
+local function updateEye(view)
+    local enabled = view.missing ~= nil and view.missing > 0
+    view.eye:SetState(enabled and view.inspect, enabled)
+    if view.checklist and view.checklist:IsShown() then
+        if view.eye:IsVisible() then view.describeEye(view.eye) else view.checklist:Hide() end
+    end
+    M.updateMapText()
+end
+
 -- A block can be reported synchronously in the middle of drawing. Let the
 -- renderer release the partially drawn set as soon as the call returns.
 function M.stopTerrain()
+    if M.blocked.Terrain then return end
     M.blocked.Terrain = true
     if not rendering then M.ClearTerrain() end
     local view = M.view
     if view then
         view.terrain, view.missing = nil, nil
-        if view.checklist then view.checklist:Hide() end
-        M.updateMapText()
+        updateEye(view)
     end
 end
 
@@ -196,7 +205,7 @@ local function nameOf(data, area)
 end
 
 function M.terrainChecklist(view)
-    local data = view.terrain or M.read(snapshot, view.map)
+    local data = view.terrain
     local rows = {}
     if data then
         for _, area in ipairs(data.art) do
@@ -230,7 +239,7 @@ function M.terrainName(p, data)
     if nearest then return nameOf(data, nearest) end
 end
 
-local function render(map, highlight)
+local function render(map, highlight, checkOnly)
     local data = snapshot(map)
     if not data then return end
     local art, known = data.art, data.known
@@ -243,21 +252,27 @@ local function render(map, highlight)
     if not M.available(pin) or M.read(pin.IsProtected, pin) ~= false
         or M.read(pin.IsAnchoringRestricted, pin) ~= false or M.read(pin.GetMap, pin) ~= map
         or M.read(pin.GetParent, pin) ~= map:GetCanvas() then return end
-    if owner ~= pin then owner, tiles, dots, cells, clock = pin, {}, {}, {}, nil end
     -- The generator verifies each region has a unique first tile in this art.
     local missing = 0
+    for _, region in ipairs(art) do
+        if not known[region[5]] then missing = missing+1 end
+    end
+    -- The eye and its tooltip need the same validated snapshot even with
+    -- both layers off. Never allocate artwork or start a clock to check it.
+    data.highlight = highlight and missing > 0
+    if checkOnly or missing == 0 then return missing, data end
+    if owner ~= pin then owner, tiles, dots, cells, clock = pin, {}, {}, {}, nil end
     local grid = highlight and M.cellMap(data.id, art)
-    data.grid, data.highlight = grid, highlight
+    data.grid = grid
     if highlight then layout(art, grid) end
     for i, region in ipairs(art) do
         if not known[region[5]] then
             if grid and grid.covered[i] then
                 if M.terrain and not draw(region) then return end
             elseif not draw(region, highlight and shades[i]) then return end
-            missing = missing+1
         end
     end
-    if highlight and missing > 0 then
+    if highlight then
         if grid then
             for _, rect in ipairs(grid.rects) do
                 if not known[art[rect.i][5]] then
@@ -281,10 +296,10 @@ local function render(map, highlight)
     return missing, data
 end
 
-function M.ShowTerrain(map, highlight)
+function M.ShowTerrain(map, highlight, checkOnly)
     M.ClearTerrain()
     rendering = true
-    local ok, count, data = pcall(render, map, highlight)
+    local ok, count, data = pcall(render, map, highlight, checkOnly)
     rendering = false
     if ok and count and not M.blocked.Terrain then return count, data end
     M.ClearTerrain()
@@ -299,20 +314,17 @@ function M.updateTerrain(resized)
     local inspect = view.inspect and view.eye:IsVisible()
     -- The canvas already scales its pin. Leave all its regions and the
     -- blink phase alone through repeated resize and zoom callbacks.
-    if resized and view.visible and view.terrain and view.id == view.terrain.id and view.terrain.highlight == inspect
+    if resized and view.visible and view.terrain and view.id == view.terrain.id
+        and view.terrain.highlight == (inspect and view.missing > 0)
         and view.terrain.art == M.terrainIndex()[M.read(C_Map and C_Map.GetMapArtID, view.id)] then
         M.updateMapText()
         return
     end
     view.missing, view.terrain = nil, nil
-    if view.visible and (M.terrain or inspect) then
-        view.missing, view.terrain = M.ShowTerrain(view.map, inspect)
+    if view.visible and (M.terrain or view.eye:IsVisible()) then
+        view.missing, view.terrain = M.ShowTerrain(view.map, inspect, not (M.terrain or inspect))
     else
         M.ClearTerrain()
     end
-    view.eye:SetState(view.inspect, true)
-    if view.checklist and view.checklist:IsShown() then
-        if view.eye:IsVisible() then view.describeEye(view.eye) else view.checklist:Hide() end
-    end
-    M.updateMapText()
+    updateEye(view)
 end

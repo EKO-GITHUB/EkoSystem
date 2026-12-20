@@ -122,7 +122,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         end
     elseif event == "MAP_EXPLORATION_UPDATED" then
         local view = M.view
-        if view and view.visible and (M.terrain or view.inspect or view.checklist and view.checklist:IsShown()) then
+        if view and view.visible and (M.terrain or view.eye:IsVisible()) then
             M.updateTerrain()
         end
     elseif event == "GLOBAL_MOUSE_DOWN" then

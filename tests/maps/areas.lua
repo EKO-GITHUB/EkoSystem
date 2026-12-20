@@ -40,6 +40,8 @@ return function(newClient, eq, forever)
     local view = M.view
     local eye = view.eye
     eq(eye:IsVisible(), true)
+    eq(eye:IsEnabled(), true)
+    eq(eye.motionWhileDisabled, true)
     eq(view.checklist, nil)
     eye.handlers.OnEnter(eye)
     local tip = view.checklist
@@ -189,6 +191,11 @@ return function(newClient, eq, forever)
     end
     artID = -1
     map:OnMapChanged()
+    eq(eye:IsEnabled(), false)
+    eq(eye:GetAlpha(), E.Widgets.theme.disabledAlpha)
+    eq(tip.hint.text, M.L.highlightUnavailable)
+    eye.handlers.OnClick(eye)
+    eq(view.inspect, false)
     eq(tip.rows[1].label:IsShown(), false)
     eq(tip.rule:IsShown(), false)
     artID, art = original, index[original]
@@ -197,17 +204,31 @@ return function(newClient, eq, forever)
     map:OnMapChanged()
     eq(tip.rows[#art+1].label:IsShown(), false)
     for i = 1, #art do eq(tip.rows[i].check:IsShown(), true) end
+    eq(eye:IsEnabled(), false)
+    eq(tip.hint.text, M.L.fullyExplored)
     eye.handlers.OnClick(eye)
-    eq(tip.hint.text, M.L.unexploredCount:format(0))
+    eq(view.inspect, false)
     map:Hide()
     eq(tip:IsShown(), false)
     eq(view.root.handlers.OnUpdate, nil)
     map:Show()
     eq(tip:IsShown(), false)
+    -- Discoveries can change without hovering, even when both layers are off.
+    known = {}
+    s.fire("MAP_EXPLORATION_UPDATED")
+    eq(eye:IsEnabled(), true)
+    eq(eye.selected, false)
+    eq(view.root.handlers.OnUpdate, nil)
+    pin.forbidden = true
+    s.fire("MAP_EXPLORATION_UPDATED")
+    eq(eye:IsEnabled(), false)
+    pin.forbidden = false
     eye.handlers.OnEnter(eye)
+    eq(tip.hint.text, M.L.highlightUnavailable)
     known = hidden
     s.fire("MAP_EXPLORATION_UPDATED")
-    eq(tip.hint.text, E.L.unavailable)
+    eq(eye:IsEnabled(), false)
+    eq(tip.hint.text, M.L.highlightUnavailable)
     eq(tip.rows[1].label:IsShown(), false)
     eq(view.root.handlers.OnUpdate, nil)
     M:Disable()

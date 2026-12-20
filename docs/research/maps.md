@@ -26,6 +26,8 @@ Reviewed the [Forever source](https://github.com/Gethe/wow-ui-source/tree/28a0b3
 
 ## Window appearance and coordinate ownership
 
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Menu/MenuTemplates.lua#L193) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_Menu/MenuTemplates.lua#L193) menu buttons use `SetMotionScriptsWhileDisabled(true)`. Both generated SimpleButtonAPI declarations accept a boolean. Use it on the EkoMaps eye to allow tooltip entry and exit while clicks stay disabled. Refresh availability on map changes and `MAP_EXPLORATION_UPDATED` from the same validated snapshot as the checklist. A missing snapshot and a complete zone have separate explanations. Neither changes the session preference.
+
 Both clients give the map a 67-unit title and navigation area. The filter sits beside the navigation bar on Forever and over the canvas on Retail. NavigationBar.lua pools the buttons in navList. Refresh the mouse-transparent faces after the native map changes. Keep the dropdown arrows, overflow, help and quest toggle hit targets. SetupTitle reparents BorderFrame.Bg to the map. The quest list uses QuestsFrame.ScrollFrame, with a separate parchment page for details. Native art changes are reversible alpha edits.
 
 The player and cursor labels in WorldMapCoordsPanelTemplate are separate from the gamepad crosshair. The minimap uses MinimapCluster.MinimapContainer.PlayerCoords. The installed Forever Questie writes coordinates into BorderFrame:SetTitle. Only substitute the EkoMaps title for that readout when map coordinates are selected. No writes to Questie or coordinate preferences are needed.
