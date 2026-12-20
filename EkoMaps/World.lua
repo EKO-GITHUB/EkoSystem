@@ -166,7 +166,7 @@ local function updateText()
             coords = L.player .. " " .. here .. "    " .. L.cursor .. " " .. there
         end
     end
-    local terrain = view.inspect and view.eye:IsVisible() and view.terrain
+    local terrain = view.terrain and view.terrain.highlight and view.terrain
     local region = nearPin(p) or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
@@ -194,7 +194,7 @@ local tick = E.Diagnostics.Guard(M, "world", "OnUpdate", function(_, dt)
 end)
 
 function M.updateMapText()
-    local active = view.visible and (M.coords or M.explore or view.inspect and view.eye:IsVisible() and view.terrain
+    local active = view.visible and (M.coords or M.explore or view.terrain and view.terrain.highlight
         or view.pool[1] and view.pool[1].position)
     view.root:SetScript("OnUpdate", active and tick or nil)
     if active then
@@ -286,19 +286,20 @@ local function attach(map, scroll, canvas)
     button:HookScript("OnLeave", W.HideTooltip)
     view.button = button
     local eye = W.Action(root, 0, 0, 40, 28, "eye", nil, function()
-        if not M.editable() or not view.visible then return end
+        if not M.editable() or not view.visible or not view.missing or view.missing == 0 then return end
         view.inspect = not view.inspect
         M.updateTerrain()
     end)
+    if eye.SetMotionScriptsWhileDisabled then eye:SetMotionScriptsWhileDisabled(true) end
     eye.glyph:ClearAllPoints()
     eye.glyph:SetPoint("CENTER")
     view.eye = eye
     view.describeEye = function(self)
+        if not view.visible or not self:IsVisible() then return end
         local hint = L.highlightHint
-        if view.inspect then
-            hint = view.missing and L.unexploredCount:format(view.missing) or E.L.unavailable
-        end
-        if not view.visible or not self:IsVisible() or M.blocked.Terrain then return end
+        if not view.missing then hint = L.highlightUnavailable
+        elseif view.missing == 0 then hint = L.fullyExplored
+        elseif view.inspect then hint = L.unexploredCount:format(view.missing) end
         view.checklist = view.checklist or W.ChecklistTooltip(self)
         view.checklist:Display(L.highlight, hint, M.terrainChecklist(view))
     end

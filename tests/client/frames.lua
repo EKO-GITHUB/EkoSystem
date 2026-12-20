@@ -30,6 +30,7 @@ return function(s)
     function Frame:UnregisterAllEvents() self.events = {} end
     function Frame:IsEnabled() return self.enabled end
     function Frame:SetEnabled(value) self.enabled = value end
+    function Frame:SetMotionScriptsWhileDisabled(value) self.motionWhileDisabled = value end
 
     function Frame:SetOrientation(direction) self.direction = direction end
     function Frame:SetThumbTexture(texture) self.knob = texture end
