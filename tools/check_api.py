@@ -168,6 +168,9 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Shared/TaxiFrame.xml",
     "Blizzard_FlightMap/Blizzard_FlightMap.lua",
     "Blizzard_FlightMap/FM_FlightPathDataProvider.lua",
+    # Native UI reload flags and stopwatch state saved on PLAYER_LOGOUT.
+    "Blizzard_Gamepad/Core.lua",
+    "Blizzard_TimeManager/Mainline/Blizzard_TimeManager.lua",
     # UnitPosition movement sampling and its fourth result (world map ID).
     "Blizzard_BoostTutorial/Blizzard_TutorialLogic.lua",
     "Blizzard_PTRFeedback/Blizzard_PTRFeedback.lua",

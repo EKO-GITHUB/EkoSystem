@@ -36,7 +36,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoTools
 
 - Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop uses EkoMerchant’s auto-repair and auto-sell settings.
-- Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available.
+- Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available. The bar returns if you reload the UI during the flight.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 
 ## EkoMaps

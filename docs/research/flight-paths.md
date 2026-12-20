@@ -13,6 +13,12 @@ Reviewed 17 December 2026 for Forever 1.60.1 and Retail 12.1.7. The [Forever](ht
 
 These are source and project-page findings. They do not measure prediction error in either client.
 
+## Reloading during a flight
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated/SystemDocumentation.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated/SystemDocumentation.lua) declarations give `PLAYER_ENTERING_WORLD` two flags. Blizzard checks for a UI reload with `not isInitialLogin and isReloadingUi` in [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Gamepad/Core.lua#L88-L89) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_Gamepad/Core.lua#L101-L102). Both stopwatch implementations save settings on `PLAYER_LOGOUT` ([Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_TimeManager/Mainline/Blizzard_TimeManager.lua#L614-L622), [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_TimeManager/Mainline/Blizzard_TimeManager.lua#L614-L622)).
+
+Neither shutdown event identifies a reload or guarantees a particular order. The [reload tests](../../tests/tools/flight_reload.lua) cover both orders and a logout without a preceding world exit. EkoTools uses `GetServerTime` to count seconds across the reload, then checks `UnitOnTaxi("player")` before showing the bar. Loading can hide part of a trip, so only uninterrupted journeys update local estimates.
+
 ## Included records
 
 The [import tool](../../tools/import_timings.py) reads positive integer seconds by faction, origin and destination from [InFlight's data](https://github.com/LudiusMaximus/InFlight/blob/38c6a71a612f9dc0b0fa756f985bc518f21d36e4/Defaults.lua). It ignores names, NPC dialogue routes, preferences and executable code. The [MIT notice](https://github.com/LudiusMaximus/InFlight/blob/38c6a71a612f9dc0b0fa756f985bc518f21d36e4/LICENSE) travels in [Timings.lua](../../EkoTools/Timings.lua). The notice applies to this imported data. EkoSystem has no release license yet.

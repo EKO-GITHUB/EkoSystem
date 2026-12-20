@@ -1,15 +1,15 @@
-# EkoSystem 0.24.5
+# EkoSystem 0.24.6
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
 - [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines bags, arranges bank and guild bank slots, and tracks gold across characters. Customize your bank separately and search the same grid from your bags in read-only mode.
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
-- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight.
+- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload.
 - [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) lets you move and resize the world map, preview unexplored terrain, see coordinates and find landmarks, travel routes and saved pins. Start in `/eko` or type `/ekomap`.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.24.5.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.24.6.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 

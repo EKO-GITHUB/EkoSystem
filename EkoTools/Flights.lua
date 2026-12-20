@@ -3,12 +3,14 @@ local E, L = EkoSystem, T.L
 local read, secret = T.read, T.secret
 local events = CreateFrame("Frame")
 local session, recent, pending, timeout, trip
+local saved, leaving
 local hooked, blocked
 T.events = events
 
 local function stop()
     if timeout then timeout:Cancel() end
     timeout, pending, trip = nil, nil, nil
+    saved, leaving = nil, nil
     events:SetScript("OnUpdate", nil)
     if T.bar then T.bar:Hide() end
 end
@@ -115,8 +117,8 @@ local function speed(trip, elapsed)
     return trip.speed
 end
 
--- Control and mount events may precede the taxi flag. Only the player's
--- destination request arms a bounded fallback, cancelled on departure.
+-- Control and mount events may precede the taxi flag, including after a
+-- reload. Give the flag the same bounded wait in both cases.
 local function update(returned)
     local riding, now = read(UnitOnTaxi, "player"), read(GetTime)
     if type(riding) ~= "boolean" or not T.number(now) then return stop() end
@@ -132,7 +134,7 @@ local function update(returned)
             return
         end
         if timeout then timeout:Cancel() end
-        trip = { route = pending, started = now, noPosition = type(UnitPosition) ~= "function" }
+        trip = { route = pending, started = pending.started or now, noPosition = type(UnitPosition) ~= "function" }
         pending, timeout = nil, nil
         T.CancelSample()
         local tick = guard("OnUpdate", update)
@@ -151,7 +153,8 @@ local function update(returned)
         -- The flag and PLAYER_CONTROL_GAINED may arrive in either order.
         -- Hide immediately, but allow a short gap to confirm the observation.
         if trip.returned and now - trip.returned < 0.5 then
-            T.Record(trip.route, trip.duration or elapsed)
+            -- Only uninterrupted flights carry a route key for learning.
+            if trip.route.key then T.Record(trip.route, trip.duration or elapsed) end
             stop()
         elseif not trip.duration then
             trip.duration = elapsed
@@ -187,6 +190,37 @@ local function selected(slot)
     update()
 end
 
+-- The taxi flag can already be unavailable at shutdown. Only a confirmed,
+-- still active trip qualifies. Keep speed samples and route keys in memory.
+local function snapshot()
+    if not trip or trip.duration then return end
+    local character = E.context.keys.character
+    local now, server = read(GetTime), read(GetServerTime)
+    if type(character) ~= "string" or character == "" or not T.number(now) or not T.id(server)
+        or (trip.returned and now - trip.returned < 0.5) then return end
+    local elapsed = now - trip.started
+    if elapsed < 0 or elapsed >= 3600 then return end
+    return { character = character, savedAt = server, elapsed = elapsed,
+        name = trip.route.name, seconds = trip.route.seconds }
+end
+
+local function resume(flight, initial, reloading)
+    if secret(initial) or secret(reloading) or initial ~= false or reloading ~= true
+        or secret(flight) or type(flight) ~= "table" or (issecrettable and issecrettable(flight)) then return end
+    if secret(flight.character) or type(flight.character) ~= "string" or flight.character == ""
+        or flight.character ~= E.context.keys.character then return end
+    local name, seconds = flight.name, flight.seconds
+    if secret(name) or type(name) ~= "string" or name == "" or name:find("[%c|]") then return end
+    if secret(seconds) or (seconds ~= nil and (not T.id(seconds) or seconds >= 3600)) then return end
+    if not T.id(flight.savedAt) or not T.number(flight.elapsed) then return end
+    local now, server = read(GetTime), read(GetServerTime)
+    if not T.number(now) or not T.id(server) then return end
+    local age = server - flight.savedAt
+    if age < 0 or age > 300 or flight.elapsed + age >= 3600 then return end
+    pending = { name = name, seconds = seconds, started = now - flight.elapsed - age, expires = now + 5 }
+    update()
+end
+
 local function onEvent(_, event, name, action)
     if event == "TAXIMAP_OPENED" then
         stop()
@@ -206,7 +240,18 @@ local function onEvent(_, event, name, action)
         if pending then update() end
     elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
         if T.bar then T.bar.dirty = true end
-    elseif event == "PLAYER_DEAD" or event == "PLAYER_LEAVING_WORLD" then
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        local flight = saved
+        saved, leaving = nil, nil
+        resume(flight, name, action)
+    elseif event == "PLAYER_LEAVING_WORLD" then
+        -- A zone change can look like a reload until PLAYER_LOGOUT follows.
+        local flight = snapshot()
+        session, recent = nil, nil
+        stop()
+        leaving = flight
+    elseif event == "PLAYER_LOGOUT" or event == "PLAYER_DEAD" then
+        if event == "PLAYER_LOGOUT" then E.db.flightResume = leaving or snapshot() end
         session, recent = nil, nil
         stop()
     elseif (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN")
@@ -222,7 +267,7 @@ local function available()
 end
 
 local function enable()
-    if not available() then return end
+    if not available() then return disable() end
     if not hooked then
         local guardedHover = guard("Tooltip", hover)
         GameTooltip:HookScript("OnShow", function(tip)
@@ -238,6 +283,7 @@ local function enable()
     for _, event in ipairs({
         "TAXIMAP_OPENED", "TAXIMAP_CLOSED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED",
         "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_DEAD", "PLAYER_LEAVING_WORLD",
+        "PLAYER_LOGOUT", "PLAYER_ENTERING_WORLD",
         "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN",
     }) do
         if not E.Listen(events, event) then return disable() end
@@ -247,6 +293,9 @@ local function enable()
 end
 
 function T.SetFlights(enabled)
+    if T.enabled == nil then
+        saved, E.db.flightResume = E.db.flightResume, nil
+    end
     T.enabled = enabled
     if not enabled then return disable() end
     T.CancelSample()
