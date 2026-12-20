@@ -210,6 +210,9 @@ FRAME_FILES = [
     "Blizzard_ChatFrameBase/Shared/ChatFrameSetup.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua",
     "Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua",
+    # Native bag bar identities and hover scripts for the two separate pools.
+    "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.xml",
+    "Blizzard_MainMenuBarBagButtons/Mainline/MainMenuBarBagButtonTemplates.xml",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",
     "Blizzard_FrameXMLUtil/ItemUtil.lua",
