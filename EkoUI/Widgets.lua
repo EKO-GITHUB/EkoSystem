@@ -15,6 +15,8 @@ W.muted = rgb("C1D2E8")
 W.white = rgb("F3F7FF")
 W.warning = rgb("FFD18A")
 W.success = rgb("79E5A5")
+W.pending = rgb("FFE465")
+W.missing = rgb("FF7979")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
@@ -1056,14 +1058,52 @@ function W.ResizeGrip(parent)
     return grip
 end
 
-local function closeMark(b)
+local function closeMark(b, color)
     for _, sign in ipairs({ -1, 1 }) do
         local line = b:CreateLine(nil, "OVERLAY")
-        line:SetColorTexture(unpack(W.white))
+        line:SetColorTexture(unpack(color or W.white))
         line:SetThickness(2)
         line:SetStartPoint("CENTER", b, -6, sign*6)
         line:SetEndPoint("CENTER", b, 6, -sign*6)
     end
+end
+
+-- Center a symbol and its full localized label as one unit. The marks
+-- use textures and lines so a font change cannot replace them with boxes.
+function W.StatusLine(parent)
+    local row = CreateFrame("Frame", nil, parent)
+    row:EnableMouse(false)
+    row.label = W.Label(row, 0, 0, 1, 0, W.font.small, W.white)
+    row.label:SetWordWrap(true)
+    row.label:SetNonSpaceWrap(true)
+    local function mark()
+        local icon = CreateFrame("Frame", nil, row)
+        icon:EnableMouse(false)
+        icon:SetSize(16, 16)
+        icon:SetPoint("LEFT")
+        return icon
+    end
+    row.check, row.exclamation, row.cross = mark(), mark(), mark()
+    W.Glyph(row.check, 0, 0, 16, "check", W.success)
+    W.Block(row.exclamation, 6.5, 1, 3, 9, W.pending)
+    W.Block(row.exclamation, 6.5, 12, 3, 3, W.pending)
+    closeMark(row.cross, W.missing)
+    function row:Display(text, symbol, limit)
+        self.check:SetShown(symbol == "check")
+        self.exclamation:SetShown(symbol == "exclamation")
+        self.cross:SetShown(symbol == "cross")
+        local inset = symbol and 20 or 0
+        local label = self.label
+        label:SetText(text)
+        local width = math.min(limit - inset, math.ceil(label:GetUnboundedStringWidth()) + 2)
+        label:SetSize(width, 0)
+        local height = math.max(16, math.ceil(label:GetStringHeight()))
+        label:SetSize(width, height)
+        label:SetPoint("TOPLEFT", inset, 0)
+        self:SetSize(width + inset, height)
+        self:Show()
+    end
+    return row
 end
 
 function W.Close(parent, x, y, click, hint)

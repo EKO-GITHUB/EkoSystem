@@ -247,11 +247,11 @@ Look for an open book on Kalimdor or Eastern Kingdoms. Open the zone or city map
 
 Turn off **Hide collected books** in settings or the compass menu to see all locations. Hover to check this character’s progress.
 
-| Status | Meaning |
-| --- | --- |
-| Missing | You still need a copy. |
-| Collected but not turned in | A copy is in your bags or personal bank. |
-| Completed | The game confirms the hand-in, even if you have another copy. |
+| Symbol | Status | Meaning |
+| --- | --- | --- |
+| Red cross | Missing | You still need a copy. |
+| Yellow exclamation mark | Collected but not turned in | A copy is in your bags or personal bank. |
+| Green check mark | Completed | The game confirms the hand-in, even if you have another copy. |
 
 EkoMaps reads the game’s item count without needing EkoBags. If it cannot confirm your progress, it keeps unconfirmed locations visible and shows **Unavailable in this context** when displaying status.
 
