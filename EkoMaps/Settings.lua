@@ -23,7 +23,7 @@ M.subpage = {
         { key = "flight", section = L.travel, symbol = "flight", label = L.flight, default = false },
         { key = "portal", label = L.portal, default = false },
         { key = "boat", label = L.boat, default = false },
-        { key = "crossing", label = L.crossing, default = false },
+        { key = "crossing", label = L.crossing, default = false, help = L.openCrossing },
     },
 }
 M.guidance = L.hint
@@ -128,6 +128,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
     end
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
+        if action:find("SetMapID", 1, true) then M.blocked.MapID = true end
         if action:find("SetTextColor", 1, true) then M.blocked.Skin = true end
         if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then
             M.blocked.Skin = true

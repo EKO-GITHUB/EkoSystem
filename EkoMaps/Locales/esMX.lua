@@ -8,6 +8,7 @@ L.flight = "Rutas de vuelo"
 L.portal = "Portales"
 L.boat = "Barcos"
 L.crossing = "Pasos entre zonas"
+L.openCrossing = "Haz clic izquierdo en un paso para abrir el mapa de la zona de destino."
 L.travelHint = "Pasa el cursor sobre un marcador plateado para ver su nombre. Las rutas varían según el mapa y la versión del juego."
 
 L.world = "Mapa del mundo"

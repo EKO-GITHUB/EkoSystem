@@ -13,6 +13,10 @@ The [travel index](../../EkoMaps/TravelData.lua) supplements the current client'
 
 There are 250 static positions on 50 Forever maps and 64 on 35 Retail maps. Retail also has 51 classified boat and portal POI IDs. Look up their positions and localized names in the client to respect phasing and availability. An area with no validated coordinates is left empty. A marker indicates a place to visit. It cannot confirm current service, character eligibility, a learned flight path, an unlocked portal or a safe route.
 
+## Crossing destinations
+
+Store each road marker’s destination UI map ID separately from the area ID used to localize its name. For instance, the Thandol Span marker names area 45 on both clients. Its destination is UI map 1417 on Forever and 14 on Retail. A live map link supplies its own destination through `linkedUiMapID`. Check that both ends are zone maps before offering [left-click navigation](maps.md#travel-overlays).
+
 ## Boat routes
 
 Forever path 11167 stops at Menethil Harbor, Southshore and Auberdine at nodes 7, 20 and 34. Each has a 60-second delay. Show the next two destinations in that order around the loop. The old two-stop path 295 shares the Menethil and Auberdine docks and would duplicate this service. The other six routes each have two distinct stops. On path 303 the final layover repeats the first dock and arrival event.

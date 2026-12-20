@@ -42,7 +42,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoMaps
 
 - All map features start off. Drag the world map by its title and resize it with the triangle at the bottom right. Adjust opacity, fade the window while moving and show player and cursor coordinates. Minimap coordinates work independently.
-- Choose flight paths, portals, boats and zone crossings separately under **EkoMaps → Travel**. Hover over a harbor on a continent map for its sailings or open the local map to find individual docks. Coverage varies by map and game version.
+- Choose flight paths, portals, boats and zone crossings separately under **EkoMaps → Travel**. Left-click a crossing to open the neighboring zone map. Hover over a harbor on a continent map for its sailings or open the local map to find individual docks. Coverage varies by map and game version.
 - Preview unexplored terrain in gray on supported zone maps. Visit each area to discover it in color.
 - Click the eye to highlight unexplored areas in blinking blue with dotted outlines. Hover over the map for area names or over the eye for a checklist. Explored areas have green checks and dimmer names. If the eye is dimmed, hover to see why. The map remembers your choice when you reopen it during the session.
 - Middle-click the map or paste a coordinate pair into **/ekomap**. Give the point an optional name. Choose **Start guidance** to follow it or **Save pin** to keep it on your account. Search saved pins and browse the map guide for landmarks and dungeon entrances.
