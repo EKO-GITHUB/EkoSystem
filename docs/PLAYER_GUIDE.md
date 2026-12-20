@@ -190,7 +190,7 @@ Turn on **/eko → EkoTools → Travel → Flight paths** for your account or ch
 
 Your ground speed appears beside the timer in yards per second, for example **30 yd/s**. It measures horizontal movement, so a steep climb can lower the reading. If WoW withholds your position or you cross maps, the timer continues while the speed is unavailable. EkoTools never saves your coordinates.
 
-EkoTools uses [flight times from InFlight](research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. Reloading mid-flight ends tracking for that trip.
+EkoTools uses [flight times from InFlight](research/flight-paths.md) and can estimate unfamiliar routes from the distances between stops. It remembers completed trips locally for this account in this client. The path, direction and Forever’s Frequent Flier bonus can affect the time. If there’s no estimate or the flight takes longer, the bar shows elapsed time. If you use **/reload** during a flight, the bar returns with the time spent loading included. Speed appears again after two fresh position readings. EkoTools only learns flight times from uninterrupted trips.
 
 Choose **Move bar** to see a sample even with flight timing off. Drag the sample to save the position for this account. Right-click it to restore the default. **Undo** reverses the last move or reset. The live bar ignores clicks.
 

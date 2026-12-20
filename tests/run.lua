@@ -96,6 +96,7 @@ local perClient = {
     "tests/merchant/shortcut_guards.lua",
 
     "tests/tools/flight_guards.lua",
+    "tests/tools/flight_reload.lua",
     "tests/tools/flight_routes.lua",
     "tests/tools/flight_speed.lua",
     "tests/tools/service_guards.lua",
