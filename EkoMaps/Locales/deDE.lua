@@ -9,7 +9,6 @@ L.portal = "Portale"
 L.boat = "Schiffe"
 L.boatStops = "%s, dann %s"
 L.crossing = "Gebietsübergänge"
-L.openCrossing = "Klicke mit der linken Maustaste auf einen Übergang, um die Karte des Zielgebiets zu öffnen."
 L.travelHint = "Zeige auf eine silberne Markierung, um den Namen zu sehen. Die Routen variieren je nach Karte und Spielversion."
 
 L.world = "Weltkarte"
