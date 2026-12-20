@@ -100,7 +100,10 @@ FRAME_FILES = [
     "Blizzard_WorldMap/Blizzard_WorldMap.xml",
     "Blizzard_WorldMap/Camelot/Blizzard_WorldMap.lua",
     "Blizzard_WorldMap/Blizzard_WorldMapTemplates.lua",
-    # Forever omits the active filter counter. Both clients manage ResetButton.
+    # NAVBAR_X_OFFSET reserves space for the Forever filter. On Retail
+    # ResetButton sits left of the filter and its optional active count.
+    "Blizzard_WorldMap/Camelot/Blizzard_WorldMapConstants.lua",
+    "Blizzard_WorldMap/Mainline/Blizzard_WorldMapConstants.lua",
     "Blizzard_WorldMap/Camelot/Blizzard_WorldMapTemplates.lua",
     "Blizzard_WorldMap/Mainline/Blizzard_WorldMapTemplates.lua",
     "Blizzard_WorldMap/Blizzard_WorldMapTemplates.xml",

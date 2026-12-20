@@ -1,8 +1,8 @@
 local _, M = ...
 local W, read = EkoSystem.Widgets, M.read
 
--- Blizzard owns all input, geometry, button states and the map canvas. Only
--- mute known decorations. Never hide a native frame or change a global CVar.
+-- Blizzard owns all input, button states and the map canvas. Only Reset
+-- changes anchor. Never hide a native frame or change a global CVar.
 local function safe(region, parent)
     return M.available(region) and read(region.IsProtected, region) == false
         and read(region.IsAnchoringRestricted, region) == false
@@ -114,25 +114,91 @@ local function navigation(s, map)
     for _, b in ipairs(nav.navList) do breadcrumb(s, nav, b) end
 end
 
+-- Replace only the stock CENTER anchor. Never clear it first or overwrite
+-- another addon's position. GetPoint may return restricted offsets.
+local function resetAt(button, filter, edge, x, y)
+    if read(button.GetNumPoints, button) ~= 1 then return end
+    local ok, point, parent, to, dx, dy = pcall(button.GetPoint, button, 1)
+    if not ok or M.secret(point) or M.secret(parent) or M.secret(to) or M.secret(dx) or M.secret(dy) then return end
+    return point == "CENTER" and parent == filter and to == edge
+        and type(dx) == "number" and type(dy) == "number" and math.abs(dx-x) < 0.001 and math.abs(dy-y) < 0.001
+end
+
+local function moveReset(s, filter, button, counter)
+    if M.blocked.Point or s.resetBlocked or InCombatLockdown() then return end
+    local saved = s.original[button]
+    if saved then
+        if not resetAt(button, filter, "CENTER", saved.x, saved.y) then return end
+    elseif not resetAt(button, filter, "TOPRIGHT", -5, -7) then return end
+
+    -- Forever leaves 50 units after the breadcrumb strip. Retail puts the
+    -- filter on the canvas, with an optional counter extending 22 units left.
+    local x, y = 12, 2
+    if counter then
+        local counted = read(counter.IsShown, counter)
+        if counted == nil then return end
+        x, y = counted and -50 or -28, 0
+    end
+    if not saved or saved.x ~= x then
+        if not pcall(button.SetPoint, button, "CENTER", filter, "CENTER", x, y)
+            or not resetAt(button, filter, "CENTER", x, y) then
+            s.resetBlocked = true
+            return
+        end
+        if not saved then
+            saved = { parent = filter }
+            s.original[button] = saved
+            function saved.undo()
+                if M.blocked.Point or not safe(filter) then return end
+                local ours = resetAt(button, filter, "CENTER", saved.x, saved.y)
+                if ours ~= true then return ours == false end
+                return pcall(button.SetPoint, button, "CENTER", filter, "TOPRIGHT", -5, -7)
+                    and resetAt(button, filter, "TOPRIGHT", -5, -7)
+            end
+        end
+        saved.x, saved.y = x, y
+    end
+    s.keep[button] = true
+    return true
+end
+
 local function filters(s, map)
     local filter = map.WorldMapTrackingOptionsButton
     if not safe(filter, map) then return end
-    decorations(s, filter, { "Border", "Background" })
-    if safe(filter.FilterCounter, filter) then
+    local button, counter = filter.ResetButton, filter.FilterCounter
+    if M.secret(counter) or counter and not safe(counter, filter) then return end
+    local icon, highlight = filter.Icon, read(filter.GetHighlightTexture, filter)
+    if not counter and (M.secret(icon) or icon and not safe(icon, filter) or highlight and not safe(highlight, filter)) then return end
+    if not safe(button, filter) or not moveReset(s, filter, button, counter) then return end
+    decorations(s, filter, { "Border", "Background", "Icon" })
+    mute(s, filter, highlight)
+    if counter then
         mute(s, filter, filter.FilterCounterBanner)
-        surface(s, filter.FilterCounter, W.surface)
+        surface(s, counter, W.surface)
     end
     local main = face(s, map, filter, "sliders")
-    local reset = face(s, filter, filter.ResetButton, "reset")
+    local reset = face(s, filter, button, "reset")
     if not main or not reset or reset.tooltip then return end
     reset.tooltip = M.L.resetFilters
-    -- Move only the sliders glyph clear of the 23-unit reset target.
-    -- A menu response can toggle Reset without a map change.
+    if counter then
+        -- The active count and reset state can change independently.
+        local function recount()
+            if s.show[reset] and safe(map) and safe(filter, map) and safe(counter, filter)
+                and safe(button, filter) and read(filter.IsVisible, filter) then
+                moveReset(s, filter, button, counter)
+            end
+        end
+        counter:HookScript("OnShow", recount)
+        counter:HookScript("OnHide", recount)
+        return
+    end
+    -- The Forever button sits two units below the breadcrumb center.
+    -- Keep hover inside the remaining 16 units when Reset appears.
+    main:ClearAllPoints()
     local function align()
-        local compact = read(reset.IsVisible, reset)
-        local size = compact and 16 or 18
-        main.glyph:SetSize(size, size)
-        main.glyph:SetPoint("CENTER", compact and -8 or 0, compact and -8 or 0)
+        local active = read(reset.IsVisible, reset)
+        main:SetSize(active and 16 or 23, 23)
+        main:SetPoint("CENTER", active and -8 or 0, 2)
     end
     reset:HookScript("OnShow", align)
     reset:HookScript("OnHide", align)
