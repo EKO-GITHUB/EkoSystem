@@ -56,7 +56,7 @@ local function candidate(location, bag, slot, excluded)
     if excluded then return end
     local item = bags.ReadSlot(bag, slot)
     if not item or item.itemID ~= id or not integer(item.quality, 0) then return nil, true end
-    local row, incomplete = I.graySingleton(bag, slot, item)
+    local row, incomplete = I.graySlot(bag, slot, item)
     if not row then return nil, incomplete end
     location:SetBagAndSlot(bag, slot)
     if not known(C_Item.DoesItemExist(location), true) then return nil, true end
@@ -116,7 +116,8 @@ end
 
 local function sameItem(row, old)
     return row and row.bag == old.bag and row.slot == old.slot and row.guid == old.guid
-        and row.id == old.id and row.link == old.link and row.name == old.name and row.value == old.value
+        and row.id == old.id and row.link == old.link and row.name == old.name
+        and row.count == old.count and row.value == old.value
         and row.revision == old.revision and row.rule == old.rule
 end
 
@@ -127,8 +128,9 @@ end
 local function matches(old)
     if not ready() then return false end
     B.BagDrops.Refresh()
-    if not pending or not sameItem(cheapest(), old) or not readable(dialog.itemName, old.name)
-        or not readable(dialog.price, old.price) or not readable(dialog.warning, L.discardWarning)
+    if not pending or not sameItem(cheapest(), old) or not readable(dialog.itemName, old.displayName)
+        or not readable(dialog.price, old.price) or not readable(dialog.warning, old.warning)
+        or not readable(dialog.confirm.label, old.confirm)
         or not bags.Visible(dialog.confirm) or not known(dialog.confirm:IsEnabled(), true)
         or not known(dialog.confirm:IsMouseMotionFocus(), true)
         or not known(IsMouseButtonDown("LeftButton"), false) then return false end
@@ -180,7 +182,6 @@ local function createDialog()
     dialog.price = W.Label(dialog, 16, 118, 504, 32, W.font.body, W.muted, "CENTER")
     dialog.warning = W.Label(dialog, 16, 154, 504, 60, W.font.body, W.warning, "CENTER")
     dialog.warning:SetWordWrap(true)
-    dialog.warning:SetText(L.discardWarning)
     dialog.cancel = W.Button(dialog, 16, 224, 248, 36, E.L.back, D.cancel)
     dialog.confirm = W.Action(dialog, 272, 224, 248, 36, "warning", L.discardConfirm, confirm, "destructive")
     dialog.confirm:RegisterForClicks("LeftButtonUp")
@@ -202,10 +203,17 @@ local function preview()
     local money = GetMoneyString(row.value, true)
     if secret(money) or type(money) ~= "string" or money == "" or not ready() then return end
     if not dialog then createDialog() end
+    local stack = row.count > 1
     row.db, row.price = EkoBagsDB, L.discardValue:format(money)
+    row.displayName = stack and (row.count .. " × " .. row.name) or row.name
+    row.warning = stack and L.discardStackWarning or L.discardWarning
+    row.confirm = stack and L.discardStack or L.discardConfirm
     W.SetIcon(dialog.icon, row.icon or B.icon)
-    dialog.itemName:SetText(row.name)
+    W.SetFittedText(dialog.title, stack and L.discardStack or L.discard)
+    dialog.itemName:SetText(row.displayName)
     dialog.price:SetText(row.price)
+    dialog.warning:SetText(row.warning)
+    W.SetFittedText(dialog.confirm.label, row.confirm)
     pending = row
     dialog:Show()
 end

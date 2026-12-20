@@ -106,6 +106,20 @@ return function(newClient, eq)
     reject(g.C_Item, "DeleteItem", nil)
     reject(g.C_Item, "CanBeRefunded", nil)
 
+    -- A changed quantity always needs a new review, even at the same total.
+    target.stackCount, s.prices[target.hyperlink] = 2, 3
+    reject(target, "stackCount", 1)
+    reject(target, "guid", "different")
+    reject(panel.itemName, "text", target.itemName)
+    reject(panel.warning, "text", M.L.discardWarning)
+    reject(panel.confirm.label, "text", M.L.discardConfirm)
+    reject(panel.confirm.label, "truncated", true)
+    s.preview()
+    target.stackCount, s.prices[target.hyperlink] = 3, 2
+    expectNoRequest()
+    target.stackCount, s.prices[target.hyperlink] = 1, 8
+    reject(s.prices, "item:101", nil) -- Missing stack price prevents comparing all slots.
+
     -- Movement even with the same GUID requires a new preview.
     s.preview()
     s.contents[1][1], s.contents[1][2] = s.contents[1][2], target
@@ -177,6 +191,7 @@ return function(newClient, eq)
 
     -- Known protections skip the item. Unknown prices stop the whole offer.
     s, g, E, M = setup(newClient)
+    s.slots[1].store = true
     s.slots[2].quality, s.quality["item:102"] = 2, 2
     M.Rules.set(102, "Gray 102", "sell")
     s.contents[1][1].hasLoot = true

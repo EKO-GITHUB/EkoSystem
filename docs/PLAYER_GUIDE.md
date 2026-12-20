@@ -154,9 +154,11 @@ Both paths respect Keep, quest flags, bag exclusions and item checks. They skip 
 
 When the backpack and all equipped general-purpose bags are full, look for the **warning triangle** beside your open bags outside combat. It works with Blizzard’s separate or combined bags and EkoBags, even with both selling options off. Excluded bags count toward fullness. Reagent bags, specialty bags, quivers, the keyring and bank do not.
 
-Click with an empty cursor away from a merchant to review the cheapest eligible gray item by vendor price. Only a single item occupying a whole slot qualifies. EkoMerchant skips stacks, Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchant can’t verify a choice, it leaves your bags alone.
+Click with an empty cursor away from a merchant to review the eligible gray item or stack with the lowest total vendor value. EkoMerchant compares each slot separately. Five Partially Digested Meat at 23 copper each are worth 1 silver and 15 copper together, so they come before a Light Hunting Bow worth 3 silver and 74 copper.
 
-Check the name and vendor value, then choose **Cancel** or **Delete item**. **Deletion is permanent. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchant checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
+EkoMerchant skips Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchant can’t verify a choice, it leaves your bags alone.
+
+Check the name, quantity and total vendor value, then choose **Cancel**, **Delete item** or **Delete stack**. **Deletion permanently removes everything in that slot. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchant checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
 
 ### Drag items to set junk rules
 
