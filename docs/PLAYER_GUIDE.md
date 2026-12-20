@@ -33,8 +33,8 @@ Search across modules in your current language. Use one or more words from a lab
 ### Account and character settings
 
 - **Account** sets the baseline. **Character** overrides it for the current character, even when you choose Off. Unchanged settings inherit the account value.
-- A blue marker and an **Account › Character** breadcrumb show overrides. The Account tab also shows the active character value. A saved override keeps its marker even when it matches the account.
-- The curved arrow appears when a reset would change the selected value. It restores the addon default on Account or the account value on Character.
+- A blue marker and an **Account › Character** breadcrumb show overrides. The Account tab also shows the active character value. A saved override keeps its value when the account setting changes.
+- On **Character**, click the curved arrow beside a setting to follow **Account** again. The arrow appears for every override, even when both values match. On **Account**, the arrow restores the default.
 - **Undo** reverts your last settings change this session. It cannot reverse item movements or sales.
 
 ### Key bindings
