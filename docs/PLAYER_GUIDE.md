@@ -224,6 +224,8 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 Open **/eko → EkoMaps → Travel**. Turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
 
+Once a world map feature is on, click the **compass beside the gear** on the map. The menu uses the same icons as Travel settings. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
+
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the three-stop loop lists the next two stops in sailing order. At Menethil Harbor, it reads “Southshore, then Auberdine”.
 
 Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols shrink on continent maps to keep quest markers and names readable. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. **Left-click the crossing** to open that zone’s map. For example, click the Thandol Span crossing in Wetlands to see Arathi Highlands. This leaves your waypoint and tracking unchanged. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
