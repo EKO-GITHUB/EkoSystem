@@ -132,11 +132,10 @@ local function books(id, list)
             p.item = item
             p.details = M.pair(p)
             if not M.hideCollected then
-                local status = EkoSystem.L.unavailable
-                if completed == true then status = L.bookCompleted
-                elseif completed == false and state == "collected" then status = L.bookCollected
-                elseif completed == false and state == "missing" then status = L.bookMissing end
-                p.details = p.details .. "\n" .. status
+                if completed == true then p.status, p.symbol = L.bookCompleted, "check"
+                elseif completed == false and state == "collected" then p.status, p.symbol = L.bookCollected, "exclamation"
+                elseif completed == false and state == "missing" then p.status, p.symbol = L.bookMissing, "cross"
+                else p.status = EkoSystem.L.unavailable end
             end
             if quest == 78143 then p.details = p.details .. "\n" .. L.caveHint end
             p.name = p.details

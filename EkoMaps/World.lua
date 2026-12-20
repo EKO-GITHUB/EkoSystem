@@ -314,7 +314,7 @@ local function crossingClicks()
         active and MapCanvasMixin and MapCanvasMixin.MouseAction and MapCanvasMixin.MouseAction.Click)
 end
 
-local function updateText()
+local function updateText(force)
     local p = M.cursor()
     local coords
     if M.coords then
@@ -328,21 +328,37 @@ local function updateText()
     end
     local terrain = view.terrain and view.terrain.highlight and view.terrain
     local region, marker, kind = nearPin(p)
-    if kind == "book" and marker.item then region = M.bookName(marker) end
+    local status, symbol
+    if kind == "book" then
+        if marker.item then region = M.bookName(marker) end
+        status, symbol = marker.status, marker.symbol
+    end
     region = region or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
-    if value ~= info.value then
-        info.value = value
+    if force or value ~= info.value or info.status ~= status then
+        info.value, info.status = value, status
         info:SetShown(not not value)
+        if info.line and not status then info.line:Hide() end
         if value then
             local w = read(view.scroll.GetWidth, view.scroll)
-            if not positive(w) or w <= 96 then info:Hide() return end
+            if not positive(w) or w <= 96 or status and w <= 116 then info:Hide() return end
             local width = math.min(w-80, 550)
             info.label:SetSize(width-16, 0)
             info.label:SetText(value)
-            info:SetSize(math.min(width, info.label:GetUnboundedStringWidth()+18), info.label:GetStringHeight()+10)
-            info.label:SetSize(info:GetWidth()-16, 0)
+            local body = math.min(width-16, info.label:GetUnboundedStringWidth()+2)
+            local extra = 0
+            if status then
+                if not info.line then
+                    info.line = W.StatusLine(info)
+                    info.line:SetPoint("BOTTOM", 0, 5)
+                end
+                info.line:Display(status, symbol, width-16)
+                body = math.max(body, info.line:GetWidth())
+                extra = info.line:GetHeight()+4
+            end
+            info.label:SetSize(body, 0)
+            info:SetSize(body+16, info.label:GetStringHeight()+10+extra)
         end
     end
 end
@@ -501,6 +517,9 @@ local function attach(map, scroll, canvas)
     info.label = W.Label(info, 8, 5, 1, 0, W.font.small, W.white, "CENTER")
     info.label:SetWordWrap(true)
     view.info = info
+    W.OnFontChanged(info.label, function()
+        if view.visible and info:IsVisible() then updateText(true) end
+    end)
 
     -- Post-hooks cannot be removed. They are installed once and inert when
     -- their feature is off. Crossing click handlers are removable.

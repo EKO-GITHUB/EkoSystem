@@ -2,7 +2,7 @@ local setup = dofile("tests/maps/map.lua")
 
 return function(newClient, eq, forever)
     local s = newClient()
-    local map = setup(s)
+    local map, scroll = setup(s)
     local g, E, M = s.env, s.load(true), s.loadAddon("EkoMaps")
     local carried, bank, completed, title, reads = 0, 0, false, nil, 0
     local hidden = {}
@@ -52,6 +52,14 @@ return function(newClient, eq, forever)
     local v = M.view
     eq(#v.travel, 1)
     eq(M.hideCollected, true)
+    eq(v.info.line, nil)
+    map.x = 0
+    E.Widgets.ApplyFont(nil, 12)
+    eq(v.info:IsVisible(), false)
+    map.x = 0.33574
+    E.Undo()
+    M.updateMapText()
+    eq(v.info:IsVisible(), true)
     local original = v.travel
     s.fire("BAG_UPDATE_DELAYED")
     eq(v.travel, original)
@@ -80,13 +88,62 @@ return function(newClient, eq, forever)
     eq(#v.travel, 25)
     map.id, map.full = 1437, false
     map:OnMapChanged()
+    local line = v.info.line
     local function status(text)
         eq(#v.travel, 1)
-        eq(v.info.label.text, (title or M.L.book) .. " · 33.6, 48.0\n" .. text)
+        eq(v.info.label.text, (title or M.L.book) .. " · 33.6, 48.0")
+        eq(v.info.line, line)
+        eq(line:IsVisible(), true)
+        eq(line.label.text, text)
+        eq(line.check:IsVisible(), text == M.L.bookCompleted)
+        eq(line.exclamation:IsVisible(), text == M.L.bookCollected)
+        eq(line.cross:IsVisible(), text == M.L.bookMissing)
+        eq(line.label.point[2], text == E.L.unavailable and 0 or 20)
+        eq(line:GetWidth() <= v.info:GetWidth()-16, true)
+        eq(line.label:GetStringHeight() <= line:GetHeight(), true)
+        eq(v.info:GetHeight() >= v.info.label:GetStringHeight()+line:GetHeight()+14, true)
     end
     status(M.L.bookCollected)
+    eq(line:IsMouseEnabled(), false)
+    for _, mark in ipairs({ line.check, line.exclamation, line.cross }) do
+        eq(mark:IsMouseEnabled(), false)
+        eq(mark:GetWidth(), 16)
+    end
+    eq(line.check.children[1].texture, E.Widgets.sheet)
+    eq(#line.exclamation.children, 2)
+    eq(#line.cross.children, 2)
+    for i = 1, 4 do
+        eq(line.check.children[1].vertex[i], E.Widgets.success[i])
+        for _, piece in ipairs(line.exclamation.children) do eq(piece.color[i], E.Widgets.pending[i]) end
+        for _, piece in ipairs(line.cross.children) do eq(piece.color[i], E.Widgets.missing[i]) end
+    end
     title = "Book"
     s.fire("GET_ITEM_INFO_RECEIVED", item, true)
+    status(M.L.bookCollected)
+    local width = scroll:GetWidth()
+    scroll:SetSize(228, scroll:GetHeight())
+    map:OnMapChanged()
+    status(M.L.bookCollected)
+    eq(v.info:GetWidth() <= 148, true)
+    local height = v.info:GetHeight()
+    E.Widgets.ApplyFont(nil, 12)
+    status(M.L.bookCollected)
+    eq(v.info:GetHeight() < height, true)
+    E.Undo()
+    eq(v.info:GetHeight(), height)
+    scroll:SetSize(width, scroll:GetHeight())
+    map.full = true
+    map:OnMapChanged()
+    status(M.L.bookCollected)
+    map.x = 0
+    M.updateMapText()
+    eq(line:IsVisible(), false)
+    map.id, map.x, map.y = 1413, 0.45986, 0.36270
+    map:OnMapChanged()
+    eq(v.info.label.text, title .. " · 46.0, 36.3\n" .. M.L.caveHint)
+    eq(line.cross:IsVisible(), true)
+    map.id, map.x, map.y, map.full = 1437, 0.33574, 0.47967, false
+    map:OnMapChanged()
     status(M.L.bookCollected)
     bank = 0
     s.fire("BAG_UPDATE_DELAYED")
@@ -112,6 +169,7 @@ return function(newClient, eq, forever)
     status(E.L.unavailable)
     s.clickButton(row.toggle)
     eq(#v.travel, 1)
+    eq(line:IsVisible(), false)
     local function detached()
         for _, event in ipairs({ "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED", "BAG_UPDATE_DELAYED",
             "QUEST_TURNED_IN", "GET_ITEM_INFO_RECEIVED" }) do eq(M.events.events[event], nil) end
