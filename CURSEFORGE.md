@@ -13,7 +13,8 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Open **EkoBags** in **/eko** to start on **Bags**. Switch to **Bank** to customize your bank layout separately.
 - Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
 - In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
-- Replace empty slots with a single free-space count. Drag an item to reveal the available slots.
+- Choose **Regular** to combine ordinary bags and give each specialty bag its own section, including soul bags, profession bags, quivers and ammo pouches.
+- Replace empty slots with a free-space count for each section. Drag an item to reveal the available slots.
 - Drag your character or account bank by its title. Use the gear to change slot size, columns, order or empty slots independently of your bags. On Forever, hide the bank bag slots and purchase row while keeping the contents accessible.
 - The guild bank follows your bag layout. Blizzard controls tabs, search, permissions and logs. EkoBags never moves bank items.
 - Hover over your coins to see your total gold and each character’s last recorded balance.
