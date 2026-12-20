@@ -5,11 +5,12 @@ return function(newClient, eq, forever)
     local map, scroll, canvas = setup(s)
     local g, E, M = s.env, s.load(true), s.loadAddon("EkoMaps")
     local wet = forever and 1437 or 56
+    local continent = forever and 1415 or 13
     map.id = wet
     local secret, faction = {}, "Alliance"
     g.issecretvalue = function(value) return value == secret end
     g.issecrettable = function(t) return t.restricted end
-    g.Enum.UIMapType = { Zone = 3 }
+    g.Enum.UIMapType = { Continent = 2, Zone = 3 }
     g.Enum.FlightPathFaction = { Neutral = 0, Horde = 1, Alliance = 2 }
     g.UnitFactionGroup = function() return faction end
     local taxiReads, linkReads, poiReads = 0, 0, 0
@@ -28,7 +29,9 @@ return function(newClient, eq, forever)
         return nodes
     end }
     g.C_Map.GetAreaInfo = function(area) return "Area " .. area end
-    g.C_Map.GetMapInfo = function(id) return { mapType = id == 36 and 4 or 3, name = "Zone" } end
+    g.C_Map.GetMapInfo = function(id)
+        return { mapType = id == continent and 2 or id == 36 and 4 or 3, name = "Map" }
+    end
     g.C_Map.GetMapLinksForMap = function(id)
         linkReads = linkReads+1
         local function link(target, name)
@@ -68,6 +71,17 @@ return function(newClient, eq, forever)
     eq(M.events.events.TAXI_NODE_STATUS_CHANGED, true)
     eq(poiReads+linkReads, 0)
     local first = v.pool[1]
+    local function checkSize(frame, size)
+        eq(frame:GetWidth(), size+2)
+        eq(frame:GetHeight(), size+2)
+        eq(frame.glyph:GetWidth(), size)
+        eq(frame.glyph:GetHeight(), size)
+        for _, texture in ipairs(frame.children) do
+            eq(texture:GetWidth(), size)
+            eq(texture:GetHeight(), size)
+        end
+    end
+    checkSize(first, 16)
     eq(first.kind, "flight")
     eq(first:IsMouseEnabled(), false)
     eq(first.glyph.texture, E.Widgets.travelSheet)
@@ -90,6 +104,46 @@ return function(newClient, eq, forever)
     eq(first.point[5], -200)
     v.root.handlers.OnUpdate(v.root, 0.2)
     eq(taxiReads, reads)
+    -- Reuse the same wing at both densities. A neighboring quest just
+    -- outside its new bounds should not bring up a flight name.
+    local function hover(offset)
+        map.x = first.position.x - offset/(canvas:GetWidth()*canvas:GetScale())
+        v.root.handlers.OnUpdate(v.root, 0.2)
+        return v.info:IsShown()
+    end
+    eq(hover(7), true)
+    eq(hover(9), false)
+    map.id = continent
+    map:OnMapChanged()
+    eq(v.pool[1], first)
+    checkSize(first, 12)
+    if forever then checkSize(v.pool[3], 12) end -- Indexed flight after the two live nodes.
+    eq(hover(5), true)
+    eq(hover(7), false)
+    canvas:SetScale(1)
+    map:OnCanvasScaleChanged()
+    eq(first:GetScale(), 1)
+    eq(first.point[4], 100)
+    eq(first.point[5], -100)
+    eq(hover(7), false)
+    local info = g.C_Map.GetMapInfo
+    g.C_Map.GetMapInfo = function() return { mapType = secret } end
+    M.refreshTravel()
+    checkSize(first, 16)
+    g.C_Map.GetMapInfo = nil
+    M.refreshTravel()
+    checkSize(first, 16)
+    g.C_Map.GetMapInfo = info
+    g.Enum.UIMapType.Continent = nil
+    M.refreshTravel()
+    checkSize(first, 16)
+    g.Enum.UIMapType.Continent = 2
+    M.refreshTravel()
+    checkSize(first, 12)
+    map.id = wet
+    map:OnMapChanged()
+    checkSize(first, 16)
+    eq(hover(7), true)
     faction = "Horde"
     s.fire("TAXI_NODE_STATUS_CHANGED")
     eq(first.position.name, M.L.flight .. " · Camp")
@@ -152,6 +206,7 @@ return function(newClient, eq, forever)
     for i, point in ipairs(v.travel) do
         eq(v.pool[i].kind, point.kind)
         eq(v.pool[i].position, point)
+        eq(v.pool[i].glyph:GetWidth(), 16)
         counts[point.kind] = (counts[point.kind] or 0) + 1
     end
     eq(counts.flight, 1)
@@ -182,8 +237,10 @@ return function(newClient, eq, forever)
     M.navigate({ id = map.id, x = map.x, y = map.y, name = "Destination" })
     eq(v.info.label.text, "Destination")
     eq(v.pool[3]:GetFrameLevel(), 3201)
+    checkSize(v.pool[3], 24)
     E.Edit(M, "character", "portal", false)
     eq(first.glyph.texture, E.Widgets.sheet)
+    checkSize(first, 24)
     eq(first:GetFrameLevel(), 3200)
     E.Edit(M, "character", "flight", true)
     s.combat = true

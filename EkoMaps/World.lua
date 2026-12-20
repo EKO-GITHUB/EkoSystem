@@ -97,7 +97,7 @@ local function pin(canvas, index, active, kind, level)
         frame = W.MapMarker(canvas)
         view.pool[index] = frame
     end
-    frame:SetDestination(active, kind)
+    frame:SetDestination(active, kind, view.travel and view.travel.continent)
     if positive(level) then frame:SetFrameLevel(level + (active and 1 or kind and -1 or 0)) end
     return frame
 end
@@ -159,7 +159,7 @@ nearPin = function(p, savedOnly)
         if q and savedOnly and frame.kind then break end
         if q and (not savedOnly or q ~= M.destination) and p.id == q.id then
             local dx, dy = math.abs(q.x-p.x)*width*zoom, math.abs(q.y-p.y)*height*zoom
-            if dx <= 12 and dy <= 12 then
+            if dx <= frame.radius and dy <= frame.radius then
                 if not frame.kind then return q.name, q end
                 local d = dx*dx + dy*dy
                 if not distance or d < distance then nearest, distance = q, d end

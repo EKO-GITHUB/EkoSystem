@@ -435,13 +435,24 @@ end
 function W.MapMarker(canvas)
     local f = CreateFrame("Frame", nil, canvas)
     f:SetSize(26, 26)
+    f.radius = 12
     f:EnableMouse(false)
     local edge = {}
     for _, offset in ipairs({ {0, 1}, {2, 1}, {1, 0}, {1, 2} }) do
         edge[#edge+1] = W.Glyph(f, offset[1], offset[2], 24, "EkoMaps", W.ink)
     end
     f.glyph = W.Glyph(f, 1, 1, 24, "EkoMaps")
-    function f:SetDestination(active, kind)
+    function f:SetDestination(active, kind, continent)
+        -- Resize the glyph and keep the ink contour one unit wide. A
+        -- pooled marker can change size without changing its symbol.
+        local radius = kind and (continent and 6 or 8) or 12
+        if self.radius ~= radius then
+            self.radius = radius
+            local size = radius*2
+            self:SetSize(size+2, size+2)
+            self.glyph:SetSize(size, size)
+            for _, t in ipairs(edge) do t:SetSize(size, size) end
+        end
         if self.active == active and self.kind == kind then return end
         self.active, self.kind = active, kind
         local symbol = active and "compass" or kind or "EkoMaps"
