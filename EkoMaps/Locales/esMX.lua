@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "Mapa del mundo"
+L.resetFilters = "Restablecer filtros del mapa"
 L.scale = "Tamaño de ventana"
 L.windowHint = "Arrastra el título para mover la ventana. Haz clic derecho en él para restablecer la posición. Arrastra el triángulo inferior derecho para cambiar el tamaño."
 L.opacity = "Opacidad de ventana"

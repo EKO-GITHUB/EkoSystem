@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "Carte du monde"
+L.resetFilters = "Réinitialiser les filtres de la carte"
 L.scale = "Taille de la fenêtre"
 L.windowHint = "Faites glisser le titre pour déplacer la fenêtre. Un clic droit dessus rétablit sa position. Faites glisser le triangle en bas à droite pour la redimensionner."
 L.opacity = "Opacité de la fenêtre"

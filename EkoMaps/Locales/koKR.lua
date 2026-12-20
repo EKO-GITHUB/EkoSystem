@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "세계 지도"
+L.resetFilters = "지도 필터 초기화"
 L.scale = "창 크기"
 L.windowHint = "제목을 드래그하여 창을 이동하거나 우클릭하여 위치를 초기화하세요. 오른쪽 아래 삼각형을 드래그하여 크기를 조절하세요."
 L.opacity = "창 불투명도"

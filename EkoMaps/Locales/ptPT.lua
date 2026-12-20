@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "Mapa-múndi"
+L.resetFilters = "Repor filtros do mapa"
 L.scale = "Tamanho da janela"
 L.windowHint = "Arrasta o título para mover a janela. Clica nele com o botão direito para repor a posição. Arrasta o triângulo no canto inferior direito para redimensionar."
 L.opacity = "Opacidade da janela"

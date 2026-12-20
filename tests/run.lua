@@ -23,6 +23,7 @@ local localized = {
     "tests/maps/areas.lua",
     "tests/maps/panel.lua",
     "tests/maps/arrow.lua",
+    "tests/maps/breadcrumbs.lua",
 }
 
 local perClient = {

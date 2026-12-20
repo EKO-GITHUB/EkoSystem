@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "Weltkarte"
+L.resetFilters = "Kartenfilter zurücksetzen"
 L.scale = "Fenstergröße"
 L.windowHint = "Ziehe am Titel, um das Fenster zu verschieben. Ein Rechtsklick darauf setzt die Position zurück. Ziehe am Dreieck unten rechts, um die Größe zu ändern."
 L.opacity = "Deckkraft des Fensters"
