@@ -301,7 +301,7 @@ def inspect(archive):
     for path in ROOT.glob("Eko*/*.lua"):
         for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
             # Tooltip anchors, map pin levels and purchase dialogs are FrameXML constants.
-            if event == "PIN_FRAME_LEVEL_WAYPOINT_LOCATION":
+            if event in ("PIN_FRAME_LEVEL_FLIGHT_POINT", "PIN_FRAME_LEVEL_WAYPOINT_LOCATION"):
                 continue
             if event.startswith(("ANCHOR_", "CONFIRM_PURCHASE_")) or event == "CONFIRM_HIGH_COST_ITEM":
                 continue

@@ -91,7 +91,10 @@ return function(newClient, eq, forever)
     eq(first.glyph.texture, E.Widgets.travelSheet)
     eq(first.glyph.coords[1], 0)
     eq(first.glyph.coords[4], 1)
-    eq(first:GetFrameLevel(), 3199)
+    eq(first:GetFrameLevel(), map.flightLevel)
+    -- Questie's default Forever objectives and Blizzard's first quest pins.
+    local questLevel = forever and 2020 or 2228
+    eq(first:GetFrameLevel() < questLevel, true)
     eq(v.info.label.text, M.L.flight .. " · Harbor")
     map.x = 0.13
     v.root.handlers.OnUpdate(v.root, 0.2)
@@ -205,12 +208,14 @@ return function(newClient, eq, forever)
     -- for a single portal and the player's own editor and guidance.
     nodes = { site("Village", 0.58, 0.94, 27, 2) }
     pois = { 5874, 6014 }
+    map.flightLevel = 2018
     for _, i in ipairs({ 1, 3, 4 }) do s.clickButton(rows[i].toggle) end
     local counts = {}
     for i, point in ipairs(v.travel) do
         eq(v.pool[i].kind, point.kind)
         eq(v.pool[i].position, point)
         eq(v.pool[i].glyph:GetWidth(), 16)
+        eq(v.pool[i]:GetFrameLevel(), map.flightLevel)
         counts[point.kind] = (counts[point.kind] or 0) + 1
     end
     eq(counts.flight, 1)
@@ -246,7 +251,16 @@ return function(newClient, eq, forever)
     eq(first.glyph.texture, E.Widgets.sheet)
     checkSize(first, 24)
     eq(first:GetFrameLevel(), 3200)
+    -- A travel marker reusing a personal pin must shed its waypoint level
+    -- even when the map cannot supply a usable flight point level.
+    map.flightLevel = secret
     E.Edit(M, "character", "flight", true)
+    eq(first.kind, "flight")
+    eq(first:GetFrameLevel(), canvas:GetFrameLevel()+1)
+    eq(v.pool[2]:GetFrameLevel(), 3200)
+    map.flightLevel = 2017
+    M.refreshTravel()
+    eq(first:GetFrameLevel(), map.flightLevel)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
     eq(v.travel, nil)

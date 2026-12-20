@@ -230,7 +230,7 @@ Once a world map feature is on, click the **compass beside the gear** on the map
 
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the three-stop loop lists the next two stops in sailing order. At Menethil Harbor, it reads “Southshore, then Auberdine”.
 
-Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols shrink on continent maps to keep quest markers and names readable. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
+Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
 
