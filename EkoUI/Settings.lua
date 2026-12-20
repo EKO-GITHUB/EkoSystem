@@ -141,6 +141,10 @@ local function makeRow(parent, y, height, opt)
     else
         row.toggle = W.Switch(row, 601, top, edit)
         inspect(row.toggle, details)
+        if opt.warning then
+            row.warning = W.WarningIcon(row, 569, top+4, opt.label, opt.warning)
+            inspect(row.warning, function() return opt.warning end)
+        end
     end
     row:EnableMouse(true)
     inspect(row, details)
@@ -213,6 +217,7 @@ local function updateRow(row, opt, editable)
         -- value and reset available even when its parent is off.
         local enabled = not opt.parent or P.option(db, ctx, name, opt.parent, preview, scope) == true
         row.toggle:SetValue(value, editable and enabled)
+        if row.warning then row.warning:SetShown(value == true) end
     end
 end
 

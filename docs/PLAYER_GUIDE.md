@@ -146,7 +146,13 @@ A tiny bin in the top right of a slot marks junk, including gray items you haven
 
 Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchant** and the legacy **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
 
-**Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment. **Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it. Both settings apply only to quick sell.
+**Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment.
+
+**Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it.
+
+**Sell all eligible stacks** starts off, including after an upgrade. Turn it on under **/eko → EkoMerchant → Trash** to ignore the visit limit for Quick sell. You still need **Auto-sell junk** enabled. Hover over the yellow triangle beside the switch for the warning. **Buyback holds only the last 12 stacks. Each further sale can permanently displace an earlier one.**
+
+Leave the shop open while the button shows progress. EkoMerchant offers one stack at a time with a short pause between requests. Closing the shop, entering combat or changing a rule stops the remaining requests. New items and late prices need a click or another visit. Turning the switch off restores your saved limit. **Sell shown** always requires a click and covers only the displayed page.
 
 Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
 

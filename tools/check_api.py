@@ -32,6 +32,7 @@ SYSTEMS = {
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
     "SystemTime": "GetServerTime GetTime",
     "Locale": "GetLocale",
+    # Uncapped quick sales use After between individually checked UseContainerItem calls.
     "UITimer": "After NewTimer",
     "FrameScript": "issecretvalue issecrettable",
     "GameCursor": "GetCursorInfo ClearCursor ResetCursor",
