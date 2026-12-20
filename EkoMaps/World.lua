@@ -351,7 +351,9 @@ local function layout()
         view.gear:SetPoint("TOPRIGHT", map, "TOPRIGHT", -view.skin.gearInset, 0)
         view.gear:Show()
         local start = full and 74 or 96
-        local remaining = width-start-88
+        view.travelButton:Show()
+        view.travelButton:Refresh()
+        local remaining = width-start-132
         if M.coords then
             local numbers = view.numbers
             numbers:Measure()
@@ -371,6 +373,7 @@ local function layout()
         end
     else
         -- Unsupported or protected layouts keep the native title intact.
+        view.travelButton:Hide()
         view.eye:Hide()
         local bottom = read(map.GetBottom, map)
         local outside = positive(bottom) and bottom > 44 and not full
@@ -428,13 +431,14 @@ local function attach(map, scroll, canvas)
     view.title = W.Label(root, 0, 0, 1, 24, W.font.title)
     view.title:SetWordWrap(false)
     view.numbers = W.MapCoordinates(root, L.player, L.cursor)
-    view.numbers:SetPoint("TOPRIGHT", map, "TOPRIGHT", -86, 0)
+    view.numbers:SetPoint("TOPRIGHT", map, "TOPRIGHT", -130, 0)
     local gear = W.Action(root, 0, 0, 24, 24, "general", nil, M.settings, "ghost")
     gear:ClearAllPoints()
     gear:HookScript("OnEnter", function(self) W.ShowTooltip(self, E.L.title) end)
     gear:HookScript("OnLeave", W.HideTooltip)
     gear:HookScript("OnHide", W.HideTooltip)
     view.gear = gear
+    view.travelButton = M.travelMenu(root, gear)
     local info = CreateFrame("Frame", nil, root)
     info:SetPoint("BOTTOM", scroll, "BOTTOM", 0, 48)
     info:EnableMouse(false)
@@ -482,6 +486,7 @@ function M.worldChanged(resized)
     if not view then return end
     view.visible = visible and view.map == map and M.available(view.scroll) and M.available(view.canvas)
     crossingClicks()
+    if not view.visible then view.travelButton.menu:Hide() end
     M.Window.update(resized)
     M.style()
     view.styled = M.mapStyle(view)

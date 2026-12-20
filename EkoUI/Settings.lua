@@ -70,9 +70,12 @@ local function makeRow(parent, y, height, opt)
     local top = (height-32)/2
     row.focus = W.Block(row, 0, 0, 3, height, W.accent)
     row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
-    row.title = W.Label(row, 16, 0, 366, height)
+    local inset = opt.rowSymbol and 48 or 16
+    if opt.rowSymbol then row.icon = W.Glyph(row, 16, (height-24)/2, 24, opt.rowSymbol) end
+    row.titleWidth = 382-inset
+    row.title = W.Label(row, inset, 0, row.titleWidth, height)
     row.title:SetText(opt.label)
-    row.path = W.Breadcrumb(row, 16, height-23, 366)
+    row.path = W.Breadcrumb(row, inset, height-23, row.titleWidth)
     local function edit(value)
         if preview or InCombatLockdown() then return end
         highlight, moveFrom = opt.key, nil
@@ -191,7 +194,7 @@ local function updateRow(row, opt, editable)
     end
     row.value = value
     row.mark:SetShown(showPath)
-    row.title:SetSize(366, showPath and row:GetHeight()-20 or row:GetHeight())
+    row.title:SetSize(row.titleWidth, showPath and row:GetHeight()-20 or row:GetHeight())
     row.path:SetShown(showPath)
     row.reset:SetShown(canReset)
     row.reset:SetState(false, editable and canReset)
@@ -244,11 +247,11 @@ local generalSymbols = { minimap = "compass", updates = "info", motion = "bolt",
 
 local function searchResults(f)
     local results, other, ctx = {}, {}, E.context
-    local function add(label, text, module, key, status, destination)
+    local function add(label, text, module, key, status, destination, symbol)
         if matches(label .. " " .. text) then
             local list = matches(label) and results or other
             list[#list+1] = { label = label, module = module, key = key, status = status, subpage = destination,
-                symbol = (module and module.name) or (status and label) or generalSymbols[key] or "font" }
+                symbol = symbol or (module and module.name) or (status and label) or generalSymbols[key] or "font" }
         end
     end
     local common = table.concat({ L.title, L.close, L.search, L.clear, L.undo, L.account,
@@ -308,7 +311,7 @@ local function searchResults(f)
                 end
                 local pageLabel = (destination or m).pageLabel
                 local prefix = pageLabel and (pageLabel .. "   /   ") or ""
-                add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination)
+                add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination, opt.rowSymbol)
             end
         end
     end

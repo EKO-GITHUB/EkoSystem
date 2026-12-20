@@ -198,6 +198,8 @@ FRAME_FILES = [
     "Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml",
     "Blizzard_UIPanelTemplates/Mainline/UIPanelTemplates.xml",
     "Blizzard_UIPanelTemplates/Shared/UIPanelTemplatesShared.lua",
+    # Travel menu dismissal uses GLOBAL_MOUSE_DOWN, GetMouseFoci and the
+    # UISpecialFrames handling in UIParentPanelManager on both clients.
     "Blizzard_Menu/DropdownButton.lua",
     "Blizzard_Menu/Mainline/MenuTemplates.xml",
     "Blizzard_Menu/MenuTemplates.lua",

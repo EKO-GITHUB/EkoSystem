@@ -287,7 +287,7 @@ function Window.attach(world, setProperty)
     view, map, property = world, world.map, setProperty
     header = CreateFrame("Frame", nil, view.root)
     header:SetPoint("TOPLEFT", view.root, "TOPLEFT", 100, 0)
-    header:SetPoint("BOTTOMRIGHT", view.root, "TOPRIGHT", -100, -24)
+    header:SetPoint("BOTTOMRIGHT", view.root, "TOPRIGHT", -130, -24)
     header:EnableMouse(true)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnMouseUp", reset)

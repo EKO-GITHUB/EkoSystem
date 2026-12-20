@@ -20,10 +20,10 @@ M.pageLabel = L.maps
 M.subpage = {
     pageLabel = L.travel, guidance = L.travelHint,
     options = {
-        { key = "flight", section = L.travel, symbol = "flight", label = L.flight, default = false },
-        { key = "portal", label = L.portal, default = false },
-        { key = "boat", label = L.boat, default = false },
-        { key = "crossing", label = L.crossing, default = false, help = L.openCrossing },
+        { key = "flight", section = L.travel, symbol = "compass", rowSymbol = "flight", label = L.flight, default = false },
+        { key = "portal", rowSymbol = "portal", label = L.portal, default = false },
+        { key = "boat", rowSymbol = "boat", label = L.boat, default = false },
+        { key = "crossing", rowSymbol = "crossing", label = L.crossing, default = false, help = L.openCrossing },
     },
 }
 M.guidance = L.hint
@@ -91,6 +91,10 @@ local function travel()
 end
 
 function M.refresh()
+    -- Keep the open picker available between switching the last layer off
+    -- and selecting another one. Dismissal restores the native map.
+    M.world = M.worldEnabled or (M.view ~= nil and M.view.travelButton.menu:IsVisible())
+    M.active = M.world or M.minimap
     events:UnregisterAllEvents()
     if M.active then
         for _, name in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD",
@@ -180,9 +184,8 @@ function M:Apply(settings)
             M.travel[option.key] = true
         end
     end
-    M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
+    M.worldEnabled = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
         or M.travel ~= nil
-    M.active = M.world or M.minimap
     if not M.navigation then
         M.destination, M.destinationLabel = nil, nil
         M.endSample()
@@ -192,6 +195,7 @@ function M:Apply(settings)
 end
 
 function M:Disable()
+    if M.view then M.view.travelButton.menu:Hide() end
     self:Apply({})
 end
 
