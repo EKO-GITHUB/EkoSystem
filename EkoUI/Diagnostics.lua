@@ -292,6 +292,7 @@ local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
     ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true, SendChatMessage = true,
     SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
+    InChatMessagingLockdown = true, CanSendChat = true, IsGUIDInGroup = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }
 local events = CreateFrame("Frame")
@@ -313,8 +314,9 @@ events:SetScript("OnEvent", function(_, event, source, action)
         if not ours then return end
     end
     -- Never persist arguments embedded in the client's action string.
-    local operation = text(action):match("([%w_]+)%(")
-    D.Capture(source, actions[operation] and operation or "action", event, nil, nil, true)
+    local raw = text(action)
+    local operation = raw:match("([%w_]+)%(") or raw:match("^[%w_]+%.([%w_]+)$") or raw
+    D.Capture(source, actions[operation] and operation or "action", event, nil, read(debugstack, 2, 24, 0), true)
 end)
 E.Listen(events, "ADDON_ACTION_BLOCKED")
 E.Listen(events, "ADDON_ACTION_FORBIDDEN")

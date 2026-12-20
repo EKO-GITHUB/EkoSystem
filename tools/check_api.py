@@ -27,7 +27,8 @@ SYSTEMS = {
     "PlayerScript": "GetMoney IsInGuild IsPlayerMoving GetPlayerFacing "
                     "ResurrectGetOfferer ResurrectHasSickness AcceptResurrect DeclineResurrect CheckInteractDistance",
     "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage SendChatMessage InChatMessagingLockdown",
-    "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
+    "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult RestrictedForMacroChatMessages",
+    "SocialRestrictions": "CanSendChat",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
     "SystemTime": "GetServerTime GetTime",
     "Locale": "GetLocale",
