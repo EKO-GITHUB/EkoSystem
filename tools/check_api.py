@@ -191,6 +191,8 @@ FRAME_FILES = [
     # PanelResizeButton mouse-down/up and IconSelectorPopup's GLOBAL_MOUSE_UP.
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml",
     "Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.lua",
+    # Forever overrides the close and maximize/restore button sizes and offsets.
+    "Blizzard_SharedXML/Camelot/SharedUIPanelTemplates.lua",
     "Blizzard_Minimap/Mainline/Minimap.xml",
     "Blizzard_Minimap/Camelot/Minimap.lua",
     "Blizzard_MoneyFrame/Mainline/MoneyFrame.lua",
