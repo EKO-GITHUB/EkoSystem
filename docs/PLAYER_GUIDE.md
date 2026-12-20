@@ -214,6 +214,14 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 - **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
 - **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
 
+### Travel
+
+Open **/eko → EkoMaps → Travel**. Turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
+
+Hover over a silver marker to see its name or destination near the bottom of the map. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
+
+[Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Travel leaves Blizzard tracking and map clicks alone.
+
 ### Save a pin
 
 1. Enable **Saved pins**. Middle-click a clear spot on the world map without modifiers, or open **/ekomap** and paste a coordinate pair like `42.5, 61`. You can also choose **Use my location** or select a place in **Map guide**.

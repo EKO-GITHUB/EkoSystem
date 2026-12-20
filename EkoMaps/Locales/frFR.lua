@@ -2,6 +2,14 @@ if GetLocale() ~= "frFR" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Cartes"
+L.travel = "Voyages"
+L.flight = "Trajets aériens"
+L.portal = "Portails"
+L.boat = "Bateaux"
+L.crossing = "Passages entre zones"
+L.travelHint = "Survolez un repère argenté pour voir son nom. Les trajets varient selon la carte et la version du jeu."
+
 L.world = "Carte du monde"
 L.resetFilters = "Réinitialiser les filtres de la carte"
 L.scale = "Taille de la fenêtre"

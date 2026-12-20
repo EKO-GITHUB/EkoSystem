@@ -2,6 +2,14 @@ if GetLocale() ~= "zhTW" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "地圖"
+L.travel = "旅行"
+L.flight = "飛行點"
+L.portal = "傳送門"
+L.boat = "船隻"
+L.crossing = "區域通道"
+L.travelHint = "將滑鼠移到銀色標記上即可查看名稱。可用路線依地圖和遊戲版本而異。"
+
 L.world = "世界地圖"
 L.resetFilters = "重設地圖篩選條件"
 L.scale = "視窗大小"

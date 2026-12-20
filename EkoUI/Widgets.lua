@@ -20,6 +20,8 @@ W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "G
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
+W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
+local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3 }
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
 local glyphs = {
     general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,
@@ -86,10 +88,12 @@ function W.SetIcon(region, asset)
 end
 
 function W.SetGlyph(region, name, tint)
-    local cell = glyphs[name] or glyphs.general
-    local x, y = cell % 8, math.floor(cell / 8)
-    region:SetTexture(W.sheet)
-    region:SetTexCoord(x/8, (x+1)/8, y/4, (y+1)/4)
+    local travel = travelCells[name]
+    local columns, rows = travel and 4 or 8, travel and 1 or 4
+    local cell = travel or glyphs[name] or glyphs.general
+    local x, y = cell % columns, math.floor(cell / columns)
+    region:SetTexture(travel and W.travelSheet or W.sheet)
+    region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
     region:SetVertexColor(unpack(tint or W.accent))
 end
 
@@ -437,10 +441,10 @@ function W.MapMarker(canvas)
         edge[#edge+1] = W.Glyph(f, offset[1], offset[2], 24, "EkoMaps", W.ink)
     end
     f.glyph = W.Glyph(f, 1, 1, 24, "EkoMaps")
-    function f:SetDestination(active)
-        if self.active == active then return end
-        self.active = active
-        local symbol = active and "compass" or "EkoMaps"
+    function f:SetDestination(active, kind)
+        if self.active == active and self.kind == kind then return end
+        self.active, self.kind = active, kind
+        local symbol = active and "compass" or kind or "EkoMaps"
         for _, t in ipairs(edge) do W.SetGlyph(t, symbol, W.ink) end
         W.SetGlyph(self.glyph, symbol, active and W.warning or W.accent)
     end

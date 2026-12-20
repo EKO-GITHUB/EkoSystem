@@ -1,0 +1,210 @@
+local setup = dofile("tests/maps/map.lua")
+
+return function(newClient, eq, forever)
+    local s = newClient()
+    local map, scroll, canvas = setup(s)
+    local g, E, M = s.env, s.load(true), s.loadAddon("EkoMaps")
+    local wet = forever and 1437 or 56
+    map.id = wet
+    local secret, faction = {}, "Alliance"
+    g.issecretvalue = function(value) return value == secret end
+    g.issecrettable = function(t) return t.restricted end
+    g.Enum.UIMapType = { Zone = 3 }
+    g.Enum.FlightPathFaction = { Neutral = 0, Horde = 1, Alliance = 2 }
+    g.UnitFactionGroup = function() return faction end
+    local taxiReads, linkReads, poiReads = 0, 0, 0
+    local function site(name, x, y, node, side)
+        return { name = name, position = g.CreateVector2D(x, y), nodeID = node, faction = side }
+    end
+    local nodes = {
+        site("Harbor", 0.125, 0.25, 7, 2), site("Camp", 0.15, 0.55, 9, 1),
+        site("Inn", 0.13, 0.25, 80, 0), site("Duplicate", 0.6, 0.7, 80, 0),
+        site("Hidden", secret, 0.4, 11, 0), site(secret, 0.5, 0.6, 12, 0),
+        site("Unknown", 0.6, 0.5, 13, secret), site("Bad", 1.01, 0.5, 14, 0),
+        site("Bad", 0.1, 0.5, secret, 0), secret, { restricted = true },
+    }
+    g.C_TaxiMap = { GetTaxiNodesForMap = function()
+        taxiReads = taxiReads+1
+        return nodes
+    end }
+    g.C_Map.GetAreaInfo = function(area) return "Area " .. area end
+    g.C_Map.GetMapInfo = function(id) return { mapType = id == 36 and 4 or 3, name = "Zone" } end
+    g.C_Map.GetMapLinksForMap = function(id)
+        linkReads = linkReads+1
+        local function link(target, name)
+            local p = site(name, 0.4, 0.5)
+            p.linkedUiMapID, p.areaPoiID = target, 8
+            return p
+        end
+        return { link(23, "Bridge"), link(id, "Self"), link(36, "Stairs"), link(secret, "Invalid"), secret }
+    end
+    local pois = { 5874, 6014, 123, secret }
+    g.C_AreaPoiInfo.GetAreaPOIForMap = function() return pois end
+    g.C_AreaPoiInfo.GetAreaPOIInfo = function(_, id)
+        poiReads = poiReads+1
+        if id == 5874 then return site("Dock", 0.2, 0.3) end
+        if id == 6014 then return site("Gate", 0.3, 0.5) end
+    end
+    s.fire("PLAYER_LOGIN")
+    map:Show()
+    eq(M.active, false)
+    eq(M.view, nil)
+    eq(taxiReads+poiReads+linkReads, 0)
+    g.SlashCmdList.EKOMAPS("")
+    local options = g.EkoSystemOptions
+    eq(options.pageTabs[1].label:GetText(), M.L.maps)
+    eq(options.pageTabs[2].label:GetText(), M.L.travel)
+    options.search:SetText("EkoMaps " .. M.L.flight)
+    eq(options.results[1].result.key, "flight")
+    s.clickButton(options.results[1])
+    local rows = options.rows[M.subpage]
+    eq(rows[1].focus:IsVisible(), true)
+    eq(options.hint.text, M.L.travelHint)
+    s.clickButton(rows[1].toggle)
+    local v = M.view
+    eq(#v.travel, 2)
+    eq(M.events.events.GLOBAL_MOUSE_DOWN, nil)
+    eq(M.events.events.AREA_POIS_UPDATED, nil)
+    eq(M.events.events.TAXI_NODE_STATUS_CHANGED, true)
+    eq(poiReads+linkReads, 0)
+    local first = v.pool[1]
+    eq(first.kind, "flight")
+    eq(first:IsMouseEnabled(), false)
+    eq(first.glyph.texture, E.Widgets.travelSheet)
+    eq(first.glyph.coords[1], 0)
+    eq(first.glyph.coords[4], 1)
+    eq(first:GetFrameLevel(), 3199)
+    eq(v.info.label.text, M.L.flight .. " · Harbor")
+    map.x = 0.13
+    v.root.handlers.OnUpdate(v.root, 0.2)
+    eq(v.info.label.text, M.L.flight .. " · Inn")
+    local reads = taxiReads
+    map.forbidden = true
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    map.forbidden = false
+    canvas:SetScale(2)
+    map:OnCanvasScaleChanged()
+    canvas:SetSize(800, 400)
+    eq(first:GetScale(), 0.5)
+    eq(first.point[4], 200)
+    eq(first.point[5], -200)
+    v.root.handlers.OnUpdate(v.root, 0.2)
+    eq(taxiReads, reads)
+    faction = "Horde"
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(first.position.name, M.L.flight .. " · Camp")
+    eq(#v.travel, 2)
+    faction = secret
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(#v.travel, 1)
+    faction, nodes = "Alliance", {}
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(#v.travel, forever and 1 or 0)
+    if forever then eq(first.position.name, M.L.flight .. " · Area 150") end
+    s.clickButton(options.scopes[2])
+    s.clickButton(rows[1].toggle)
+    eq(M.active, false)
+    eq(rows[1].path:IsVisible(), true)
+    s.clickButton(rows[1].reset)
+    eq(M.travel.flight, true)
+    E.Undo()
+    eq(M.active, false)
+    reads = taxiReads
+    s.clickButton(rows[4].toggle)
+    eq(#v.travel, 3)
+    eq(first.kind, "crossing")
+    eq(first.glyph.coords[1], 0.75)
+    eq(first.position.name, M.L.crossing .. " · Bridge")
+    eq(v.pool[2].position.name, M.L.crossing .. " · Area 45")
+    eq(v.pool[3].position.name, M.L.crossing .. " · Area 38")
+    s.clickButton(rows[4].toggle)
+    s.clickButton(rows[3].toggle)
+    eq(#v.travel, forever and 2 or 1)
+    eq(first.kind, "boat")
+    eq(first.glyph.coords[1], 0.5)
+    eq(poiReads, forever and 0 or 1)
+    eq(taxiReads, reads)
+    s.clickButton(rows[3].toggle)
+    s.clickButton(rows[2].toggle)
+    if forever then
+        eq(#v.travel, 0)
+        map.id = 1438
+        map:OnMapChanged()
+    end
+    eq(#v.travel, 1)
+    eq(first.kind, "portal")
+    eq(first.glyph.coords[1], 0.25)
+    eq(first.position.name, M.L.portal .. (forever and " · Area 1657" or " · Gate"))
+    if not forever then
+        pois = secret
+        s.fire("AREA_POIS_UPDATED")
+        eq(first:IsShown(), false)
+        pois = { 6014 }
+        s.fire("AREA_POIS_UPDATED")
+        eq(first:IsShown(), true)
+    end
+    -- Exercise the same map with every layer enabled, then reuse the pool
+    -- for a single portal and the player's own editor and guidance.
+    nodes = { site("Village", 0.58, 0.94, 27, 2) }
+    pois = { 5874, 6014 }
+    for _, i in ipairs({ 1, 3, 4 }) do s.clickButton(rows[i].toggle) end
+    local counts = {}
+    for i, point in ipairs(v.travel) do
+        eq(v.pool[i].kind, point.kind)
+        eq(v.pool[i].position, point)
+        counts[point.kind] = (counts[point.kind] or 0) + 1
+    end
+    eq(counts.flight, 1)
+    eq(counts.boat, 1)
+    eq(counts.portal, 1)
+    eq(counts.crossing, forever and 1 or 3)
+    for _, i in ipairs({ 1, 3, 4 }) do s.clickButton(rows[i].toggle) end
+    eq(first.kind, "portal")
+    eq(v.pool[2].position, nil)
+    eq(v.pool[2]:IsShown(), false)
+    options:Hide()
+    s.mouseFocus = scroll
+    map.x, map.y = first.position.x, first.position.y
+    E.Edit(M, "account", "pins", true)
+    local opened, saved
+    local open = M.open
+    M.open = function(p, edit) opened, saved = p, edit end
+    s.fire("GLOBAL_MOUSE_DOWN", "MiddleButton")
+    eq(saved, false)
+    eq(opened.name, nil)
+    assert(M.change(nil, opened, "Mine"))
+    s.fire("GLOBAL_MOUSE_DOWN", "MiddleButton")
+    eq(saved, true)
+    eq(opened.name, "Mine")
+    M.open = open
+    eq(v.info.label.text, "Mine")
+    E.Edit(M, "account", "navigation", true)
+    M.navigate({ id = map.id, x = map.x, y = map.y, name = "Destination" })
+    eq(v.info.label.text, "Destination")
+    eq(v.pool[3]:GetFrameLevel(), 3201)
+    E.Edit(M, "character", "portal", false)
+    eq(first.glyph.texture, E.Widgets.sheet)
+    eq(first:GetFrameLevel(), 3200)
+    E.Edit(M, "character", "flight", true)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(v.travel, nil)
+    eq(first:IsShown(), false)
+    reads = taxiReads
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(taxiReads, reads)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    map:Hide()
+    reads = taxiReads
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(taxiReads, reads)
+    g.C_TaxiMap = nil
+    map:Show()
+    eq(#v.travel, forever and 1 or 0)
+    M:Disable()
+    eq(next(M.events.events), nil)
+    eq(v.root.handlers.OnUpdate, nil)
+    eq(first.position, nil)
+    eq(#E.Diagnostics.List(), 0)
+end

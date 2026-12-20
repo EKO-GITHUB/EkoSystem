@@ -91,16 +91,14 @@ function M.pick(button)
     end
 end
 
-local function pin(canvas, index, active)
+local function pin(canvas, index, active, kind, level)
     local frame = view.pool[index]
     if not frame then
         frame = W.MapMarker(canvas)
         view.pool[index] = frame
     end
-    frame:SetDestination(active)
-    local levels = read(view.map.GetPinFrameLevelsManager, view.map)
-    local level = M.table(levels) and read(levels.GetFrameLevelStart, levels, "PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
-    if positive(level) then frame:SetFrameLevel(level + (active and 1 or 0)) end
+    frame:SetDestination(active, kind)
+    if positive(level) then frame:SetFrameLevel(level + (active and 1 or kind and -1 or 0)) end
     return frame
 end
 
@@ -125,12 +123,19 @@ local function positionPins()
 end
 
 local function refreshPins()
-    local index = 0
-    local function add(p, active)
+    local index, level = 0
+    local function add(p, active, kind)
         if p and p.id == view.id then
+            if index == 0 then
+                local levels = read(view.map.GetPinFrameLevelsManager, view.map)
+                level = M.table(levels) and read(levels.GetFrameLevelStart, levels, "PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
+            end
             index = index + 1
-            pin(view.canvas, index, active).position = p
+            pin(view.canvas, index, active, kind, level).position = p
         end
+    end
+    if view.travel then
+        for _, p in ipairs(view.travel) do add(p, nil, p.kind) end
     end
     if M.pins then
         for _, p in ipairs(M.places()) do add(p) end
@@ -145,13 +150,23 @@ nearPin = function(p, savedOnly)
     local canvas = view.canvas
     local width, height, zoom = read(canvas.GetWidth, canvas), read(canvas.GetHeight, canvas), read(canvas.GetScale, canvas)
     if not positive(width) or not positive(height) or not positive(zoom) then return end
+    -- Personal pins take precedence. At a busy harbor, prefer the nearest
+    -- travel marker so the player can read both destinations before zooming.
+    local nearest, distance
     for i = #view.pool, 1, -1 do
-        local q = view.pool[i].position
-        if q and (not savedOnly or q ~= M.destination) and p.id == q.id
-            and math.abs(q.x-p.x)*width*zoom <= 12 and math.abs(q.y-p.y)*height*zoom <= 12 then
-            return q.name, q
+        local frame = view.pool[i]
+        local q = frame.position
+        if q and savedOnly and frame.kind then break end
+        if q and (not savedOnly or q ~= M.destination) and p.id == q.id then
+            local dx, dy = math.abs(q.x-p.x)*width*zoom, math.abs(q.y-p.y)*height*zoom
+            if dx <= 12 and dy <= 12 then
+                if not frame.kind then return q.name, q end
+                local d = dx*dx + dy*dy
+                if not distance or d < distance then nearest, distance = q, d end
+            end
         end
     end
+    if nearest then return nearest.name, nearest end
 end
 
 local function updateText()
@@ -203,6 +218,14 @@ function M.updateMapText()
         view.info.value = nil
         view.info:Hide()
     end
+end
+
+function M.refreshTravel()
+    if not M.travel or not M.editable() or not view or not view.visible then return end
+    if not M.available(view.map) or not M.available(view.canvas) or not M.available(view.scroll) then return end
+    view.travel = M.travelPoints(view.id)
+    refreshPins()
+    M.updateMapText()
 end
 
 local function layout()
@@ -367,10 +390,16 @@ function M.worldChanged(resized)
     view.root:SetShown(not not view.visible)
     if view.visible then
         layout()
-        view.id = read(map.GetMapID, map)
+        local id = read(map.GetMapID, map)
+        if not resized or view.id ~= id then view.travel = M.travelPoints(id) end
+        view.id = id
         refreshPins()
     else
-        for _, frame in ipairs(view.pool) do frame:Hide() end
+        view.travel = nil
+        for _, frame in ipairs(view.pool) do
+            frame.position = nil
+            frame:Hide()
+        end
     end
     M.updateTerrain(resized)
 end

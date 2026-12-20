@@ -2,6 +2,14 @@ if GetLocale() ~= "itIT" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Mappe"
+L.travel = "Viaggi"
+L.flight = "Rotte aeree"
+L.portal = "Portali"
+L.boat = "Navi"
+L.crossing = "Passaggi tra zone"
+L.travelHint = "Passa il cursore su un indicatore argentato per vederne il nome. Le rotte variano in base alla mappa e alla versione del gioco."
+
 L.world = "Mappa del mondo"
 L.resetFilters = "Ripristina i filtri della mappa"
 L.scale = "Dimensioni finestra"
