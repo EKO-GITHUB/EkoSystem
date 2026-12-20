@@ -80,7 +80,7 @@ The title bar shows **EkoBags** followed by your character’s name in their cla
 
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
-**Visit your character bank** with EkoBags enabled. Click **Bank** just left of the settings gear in your bags to open the saved grid. Click it again to close just that window. The warning below the grid shows when EkoBags last saved a complete visit. The coins show the character’s recorded balance at that time. Account and guild banks stay separate.
+**Visit your character bank** with EkoBags enabled. Click **Bank** just left of the settings gear in your bags to open the saved grid. Click it again to close just that window. The warning below the grid shows when EkoBags last saved a complete visit. On Forever, your personal bank holds items only, so the saved grid shows no coins. On Retail, the coins show how much money your character carried at that visit. Account and guild banks stay separate.
 
 **This view is read-only. Visit the bank to make changes.** Use the arrows to switch between pages on Forever or character tabs on Retail. Search by name to dim other items in place. If the current page has no matches, the search opens the first matching page. Hover over a stack for its full name and quantity. Escape clears a focused search, then closes the window. Closing the bags or entering combat also closes it.
 

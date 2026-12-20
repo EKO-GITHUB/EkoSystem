@@ -24,7 +24,15 @@ return function(newClient, eq, forever)
         eq(saved(), good)
     end
     corrupt(good, "capacity", 1000000)
-    corrupt(good, "copper", -1)
+    if forever then
+        -- A stale carried balance must never invalidate saved bank items.
+        good.copper = -1
+        eq(saved(), good)
+        eq(good.copper, -1)
+        good.copper = nil
+    else
+        corrupt(good, "copper", -1)
+    end
     corrupt(good.items[2], "position", nil)
     corrupt(good.items[2], "position", good.items[1].position)
     corrupt(good.items[2], "position", good.capacity+1)

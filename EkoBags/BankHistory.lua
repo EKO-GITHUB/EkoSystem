@@ -50,7 +50,8 @@ function H.saved()
         or type(saved.items) ~= "table" or #saved.items > maxCapacity then return end
     -- Older snapshots contain stacks in display order without free space.
     if saved.capacity ~= nil and (not integer(saved.capacity, 1) or saved.capacity > maxCapacity) then return end
-    if saved.copper ~= nil and not integer(saved.copper, 0) then return end
+    -- Older Forever saves included carried money. It has no bearing on the bank.
+    if E.context.client == "Retail" and saved.copper ~= nil and not integer(saved.copper, 0) then return end
     if saved.sections ~= nil then
         if type(saved.sections) ~= "table" or #saved.sections ~= saved.tabs or saved.tabs > maxCapacity then return end
         local last = 0
@@ -164,7 +165,7 @@ local function capture(session, opening)
     if not integer(now, 1) or not accessible(session)
         or not known(C_Bank.FetchNumPurchasedBankTabs(bank), count) or visit ~= session then return end
     session.db.bankHistory = history or {}
-    local balances = session.db.bagMoney
+    local balances = E.context.client == "Retail" and session.db.bagMoney
     local player = type(balances) == "table" and balances[session.guid]
     local copper = type(player) == "table" and integer(player.copper, 0) and player.copper or nil
     session.db.bankHistory[session.guid] = { time = now, tabs = count, items = items,

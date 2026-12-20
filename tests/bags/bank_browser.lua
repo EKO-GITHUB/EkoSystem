@@ -197,7 +197,13 @@ return function(newClient, eq, forever)
     s.tick()
     eq(f.empty.text, L.bankEmpty)
     eq(f.empty:IsVisible(), true)
-    eq(f.money.text, "123456")
+    if forever then
+        eq(f.money, nil)
+        eq(f.divider:IsVisible(), false)
+    else
+        eq(f.money.text, "123456")
+        eq(f.divider:IsVisible(), true)
+    end
     eq(f.slots[1]:IsVisible(), true)
     eq(f.slots[1].item, nil)
     eq(#f.slots, forever and 28 or 12)
@@ -219,6 +225,8 @@ return function(newClient, eq, forever)
     eq(f.empty:IsVisible(), false)
     eq(f.number.text, L.bankStacks:format(13, 13))
     eq(f.next:IsVisible(), not forever)
+    eq(f.divider:IsVisible(), not forever)
+    eq(f.notice.point[3], forever and 12 or 42)
     eq(f.page.text, forever and "" or "1 / 2")
     local top = f.slots[1]
     eq(top.kind, "Frame")
