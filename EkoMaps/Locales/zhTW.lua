@@ -8,6 +8,7 @@ L.flight = "飛行點"
 L.portal = "傳送門"
 L.boat = "船隻"
 L.crossing = "區域通道"
+L.openCrossing = "左鍵點擊通道可開啟目的地的區域地圖。"
 L.travelHint = "將滑鼠移到銀色標記上即可查看名稱。可用路線依地圖和遊戲版本而異。"
 
 L.world = "世界地圖"

@@ -291,7 +291,7 @@ end
 local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
     ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true,
-    SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
+    SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }
 local events = CreateFrame("Frame")

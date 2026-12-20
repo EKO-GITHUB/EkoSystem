@@ -14,6 +14,11 @@ local function mapType(id)
     if M.table(info) and M.number(info.mapType) then return info.mapType end
 end
 
+function M.zoneMap(id)
+    local types = Enum and Enum.UIMapType
+    return M.table(types) and M.number(types.Zone) and mapType(id) == types.Zone
+end
+
 local function links(id, list, pois, zone)
     local entries = read(C_Map.GetMapLinksForMap, id)
     if not M.table(entries) then return end
@@ -21,7 +26,11 @@ local function links(id, list, pois, zone)
         -- Dungeon stairs and links to other floors are not zone crossings.
         if M.table(link) and M.id(link.areaPoiID) and not pois[link.areaPoiID]
             and M.id(link.linkedUiMapID) and link.linkedUiMapID ~= id and mapType(link.linkedUiMapID) == zone then
-            add(list, "crossing", M.landmark(id, link))
+            local p = M.landmark(id, link)
+            if p then
+                p.targetMap, p.linkPOI = link.linkedUiMapID, link.areaPoiID
+                add(list, "crossing", p)
+            end
         end
     end
 end
@@ -107,7 +116,8 @@ function M.travelPoints(id)
     list.continent = current and M.number(types.Continent) and current == types.Continent
     local faction = M.travel.flight and read(UnitFactionGroup, "player")
     if M.travel.flight then flights(id, list, faction, seen) end
-    if M.travel.crossing and current and M.number(types.Zone) and current == types.Zone then
+    local zone = current and M.number(types.Zone) and current == types.Zone
+    if M.travel.crossing and zone then
         links(id, list, pois, current)
     end
     if (M.travel.portal or M.travel.boat) and next(pois) then transports(id, list, pois, docks[id], harbors) end
@@ -122,6 +132,9 @@ function M.travelPoints(id)
                     if following then p.name = name .. " → " .. following end
                     boat(list, harbors, entry.harbor, p)
                 else
+                    if kind == "crossing" and zone and entry.targetMap ~= id and mapType(entry.targetMap) == current then
+                        p.targetMap = entry.targetMap
+                    end
                     add(list, kind, p)
                 end
             end

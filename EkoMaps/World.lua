@@ -189,11 +189,79 @@ nearPin = function(p, savedOnly)
             if dx <= frame.radius and dy <= frame.radius then
                 if not frame.kind then return q.name, q end
                 local d = dx*dx + dy*dy
-                if not distance or d < distance then nearest, distance = q, d end
+                if not distance or d < distance or d == distance and q.linkPOI then nearest, distance = q, d end
             end
         end
     end
     if nearest then return nearest.name, nearest end
+end
+
+-- Map links sit above the canvas. Only take over a native pin click for
+-- the live link that supplied this exact crossing, never a nearby POI.
+local function crossingHandler(p)
+    local map = view.map
+    if not p or M.secret(p.kind) or p.kind ~= "crossing" or not M.id(p.targetMap) or p.targetMap == p.id
+        or M.blocked.MapID or not view.visible
+        or not M.travel or not M.travel.crossing or not M.editable()
+        or not M.available(map) or read(map.IsProtected, map) ~= false then return end
+    if view.canvasClick and read(view.scroll.IsMouseMotionFocus, view.scroll) then return "canvasClick" end
+    if not p.linkPOI or not view.pinClick then return end
+    local foci = read(GetMouseFoci)
+    local pin = M.table(foci) and foci[1]
+    if M.available(pin) and read(pin.IsProtected, pin) == false
+        and not M.secret(pin.pinTemplate) and pin.pinTemplate == "MapLinkPinTemplate"
+        and read(pin.GetMap, pin) == map and read(pin.GetLinkedUIMapID, pin) == p.targetMap
+        and M.table(pin.poiInfo) and M.id(pin.poiInfo.areaPoiID) and pin.poiInfo.areaPoiID == p.linkPOI then
+        return "pinClick"
+    end
+end
+
+local function openCrossing(map, button, handler, x, y)
+    if M.secret(button) or button ~= "LeftButton" or read(IsModifierKeyDown) ~= false
+        or not M.editable() or not view.visible or not M.available(map) or map ~= view.map
+        or not read(map.IsVisible, map) or read(map.GetMapID, map) ~= view.id
+        or not M.available(view.scroll) or not M.available(view.canvas) then return end
+    local cursor
+    if handler == "pinClick" then cursor = M.cursor()
+    else cursor = M.point(view.id, x, y) end
+    local _, p = nearPin(cursor)
+    if crossingHandler(p) ~= handler then return end
+    local ok, carried = pcall(GetCursorInfo)
+    if not ok or M.secret(carried) or carried ~= nil or not M.zoneMap(view.id) or not M.zoneMap(p.targetMap) then return end
+    if not pcall(map.SetMapID, map, p.targetMap) then M.blocked.MapID = true return end
+    -- A client can silently decline a switch. Leave the click unclaimed.
+    return read(map.GetMapID, map) == p.targetMap
+end
+
+local function canvasClick(map, button, x, y)
+    local ok, handled = E.Diagnostics.Call(M.name, "crossing", "Canvas", openCrossing, map, button, "canvasClick", x, y)
+    return ok and handled
+end
+
+local function pinClick(map, action, button)
+    local actions = MapCanvasMixin and MapCanvasMixin.MouseAction
+    if not actions or M.secret(action) or action ~= actions.Click then return end
+    local ok, handled = E.Diagnostics.Call(M.name, "crossing", "Pin", openCrossing, map, button, "pinClick")
+    return ok and handled
+end
+
+-- Run after Blizzard's waypoint and group handlers. Use the same callback
+-- and priority to unregister, even after navigating through several zones.
+local function crossingClicks()
+    local map = view.map
+    if InCombatLockdown() or not M.available(map) or read(map.IsProtected, map) ~= false then return end
+    local active = view.visible and M.travel and M.travel.crossing and not M.blocked.MapID
+        and not M.secret(map.SetMapID) and type(map.SetMapID) == "function"
+    local function listen(key, handler, add, remove, enabled)
+        if enabled and not view[key] and add and remove then
+            view[key] = pcall(add, map, handler, -1)
+        elseif not enabled and view[key] and pcall(remove, map, handler, -1) then
+            view[key] = nil
+        end
+    end
+    listen("canvasClick", canvasClick, map.AddCanvasClickHandler, map.RemoveCanvasClickHandler, active)
+    listen("pinClick", pinClick, map.AddGlobalPinMouseActionHandler, map.RemoveGlobalPinMouseActionHandler,
+        active and MapCanvasMixin and MapCanvasMixin.MouseAction and MapCanvasMixin.MouseAction.Click)
 end
 
 local function updateText()
@@ -209,7 +277,9 @@ local function updateText()
         end
     end
     local terrain = view.terrain and view.terrain.highlight and view.terrain
-    local region = nearPin(p) or ((M.explore or terrain) and M.region(p, terrain))
+    local region, marker = nearPin(p)
+    if crossingHandler(marker) then region = region .. "\n" .. L.openCrossing end
+    region = region or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
     if value ~= info.value then
@@ -374,7 +444,7 @@ local function attach(map, scroll, canvas)
     view.info = info
 
     -- Post-hooks cannot be removed. They are installed once and inert when
-    -- their feature is off. Never register native canvas click handlers.
+    -- their feature is off. Crossing click handlers are removable.
     local function refresh(resized)
         if M.world and not InCombatLockdown() then
             M.worldChanged(resized == true)
@@ -411,6 +481,7 @@ function M.worldChanged(resized)
     end
     if not view then return end
     view.visible = visible and view.map == map and M.available(view.scroll) and M.available(view.canvas)
+    crossingClicks()
     M.Window.update(resized)
     M.style()
     view.styled = M.mapStyle(view)

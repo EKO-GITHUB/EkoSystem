@@ -226,9 +226,9 @@ Open **/eko → EkoMaps → Travel**. Turn on **Flight paths**, **Portals**, **B
 
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the Menethil Harbor → Southshore → Auberdine loop shows the next two stops in sailing order.
 
-Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols shrink on continent maps to keep quest markers and names readable. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
+Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols shrink on continent maps to keep quest markers and names readable. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. **Left-click the crossing** to open that zone’s map. For example, click the Thandol Span crossing in Wetlands to see Arathi Highlands. This leaves your waypoint and tracking unchanged. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
-[Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Travel leaves Blizzard tracking and map clicks alone.
+[Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
 
 ### Save a pin
 

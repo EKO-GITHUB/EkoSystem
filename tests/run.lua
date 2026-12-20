@@ -22,6 +22,7 @@ local localized = {
     "tests/tools/npc_services.lua",
     "tests/maps/places.lua",
     "tests/maps/travel.lua",
+    "tests/maps/crossings.lua",
     "tests/maps/boats.lua",
     "tests/maps/areas.lua",
     "tests/maps/panel.lua",

@@ -8,6 +8,7 @@ L.flight = "비행 경로"
 L.portal = "차원문"
 L.boat = "선박"
 L.crossing = "지역 간 통로"
+L.openCrossing = "통로를 왼쪽 클릭하면 목적지 지역의 지도가 열립니다."
 L.travelHint = "은색 표시 위에 마우스를 올리면 이름이 보입니다. 이동 경로는 지도와 게임 버전에 따라 다릅니다."
 
 L.world = "세계 지도"
