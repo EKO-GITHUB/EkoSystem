@@ -166,14 +166,8 @@ local function updateRow(row, opt, editable)
         if key == scope then break end
         if P.key(db, ctx, name, key, preview) then parent = key end
     end
-    -- Matching an inherited value hides the action without forgetting a saved choice.
-    local baseline = fallback
-    if overridden and parent ~= "default" then
-        baseline = P.option(db, ctx, name, opt, preview, parent)
-    end
-    -- Removing an explicit link override matters even when both values
-    -- happen to match today.
-    local canReset = overridden and (opt.inherit ~= nil or value ~= baseline)
+    -- A matching override still blocks future changes to its parent.
+    local canReset = overridden and (scope ~= "account" or opt.inherit ~= nil or value ~= fallback)
     local showPath = shadowed or (overridden and scope ~= "account")
     local function describe(v)
         if opt.slider then return W.SliderText(opt.slider, v) end
