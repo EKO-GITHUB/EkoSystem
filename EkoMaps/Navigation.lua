@@ -129,7 +129,7 @@ end
 
 -- This is a private destination. No calls to C_SuperTrack, tracking CVars,
 -- or native waypoint setters, including on clients where those are disabled.
-function M.navigate(p)
+function M.navigate(p, keepEditor)
     if not M.editable() or not M.navigation then return end
     if p and not M.point(p.id, p.x, p.y) then return end
     M.destination, M.destinationLabel = p, nil
@@ -137,6 +137,6 @@ function M.navigate(p)
         local pair = M.pair(p)
         M.destinationLabel = p.name == M.mapName(p.id) .. "   ·   " .. pair and pair or p.name
     end
-    if M.panel then M.panel:Hide() end
+    if M.panel and not keepEditor then M.panel:Hide() end
     M.refresh()
 end

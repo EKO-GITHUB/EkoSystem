@@ -107,6 +107,18 @@ function M.guide(id)
     return list
 end
 
+-- Commands allow a trailing name. The editor has a separate name field.
+function M.splitPair(pair)
+    if M.secret(pair) or type(pair) ~= "string" then return end
+    pair = pair:match("^%s*(.-)%s*$")
+    if pair:match("^%S*,,") then return end
+    -- Prefer two space-separated numbers, so 42,5 61,2 stays decimal.
+    pair = pair .. " "
+    local x, y, name = pair:match("^(%d+[.,]?%d*),?%s+(%d+[.,]?%d*)%s+(.-)%s*$")
+    if not x then x, y, name = pair:match("^(%d+%.?%d*),(%d+%.?%d*)%s+(.-)%s*$") end
+    return x, y, name
+end
+
 local function percent(s)
     if M.secret(s) or type(s) ~= "string" then return end
     local number = s:match("^%s*(%d+[.,]?%d*)%s*$")
