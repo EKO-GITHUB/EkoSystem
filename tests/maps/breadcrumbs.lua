@@ -36,8 +36,12 @@ return function(newClient, eq, forever)
     local arrow = continent.MenuArrowButton
     local filter = child(map, "WorldMapTrackingOptionsButton", "DropdownButton")
     filter:SetSize(32, 32)
+    filter.Icon, filter.highlight = filter:CreateTexture(), filter:CreateTexture()
+    function filter:GetHighlightTexture() return self.highlight end
     if not forever then
-        child(filter, "FilterCounter")
+        local counter = child(filter, "FilterCounter")
+        counter:SetSize(24, 22)
+        counter:SetPoint("RIGHT", filter, "LEFT", 2, -1)
         filter.FilterCounterBanner = filter:CreateTexture()
     end
     local reset = child(filter, "ResetButton", "Button")
@@ -93,15 +97,58 @@ return function(newClient, eq, forever)
     arrow.restricted = false
     map:OnMapChanged()
     eq(f:IsShown(), true)
-    local sliders, resetFace = faces[filter].glyph, faces[reset]
+    local main, resetFace = faces[filter], faces[reset]
+    local sliders = main.glyph
+    local function layout(active)
+        eq(sliders.point[2], 0)
+        eq(sliders.point[3], 0)
+        eq(sliders:GetWidth(), 18)
+        eq(resetFace.allPoints, reset)
+        if forever then
+            eq(main.point[2], active and -8 or 0)
+            eq(main.point[3], 2)
+            eq(main:GetWidth(), active and 16 or 23)
+            eq(main:GetHeight(), reset:GetHeight())
+            if active then
+                eq(main.point[3], reset.point[5])
+                eq(main.point[2]+main:GetWidth()/2 <= reset.point[4]-reset:GetWidth()/2, true)
+            end
+        else
+            eq(main.allPoints, filter)
+            eq(reset.point[5], 0)
+        end
+    end
     eq(resetFace:IsVisible(), false)
-    eq(sliders.point[2], 0)
+    layout(false)
+    eq(filter.Icon:GetAlpha(), 0)
+    eq(filter.highlight:GetAlpha(), 0)
     reset:Show()
-    eq(sliders.point[2] < 0 and sliders.point[3] < 0, true)
+    layout(true)
+    eq(sliders:GetWidth(), resetFace.glyph:GetWidth())
+    eq(reset.point[2], filter)
+    eq(reset.point[3], "CENTER")
+    eq(reset.point[4], forever and 12 or -50)
+    if forever then
+        -- Nav ends 50 units before the map edge, with a 10-unit gap.
+        eq(10+16+reset.point[4]+reset:GetWidth()/2 < 50, true)
+    else
+        local count = filter.FilterCounter
+        eq(reset.point[4]+reset:GetWidth()/2 < -16+count.point[4]-count:GetWidth(), true)
+        count:Hide()
+        eq(reset.point[4], -28)
+        count:Show()
+        eq(reset.point[4], -50)
+    end
     eq(resetFace.glyph.coords[1], 3/8)
     eq(resetFace.glyph.coords[3], 1/4)
     eq(reset:GetWidth(), 23)
-    eq(reset.point[4], -5)
+    local anchor = reset.point
+    map:OnMapChanged()
+    eq(reset.point, anchor)
+    filter.handlers.OnEnter(filter)
+    eq(main.children[1].color[1], W.raised[1])
+    layout(true)
+    filter.handlers.OnLeave(filter)
     for _, b in ipairs({ overflow, arrow, reset }) do
         local face = faces[b]
         eq(face:IsVisible(), true)
@@ -121,12 +168,59 @@ return function(newClient, eq, forever)
     eq(tip.text, M.L.resetFilters)
     reset:Hide()
     eq(tip:IsShown(), false)
-    eq(sliders.point[2], 0)
+    layout(false)
     reset:Show()
     if not forever then
         eq(filter.FilterCounterBanner:GetAlpha(), 0)
         eq(filter.FilterCounter:IsVisible(), true)
     end
+
+    -- Parent visibility and gamepad transitions release the anchor. Combat
+    -- defers native edits, including a change to the Retail counter.
+    map:Hide()
+    eq(reset.point[3], "TOPRIGHT")
+    map:Show()
+    layout(true)
+    local trim = child(map, "GamepadMapTrimTexture")
+    s.fire("INPUT_DEVICE_INTERFACE_TRANSITION")
+    eq(reset.point[3], "TOPRIGHT")
+    eq(main:IsVisible(), false)
+    trim:Hide()
+    s.fire("INPUT_DEVICE_INTERFACE_TRANSITION")
+    layout(true)
+    local before = reset.point
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    if not forever then filter.FilterCounter:Hide() end
+    reset:Hide()
+    reset:Show()
+    eq(reset.point, before)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(reset.point[4], forever and 12 or -28)
+    layout(true)
+
+    -- A new owner takes precedence over our original placement.
+    reset:SetPoint("CENTER", filter, "RIGHT", -20, 1)
+    map:OnMapChanged()
+    eq(reset.point[3], "RIGHT")
+    eq(resetFace:IsVisible(), false)
+    eq(filter.Icon:GetAlpha(), 1)
+    reset:SetPoint("CENTER", filter, "TOPRIGHT", -5, -7)
+    reset.restricted = true
+    map:OnMapChanged()
+    eq(reset.point[3], "TOPRIGHT")
+    eq(main:IsVisible(), false)
+    reset.restricted = false
+    local secret, getPoint = {}, reset.GetPoint
+    g.issecretvalue = function(value) return value == secret end
+    function reset:GetPoint() return "CENTER", filter, "TOPRIGHT", -5, secret end
+    map:OnMapChanged()
+    eq(reset.point[3], "TOPRIGHT")
+    eq(resetFace:IsVisible(), false)
+    reset.GetPoint = getPoint
+    map:OnMapChanged()
+    layout(true)
     reset.handlers.OnEnter(reset)
     M:Disable()
     eq(tip:IsShown(), false)
@@ -134,6 +228,22 @@ return function(newClient, eq, forever)
     eq(resetFace:IsVisible(), false)
     eq(faces[arrow]:IsVisible(), false)
     eq(faces[overflow]:IsVisible(), false)
+    eq(reset.point[3], "TOPRIGHT")
+    eq(reset.point[4], -5)
+    eq(reset.point[5], -7)
+    eq(filter.Icon:GetAlpha(), 1)
+    eq(filter.highlight:GetAlpha(), 1)
     if not forever then eq(filter.FilterCounterBanner:GetAlpha(), 1) end
+    -- A declined anchor write leaves the native filter untouched. Do not retry.
+    local attempts = 0
+    function reset:SetPoint() attempts = attempts+1 end
+    E.Refresh()
+    map:OnMapChanged()
+    eq(attempts, 1)
+    eq(reset:GetNumPoints(), 1)
+    eq(reset.point[3], "TOPRIGHT")
+    eq(main:IsVisible(), false)
+    eq(resetFace:IsVisible(), false)
+    eq(filter.Icon:GetAlpha(), 1)
     eq(#E.Diagnostics.List(), 0)
 end
