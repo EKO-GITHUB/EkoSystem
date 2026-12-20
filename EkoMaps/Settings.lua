@@ -23,7 +23,7 @@ M.subpage = {
         { key = "flight", section = L.travel, symbol = "compass", rowSymbol = "flight", label = L.flight, default = false },
         { key = "portal", rowSymbol = "portal", label = L.portal, default = false },
         { key = "boat", rowSymbol = "boat", label = L.boat, default = false },
-        { key = "crossing", rowSymbol = "crossing", label = L.crossing, default = false, help = L.openCrossing },
+        { key = "crossing", rowSymbol = "crossing", label = L.crossing, default = false },
     },
 }
 M.guidance = L.hint

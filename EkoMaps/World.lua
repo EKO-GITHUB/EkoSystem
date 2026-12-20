@@ -277,9 +277,7 @@ local function updateText()
         end
     end
     local terrain = view.terrain and view.terrain.highlight and view.terrain
-    local region, marker = nearPin(p)
-    if crossingHandler(marker) then region = region .. "\n" .. L.openCrossing end
-    region = region or ((M.explore or terrain) and M.region(p, terrain))
+    local region = nearPin(p) or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
     if value ~= info.value then

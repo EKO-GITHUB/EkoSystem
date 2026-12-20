@@ -9,7 +9,6 @@ L.portal = "传送门"
 L.boat = "船只"
 L.boatStops = "先到%s，再到%s"
 L.crossing = "区域通道"
-L.openCrossing = "左键点击通道可打开目的地区域的地图。"
 L.travelHint = "将鼠标悬停在银色标记上可查看名称。可用路线因地图和游戏版本而异。"
 
 L.world = "世界地图"

@@ -8,7 +8,6 @@ L.portal = "Portals"
 L.boat = "Boats"
 L.boatStops = "%s, then %s"
 L.crossing = "Zone crossings"
-L.openCrossing = "Left-click a crossing to open the destination zone map."
 L.travelHint = "Hover over a silver marker to see its name. Available routes vary by map and game version."
 
 L.world = "World map"

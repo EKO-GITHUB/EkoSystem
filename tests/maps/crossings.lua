@@ -74,7 +74,7 @@ return function(newClient, eq, forever)
         return v.info.label.text
     end
     eq(M.events.events.GLOBAL_MOUSE_DOWN, nil)
-    eq(readout(), M.L.crossing .. " · Area 45\n" .. M.L.openCrossing)
+    eq(readout(), M.L.crossing .. " · Area 45")
     assert(not click("RightButton") and not click("MiddleButton") and not click(secret))
     s.modified = true
     assert(not click())
@@ -139,7 +139,7 @@ return function(newClient, eq, forever)
     pin.poiInfo.areaPoiID, pin.protected = 123, true
     assert(not pins(map, 3, "LeftButton"))
     pin.protected = false
-    eq(readout(), M.L.crossing .. " · Bridge\n" .. M.L.openCrossing)
+    eq(readout(), M.L.crossing .. " · Bridge")
     assert(not pins(map, 1, "LeftButton") and not pins(map, 2, "LeftButton"))
     assert(not pins(map, 3, "RightButton"))
     eq(pins(map, 3, "LeftButton"), true)
