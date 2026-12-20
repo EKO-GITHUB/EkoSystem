@@ -99,6 +99,7 @@ local perClient = {
     "tests/maps/commands.lua",
     "tests/maps/terrain.lua",
     "tests/maps/style.lua",
+    "tests/maps/quests.lua",
 
     "tests/integration/reset_guards.lua",
     "tests/integration/reset_modules.lua",

@@ -1,0 +1,173 @@
+local setup = dofile("tests/maps/map.lua")
+
+return function(newClient, eq, forever)
+    local s = newClient()
+    local g, map = s.env, setup(s)
+    local function child(parent, key, kind)
+        local f = g.CreateFrame(kind or "Frame", nil, parent)
+        parent[key] = f
+        return f
+    end
+    local border = child(map, "BorderFrame")
+    for _, key in ipairs({ "NineSlice", "TitleContainer", "PortraitContainer" }) do child(border, key) end
+    child(map, "TitleCanvasSpacerFrame")
+    local quests = child(child(map, "QuestLog"), "QuestsFrame")
+    local details = child(quests, "DetailsFrame")
+    details.Background = details:CreateTexture()
+    local scroll = child(quests, "ScrollFrame")
+    local search = child(scroll, "SearchBox", "EditBox")
+    search.Instructions = search:CreateFontString()
+    search.Instructions:SetTextColor(0.35, 0.35, 0.35, 1)
+    search:SetTextColor(0.7, 0.7, 0.7, 1)
+    search.searchIcon = search:CreateTexture()
+    local clear = child(search, "clearButton", "Button")
+    local gear = child(scroll, "SettingsDropdown", "DropdownButton")
+    local count = g.CreateFrame("Frame", "QuestLogCount", scroll)
+    local label = g.CreateFrame("FontString", "QuestLogQuestCount", count)
+    count.Middle = count:CreateTexture()
+    count:SetShown(forever)
+    label:SetTextColor(1, 0.8, 0, 1)
+    label:SetText("Quests |cffff000041/40|r")
+    local bar = child(scroll, "ScrollBar")
+    local track = child(bar, "Track")
+    local thumb = child(track, "Thumb", "Button")
+    for _, f in ipairs({ thumb, track }) do
+        for _, piece in ipairs({ "Begin", "Middle", "End" }) do f[piece] = f:CreateTexture() end
+    end
+    for _, key in ipairs({ "Back", "Forward" }) do
+        local arrow = child(bar, key, "Button")
+        arrow.Texture = arrow:CreateTexture()
+    end
+    local contents = child(scroll, "Contents")
+    local story = child(contents, "StoryHeader")
+    story.Background = story:CreateTexture()
+    local separator = child(contents, "Separator")
+    separator.Divider = separator:CreateTexture()
+    local header = child(contents, "Header", "Button")
+    header.ButtonText = header:CreateFontString()
+    header:SetSize(289, 22)
+    local collapse = child(header, "CollapseButton", "Button")
+    local active, blocked = {}, {}
+    g.issecretvalue = function(value) return value == blocked end
+    scroll.headerFramePool = { EnumerateActive = function() return next, active end }
+    local updates = 0
+    function g.QuestLogQuests_Update(text, state)
+        updates = updates+1
+        active[header] = text and true or nil
+        header.ButtonText:SetText(text or "")
+        collapse.collapsed = state
+    end
+    local calls = 0
+    local function click() calls = calls+1 end
+    header:SetScript("OnClick", click)
+    gear:SetScript("OnClick", click)
+    thumb:SetScript("OnMouseDown", click)
+    clear:SetScript("OnClick", click)
+    local E, M = s.load(true), s.loadAddon("EkoMaps")
+    local W = E.Widgets
+    s.fire("PLAYER_LOGIN")
+    map:Show()
+    g.QuestLogQuests_Update("Wetlands", false)
+    eq(search.Instructions.fg[1], 0.35)
+    eq(count.Middle:GetAlpha(), 1)
+    E.Edit(M, "account", "coords", true)
+    local skin = M.view.skin
+    eq(search.Instructions.fg[1], W.muted[1])
+    eq(search.fg[1], W.white[1])
+    eq(search.searchIcon:GetAlpha(), 0)
+    eq(clear.handlers.OnClick, click)
+    eq(gear.handlers.OnClick, click)
+    eq(header.handlers.OnClick, click)
+    eq(skin.faces[gear]:IsMouseEnabled(), false)
+    eq(count:IsVisible(), forever)
+    eq(count.Middle:GetAlpha(), 0)
+    eq(label.fg[1], W.muted[1])
+    eq(label.text, "Quests |cffff000041/40|r")
+    eq(details.Background:GetAlpha(), 1)
+    eq(story.Background:GetAlpha(), 0)
+    eq(separator.Divider:GetAlpha(), 0)
+    eq(track.Middle:GetAlpha(), 0)
+    eq(thumb.Middle:GetAlpha(), 0)
+    eq(skin.faces[thumb]:IsMouseEnabled(), false)
+    eq(skin.faces[thumb].children[1].color[1], W.accent[1])
+    thumb.handlers.OnMouseDown(thumb)
+    eq(calls, 1)
+    eq(bar.Back.Texture:GetAlpha(), 0)
+    eq(bar.Forward.Texture:GetAlpha(), 0)
+    bar.Back.handlers.OnDisable(bar.Back)
+    eq(skin.faces[bar.Back].glyph:GetAlpha(), W.theme.disabledAlpha)
+    bar.Back.handlers.OnEnable(bar.Back)
+    eq(skin.faces[bar.Back].glyph:GetAlpha(), 1)
+    local section = skin.sections[header]
+    eq(section:IsMouseEnabled(), false)
+    eq(section:GetFrameLevel() > collapse:GetFrameLevel(), true)
+    eq(section.label.text, "Wetlands")
+    eq(section.vertical:IsVisible(), false)
+    section.label.truncated = true
+    header.handlers.OnEnter(header)
+    eq(g.GameTooltip.text, "Wetlands")
+    header.handlers.OnLeave(header)
+    eq(g.GameTooltip:IsShown(), false)
+    local frames = #s.frames
+    g.QuestLogQuests_Update("Dun Morogh", true)
+    eq(section.label.text, "Dun Morogh")
+    eq(section.vertical:IsVisible(), true)
+    eq(#s.frames, frames)
+    eq(updates, 2)
+    g.QuestLogQuests_Update("Ashenvale", blocked)
+    eq(section:IsShown(), false)
+    g.QuestLogQuests_Update(blocked, true)
+    eq(section:IsShown(), false)
+    g.QuestLogQuests_Update("Outland", true)
+    eq(section:IsShown(), true)
+    g.QuestLogQuests_Update()
+    eq(section:IsShown(), false)
+    g.QuestLogQuests_Update("Westfall", false)
+    s.combat = true
+    s.fire("PLAYER_REGEN_DISABLED")
+    eq(section:IsShown(), false)
+    g.QuestLogQuests_Update("Stranglethorn", true)
+    eq(section:IsShown(), false)
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
+    eq(section.label.text, "Stranglethorn")
+    eq(section:IsShown(), true)
+    map:Hide()
+    eq(search.Instructions.fg[1], 0.35)
+    eq(search.fg[1], 0.7)
+    eq(label.fg[1], 1)
+    eq(count.Middle:GetAlpha(), 1)
+    eq(search.searchIcon:GetAlpha(), 1)
+    eq(story.Background:GetAlpha(), 1)
+    eq(separator.Divider:GetAlpha(), 1)
+    eq(thumb.Middle:GetAlpha(), 1)
+    eq(track.Middle:GetAlpha(), 1)
+    eq(bar.Back.Texture:GetAlpha(), 1)
+    eq(skin.faces[thumb]:IsShown(), false)
+    local color = search.Instructions.GetTextColor
+    function search.Instructions:GetTextColor() return 1, 1, blocked, 1 end
+    header.forbidden = true
+    map:Show()
+    eq(section:IsShown(), false)
+    eq(search.Instructions.fg[1], 0.35)
+    eq(M.view.styled, true)
+    search.Instructions.GetTextColor = color
+    header.forbidden = false
+    E.Refresh()
+    eq(section:IsShown(), true)
+    child(map, "GamepadMapTrimTexture")
+    E.Refresh()
+    eq(section:IsShown(), false)
+    eq(track.Middle:GetAlpha(), 1)
+    eq(search.Instructions.fg[1], 0.35)
+    map.GamepadMapTrimTexture:Hide()
+    E.Refresh()
+    eq(section:IsShown(), true)
+    label:SetTextColor(0.3, 0.4, 0.5, 1)
+    M:Disable()
+    eq(label.fg[1], 0.3)
+    eq(search.Instructions.fg[1], 0.35)
+    g.QuestLogQuests_Update("A new quest", false)
+    eq(section:IsShown(), false)
+    eq(#E.Diagnostics.List(), 0)
+end

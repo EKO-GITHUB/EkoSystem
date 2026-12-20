@@ -19,15 +19,28 @@ local function mute(s, parent, region)
     region:SetAlpha(0)
 end
 
+local function tint(s, parent, region, color)
+    if M.blocked.Skin or not safe(region, parent) then return end
+    s.keep[region] = true
+    if not s.original[region] then
+        local undo = W.TintText(region, color)
+        if undo then s.original[region] = { parent = parent, undo = undo } end
+    end
+end
+
 local function restore(s)
     for region, saved in pairs(s.original) do
         if not s.keep[region] and safe(region, saved.parent) then
-            local alpha = read(region.GetAlpha, region)
-            if alpha == 0 then
-                pcall(region.SetAlpha, region, saved.alpha)
-                alpha = read(region.GetAlpha, region)
+            if saved.undo then
+                if saved.undo() then s.original[region] = nil end
+            else
+                local alpha = read(region.GetAlpha, region)
+                if alpha == 0 then
+                    pcall(region.SetAlpha, region, saved.alpha)
+                    alpha = read(region.GetAlpha, region)
+                end
+                if M.number(alpha) and alpha ~= 0 then s.original[region] = nil end
             end
-            if M.number(alpha) and alpha ~= 0 then s.original[region] = nil end
         end
     end
 end
@@ -47,8 +60,8 @@ local function decorations(s, parent, keys)
     for _, key in ipairs(keys) do mute(s, parent, parent[key]) end
 end
 
-local function surface(s, host, color)
-    local fill = s.fills[host] or W.Underlay(host, color, -7)
+local function surface(s, host, color, inset)
+    local fill = s.fills[host] or W.Underlay(host, color, -7, inset)
     s.fills[host] = fill
     s.show[fill] = true
     fill:Show()
@@ -177,22 +190,119 @@ local function controls(s, map, border)
     end
 end
 
+-- The thumb and steppers keep Blizzard's input, visibility and dimensions.
+local function scrollbar(s, scroll)
+    local bar = scroll.ScrollBar
+    if not safe(bar, scroll) or not safe(bar.Track, bar) then return end
+    local track = bar.Track
+    local thumb = track.Thumb
+    if not safe(thumb, track) then return end
+    local pieces = { "Begin", "Middle", "End" }
+    decorations(s, track, pieces)
+    surface(s, track, W.raised, 2)
+    decorations(s, thumb, pieces)
+    face(s, track, thumb, nil, "thumb")
+    for key, symbol in pairs({ Back = "up", Forward = "down" }) do
+        local button = bar[key]
+        local f = face(s, bar, button, symbol, "step")
+        if f then
+            mute(s, button, button.Texture)
+            f.glyph:SetSize(14, 14)
+        end
+    end
+end
+
+-- Only standard zone headers use the plain 22-unit list template. Leave
+-- campaign art, calling counts, quest colors and the details page native.
+local function section(s, contents, button)
+    if not safe(button, contents) or not safe(button.ButtonText, button)
+        or not safe(button.CollapseButton, button) then return end
+    local toggle = button.CollapseButton
+    local collapsed = toggle.collapsed
+    if M.secret(collapsed) or type(collapsed) ~= "boolean" then return end
+    local title = read(button.ButtonText.GetText, button.ButtonText)
+    local width = read(button.GetWidth, button)
+    local level = read(toggle.GetFrameLevel, toggle)
+    if type(title) ~= "string" or title == "" or not M.number(width) or width <= 38 or not M.number(level) then return end
+    local f = s.sections[button] or W.ButtonSkin(button, nil, "section")
+    s.sections[button] = f
+    f:SetFrameLevel(level+1)
+    f:Apply(title, width, collapsed)
+end
+
+local function sections(s)
+    local scroll = s.questScroll
+    if not safe(scroll) or not safe(scroll.Contents, scroll) or not M.table(scroll.headerFramePool) then return end
+    for button in scroll.headerFramePool:EnumerateActive() do
+        if M.blocked.Skin or M.secret(button) then return end
+        section(s, scroll.Contents, button)
+    end
+end
+
+-- QuestLogQuests_Update releases and reacquires the pool during filtering,
+-- expansion and quest updates. Retire old faces even on a failed refresh.
+local function updateSections(s)
+    for _, f in pairs(s.sections) do f:Hide() end
+    if s.questScroll and not M.blocked.Skin and not InCombatLockdown() then
+        if not pcall(sections, s) or M.blocked.Skin then
+            for _, f in pairs(s.sections) do f:Hide() end
+        end
+    end
+end
+
 local function quests(s, map)
     local log = map.QuestLog
     if not safe(log, map) or not safe(log.QuestsFrame, log) then return end
     local scroll = log.QuestsFrame.ScrollFrame
     if not safe(scroll, log.QuestsFrame) then return end
-    -- The quest details page uses dark ink on parchment. Keep that page and
-    -- every interactive quest row, tracker, reward and objective unchanged.
     surface(s, scroll, W.panel)
     mute(s, scroll, scroll.Background)
     if safe(scroll.BorderFrame, scroll) then
         decorations(s, scroll.BorderFrame, { "Border", "TopDetail", "Shadow" })
     end
+    local contents = scroll.Contents
+    if safe(contents, scroll) then
+        local story = contents.StoryHeader
+        if safe(story, contents) then
+            surface(s, story, W.surface)
+            decorations(s, story, { "Background", "Divider" })
+        end
+        local divider = contents.Separator
+        if safe(divider, contents) then
+            mute(s, divider, divider.Divider)
+            local rule = s.fills[divider] or W.Separator(divider, 8, 7, 288)
+            s.fills[divider], s.show[rule] = rule, true
+            rule:Show()
+        end
+    end
     local search = scroll.SearchBox
     if safe(search, scroll) then
-        decorations(s, search, { "Left", "Middle", "Right" })
+        decorations(s, search, { "Left", "Middle", "Right", "searchIcon" })
         surface(s, search, W.surface)
+        tint(s, scroll, search, W.white)
+        tint(s, search, search.Instructions, W.muted)
+        local lens = s.lenses[search] or W.Glyph(search, 0, 3, 14, "search")
+        s.lenses[search], s.show[lens] = lens, true
+        lens:Show()
+    end
+    -- Forever adds this named frame and formats the over-limit warning
+    -- inline. Never replace the count or change its visibility on Retail.
+    if safe(QuestLogCount, scroll) then
+        decorations(s, QuestLogCount, { "Left", "Middle", "Right" })
+        surface(s, QuestLogCount, W.surface)
+        tint(s, QuestLogCount, QuestLogQuestCount, W.muted)
+    end
+    local gear = face(s, scroll, scroll.SettingsDropdown, "general")
+    if gear then gear.glyph:SetSize(16, 16) end
+    scrollbar(s, scroll)
+    if hooksecurefunc and type(QuestLogQuests_Update) == "function" then
+        if not s.hooked then
+            hooksecurefunc("QuestLogQuests_Update", function()
+                if s.questScroll then updateSections(s) end
+            end)
+            s.hooked = true
+        end
+        s.questScroll = scroll
     end
 end
 
@@ -235,13 +345,15 @@ end
 function M.mapStyle(view)
     local map, s = view.map, view.skin
     if not s then
-        s = { original = {}, fills = {}, faces = {}, shown = {} }
+        s = { original = {}, fills = {}, faces = {}, shown = {}, sections = {}, lenses = {} }
         view.skin = s
     end
+    s.questScroll = nil
     if InCombatLockdown() then
         -- Recycled breadcrumb text may change in combat. Let native labels
         -- show immediately and defer writes to the native art until unlock.
         for _, f in pairs(s.faces) do if f.rule then f:Hide() end end
+        updateSections(s)
         return false
     end
     s.keep, s.show = {}, {}
@@ -252,6 +364,7 @@ function M.mapStyle(view)
         if ok and M.coords then ok = pcall(coordinates, s, map) end
     end
     if not ok or M.blocked.Skin then
+        s.questScroll = nil
         s.keep, styled = {}, false
         for f in pairs(s.show) do f:Hide() end
         s.show = {}
@@ -259,5 +372,6 @@ function M.mapStyle(view)
     for f in pairs(s.shown) do if not s.show[f] then f:Hide() end end
     s.shown = s.show
     restore(s)
+    updateSections(s)
     return styled
 end
