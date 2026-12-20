@@ -168,6 +168,58 @@ local function extraID(frame)
     if (reagent and id == reagent) or (id == keyring and hasKeysBag()) then return id end
 end
 
+-- Blizzard's combined highlight loop cannot see the individual container
+-- pools. Keep only the native indicators we turned on, even if a redraw
+-- releases their buttons before the pointer leaves the bag bar.
+local indicators, highlighted = {}, nil
+local function clearIndicators(id)
+    if id and id ~= highlighted then return end
+    highlighted = nil
+    for region in pairs(indicators) do
+        if accessible(region) then shown(region, false) end
+        indicators[region] = nil
+    end
+end
+
+local function highlightBag(id)
+    clearIndicators()
+    if not id or not original or not B.active or not visibility(host) or gamepad() then return end
+    for frame, state in pairs(original.extras) do
+        if state.id == id and visibility(frame) and (not InCombatLockdown() or unrestricted(frame))
+            and extraID(frame) == id then
+            highlighted = id
+            for _, button in frame:EnumerateValidItems() do
+                if visibility(button) and (not InCombatLockdown() or unrestricted(button)) then
+                    local bag, region = button:GetBagID(), button.BagIndicator
+                    if not secret(bag) and bag == id and visibility(region) == false then
+                        indicators[region] = true
+                        region:Show()
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- The mouse keyring button only shows a tooltip. It never raises the
+-- BagSlot.OnEnter event used by the regular bag buttons.
+local function watchBagSlot(slot, id)
+    if not id or not accessible(slot) or not slot.HookScript then return end
+    local function leave() clearIndicators(id) end
+    slot:HookScript("OnEnter", E.Diagnostics.Guard(B, "bagBar", "OnEnter", function()
+        if B.active then highlightBag(id) end
+    end))
+    slot:HookScript("OnLeave", leave)
+    slot:HookScript("OnHide", leave)
+end
+
+local function focusedBag(slot, id)
+    if id and visibility(slot) and slot.IsMouseMotionFocus then
+        local focused = slot:IsMouseMotionFocus()
+        if not secret(focused) and focused then return id end
+    end
+end
+
 local function shownExtra(id)
     for _, frame in ipairs(extras) do
         if frame:IsShown() and frame:GetBagID() == id then return frame end
@@ -657,6 +709,7 @@ local function fitCurrencies(width)
 end
 
 local function restore()
+    clearIndicators()
     if not original then return end
     cover:Hide()
     P.moved = nil
@@ -931,6 +984,7 @@ local function draw(fromNative)
     alignLayers()
     shown(cover.backdrop, true)
     shown(cover, true)
+    highlightBag(focusedBag(CharacterReagentBag0Slot, reagent) or focusedBag(KeyRingButton, keyring))
 end
 
 local function safeDraw(update, arg)
@@ -1004,6 +1058,7 @@ local function finishClose()
 end
 
 local function closed()
+    clearIndicators()
     B.Keyring.cancel()
     observer:UnregisterEvent("BAG_UPDATE_COOLDOWN")
     observer:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
@@ -1052,6 +1107,7 @@ local function watchExtra(frame)
         if not B.active or joining or not host:IsShown() then return end
         local state = original and original.extras[frame]
         if not state then return end
+        clearIndicators(state.id)
         C_Timer.After(0, function()
             if not B.active or not host:IsShown() or InCombatLockdown() then return end
             if not shownExtra(state.id) and CloseBackpack and
@@ -1178,6 +1234,8 @@ local function setup()
             watchExtra(_G["ContainerFrame" .. (reagent+1)])
         end
     end
+    watchBagSlot(CharacterReagentBag0Slot, reagent)
+    watchBagSlot(KeyRingButton, keyring)
     watchNative()
 end
 
