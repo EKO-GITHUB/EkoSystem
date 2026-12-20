@@ -41,7 +41,7 @@ return function(newClient, eq)
     eq(panel:IsVisible(), false)
     eq(#s.requests, 0)
 
-    -- The cheapest singleton can live in another regular bag. Neither an
+    -- The cheapest slot can be in another regular bag. Neither an
     -- excluded bag nor an empty specialty bag contributes a target.
     M.Rules.set(104, "Gray 104", "keep")
     local other = s.contents[1][2]
@@ -86,6 +86,51 @@ return function(newClient, eq)
             frame:Hide()
         end
     end
+
+    -- Compare the whole slot's vendor value, including partial stacks of the same item.
+    s, g, E, M = setup(newClient, "styled")
+    local meat = s.put(0, 1, 101, 5, 23)
+    local bow = s.put(0, 2, 102, 1, 374)
+    meat.itemName, bow.itemName = "Partially Digested Meat", "Light Hunting Bow"
+    s.names = { [meat.hyperlink] = meat.itemName, [bow.hyperlink] = bow.itemName }
+    s.prices["item:104"], s.prices["item:105"] = 500, 500
+    panel = s.preview()
+    eq(panel.itemName.text, "5 × Partially Digested Meat")
+    eq(panel.price.text, M.L.discardValue:format("coins(115)"))
+    eq(panel.title.text, M.L.discardStack)
+    eq(panel.warning.text, M.L.discardStackWarning)
+    eq(panel.confirm.label.text, M.L.discardStack)
+    panel.cancel.handlers.OnClick(panel.cancel)
+    s.prices[meat.hyperlink] = 80 -- Lower unit price, higher total.
+    s.preview()
+    eq(panel.itemName.text, bow.itemName)
+    eq(panel.price.text, M.L.discardValue:format("coins(374)"))
+    eq(panel.title.text, M.L.discard)
+    eq(panel.warning.text, M.L.discardWarning)
+    eq(panel.confirm.label.text, M.L.discardConfirm)
+    panel:Hide()
+    s.prices[bow.hyperlink] = 400 -- Equal totals favor the first physical slot.
+    s.preview()
+    eq(panel.itemName.text, "5 × Partially Digested Meat")
+    panel:Hide()
+    local partial = s.put(1, 1, 101, 2, 80)
+    partial.itemName = meat.itemName
+    M.Rules.set(101, meat.itemName, "keep")
+    s.preview()
+    eq(panel.itemName.text, bow.itemName)
+    panel:Hide()
+    E.Undo()
+    s.preview()
+    eq(panel.itemName.text, "2 × Partially Digested Meat")
+    eq(panel.price.text, M.L.discardValue:format("coins(160)"))
+    eq(#s.requests, 0)
+    s.confirm()
+    s.confirm()
+    eq(#s.requests, 1)
+    eq(s.requests[1], partial.guid)
+    eq(s.clears, 0)
+    eq(#s.sold, 0)
+    eq(#s.errors, 0)
 
     for _, mode in ipairs({ "combined", "styled" }) do
         s, g, E, M, host = setup(newClient, mode)

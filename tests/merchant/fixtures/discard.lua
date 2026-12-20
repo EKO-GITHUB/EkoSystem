@@ -25,7 +25,7 @@ return function(newClient, mode, prepare)
         item.guid, item.itemName = "Item-" .. serial, "Gray " .. id
         return item
     end
-    s.put(0, 1, 101, 2, 1)
+    s.put(0, 1, 101, 2, 50)
     s.put(0, 2, 102, 1, 90)
     s.put(0, 3, 103, 1, 1).quest = true
     s.put(1, 1, 104, 1, 8)

@@ -147,8 +147,8 @@ local function describe(bag, slot, item, mode)
     }, loading
 end
 
-function I.graySingleton(bag, slot, item)
-    if item.stackCount ~= 1 or item.quality ~= 0 or R.get(item.itemID) == "keep" then return end
+function I.graySlot(bag, slot, item)
+    if item.quality ~= 0 or R.get(item.itemID) == "keep" then return end
     return describe(bag, slot, item, "discard")
 end
 

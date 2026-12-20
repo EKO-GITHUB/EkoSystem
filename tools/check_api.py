@@ -46,6 +46,8 @@ SYSTEMS = {
     "Cursor": "GetCursorItem",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
+    # Full-bag deletion compares ContainerItemInfo.stackCount times GetItemInfo sellPrice
+    # and submits the confirmed slot GUID via DeleteItem. Watch both systems together.
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
     "ItemConstants": "ItemClass ItemContainerSubclass ItemQuiverSubclass BankType",
     "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
