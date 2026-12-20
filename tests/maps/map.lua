@@ -16,8 +16,10 @@ return function(s)
     function map:IsMaximized() return self.full end
     function map:OnMapChanged() self.changes = (self.changes or 0)+1 end
     function map:OnCanvasScaleChanged() self.zooms = (self.zooms or 0)+1 end
+    map.flightLevel = 2017
     function map:GetPinFrameLevelsManager()
         return { GetFrameLevelStart = function(_, level)
+            if level == "PIN_FRAME_LEVEL_FLIGHT_POINT" then return self.flightLevel end
             assert(level == "PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
             return 3200
         end }

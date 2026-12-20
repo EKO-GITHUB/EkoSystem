@@ -98,7 +98,7 @@ local function pin(canvas, index, active, kind, level)
         view.pool[index] = frame
     end
     frame:SetDestination(active, kind, view.travel and view.travel.continent)
-    if positive(level) then frame:SetFrameLevel(level + (active and 1 or kind and -1 or 0)) end
+    if positive(level) then frame:SetFrameLevel(level + (active and 1 or 0)) end
     return frame
 end
 
@@ -148,25 +148,36 @@ local function positionPins()
     end
 end
 
+local function pinLevel(name)
+    local levels = read(view.map.GetPinFrameLevelsManager, view.map)
+    return M.table(levels) and read(levels.GetFrameLevelStart, levels, name)
+end
+
 local function refreshPins()
-    local index, level = 0
-    local function add(p, active, kind)
+    local index = 0
+    local function add(p, level, active, kind)
         if p and p.id == view.id then
-            if index == 0 then
-                local levels = read(view.map.GetPinFrameLevelsManager, view.map)
-                level = M.table(levels) and read(levels.GetFrameLevelStart, levels, "PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
-            end
             index = index + 1
             pin(view.canvas, index, active, kind, level).position = p
         end
     end
-    if view.travel then
-        for _, p in ipairs(view.travel) do add(p, nil, p.kind) end
+    if view.travel and #view.travel > 0 then
+        -- Flight points sit below quest objectives. Reset pooled waypoint
+        -- frames to the canvas child level if that layer is unavailable.
+        local level = pinLevel("PIN_FRAME_LEVEL_FLIGHT_POINT")
+        if not positive(level) then
+            local base = read(view.canvas.GetFrameLevel, view.canvas)
+            level = M.number(base) and base+1
+        end
+        if level then
+            for _, p in ipairs(view.travel) do add(p, level, nil, p.kind) end
+        end
     end
+    local waypoint = (M.pins or M.destination) and pinLevel("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
     if M.pins then
-        for _, p in ipairs(M.places()) do add(p) end
+        for _, p in ipairs(M.places()) do add(p, waypoint) end
     end
-    add(M.destination, true)
+    add(M.destination, waypoint, true)
     for i = index+1, #view.pool do view.pool[i].position = nil end
     positionPins()
 end
