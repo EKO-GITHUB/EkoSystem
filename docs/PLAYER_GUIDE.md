@@ -243,7 +243,17 @@ On WoW Forever, open **/eko → EkoMaps → Icons** and turn on **Collectibles �
 
 Look for an open book on Kalimdor or Eastern Kingdoms. Open the zone or city map and hover over the book for local coordinates and its title when available. A book symbol can move slightly to clear a nearby marker. Its coordinates stay accurate. In the Barrens, the marker at **46.0, 36.3** leads to Wailing Caverns. Look opposite the instance portal inside the cave, before entering the instance.
 
-Picking up a book leaves its marker visible. Once the game confirms the hand-in for this character, the marker disappears.
+**Hide collected books** starts on under **Library books**. Picking up a book hides its markers on both the full and windowed world map. The book stays hidden in your personal bank and after you turn it in. If you lose your last copy before handing it in, its marker returns.
+
+Turn off **Hide collected books** in settings or the compass menu to see all locations. Hover to check this character’s progress.
+
+| Status | Meaning |
+| --- | --- |
+| Missing | You still need a copy. |
+| Collected but not turned in | A copy is in your bags or personal bank. |
+| Completed | The game confirms the hand-in, even if you have another copy. |
+
+EkoMaps reads the game’s item count without needing EkoBags. If it cannot confirm your progress, it keeps unconfirmed locations visible and shows **Unavailable in this context** when displaying status.
 
 ### Save a pin
 

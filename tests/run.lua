@@ -26,6 +26,7 @@ local localized = {
     "tests/maps/crossings.lua",
     "tests/maps/travel_menu.lua",
     "tests/maps/books.lua",
+    "tests/maps/book_collection.lua",
     "tests/maps/boats.lua",
     "tests/maps/areas.lua",
     "tests/maps/stranglethorn.lua",

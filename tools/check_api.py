@@ -45,7 +45,7 @@ SYSTEMS = {
     "Cursor": "GetCursorItem",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
-    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
+    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
     "ItemConstants": "ItemClass ItemContainerSubclass ItemQuiverSubclass BankType",
     "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
             "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",

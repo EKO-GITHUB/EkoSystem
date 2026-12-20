@@ -49,18 +49,19 @@ function M.travelMenu(root, gear)
             W.Section(menu, 14, y, 300, option.symbol, option.section)
             y = y+36
         end
-        local row = W.Action(menu, 6, y, 316, 36, option.rowSymbol, option.label, function()
-            if not M.editable() then return end
+        local indent = option.parent and 20 or 0
+        local row = W.Action(menu, 6+indent, y, 316-indent, 36, option.rowSymbol, option.label, function()
+            if not M.editable() or (option.parent and not choice(option.parent)) then return end
             local enabled, scope = choice(option)
             E.Edit(M, scope, option.key, not enabled)
         end, "item", W.accent)
         row.nav = true
         row.label:ClearAllPoints()
         row.label:SetPoint("TOPLEFT", 40, 0)
-        row.label:SetSize(240, 36)
+        row.label:SetSize(240-indent, 36)
         row.label:SetJustifyH("LEFT")
         W.SetFittedText(row.label, option.label)
-        row.check = W.Glyph(row, 286, 8, 20, "check")
+        row.check = W.Glyph(row, 286-indent, 8, 20, "check")
         row:HookScript("OnEnter", function(self)
             local _, scope = choice(option)
             W.ShowTooltip(self, option.label, E.L[scope])
@@ -76,7 +77,8 @@ function M.travelMenu(root, gear)
         if not menu:IsVisible() then return end
         for i, row in ipairs(menu.rows) do
             local enabled = choice(options[i])
-            row:SetState(enabled)
+            local parent = options[i].parent
+            row:SetState(enabled, not parent or choice(parent))
             row.check:SetShown(enabled)
         end
     end

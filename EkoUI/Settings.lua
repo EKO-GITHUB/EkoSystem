@@ -70,11 +70,12 @@ local function makeRow(parent, y, height, opt)
     local top = (height-32)/2
     row.focus = W.Block(row, 0, 0, 3, height, W.accent)
     row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
-    local inset = opt.rowSymbol and 48 or 16
-    if opt.rowSymbol then row.icon = W.Glyph(row, 16, (height-24)/2, 24, opt.rowSymbol) end
+    local start = opt.parent and 36 or 16
+    local inset = opt.rowSymbol and start+32 or start
+    if opt.rowSymbol then row.icon = W.Glyph(row, start, (height-24)/2, 24, opt.rowSymbol) end
     row.titleWidth = 382-inset
     row.title = W.Label(row, inset, 0, row.titleWidth, height)
-    row.title:SetText(opt.label)
+    if opt.parent then W.SetFittedText(row.title, opt.label) else row.title:SetText(opt.label) end
     row.path = W.Breadcrumb(row, inset, height-23, row.titleWidth)
     local function edit(value)
         if preview or InCombatLockdown() then return end
@@ -214,7 +215,10 @@ local function updateRow(row, opt, editable)
         row.controls[3]:SetState(false, editable and value < opt.max)
         row.amount:SetText(tostring(value))
     else
-        row.toggle:SetValue(value, editable)
+        -- Gate a child switch at the scope being edited. Keep its saved
+        -- value and reset available even when its parent is off.
+        local enabled = not opt.parent or P.option(db, ctx, name, opt.parent, preview, scope) == true
+        row.toggle:SetValue(value, editable and enabled)
     end
 end
 
