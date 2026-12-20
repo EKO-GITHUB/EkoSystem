@@ -1531,6 +1531,37 @@ function W.Dropdown(parent, x, y, width, toggle, above)
     return field, list
 end
 
+local function captureText(region)
+    local function values(...)
+        for i = 1, select("#", ...) do
+            local value = select(i, ...)
+            assert(not issecretvalue or not issecretvalue(value))
+        end
+        return { ... }
+    end
+    local state = { font = values(region:GetFont()), color = values(region:GetTextColor()),
+        shadow = values(region:GetShadowOffset()) }
+    assert(state.font[1] and state.color[1] and state.shadow[1])
+    return state
+end
+
+local function restoreText(region, state)
+    textStyles[region] = nil
+    region:SetFont(unpack(state.font))
+    region:SetTextColor(unpack(state.color))
+    region:SetShadowOffset(unpack(state.shadow))
+end
+
+-- Keep the native quantity string, including Blizzard's localized abbreviations.
+function W.CurrencyAmount(label, width)
+    local saved = captureText(label)
+    readable(label, W.font.small)
+    label:SetTextColor(unpack(W.white))
+    textStyles[label].fitWidth = width
+    W.PreviewFont(label, E.db.typeface, E.db.fontSize)
+    return function() restoreText(label, saved) end
+end
+
 -- Keep Blizzard's search field, focus, filter callbacks, character limit and clear button.
 -- Only change these two local font instances while the bag skin owns the field.
 function W.SearchSkin(box)
@@ -1542,35 +1573,17 @@ function W.SearchSkin(box)
     fill:Hide()
     lens:Hide()
     local saved
-    local function values(...)
-        for i = 1, select("#", ...) do
-            local value = select(i, ...)
-            assert(not issecretvalue or not issecretvalue(value))
-        end
-        return { ... }
-    end
-    local function capture(region)
-        local state = { font = values(region:GetFont()), color = values(region:GetTextColor()),
-            shadow = values(region:GetShadowOffset()) }
-        assert(state.font[1] and state.color[1] and state.shadow[1])
-        return state
-    end
     return function(enabled)
         if enabled and not saved then
-            local originals = { [box] = capture(box) }
-            if box.Instructions then originals[box.Instructions] = capture(box.Instructions) end
+            local originals = { [box] = captureText(box) }
+            if box.Instructions then originals[box.Instructions] = captureText(box.Instructions) end
             saved = originals
             for region in pairs(saved) do
                 readable(region, W.font.body)
                 region:SetTextColor(unpack(region == box and W.white or W.muted))
             end
         elseif not enabled and saved then
-            for region, state in pairs(saved) do
-                textStyles[region] = nil
-                if state.font[1] then region:SetFont(unpack(state.font)) end
-                region:SetTextColor(unpack(state.color))
-                region:SetShadowOffset(unpack(state.shadow))
-            end
+            for region, state in pairs(saved) do restoreText(region, state) end
             saved = nil
         end
         fill:SetShown(enabled)

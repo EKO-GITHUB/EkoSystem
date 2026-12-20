@@ -542,11 +542,110 @@ local function alignLayers()
     end
 end
 
+-- Both clients reuse these buttons for the separate backpack. Leave their
+-- ID, amount, icon texture, scripts and tracker width entirely to Blizzard.
+local function restoreCurrencies()
+    local state = original.currencies
+    if not state then return end
+    original.currencies = nil
+    for button, saved in pairs(state.buttons) do
+        button:SetSize(saved.w, saved.h)
+        button.Icon:SetSize(saved.iw, saved.ih)
+        button.Count:SetHeight(saved.ch)
+        button.Icon:SetPoint(unpack(saved.icon))
+        button.Count:SetPoint(unpack(saved.count))
+        if saved.restore then saved.restore() end
+    end
+    state.frame.Border:SetShown(state.border)
+    state.frame:SetHeight(state.height)
+    state.frame:UpdateTokenAnchoring()
+end
+
+local function releaseCurrencies()
+    local state = original and original.currencies
+    if not state or InCombatLockdown() or not accessible(state.frame) then return end
+    local owner = state.frame:GetParent()
+    if (not secret(owner) and owner ~= host) or visibility(state.frame) == false then restoreCurrencies() end
+end
+
+local function rightPoint(region)
+    local n = region:GetNumPoints()
+    if secret(n) then return end
+    for i = 1, n do
+        local from, relative, to, x, y = region:GetPoint(i)
+        if secret(from) or secret(relative) or secret(to) or secret(x) or secret(y) then return end
+        if from == "RIGHT" then return { from, relative, to, x, y } end
+    end
+end
+
+local function currencyTracker(combat)
+    local frame = BackpackTokenFrame
+    if not visibility(frame) or not frame.UpdateTokenAnchoring then return end
+    local owner = frame:GetParent()
+    if secret(owner) or owner ~= host then return end
+    local tokens = frame.Tokens
+    if secret(tokens) or type(tokens) ~= "table" or (issecrettable and issecrettable(tokens))
+        or #tokens == 0 or not accessible(frame.Border) then return end
+    if combat and (not unrestricted(frame) or not unrestricted(frame.Border)) then return end
+    for _, button in ipairs(tokens) do
+        if not accessible(button) or not accessible(button.Icon) or not accessible(button.Count) then return end
+        if combat and (not unrestricted(button) or not unrestricted(button.Icon) or not unrestricted(button.Count)) then return end
+    end
+    return frame
+end
+
+local function fitCurrencies(width)
+    local combat = InCombatLockdown()
+    local frame = currencyTracker(combat)
+    if not frame then releaseCurrencies() return end
+    local current = frame:GetHeight()
+    if secret(current) then return end
+    local state = original.currencies
+    if not state then
+        local border = frame.Border:IsShown()
+        if secret(border) then return end
+        state = { frame = frame, height = current, border = border, buttons = {} }
+        original.currencies = state
+    end
+    for _, button in ipairs(frame.Tokens) do
+        if not state.buttons[button] then
+            local w, h = button:GetWidth(), button:GetHeight()
+            local iw, ih = button.Icon:GetWidth(), button.Icon:GetHeight()
+            local ch = button.Count:GetHeight()
+            local icon, count = rightPoint(button.Icon), rightPoint(button.Count)
+            if secret(w) or secret(h) or secret(iw) or secret(ih) or secret(ch) or not icon or not count then return end
+            state.buttons[button] = { w = w, h = h, iw = iw, ih = ih, ch = ch, icon = icon, count = count }
+        end
+    end
+    shown(frame.Border, false)
+    local perRow = math.floor((width-32)/84)
+    local height = math.ceil(#frame.Tokens/perRow)*28
+    if current ~= height then frame:SetHeight(height) end
+    for i, button in ipairs(frame.Tokens) do
+        local saved = state.buttons[button]
+        if not saved.restore then
+            saved.restore = W.CurrencyAmount(button.Count, 58)
+            resize(button, 80, 24)
+            resize(button.Icon, 18, 18)
+            button.Count:SetHeight(24)
+            button.Icon:SetPoint("RIGHT", button, "RIGHT", 0, 0)
+            button.Count:SetPoint("RIGHT", button.Icon, "LEFT", -4, 0)
+        elseif state.tokens ~= frame.Tokens then
+            W.PreviewFont(button.Count, E.db.typeface, E.db.fontSize)
+        end
+        -- Blizzard anchors the tracker eight units inside the bag.
+        place(button, "TOPRIGHT", frame, -8-((i-1)%perRow)*84, -2-math.floor((i-1)/perRow)*28)
+    end
+    state.tokens = frame.Tokens
+    return height-current
+end
+
 local function restore()
     if not original then return end
     cover:Hide()
     P.moved = nil
     cover.backdrop:Hide()
+    restoreCurrencies()
     for button, state in pairs(original.empty) do clearSlot(button, state) end
     releaseSlots(true)
     local search = original.search
@@ -721,12 +820,15 @@ local function draw(fromNative)
         rows = rows + math.ceil(slots/columns)
     end
     local position = P.current()
-    local footer = (settings.sort and 12 or 16) + host:CalculateExtraHeight()
+    local extra = host:CalculateExtraHeight()
+    if secret(extra) then return end
+    local footer = (settings.sort and 12 or 16) + extra
     local showCount = settings.count and settings.empty == "slots"
     local hasControls = showCount or not settings.sort
     local factor = gridScale(settings.slotSize, position, columns, rows, y+headings*30+footer, hasControls)
     local step = math.floor(pitch*factor+0.5)
     local width = math.max(V.columns.min*pitch, columns*step) + 32
+    footer = footer + (fitCurrencies(width) or 0)
     local x = 18 + (width-32-columns*step)/2
     original.width = width
     resize(cover.title, width-titleInsets, 32)
@@ -954,6 +1056,20 @@ end
 
 local function watchNative()
     if not hooksecurefunc then return end
+    if accessible(BackpackTokenFrame) and BackpackTokenFrame.Update then
+        if BackpackTokenFrame.SetIsCombinedInventory then
+            -- The native manager sets the parent immediately before this call.
+            hooksecurefunc(BackpackTokenFrame, "SetIsCombinedInventory", function()
+                if original and original.currencies then safeDraw(releaseCurrencies) end
+            end)
+        end
+        hooksecurefunc(BackpackTokenFrame, "Update", function()
+            -- A balance change can replace the pooled buttons without resizing the bag.
+            if watching() and original.width and (not InCombatLockdown() or unrestricted(host)) then
+                safeDraw(fitCurrencies, original.width)
+            end
+        end)
+    end
     -- Full close operations finish in the same frame. A backpack-only toggle
     -- still needs the deferred pass because other bags may be counted next.
     if CloseAllBags then hooksecurefunc("CloseAllBags", finishClose) end

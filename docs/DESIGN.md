@@ -90,6 +90,8 @@ The native bag updater runs on its own frame. Its search and item refreshes can 
 
 Use Blizzard’s anchor until the first title-bar drag. Record the top left as fractions of the screen in the EkoBags account profile. Clamp the displayed position after scale, resolution and grid changes. A drag and a right-click reset each make one undoable edit. Stop tracking on hide or combat entry. Keep Blizzard’s own saved placement untouched.
 
+The combined bag owns Blizzard’s shared `BackpackTokenFrame` while open. Both clients pool the currency buttons and reset their anchors on every update, including balance changes. Keep the native tracker width because it controls the watch limit. Size its height to the wrapped rows so Blizzard’s `CalculateExtraHeight` and money anchors account for them. Preserve the native currency IDs, text, textures and scripts. Restore all styled buttons, including released ones, before returning the tracker to the separate backpack.
+
 EkoBags records carried money in copper by character GUID in the client’s account database on activation and PLAYER_MONEY, even with bags closed. Store the character name, realm and class token separately. Use the client’s class color at display time. Keep older combined name and realm labels readable until that character logs in again. Hovering over a native coin uses the live balance once and adds the last known balances of other characters. Leave money pickup and bank interactions to Blizzard.
 
 ### Live bank windows

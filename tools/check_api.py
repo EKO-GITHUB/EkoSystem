@@ -50,7 +50,7 @@ SYSTEMS = {
                         "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
     "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
     "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
-    "SimpleScriptRegionResizingAPI": "SetSize SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
+    "SimpleScriptRegionResizingAPI": "SetSize SetHeight SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown IsModifierKeyDown",
@@ -73,7 +73,7 @@ SYSTEMS = {
     # Counts, links, affordability, extended costs and the purchase globals
     # lack generated declarations. Watch their native callers below.
     "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
-    "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo",
+    "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo GetBackpackCurrencyInfo BackpackCurrencyInfo",
     "TooltipInfo": "GetMerchantItem GetMerchantCostItem",
     "InputInterfaceStyle": "GetCurrentStyle",
     "InputConstants": "InputDeviceInterfaceType",
@@ -219,6 +219,11 @@ FRAME_FILES = [
     "Blizzard_SharedXML/FormattingUtil.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
+    # Watched backpack currencies, native pooled buttons and tooltip ownership.
+    "Blizzard_TokenUI/Camelot/Blizzard_TokenUI.lua",
+    "Blizzard_TokenUI/Camelot/Blizzard_TokenUI.xml",
+    "Blizzard_TokenUI/Mainline/Blizzard_TokenUI.lua",
+    "Blizzard_TokenUI/Mainline/Blizzard_TokenUI.xml",
     # Live bank pages, pool reset and the guild UI loaded on demand.
     # GetCurrentGuildBankTab and GetGuildBankTabInfo lack generated signatures.
     "Blizzard_SharedXML/PortraitFrame.lua",
