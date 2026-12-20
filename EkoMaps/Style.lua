@@ -59,6 +59,7 @@ local function face(s, parent, button, symbol, kind, text, width)
     local f = s.faces[button] or W.ButtonSkin(button, symbol, kind or "toolbar")
     s.faces[button], s.show[f] = f, true
     f:Apply(text, width)
+    return f
 end
 
 -- The native nav bar recycles buttons and rebuilds their names on a map
@@ -93,12 +94,36 @@ local function navigation(s, map)
     end
 end
 
+-- Forever's 28-unit targets start three units above the frame. Retail's
+-- 24-unit pair extends one unit to the right. Fit only the artwork to the
+-- title row, including hover and press, and leave the actual buttons alone.
+local function titleButton(s, parent, button, symbol, width)
+    if not safe(button, parent) or (width ~= 24 and width ~= 28) then return end
+    local textures = {}
+    for _, key in ipairs({ "GetNormalTexture", "GetHighlightTexture", "GetPushedTexture", "GetDisabledTexture" }) do
+        local t = read(button[key], button)
+        if not safe(t, button) then return end
+        textures[#textures+1] = t
+    end
+    local f = face(s, parent, button, symbol)
+    if not f then return end
+    for _, t in ipairs(textures) do mute(s, button, t) end
+    f:ClearAllPoints()
+    f:SetSize(24, 24)
+    f:SetPoint("CENTER", button, "CENTER", width == 24 and -1 or 0, width == 28 and -1 or 0)
+end
+
 local function controls(s, map, border)
-    face(s, border, border.CloseButton, "close")
+    local close = border.CloseButton
+    local measured = safe(close, border) and read(close.GetWidth, close)
+    local width = M.number(measured) and math.floor(measured+0.5)
+    -- One unit separates the native buttons. Continue their center spacing.
+    s.gearInset = width == 24 and 50 or 60
+    titleButton(s, border, close, "close", width)
     local size = border.MaximizeMinimizeFrame
     if safe(size, border) then
-        face(s, size, size.MaximizeButton, "expand")
-        face(s, size, size.MinimizeButton, "restore")
+        titleButton(s, size, size.MaximizeButton, "expand", width)
+        titleButton(s, size, size.MinimizeButton, "restore", width)
     end
     local help = border.Tutorial
     if safe(help, border) then
