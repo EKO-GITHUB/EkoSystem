@@ -22,6 +22,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoMerchant
 
+- **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched.
 - Search all the stock in the merchant’s current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
 - Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
 - Click the **check mark** to protect every copy or the **bin** to mark an item of any quality as junk. Scroll and edit both account-wide lists even when the items are out of your bags.
@@ -34,7 +35,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoTools
 
-- Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop can trigger **Auto-sell junk** if you enabled it in EkoMerchant.
+- Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop uses EkoMerchant’s auto-repair and auto-sell settings.
 - Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 

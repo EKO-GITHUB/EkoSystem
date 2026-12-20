@@ -19,6 +19,6 @@ L.credit = "Dati sulla durata dei voli forniti da InFlight."
 
 L.dialogue = "Dialoghi"
 L.services = "Apri servizi dei PNG"
-L.servicesHint = "Apre negozio, banca, istruttore o mappa di volo se è l’unica scelta. Tieni premuto Maiusc per evitarlo. La vendita automatica resta attiva."
+L.servicesHint = "Apre negozio, banca, istruttore o mappa di volo se è l’unica scelta. Tieni premuto Maiusc per evitarlo. Restano valide riparazione e vendita automatiche."
 L.serviceKeywords = "conversazione mercante venditore banchiere maestro di volo"
 L.serviceConflict = "Anche %s sceglie i dialoghi. Disattiva %s qui per evitare una doppia selezione."

@@ -19,6 +19,6 @@ L.credit = "飛行時間資料由 InFlight 提供。"
 
 L.dialogue = "對話"
 L.services = "自動開啟 NPC 服務"
-L.servicesHint = "商店、銀行、訓練師或飛行地圖是唯一選項時自動開啟。按住 Shift 可略過。自動販售垃圾物品的設定仍然有效。"
+L.servicesHint = "商店、銀行、訓練師或飛行地圖是唯一選項時自動開啟。按住 Shift 可略過。自動修理和自動販售垃圾物品的設定仍然有效。"
 L.serviceKeywords = "交談 商人 商販 銀行員 飛行管理員"
 L.serviceConflict = "%s 也會自動選擇對話。請在此關閉「%s」以免重複選擇。"

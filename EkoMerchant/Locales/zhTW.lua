@@ -2,6 +2,10 @@ if GetLocale() ~= "zhTW" then return end
 local _, B = ...
 local L = B.L
 
+L.repairs = "修理"
+L.repair = "自動修理裝備"
+L.repairHint = "開啟提供修理服務的商人視窗時，自動修理所有裝備。僅使用此角色的金錢。"
+
 L.vendorSearch = "搜尋商品"
 L.vendorEmpty = "此商人沒有商品。"
 L.vendorNoMatch = "找不到符合的商品。"

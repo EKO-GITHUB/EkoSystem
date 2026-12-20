@@ -2,6 +2,10 @@ if GetLocale() ~= "koKR" then return end
 local _, B = ...
 local L = B.L
 
+L.repairs = "수리"
+L.repair = "장비 자동 수리"
+L.repairHint = "수리가 가능한 상인의 창을 열면 이 캐릭터가 보유한 돈으로만 모든 장비를 수리합니다."
+
 L.vendorSearch = "상품 검색"
 L.vendorEmpty = "판매 중인 상품이 없습니다."
 L.vendorNoMatch = "일치하는 상품이 없습니다."

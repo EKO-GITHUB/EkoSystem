@@ -19,6 +19,6 @@ L.credit = "Flugzeitdaten von InFlight."
 
 L.dialogue = "Dialoge"
 L.services = "Dienste automatisch öffnen"
-L.servicesHint = "Öffnet Händler, Bank, Lehrer oder Flugkarte als einzige Option. Zum Aussetzen Umschalt halten. Automatischer Plunderverkauf bleibt aktiv."
+L.servicesHint = "Öffnet Händler, Bank, Lehrer oder Flugkarte als einzige Option. Zum Aussetzen Umschalt halten. Automatische Reparatur und Verkauf gelten weiter."
 L.serviceKeywords = "NSC Gespräch Verkäufer Bankier Flugmeister"
 L.serviceConflict = "%s wählt ebenfalls Dialogoptionen. Deaktiviere %s hier, um eine doppelte Auswahl zu vermeiden."

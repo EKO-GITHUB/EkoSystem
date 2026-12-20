@@ -19,6 +19,6 @@ L.credit = "Dados de duração dos voos fornecidos pelo InFlight."
 
 L.dialogue = "Diálogos"
 L.services = "Abrir serviços de PNJs"
-L.servicesHint = "Abre a loja, o banco, o instrutor ou o mapa de voo se for a única opção. Segure Shift para ignorar. A venda automática continua valendo."
+L.servicesHint = "Abre a loja, o banco, o instrutor ou o mapa de voo se for a única opção. Segure Shift para ignorar. As opções de reparo e venda automáticos continuam valendo."
 L.serviceKeywords = "conversa comerciante vendedor banqueiro mestre de voo"
 L.serviceConflict = "%s também escolhe diálogos. Desative %s aqui para evitar uma seleção dupla."

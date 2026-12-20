@@ -19,6 +19,6 @@ L.credit = "Datos de tiempos de vuelo de InFlight."
 
 L.dialogue = "Diálogos"
 L.services = "Abrir servicios de PNJ"
-L.servicesHint = "Abre la tienda, el banco, el instructor o el mapa de vuelo si es la única opción. Mantén Mayús para omitirlo. La venta automática sigue activa."
+L.servicesHint = "Abre la tienda, el banco, el instructor o el mapa de vuelo si es la única opción. Mantén Mayús para omitirlo. Se respetan la reparación y la venta automáticas."
 L.serviceKeywords = "conversación vendedor mercader banquero maestro de vuelo"
 L.serviceConflict = "%s también elige diálogos. Desactiva %s aquí para evitar elegir dos veces."

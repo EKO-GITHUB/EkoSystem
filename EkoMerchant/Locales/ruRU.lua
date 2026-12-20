@@ -2,6 +2,10 @@ if GetLocale() ~= "ruRU" then return end
 local _, B = ...
 local L = B.L
 
+L.repairs = "Ремонт"
+L.repair = "Авторемонт снаряжения"
+L.repairHint = "При открытии окна торговца с услугой ремонта всё снаряжение чинится за деньги этого персонажа."
+
 L.vendorSearch = "Поиск товаров"
 L.vendorEmpty = "У продавца нет товаров."
 L.vendorNoMatch = "Товары не найдены."
