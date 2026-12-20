@@ -97,7 +97,8 @@ SYSTEMS = {
     "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",
     "EncounterJournal": "GetDungeonEntrancesForMap DungeonEntranceMapInfo",
-    "CVar": "GetCVarBool",
+    "CVar": "GetCVarBool GetCVarInfo SetTempCVar RemoveTempCVar "
+            "RequiresValidAndPublicCVar RequiresNonReadOnlyCVar RequiresNonSecureCVar",
     "EventUtils": "IsEventValid",
     "AddOns": "DoesAddOnExist IsAddOnLoaded GetAddOnMetadata",
     "Build": "GetBuildInfo",

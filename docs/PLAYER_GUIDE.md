@@ -70,6 +70,8 @@ Select a face and use **−** and **+** to adjust body size from 12 to 20. Check
 
 Enable **EkoBags** in WoW’s **AddOns** list to use it. Disable it there to return to Blizzard’s bags. The midnight-blue window restyles Blizzard’s search field and empty slots. It keeps native item buttons, tooltips, money and bag controls. Free space appears in the footer. Disable competing bag replacements while testing. Gamepad layouts retain Blizzard’s container UI.
 
+EkoBags uses WoW’s combined bags while active and leaves your saved bag preference unchanged. If WoW can’t apply the temporary layout, Blizzard’s bags remain available. Right-click a recipe as usual to learn it.
+
 Choose **EkoBags** in **/eko** or click the gear in your bags to open the **Bags** tab. Switch between **Bags** and **Bank** at the top without changing your **Account** or **Character** selection. Reopening EkoBags settings starts on **Bags**.
 
 The title bar shows **EkoBags** followed by your character’s name in their class color. Hover over the title to read the full name in a narrow window.

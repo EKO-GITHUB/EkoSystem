@@ -2,21 +2,23 @@ local _, B = ...
 local E = EkoSystem
 local L, I = B.L, B.Inventory
 local V = B.View
-local changed
 
 -- Releasing the native container layout must wait for combat to end.
 B.deferDisable = true
+
+local function deactivate()
+    B.Banks.watch(false)
+    I.watch(false)
+    V.disable()
+    B.BankHistory.disable()
+end
 
 function B:Apply(settings)
     self.settings = settings
     self.bankSettings = { columns = settings.bankColumns, slotSize = settings.bankSlotSize,
         reverse = settings.bankReverse, empty = settings.bankEmpty, bags = settings.bankBags ~= false }
     if not V.available() then self:Disable() return end
-    local manager = ContainerFrameSettingsManager
-    if not manager:IsUsingCombinedBags() then
-        changed = true
-        manager:OnCombinedBagSettingChanged(true)
-    end
+    if not B.Combined.enable() then deactivate() return end
     V.enable()
     B.BankHistory.enable()
     I.watch(true)
@@ -24,17 +26,8 @@ function B:Apply(settings)
 end
 
 function B:Disable()
-    B.Banks.watch(false)
-    I.watch(false)
-    V.disable()
-    B.BankHistory.disable()
-    if changed then
-        changed = nil
-        local manager = ContainerFrameSettingsManager
-        if manager and manager.OnCombinedBagSettingChanged then
-            manager:OnCombinedBagSettingChanged(C_CVar.GetCVarBool("combinedBags"))
-        end
-    end
+    deactivate()
+    B.Combined.release()
 end
 
 B.scopes = { "account", "character" }

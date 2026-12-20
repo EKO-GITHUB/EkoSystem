@@ -148,7 +148,7 @@ function V.available()
     local manager = ContainerFrameSettingsManager
     local container = ContainerFrameCombinedBags
     return container and container.CalculateExtraHeight and container.EnumerateValidItems and container.UpdateItemLayout and container.UpdateFrameSize
-        and manager and manager.IsUsingCombinedBags and manager.OnCombinedBagSettingChanged
+        and manager and manager.IsUsingCombinedBags
         and C and C.GetContainerNumFreeSlots and C.GetContainerNumSlots and C.GetContainerItemInfo
         and C_CVar and C_CVar.GetCVarBool and not gamepad()
 end
