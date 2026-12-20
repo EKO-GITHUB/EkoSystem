@@ -88,7 +88,7 @@ local function draw(f)
     f.search:SetFieldWidth(width-32)
     f.empty:SetSize(width-32, 48)
     f.divider:SetSize(width-32, 1)
-    f.money:SetSize(width-200, 32)
+    if f.money then f.money:SetSize(width-200, 32) end
     for i = 1, used do
         local tile = f.slots[i]
         tile:SetScale(scale)
@@ -123,9 +123,13 @@ local function footer(f)
     local line = math.max(24, math.ceil(f.number:GetStringHeight())+2)
     f.number:SetSize(w, line)
     local height = y+line
+    local controls = f.money ~= nil or #f.pages > 1
+    local bottom = controls and 42 or 12
+    f.divider:SetShown(controls and f.saved ~= nil)
+    f.notice:SetPoint("BOTTOMLEFT", 16, bottom)
     f.notice:SetSize(width-32, height)
     f.edge:SetSize(3, height)
-    f:SetSize(width, f.gridHeight+height+48)
+    f:SetSize(width, f.gridHeight+height+6+bottom)
 end
 
 -- A query can find a stack on a different page. Keep positions fixed and
@@ -170,15 +174,16 @@ function Browser.refresh()
     f.pages = pages(saved, f.forever)
     f.index = math.max(1, math.min(f.index, #f.pages))
     f.stamp:SetText(saved and L.bankSaved:format(E.Diagnostics.Time(saved.time)) or "")
-    local copper = saved and saved.copper
-    f.money:SetText(copper and GetMoneyString and GetMoneyString(copper, true) or "")
+    if f.money then
+        local copper = saved and saved.copper
+        f.money:SetText(copper and GetMoneyString and GetMoneyString(copper, true) or "")
+    end
     local searchable = saved and #saved.items > 0
     if not searchable then
         f.search:ClearFocus()
         if f.search:GetText() ~= "" then f.search:SetText("") end
     end
     f.search:SetShown(searchable == true)
-    f.divider:SetShown(saved ~= nil)
     f.empty:SetShown(not searchable)
     f.empty:SetText(saved and L.bankEmpty or L.bankFirst)
     filter(f.search:GetText(), true)
@@ -208,7 +213,6 @@ local function build()
     f.empty = W.Label(f, 16, 38, width-32, 48, nil, W.muted, "CENTER")
     local notice = W.GroupRow(f, 16, 0, width-32, 72)
     notice:ClearAllPoints()
-    notice:SetPoint("BOTTOMLEFT", 16, 42)
     f.notice = notice
     f.edge = W.Block(notice, 0, 0, 3, 72, W.warning)
     W.Glyph(notice, 12, 12, 24, "warning", W.warning)
@@ -223,7 +227,6 @@ local function build()
     f.prev = W.Action(f, 0, 0, 32, 32, "prev", nil, function() step(-1) end, "ghost")
     f.page = W.Label(f, 0, 0, 88, 32, nil, W.white, "CENTER")
     f.next = W.Action(f, 0, 0, 32, 32, "next", nil, function() step(1) end, "ghost")
-    f.money = W.Label(f, 0, 0, width-200, 32, nil, W.white, "RIGHT")
     local function place(region, x, y)
         region:ClearAllPoints()
         region:SetPoint("BOTTOMLEFT", x, y)
@@ -233,7 +236,10 @@ local function build()
     place(f.prev, 16, 2)
     place(f.page, 48, 2)
     place(f.next, 136, 2)
-    place(f.money, 184, 2)
+    if not forever then
+        f.money = W.Label(f, 0, 0, width-200, 32, nil, W.white, "RIGHT")
+        place(f.money, 184, 2)
+    end
     f:HookScript("OnEvent", function() filter(f.search:GetText(), true) end)
     f.onClose = function()
         f.search:ClearFocus()

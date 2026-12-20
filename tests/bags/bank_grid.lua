@@ -4,11 +4,12 @@ local function click(button)
     button.handlers.OnClick(button)
 end
 
-local function legacy(newClient, eq)
+local function legacy(newClient, eq, forever)
     local s = newClient()
     local E, B = s.load(false, "EkoMerchant")
     s.fire("PLAYER_LOGIN")
     local old = { time = 123456, tabs = 3, items = {} }
+    if forever then old.copper = 45678 end
     for i = 1, 200 do
         old.items[i] = { id = i, icon = 1000+i, name = "Item "..i, count = 2 }
     end
@@ -20,7 +21,12 @@ local function legacy(newClient, eq)
     local f = s.env.EkoBagsBankBrowser
     eq(f.slots[1].item.name, "Item 1")
     eq(f.summary:IsShown(), false)
-    eq(f.money.text, "")
+    if forever then
+        eq(f.money, nil)
+        eq(old.copper, 45678)
+    else
+        eq(f.money.text, "")
+    end
     f.search:SetText("Item 200")
     eq(f.index, #f.pages)
     eq(f.slots[f.pages[f.index].size].item.name, "Item 200")
@@ -31,7 +37,7 @@ local function legacy(newClient, eq)
 end
 
 return function(newClient, eq, forever)
-    legacy(newClient, eq)
+    legacy(newClient, eq, forever)
     local s = newClient()
     local g, state = s.env, install(s, forever)
     local size = forever and 88 or 98
@@ -55,7 +61,12 @@ return function(newClient, eq, forever)
     s.money = 888
     s.fire("PLAYER_MONEY")
     local saved = B.BankHistory.saved()
-    eq(saved.copper, 777)
+    eq(E.db.bagMoney["Player-1"].copper, 888)
+    if forever then
+        eq(saved.copper, nil)
+    else
+        eq(saved.copper, 777)
+    end
     eq(saved.capacity, forever and 100 or 196)
     local button = B.View.panel.bank
     click(button)
@@ -80,7 +91,13 @@ return function(newClient, eq, forever)
             eq(-y*scale >= top and (37-y)*scale <= f:GetHeight()-f.notice:GetHeight()-48, true)
         end
     end
-    eq(f.money.text, "777")
+    if forever then
+        eq(f.money, nil)
+    else
+        eq(f.money.text, "777")
+    end
+    eq(f.divider:IsVisible(), true)
+    eq(f.notice.point[3], 42)
     eq(f.slots[2].item, nil)
     eq(f.slots[3].item.id, 3)
     eq(f.slots[size].item and f.slots[size].item.id, forever and 4 or nil)
