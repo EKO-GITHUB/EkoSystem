@@ -2,6 +2,12 @@ if GetLocale() ~= "ptBR" then return end
 local _, M = ...
 local L = M.L
 
+L.icons = "Ícones"
+L.worldIcons = "Ícones do mapa-múndi"
+L.collectibles = "Colecionáveis"
+L.book = "Livros da biblioteca"
+L.bookHint = "Mostra livros nos mapas de zonas, cidades e continentes do WoW Forever. O ícone desaparece quando você entrega o livro com este personagem."
+L.caveHint = "Entre nas Cavernas Ululantes. O livro fica em frente ao portal, antes de entrar na instância."
 L.maps = "Mapas"
 L.travel = "Viagem"
 L.flight = "Rotas de voo"
@@ -9,7 +15,7 @@ L.portal = "Portais"
 L.boat = "Barcos"
 L.boatStops = "%s e depois %s"
 L.crossing = "Passagens entre zonas"
-L.travelHint = "Passe o cursor sobre um marcador prateado para ver o nome. As rotas variam conforme o mapa e a versão do jogo."
+L.travelHint = "Passe o cursor sobre um ícone prateado para ver o nome. Os ícones variam conforme o mapa e a versão do jogo."
 
 L.world = "Mapa-múndi"
 L.resetFilters = "Redefinir filtros do mapa"

@@ -2,6 +2,12 @@ if GetLocale() ~= "deDE" then return end
 local _, M = ...
 local L = M.L
 
+L.icons = "Symbole"
+L.worldIcons = "Weltkartensymbole"
+L.collectibles = "Sammelobjekte"
+L.book = "Bibliotheksbücher"
+L.bookHint = "Zeigt Bücher auf Gebiets-, Stadt- und Kontinentkarten in WoW Forever. Nach Abgabe mit diesem Charakter verschwindet das Symbol."
+L.caveHint = "Der Eingang zur Höhle des Wehklagens. Das Buch liegt in der Höhle gegenüber dem Instanzportal."
 L.maps = "Karten"
 L.travel = "Reisen"
 L.flight = "Flugpunkte"
@@ -9,7 +15,7 @@ L.portal = "Portale"
 L.boat = "Schiffe"
 L.boatStops = "%s, dann %s"
 L.crossing = "Gebietsübergänge"
-L.travelHint = "Zeige auf eine silberne Markierung, um den Namen zu sehen. Die Routen variieren je nach Karte und Spielversion."
+L.travelHint = "Zeige auf ein silbernes Symbol, um den Namen zu sehen. Die Symbole variieren je nach Karte und Spielversion."
 
 L.world = "Weltkarte"
 L.resetFilters = "Kartenfilter zurücksetzen"

@@ -2,6 +2,12 @@ if GetLocale() ~= "koKR" then return end
 local _, M = ...
 local L = M.L
 
+L.icons = "아이콘"
+L.worldIcons = "세계 지도 아이콘"
+L.collectibles = "수집품"
+L.book = "도서관 책"
+L.bookHint = "WoW Forever 지역, 도시, 대륙 지도에 책의 위치를 표시합니다. 이 캐릭터로 책을 반납하면 아이콘이 사라집니다."
+L.caveHint = "통곡의 동굴 안으로 들어가세요. 인스턴스 차원문을 통과하기 전, 맞은편에 책이 있습니다."
 L.maps = "지도"
 L.travel = "이동"
 L.flight = "비행 경로"
@@ -9,7 +15,7 @@ L.portal = "차원문"
 L.boat = "선박"
 L.boatStops = "%s 경유 후 %s"
 L.crossing = "지역 간 통로"
-L.travelHint = "은색 표시 위에 마우스를 올리면 이름이 보입니다. 이동 경로는 지도와 게임 버전에 따라 다릅니다."
+L.travelHint = "은색 아이콘 위에 마우스를 올리면 이름이 보입니다. 표시되는 아이콘은 지도와 게임 버전에 따라 다릅니다."
 
 L.world = "세계 지도"
 L.resetFilters = "지도 필터 초기화"

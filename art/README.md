@@ -10,9 +10,9 @@ The silver E, satchel, coins, pin and wrench share a four-point star and midnigh
 | [<img src="EkoTools.svg" width="72" alt="Wrench and star">](EkoTools.svg) | EkoTools AddOns entry | [EkoTools.tga](../EkoTools/Media/EkoTools.tga) |
 | [<img src="EkoMaps.svg" width="72" alt="Pin with star cutout">](EkoMaps.svg) | EkoMaps AddOns entry and places panel | [EkoMaps.tga](../EkoMaps/Media/EkoMaps.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
-| [Travel.svg](Travel.svg) | World map travel markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
+| [Travel.svg](Travel.svg) | Travel and library book markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
 
-The four original hand-drawn travel symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in a single row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 96 × 24 and 80 × 20.
+The five original hand-drawn map symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in the first row. The open book starts the second row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 80 × 40, 64 × 32 and 48 × 24.
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
@@ -49,7 +49,7 @@ magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8
 magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoTools/Media/EkoTools.tga
 magick -density 384 art/EkoMaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMaps/Media/EkoMaps.tga
 magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
-magick -background none -density 384 art/Travel.svg -resize 256x64! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Travel.tga
+magick -background none -density 384 art/Travel.svg -resize 256x128! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Travel.tga
 ```
 
 See the [design language](../docs/DESIGN_LANGUAGE.md) for sizing and usage. Native item icons are requested from the running game. No Blizzard or third-party addon artwork is bundled.

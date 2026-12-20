@@ -56,7 +56,7 @@ return function(newClient, eq, forever)
     g.SlashCmdList.EKOMAPS("")
     local options = g.EkoSystemOptions
     eq(options.pageTabs[1].label:GetText(), M.L.maps)
-    eq(options.pageTabs[2].label:GetText(), M.L.travel)
+    eq(options.pageTabs[2].label:GetText(), M.L.icons)
     options.search:SetText("EkoMaps " .. M.L.crossing)
     eq(options.results[1].result.key, "crossing")
     s.clickButton(options.results[1])
@@ -90,7 +90,7 @@ return function(newClient, eq, forever)
     eq(first:IsMouseEnabled(), false)
     eq(first.glyph.texture, E.Widgets.travelSheet)
     eq(first.glyph.coords[1], 0)
-    eq(first.glyph.coords[4], 1)
+    eq(first.glyph.coords[4], 0.5)
     eq(first:GetFrameLevel(), map.flightLevel)
     -- Questie's default Forever objectives and Blizzard's first quest pins.
     local questLevel = forever and 2020 or 2228

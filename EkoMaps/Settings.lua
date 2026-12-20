@@ -18,7 +18,7 @@ M.options = {
 }
 M.pageLabel = L.maps
 M.subpage = {
-    pageLabel = L.travel, guidance = L.travelHint,
+    pageLabel = L.icons, guidance = L.travelHint,
     options = {
         { key = "flight", section = L.travel, symbol = "compass", rowSymbol = "flight", label = L.flight, default = false },
         { key = "portal", rowSymbol = "portal", label = L.portal, default = false },
@@ -26,6 +26,10 @@ M.subpage = {
         { key = "crossing", rowSymbol = "crossing", label = L.crossing, default = false },
     },
 }
+if M.books then
+    table.insert(M.subpage.options, { key = "book", section = L.collectibles, symbol = "review",
+        rowSymbol = "book", label = L.book, default = false, help = L.bookHint, keywords = L.worldIcons .. " Library Books" })
+end
 M.guidance = L.hint
 M.blocked = {}
 M.deferDisable = true
@@ -36,6 +40,7 @@ function M:Hint()
     for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes", "Questie" }) do
         if M.read(loaded, name) then addons[#addons+1] = name end
     end
+    if M.books and M.read(loaded, "Library Books") then addons[#addons+1] = "Library Books" end
     if next(M.blocked) or M.minimap and not M.available(Minimap) or M.world and not M.available(WorldMapFrame) then
         return E.L.unavailable
     end
@@ -143,6 +148,8 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         end
     elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
         M.refreshTravel()
+    elseif event == "QUEST_TURNED_IN" or event == "GET_ITEM_INFO_RECEIVED" then
+        M.bookUpdate(event, first, action)
     elseif event == "MAP_EXPLORATION_UPDATED" or event == "CRITERIA_UPDATE" then
         local view = M.view
         if view and view.visible and (M.terrain or view.eye:IsVisible()) then

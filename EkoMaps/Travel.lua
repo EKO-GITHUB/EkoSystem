@@ -105,6 +105,67 @@ local function transports(id, list, pois, docks, harbors)
     end
 end
 
+-- Completion belongs to this character's hand-in quest. Keep the marker
+-- when the client cannot confirm credit or the item name is still loading.
+local function books(id, list)
+    for _, entry in ipairs(M.books[id] or {}) do
+        local quest, x, y, item = unpack(entry)
+        local p = M.point(id, x, y)
+        if p and read(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted, quest) ~= true then
+            p.item = item
+            p.details = M.pair(p) .. (quest == 78143 and "\n" .. L.caveHint or "")
+            p.name = p.details
+            add(list, "book", p)
+            list.quests = list.quests or {}
+            list.quests[quest] = true
+        end
+    end
+end
+
+-- Look up a title once on hover. Opening the continent map should never
+-- request every item in the region. Use the actual, unshifted coordinates.
+local function title(p, item)
+    local name = M.cleanName(read(C_Item and C_Item.GetItemInfo, item))
+    if name then
+        p.name = name .. " · " .. p.details
+        return true
+    end
+end
+
+function M.bookName(p)
+    local item, list = p.item, M.view.travel
+    p.item = nil
+    if not title(p, item) then
+        list.pending = list.pending or {}
+        list.pending[item] = p
+        EkoSystem.Listen(M.events, "GET_ITEM_INFO_RECEIVED")
+    end
+    return p.name
+end
+
+function M.bookEvents(list)
+    if list and list.quests then EkoSystem.Listen(M.events, "QUEST_TURNED_IN")
+    else M.events:UnregisterEvent("QUEST_TURNED_IN") end
+    if list and list.pending then EkoSystem.Listen(M.events, "GET_ITEM_INFO_RECEIVED")
+    else M.events:UnregisterEvent("GET_ITEM_INFO_RECEIVED") end
+end
+
+function M.bookUpdate(event, id, success)
+    local list = M.view and M.view.travel
+    if not list or not M.id(id) then return end
+    if event == "QUEST_TURNED_IN" then
+        if list.quests and list.quests[id] then M.refreshTravel() end
+    elseif list.pending and list.pending[id] then
+        local p = list.pending[id]
+        list.pending[id] = nil
+        if not next(list.pending) then
+            list.pending = nil
+            M.events:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+        end
+        if not M.secret(success) and success == true and title(p, id) then M.updateMapText() end
+    end
+end
+
 -- A snapshot belongs to the displayed map. Zooming or resizing only moves
 -- existing markers. Live data takes precedence over the fixed flight nodes.
 function M.travelPoints(id)
@@ -140,5 +201,7 @@ function M.travelPoints(id)
             end
         end
     end
+    -- Place books after travel symbols so they can clear nearby markers.
+    if M.travel.book then books(id, list) end
     return list
 end

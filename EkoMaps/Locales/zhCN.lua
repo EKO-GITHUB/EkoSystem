@@ -2,6 +2,12 @@ if GetLocale() ~= "zhCN" then return end
 local _, M = ...
 local L = M.L
 
+L.icons = "图标"
+L.worldIcons = "世界地图图标"
+L.collectibles = "收藏品"
+L.book = "图书馆藏书"
+L.bookHint = "在 WoW Forever 的区域、城市和大陆地图上显示书籍位置。用当前角色上交书籍后，对应的图标就会消失。"
+L.caveHint = "进入哀嚎洞穴后，在副本入口传送门对面找到这本书，无需进入副本。"
 L.maps = "地图"
 L.travel = "旅行"
 L.flight = "飞行点"
@@ -9,7 +15,7 @@ L.portal = "传送门"
 L.boat = "船只"
 L.boatStops = "先到%s，再到%s"
 L.crossing = "区域通道"
-L.travelHint = "将鼠标悬停在银色标记上可查看名称。可用路线因地图和游戏版本而异。"
+L.travelHint = "将鼠标悬停在银色图标上可查看名称。可用图标因地图和游戏版本而异。"
 
 L.world = "世界地图"
 L.resetFilters = "重置地图筛选条件"

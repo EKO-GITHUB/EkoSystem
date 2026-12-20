@@ -2,6 +2,12 @@ if GetLocale() ~= "esMX" then return end
 local _, M = ...
 local L = M.L
 
+L.icons = "Iconos"
+L.worldIcons = "Iconos del mapa del mundo"
+L.collectibles = "Coleccionables"
+L.book = "Libros de biblioteca"
+L.bookHint = "Muestra libros en mapas de zonas, ciudades y continentes de WoW Forever. El icono desaparece al entregar el libro con este personaje."
+L.caveHint = "Entra en las Cuevas de los Lamentos. El libro está frente al portal, antes de entrar en la estancia."
 L.maps = "Mapas"
 L.travel = "Viajes"
 L.flight = "Rutas de vuelo"
@@ -9,7 +15,7 @@ L.portal = "Portales"
 L.boat = "Barcos"
 L.boatStops = "%s y después %s"
 L.crossing = "Pasos entre zonas"
-L.travelHint = "Pasa el cursor sobre un marcador plateado para ver su nombre. Las rutas varían según el mapa y la versión del juego."
+L.travelHint = "Pasa el cursor sobre un icono plateado para ver su nombre. Los iconos varían según el mapa y la versión del juego."
 
 L.world = "Mapa del mundo"
 L.resetFilters = "Restablecer filtros del mapa"
