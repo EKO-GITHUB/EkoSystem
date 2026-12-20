@@ -105,19 +105,42 @@ local function transports(id, list, pois, docks, harbors)
     end
 end
 
--- Completion belongs to this character's hand-in quest. Keep the marker
--- when the client cannot confirm credit or the item name is still loading.
+-- Count the character's bags and personal bank, including when EkoBags
+-- is absent. A failed or restricted read cannot establish a missing book.
+local function ownership(item)
+    local count = read(C_Item and C_Item.GetItemCount, item, true)
+    if not M.number(count) or count % 1 ~= 0 then return "unknown" end
+    return count > 0 and "collected" or "missing"
+end
+
+-- Keep watching uncompleted books even when every location is filtered out.
+-- Only a quest flag can distinguish a hand-in from a copy still in the bank.
 local function books(id, list)
     for _, entry in ipairs(M.books[id] or {}) do
         local quest, x, y, item = unpack(entry)
-        local p = M.point(id, x, y)
-        if p and read(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted, quest) ~= true then
-            p.item = item
-            p.details = M.pair(p) .. (quest == 78143 and "\n" .. L.caveHint or "")
-            p.name = p.details
-            add(list, "book", p)
+        local completed = read(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted, quest)
+        local state = "completed"
+        if completed ~= true then
+            state = ownership(item)
             list.quests = list.quests or {}
             list.quests[quest] = true
+            list.owned = list.owned or {}
+            list.owned[item] = state
+        end
+        local p = M.point(id, x, y)
+        if p and (not M.hideCollected or state == "missing" or state == "unknown") then
+            p.item = item
+            p.details = M.pair(p)
+            if not M.hideCollected then
+                local status = EkoSystem.L.unavailable
+                if completed == true then status = L.bookCompleted
+                elseif completed == false and state == "collected" then status = L.bookCollected
+                elseif completed == false and state == "missing" then status = L.bookMissing end
+                p.details = p.details .. "\n" .. status
+            end
+            if quest == 78143 then p.details = p.details .. "\n" .. L.caveHint end
+            p.name = p.details
+            add(list, "book", p)
         end
     end
 end
@@ -143,9 +166,20 @@ function M.bookName(p)
     return p.name
 end
 
+function M.checkBookCounts()
+    local list = M.view and M.view.travel
+    if not list or not list.owned or not M.editable() then return end
+    for item, previous in pairs(list.owned) do
+        if ownership(item) ~= previous then return M.refreshTravel() end
+    end
+end
+
+local bookEvents = { "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED" }
 function M.bookEvents(list)
-    if list and list.quests then EkoSystem.Listen(M.events, "QUEST_TURNED_IN")
-    else M.events:UnregisterEvent("QUEST_TURNED_IN") end
+    for _, event in ipairs(bookEvents) do
+        if list and list.quests then EkoSystem.Listen(M.events, event)
+        else M.events:UnregisterEvent(event) end
+    end
     if list and list.pending then EkoSystem.Listen(M.events, "GET_ITEM_INFO_RECEIVED")
     else M.events:UnregisterEvent("GET_ITEM_INFO_RECEIVED") end
 end

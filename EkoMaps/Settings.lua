@@ -27,8 +27,11 @@ M.subpage = {
     },
 }
 if M.books then
-    table.insert(M.subpage.options, { key = "book", section = L.collectibles, symbol = "review",
-        rowSymbol = "book", label = L.book, default = false, help = L.bookHint, keywords = L.worldIcons .. " Library Books" })
+    local book = { key = "book", section = L.collectibles, symbol = "review",
+        rowSymbol = "book", label = L.book, default = false, help = L.bookHint, keywords = L.worldIcons .. " Library Books" }
+    table.insert(M.subpage.options, book)
+    table.insert(M.subpage.options, { key = "hideCollected", parent = book, rowSymbol = "book",
+        label = L.hideCollected, default = true, help = L.hideCollectedHint, keywords = L.book })
 end
 M.guidance = L.hint
 M.blocked = {}
@@ -148,6 +151,8 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         end
     elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
         M.refreshTravel()
+    elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" or event == "BANKFRAME_OPENED" then
+        M.checkBookCounts()
     elseif event == "QUEST_TURNED_IN" or event == "GET_ITEM_INFO_RECEIVED" then
         M.bookUpdate(event, first, action)
     elseif event == "MAP_EXPLORATION_UPDATED" or event == "CRITERIA_UPDATE" then
@@ -185,8 +190,9 @@ function M:Apply(settings)
     M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
     M.terrain = settings.terrain == true
     M.travel = nil
+    M.hideCollected = settings.hideCollected ~= false
     for _, option in ipairs(M.subpage.options) do
-        if settings[option.key] == true then
+        if not option.parent and settings[option.key] == true then
             M.travel = M.travel or {}
             M.travel[option.key] = true
         end
