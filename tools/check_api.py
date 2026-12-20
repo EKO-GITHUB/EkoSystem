@@ -113,6 +113,14 @@ FRAME_FILES = [
     "Blizzard_HelpPlate/Blizzard_HelpPlate.lua",
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.xml",
     "Blizzard_UIPanels_Game/Mainline/QuestMapFrame.lua",
+    # Quest counter, recycled zone header state and native scrollbar parts.
+    "Blizzard_UIPanels_Game/Camelot/QuestMapFrameUtils.lua",
+    "Blizzard_UIPanels_Game/Mainline/QuestMapFrameUtils.lua",
+    "Blizzard_SharedXML/ListTemplates.lua",
+    "Blizzard_SharedXML/ListTemplates.xml",
+    "Blizzard_SharedXML/Mainline/ScrollDefine.lua",
+    "Blizzard_SharedXML/Shared/Scroll/MinimalScrollBar.lua",
+    "Blizzard_SharedXML/Shared/Scroll/MinimalScrollBar.xml",
     "Blizzard_Minimap/Mainline/Minimap.lua",
     # World map and bank anchoring, drawer transitions and outer quest tabs.
     "Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua",

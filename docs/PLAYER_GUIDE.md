@@ -198,6 +198,8 @@ Turning on a world map feature styles the window and navigation controls. Use th
 
 The silver line marks the current map. Hover over a shortened name to see it in full. Use the down arrows to choose another map. The sliders open Blizzard’s map filters. When the blue circular arrow appears beside them, click it to reset the map filters to Blizzard’s defaults.
 
+The quest list follows the map style. Click a silver plus to open a zone or a minus to collapse it. Search, scrolling, quest tracking and right-click menus work as usual. The game keeps its quest colors, count warnings and detail pages.
+
 Turn on a world map feature or change **Window size** or **Window opacity** to use the window controls. They appear outside combat on the smaller map. Maximizing the map gives Blizzard control of the full screen.
 
 - **Drag the middle of the title bar** to move the window. All characters on this account share its position. **Right-click the title bar** to reset the position.

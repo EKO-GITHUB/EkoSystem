@@ -58,6 +58,29 @@ function W.Tint(stripe, label, tone)
     label:SetTextColor(unpack(tone))
 end
 
+-- Retain native metrics and inline color codes. Restore only if our local
+-- tint still owns the field, including after a client or addon repaint.
+function W.TintText(region, tone)
+    local function color()
+        local ok, r, g, b, a = pcall(region.GetTextColor, region)
+        if not ok or issecretvalue and (issecretvalue(r) or issecretvalue(g)
+            or issecretvalue(b) or issecretvalue(a)) then return end
+        if type(r) == "number" and type(g) == "number" and type(b) == "number" and type(a) == "number" then
+            return { r, g, b, a }
+        end
+    end
+    local before = color()
+    if not before or not pcall(region.SetTextColor, region, unpack(tone)) then return end
+    return function()
+        local now = color()
+        if not now then return false end
+        for i = 1, 4 do
+            if math.abs(now[i]-tone[i]) > 1/255 then return true end
+        end
+        return pcall(region.SetTextColor, region, unpack(before))
+    end
+end
+
 function W.SetIcon(region, asset)
     region:SetTexture(asset)
 end
@@ -1068,6 +1091,8 @@ function W.ButtonSkin(button, symbol, variant)
     local bg = W.Fill(face, W.surface)
     local label, rule
     local crumb = variant == "crumb"
+    local section = variant == "section"
+    local thumb = variant == "thumb"
     local rest = variant and { background = W.ink }
     if variant == "menuArrow" or variant == "overflow" then rest = W.theme.tab end
     -- Home and overflow overlap the next button by 15 and 18 units. Put
@@ -1077,7 +1102,22 @@ function W.ButtonSkin(button, symbol, variant)
         face.separator:ClearAllPoints()
         face.separator:SetPoint("RIGHT")
     end
-    if symbol == "close" then
+    if section then
+        rest = W.theme.secondary
+        label = W.Label(face, 8, 0, 1, 22, W.font.body, W.accent)
+        label:SetWordWrap(false)
+        face.label = label
+        local function stroke(w, h)
+            local line = W.Block(face, 0, 0, w, h, W.accent)
+            line:ClearAllPoints()
+            line:SetPoint("CENTER", face, "RIGHT", -16, 0)
+            return line
+        end
+        stroke(12, 2)
+        face.vertical = stroke(2, 12)
+    elseif thumb then
+        rest = { background = W.accent }
+    elseif symbol == "close" then
         closeMark(face)
     elseif symbol == "expand" or symbol == "restore" then
         windowMark(face, symbol == "expand")
@@ -1106,6 +1146,11 @@ function W.ButtonSkin(button, symbol, variant)
         face:SetAlpha((variant or enabled) and 1 or W.theme.disabledAlpha)
         local pair = enabled and style or (symbol == "close" and W.theme.ghost or W.theme.secondary)
         if variant then
+            if thumb then
+                bg:SetColorTexture(unpack(style == W.theme.pressed and W.override or style and W.white or rest.background))
+                return
+            end
+            if variant == "step" then face.glyph:SetAlpha(enabled and 1 or W.theme.disabledAlpha) end
             if crumb then
                 rule:SetShown(not enabled)
                 if face.separator then face.separator:SetShown(enabled) end
@@ -1119,7 +1164,7 @@ function W.ButtonSkin(button, symbol, variant)
     local function describe()
         if symbol == "close" then W.ShowTooltip(face, E.L.close)
         elseif face.tooltip then W.ShowTooltip(face, face.tooltip)
-        elseif crumb then
+        elseif crumb or section then
             local truncated = label:IsTruncated()
             if not (issecretvalue and issecretvalue(truncated)) and truncated then
                 W.ShowTooltip(face, fullName)
@@ -1129,7 +1174,7 @@ function W.ButtonSkin(button, symbol, variant)
         end
     end
     local function leave()
-        if over and (symbol == "close" or crumb or face.tooltip) then W.HideTooltip(face) end
+        if over and (symbol == "close" or crumb or section or face.tooltip) then W.HideTooltip(face) end
         over = nil
         draw()
     end
@@ -1145,10 +1190,14 @@ function W.ButtonSkin(button, symbol, variant)
     button:HookScript("OnEnable", function() enabled = true draw() end)
     button:HookScript("OnDisable", function() enabled = false leave() end)
     face:SetScript("OnHide", leave)
-    function face:Apply(text, width)
+    function face:Apply(text, width, collapsed)
         enabled = enabledButton(button)
-        if crumb then
-            fullName = text
+        fullName = text
+        if section then
+            label:SetSize(width-38, 22)
+            label:SetText(text)
+            self.vertical:SetShown(collapsed)
+        elseif crumb then
             local room = math.max(1, width-(symbol and 20 or enabled and 26 or 12))
             label:SetSize(room, 30)
             W.SetFittedText(label, text, room)
@@ -1160,7 +1209,7 @@ function W.ButtonSkin(button, symbol, variant)
             W.PreviewFont(label, E.db.typeface, E.db.fontSize)
         end
         self:Show()
-        if over and crumb then describe() end
+        if over and (crumb or section) then describe() end
         draw(over and W.theme.hover)
     end
     return face
