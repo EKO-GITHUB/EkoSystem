@@ -58,7 +58,7 @@ def validate_style(path):
 def validate_texture(path):
     data = path.read_bytes()
     # Symbol sheets use a tintable alpha mask. AddOns icons remain opaque.
-    sheets = {"Settings.tga": (512, 256, 32, 8), "Travel.tga": (256, 64, 32, 8)}
+    sheets = {"Settings.tga": (512, 256, 32, 8), "Travel.tga": (256, 128, 32, 8)}
     width, height, bits, alpha = sheets.get(path.name, (64, 64, 24, 0))
     header = bytes([0, 0, 2] + [0] * 9) + width.to_bytes(2, "little") + height.to_bytes(2, "little") + bytes([bits, alpha])
     require(data.startswith(header) and len(data) == 18 + width * height * (bits // 8), f"{path}: invalid TGA export")

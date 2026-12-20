@@ -225,15 +225,23 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 ### Travel
 
-Open **/eko → EkoMaps → Travel**. Turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
+Open **/eko → EkoMaps → Icons**. Under **Travel**, turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
 
-Once a world map feature is on, click the **compass beside the gear** on the map. The menu uses the same icons as Travel settings. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
+Once a world map feature is on, click the **compass beside the gear** on the map. The menu matches the **Icons** tab. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
 
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the three-stop loop lists the next two stops in sailing order. At Menethil Harbor, it reads “Southshore, then Auberdine”.
 
 Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
+
+### Library books
+
+On WoW Forever, open **/eko → EkoMaps → Icons** and turn on **Collectibles → Library books** below **Travel**. It starts off. You can also use the compass menu. EkoMaps has its own [38 book locations](research/map-books.md) and works without another addon. If you also use Library Books, choose which addon should show the markers to avoid duplicates.
+
+Look for an open book on Kalimdor or Eastern Kingdoms. Open the zone or city map and hover over the book for local coordinates and its title when available. A book symbol can move slightly to clear a nearby marker. Its coordinates stay accurate. In the Barrens, the marker at **46.0, 36.3** leads to Wailing Caverns. Look opposite the instance portal inside the cave, before entering the instance.
+
+Picking up a book leaves its marker visible. Once the game confirms the hand-in for this character, the marker disappears.
 
 ### Save a pin
 

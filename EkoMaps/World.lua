@@ -127,6 +127,40 @@ local function harborOffset(frame, width, height)
     return x, y
 end
 
+-- Leave travel icons in place. If a book would cover one (or another book),
+-- find the shortest clear shift along either axis at the current zoom.
+local function bookOffset(frame, index, width, height)
+    local p, gap = frame.position, frame.radius*2 + 2
+    local best, x, y = math.huge, 0, 0
+    local function try(sx, sy)
+        local shift = 0
+        repeat
+            local before = shift
+            for i = 1, index-1 do
+                local other = view.pool[i]
+                local q = other.position
+                local dx = (q.x-p.x)*width + other.shiftX
+                local dy = (q.y-p.y)*height + other.shiftY
+                if math.abs(dx-sx*shift) < gap-1 and math.abs(dy-sy*shift) < gap-1 then
+                    shift = dx*sx + dy*sy + gap
+                    if shift >= best then return end
+                end
+            end
+        until shift == before
+        local px, py = p.x*width+sx*shift, p.y*height+sy*shift
+        if px >= frame.radius and px <= width-frame.radius and py >= frame.radius and py <= height-frame.radius then
+            best, x, y = shift, sx*shift, sy*shift
+        end
+    end
+    try(1, 0)
+    if best > 0 then
+        try(-1, 0)
+        try(0, 1)
+        try(0, -1)
+    end
+    return x, y
+end
+
 -- Blizzard scrolls and clips the canvas itself. Anchor the center in canvas
 -- units and cancel only its zoom so pins stay legible at every zoom level.
 local function positionPins()
@@ -134,12 +168,16 @@ local function positionPins()
     local canvas = view.canvas
     if not M.available(canvas) then return end
     local width, height, zoom = read(canvas.GetWidth, canvas), read(canvas.GetHeight, canvas), read(canvas.GetScale, canvas)
-    for _, frame in ipairs(view.pool) do
+    for i, frame in ipairs(view.pool) do
         local p = frame.position
         if p and positive(width) and positive(height) and positive(zoom) then
             frame:ClearAllPoints()
             frame:SetScale(1/zoom)
-            frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
+            if frame.kind == "book" then
+                frame.shiftX, frame.shiftY = bookOffset(frame, i, width*zoom, height*zoom)
+            else
+                frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
+            end
             frame:SetPoint("CENTER", canvas, "TOPLEFT", width*p.x*zoom + frame.shiftX, -height*p.y*zoom - frame.shiftY)
             frame:Show()
         else
@@ -154,6 +192,7 @@ local function pinLevel(name)
 end
 
 local function refreshPins()
+    M.bookEvents(view.travel)
     local index = 0
     local function add(p, level, active, kind)
         if p and p.id == view.id then
@@ -204,7 +243,7 @@ nearPin = function(p, savedOnly)
             end
         end
     end
-    if nearest then return nearest.name, nearest end
+    if nearest then return nearest.name, nearest, nearest.kind end
 end
 
 -- Map links sit above the canvas. Only take over a native pin click for
@@ -288,7 +327,9 @@ local function updateText()
         end
     end
     local terrain = view.terrain and view.terrain.highlight and view.terrain
-    local region = nearPin(p) or ((M.explore or terrain) and M.region(p, terrain))
+    local region, marker, kind = nearPin(p)
+    if kind == "book" and marker.item then region = M.bookName(marker) end
+    region = region or ((M.explore or terrain) and M.region(p, terrain))
     local value = coords and region and (coords .. "\n" .. region) or coords or region
     local info = view.info
     if value ~= info.value then
@@ -513,6 +554,7 @@ function M.worldChanged(resized)
         refreshPins()
     else
         view.travel = nil
+        M.bookEvents(nil)
         for _, frame in ipairs(view.pool) do
             frame.position = nil
             frame:Hide()

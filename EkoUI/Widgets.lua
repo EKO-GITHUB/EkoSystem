@@ -21,7 +21,7 @@ W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
 W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
-local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3 }
+local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4 }
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
 local glyphs = {
     general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,
@@ -89,7 +89,7 @@ end
 
 function W.SetGlyph(region, name, tint)
     local travel = travelCells[name]
-    local columns, rows = travel and 4 or 8, travel and 1 or 4
+    local columns, rows = travel and 4 or 8, travel and 2 or 4
     local cell = travel or glyphs[name] or glyphs.general
     local x, y = cell % columns, math.floor(cell / columns)
     region:SetTexture(travel and W.travelSheet or W.sheet)

@@ -55,6 +55,35 @@ return function(newClient, eq, forever)
     open()
     eq(g.EkoMapsTravelMenu, menu)
     eq(menu:GetFrameStrata(), "DIALOG")
+    eq(#menu.rows, forever and 5 or 4)
+    eq(#rows, #menu.rows)
+    eq(rows[1].section.label.text, M.L.travel)
+    if forever then
+        local row, item = rows[5], menu.rows[5]
+        eq(row.section.label.text, M.L.collectibles)
+        eq(item.label.text, M.L.book)
+        eq(item.label:GetUnboundedStringWidth() <= item.label:GetWidth(), true)
+        eq(item.check:IsVisible(), false)
+        eq(menu.rows[4].point[3]-item.point[3] >= 36+36, true)
+        for _, glyph in ipairs({ row.icon, item.glyph }) do
+            eq(glyph.texture, E.Widgets.travelSheet)
+            eq(glyph.coords[1], 0)
+            eq(glyph.coords[3], 0.5)
+        end
+        s.clickButton(item)
+        eq(get("account", "book"), true)
+        eq(row.value, true)
+        eq(item.check:IsVisible(), true)
+        eq(menu.rows[3].check:IsVisible(), true)
+        E.Edit(M, "character", "book", false)
+        eq(item.check:IsVisible(), false)
+        s.clickButton(item)
+        eq(get("character", "book"), true)
+        E.Undo()
+        eq(get("character", "book"), false)
+        eq(get("account", "book"), true)
+        eq(item.check:IsVisible(), false)
+    end
     for i, key in ipairs({ "flight", "portal", "boat", "crossing" }) do
         local row, item = rows[i], menu.rows[i]
         for _, glyph in ipairs({ row.icon, item.glyph }) do

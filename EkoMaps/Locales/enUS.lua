@@ -1,6 +1,12 @@
 local _, M = ...
 local L = M.L
 
+L.icons = "Icons"
+L.worldIcons = "World map icons"
+L.collectibles = "Collectibles"
+L.book = "Library books"
+L.bookHint = "Show books on zone, city and continent maps in WoW Forever. A book disappears after you turn it in on this character."
+L.caveHint = "Enter Wailing Caverns. The book is opposite the instance portal, before you go through it."
 L.maps = "Maps"
 L.travel = "Travel"
 L.flight = "Flight paths"
@@ -8,7 +14,7 @@ L.portal = "Portals"
 L.boat = "Boats"
 L.boatStops = "%s, then %s"
 L.crossing = "Zone crossings"
-L.travelHint = "Hover over a silver marker to see its name. Available routes vary by map and game version."
+L.travelHint = "Hover over a silver icon to see its name. Available icons vary by map and game version."
 
 L.world = "World map"
 L.resetFilters = "Reset map filters"

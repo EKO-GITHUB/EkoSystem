@@ -16,7 +16,6 @@ function M.travelMenu(root, gear)
     menu:SetFrameStrata("DIALOG")
     menu:SetClampedToScreen(true)
     menu:EnableMouse(true)
-    menu:SetSize(328, 12 + #options*38)
     W.Fill(menu, W.ink)
     table.insert(UISpecialFrames, "EkoMapsTravelMenu")
 
@@ -32,7 +31,7 @@ function M.travelMenu(root, gear)
     button.arrow = W.Glyph(button, 23, 5, 14, "down")
     button.menu, button.nav = menu, true
     button:HookScript("OnEnter", function(self)
-        if not menu:IsVisible() then W.ShowTooltip(self, L.travel, L.travelHint) end
+        if not menu:IsVisible() then W.ShowTooltip(self, L.worldIcons, L.travelHint) end
     end)
     button:HookScript("OnLeave", W.HideTooltip)
     button:HookScript("OnHide", function(self)
@@ -43,8 +42,14 @@ function M.travelMenu(root, gear)
 
     menu.rows = {}
     local inside = { [menu] = true, [button] = true }
+    local y = 6
     for i, option in ipairs(options) do
-        local row = W.Action(menu, 6, 6+(i-1)*38, 316, 36, option.rowSymbol, option.label, function()
+        if option.section then
+            if i > 1 then y = y+6 end
+            W.Section(menu, 14, y, 300, option.symbol, option.section)
+            y = y+36
+        end
+        local row = W.Action(menu, 6, y, 316, 36, option.rowSymbol, option.label, function()
             if not M.editable() then return end
             local enabled, scope = choice(option)
             E.Edit(M, scope, option.key, not enabled)
@@ -63,7 +68,9 @@ function M.travelMenu(root, gear)
         row:HookScript("OnLeave", W.HideTooltip)
         row:HookScript("OnHide", W.HideTooltip)
         menu.rows[i], inside[row] = row, true
+        y = y+38
     end
+    menu:SetSize(328, y+4)
 
     function button:Refresh()
         if not menu:IsVisible() then return end

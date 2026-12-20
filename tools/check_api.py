@@ -87,6 +87,7 @@ SYSTEMS = {
            "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
     "MapConstants": "UIMapType",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
+    "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",
     "EncounterJournal": "GetDungeonEntrancesForMap DungeonEntranceMapInfo",
     "CVar": "GetCVarBool",
@@ -95,6 +96,9 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    # Localized book names on GET_ITEM_INFO_RECEIVED. The tutorial logic
+    # below already watches IsQuestFlaggedCompleted and QUEST_TURNED_IN.
+    "Blizzard_EncounterJournal/Mainline/Blizzard_LootJournalItems.lua",
     # Native map transitions, canvas transforms, movement fade and guide data.
     "Blizzard_WorldMap/Blizzard_WorldMap.lua",
     "Blizzard_WorldMap/Blizzard_WorldMap.xml",
