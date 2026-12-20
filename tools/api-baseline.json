@@ -180,6 +180,12 @@
     "Blizzard_WorldMap/QuestLogOwnerMixin.lua": "2990bce27b76f9fdb25e",
     "Build.GetBuildInfo": "f59b9c55df4c63f95945",
     "CVar.GetCVarBool": "5d3956cf7cc3cd9d1942",
+    "CVar.GetCVarInfo": "59cc73489d602ece8da3",
+    "CVar.RemoveTempCVar": "48985501bd8a02047388",
+    "CVar.RequiresNonReadOnlyCVar": "ace32bf6e62010a0a035",
+    "CVar.RequiresNonSecureCVar": "dcc926e6d55b4728c99e",
+    "CVar.RequiresValidAndPublicCVar": "97843955af11ecad5b69",
+    "CVar.SetTempCVar": "a76ff1b2d864445fa31d",
     "ChatConstants.RegisterAddonMessagePrefixResult": "e91ed8e7c15c676ed110",
     "ChatConstants.RestrictedForMacroChatMessages": "12d440b7b140474c2d51",
     "ChatConstants.SendAddonMessageResult": "3b958fb5219e63b238d3",
@@ -545,6 +551,7 @@
     "event.UNIT_LEVEL": "8704dd5bd3996a07f159",
     "event.UNIT_SPELLCAST_SENT": "860c3d190733f11da5aa",
     "event.UNIT_SPELLCAST_SUCCEEDED": "0084cc9cecf6456b3fa0",
+    "event.USE_COMBINED_BAGS_CHANGED": "b645555687b41d76e4ff",
     "event.ZONE_CHANGED_NEW_AREA": "d2793db5f79156e3744e"
   },
   "live": {
@@ -728,6 +735,12 @@
     "Blizzard_WorldMap/QuestLogOwnerMixin.lua": "2990bce27b76f9fdb25e",
     "Build.GetBuildInfo": "f59b9c55df4c63f95945",
     "CVar.GetCVarBool": "5d3956cf7cc3cd9d1942",
+    "CVar.GetCVarInfo": "59cc73489d602ece8da3",
+    "CVar.RemoveTempCVar": "48985501bd8a02047388",
+    "CVar.RequiresNonReadOnlyCVar": "ace32bf6e62010a0a035",
+    "CVar.RequiresNonSecureCVar": "dcc926e6d55b4728c99e",
+    "CVar.RequiresValidAndPublicCVar": "97843955af11ecad5b69",
+    "CVar.SetTempCVar": "a76ff1b2d864445fa31d",
     "ChatConstants.RegisterAddonMessagePrefixResult": "e91ed8e7c15c676ed110",
     "ChatConstants.RestrictedForMacroChatMessages": "12d440b7b140474c2d51",
     "ChatConstants.SendAddonMessageResult": "3b958fb5219e63b238d3",
@@ -1093,6 +1106,7 @@
     "event.UNIT_LEVEL": "8704dd5bd3996a07f159",
     "event.UNIT_SPELLCAST_SENT": "860c3d190733f11da5aa",
     "event.UNIT_SPELLCAST_SUCCEEDED": "0084cc9cecf6456b3fa0",
+    "event.USE_COMBINED_BAGS_CHANGED": "b645555687b41d76e4ff",
     "event.ZONE_CHANGED_NEW_AREA": "d2793db5f79156e3744e"
   }
 }

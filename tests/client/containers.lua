@@ -135,7 +135,11 @@ return function(s, forever)
         env.Enum.BagIndex = { Keyring = -1 }
         env.C_ActionBar = { ShouldShowKeyring = function() return s.keysEnabled end }
         env.GetKeyRingSize = function() return #ring.buttons end
-        env.C_CVar.GetCVarBool = function(key) return key == "showKeyring" and s.showKeys end
+        local get = env.C_CVar.GetCVarBool
+        env.C_CVar.GetCVarBool = function(key)
+            if key == "showKeyring" then return s.showKeys end
+            return get(key)
+        end
         env.OpenBackpack = function() host:Show() end
         env.CloseBackpack = function() host:Hide() end
         return ring

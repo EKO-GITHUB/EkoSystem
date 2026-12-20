@@ -2,10 +2,38 @@ return function(s, forever)
     local env = s.env
     s.slots, s.prices, s.excluded, s.sold, s.sorts = {}, {}, {}, {}, 0
 
-    env.C_CVar = { GetCVarBool = function(key) assert(key == "combinedBags") return false end }
+    s.combined, s.savedCombined = false, false
+    s.setCombined, s.removeCombined = 0, 0
+    local function combined(key)
+        assert(key == "combinedBags")
+        return s.tempCombined or s.savedCombined
+    end
+    -- Blizzard handles USE_COMBINED_BAGS_CHANGED before addon listeners.
+    local function applyCombined(key)
+        s.combined = combined(key)
+        s.fire("USE_COMBINED_BAGS_CHANGED", s.combined)
+    end
+    env.C_CVar = {
+        GetCVarBool = combined,
+        GetCVarInfo = function(key)
+            return combined(key) and "1" or "0", "0", false, true, false, false, false
+        end,
+        SetTempCVar = function(key, value)
+            assert(key == "combinedBags" and value == "1" and not s.combat)
+            s.setCombined, s.tempCombined = s.setCombined + 1, true
+            applyCombined(key)
+        end,
+        RemoveTempCVar = function(key)
+            assert(key == "combinedBags" and not s.combat)
+            s.removeCombined, s.tempCombined = s.removeCombined + 1, nil
+            applyCombined(key)
+        end,
+    }
     env.ContainerFrameSettingsManager = {
         IsUsingCombinedBags = function() return s.combined end,
-        OnCombinedBagSettingChanged = function(_, enabled) s.combined = enabled end,
+        OnCombinedBagSettingChanged = function(_, enabled)
+            s.managerWritten, s.combined = true, enabled
+        end,
     }
     env.Enum.PlayerInteractionType = { Merchant = 5 }
     env.Enum.BagSlotFlags = { DisableAutoSort = 1,
