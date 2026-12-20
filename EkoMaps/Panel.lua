@@ -3,7 +3,7 @@ local E, L = EkoSystem, M.L
 local W = E.Widgets
 local panel
 local rows, pitch = 6, 40
-local width = 880
+local width, compact = 880, 664
 local inside = width-32
 local listHeight = rows*pitch+4
 local coordinateWidth, locationWidth = 148, 172
@@ -58,54 +58,73 @@ local function action(button, x, y, w)
     move(button, x, y)
     button:SetSize(w, 38)
     button.label:SetSize(w-(button.glyph and 34 or 8), 38)
+    W.SetFittedText(button.label, button.label:GetText())
 end
 
--- Only feature changes and switching lists affect the columns. Keep the
--- editor and footer still while filtering, selecting or scrolling.
+-- Keep the active destination separate from the draft. Changing the map or
+-- editing a pin must never make Stop look like it acts on the new point.
+local function activeRoute(f, w, top)
+    local p = M.navigation and M.destination
+    f.active:SetShown(not not p)
+    f.stop:SetShown(not not p)
+    if not p then return top end
+    local where = M.mapName(p.id) .. "   ·   " .. M.pair(p)
+    local caption = p.name == where and where or p.name .. "   ·   " .. where
+    describe(f.active, L.guiding, caption)
+    f.active.label:SetText(caption)
+    move(f.active, 16, top)
+    f.active:SetSize(w-252, 52)
+    f.active.label:SetSize(w-252, 26)
+    action(f.stop, w-228, top+7, 212)
+    return top+60
+end
+
+-- The quick editor does not reserve space for a hidden list or its toolbar.
 local function layout(f)
     local browse = not f.quick and (M.pins or M.explore)
-    local edit = M.pins or M.navigation
-    local both = M.pins and M.navigation
-    local editorHeight = edit and 136 or 108
-    f.editor:SetSize(inside, editorHeight)
-    move(f.fields, 16, edit and 12 or 21)
-    if edit then
-        action(f.here, 16, 86, 252)
-        action(f.new, 276, 86, 252)
-    else
-        -- With only the guide available, keep the point fields and the
-        -- two location controls together without an empty row of actions.
-        action(f.here, 536, 12, 296)
-        action(f.new, 536, 58, 296)
-    end
-    f.save:SetShown(M.pins)
-    f.undo:SetShown(M.pins)
-    f.go:SetShown(M.navigation)
-    f.stop:SetShown(M.navigation)
+    local w = browse and width or compact
+    local right = w-64
+    move(f.close, w-48, 12)
+    move(f.gear, w-86, 12)
+    move(f.place, w-124, 12)
     f.place:SetShown(M.navigation)
-    action(f.save, 536, 40, both and 164 or 296)
-    action(f.undo, 536, 86, both and 164 or 296)
-    action(f.go, both and 708 or 536, 40, both and 124 or 296)
-    action(f.stop, both and 708 or 536, 86, both and 124 or 296)
-    f.go:SetVariant(M.pins and "secondary" or "primary")
+    f.map:SetSize(w-436, 32)
+    f.map.label:SetSize(w-436, 32)
+    f.editor:SetSize(w-32, 136)
+    f.fields:SetSize(right, 66)
+    f.name:SetSize(right-288, 38)
+    f.name.focus:SetSize(right-288, 2)
+    f.name.hint:SetSize(right-308, 38)
+    f.save:SetShown(M.pins)
+    f.go:SetShown(M.navigation)
+    action(f.here, 16, 86, browse and 224 or 184)
+    move(f.new, browse and 248 or 208, 86)
+    local goWidth = browse and 272 or 212
+    local saveWidth = browse and 200 or 142
+    action(f.save, 16+right-saveWidth-(M.navigation and goWidth+8 or 0), 86, saveWidth)
+    action(f.go, 16+right-goWidth, 86, goWidth)
 
-    local top = 56+editorHeight+12
+    local top = 204
     f.pins:SetShown(browse and M.pins)
     f.explore:SetShown(browse and M.explore)
     f.search:SetShown(browse)
+    f.undo:SetShown(browse and M.pins)
     f.list:SetShown(browse)
     if browse then
         local tabs = M.pins and M.explore
         action(f.pins, 16, top, tabs and 196 or 396)
         action(f.explore, tabs and 216 or 16, top, tabs and 196 or 396)
         move(f.search, 420, top)
+        f.search:SetFieldWidth(M.pins and 284 or 444)
+        action(f.undo, 712, top, 152)
         move(f.list, 16, top+46)
         top = top+46+listHeight+8
     end
     move(f.status, 56, top)
+    f.status:SetSize(w-72, 72)
     move(f.notice, 24, top+26)
     move(f.edge, 16, top)
-    f:SetSize(width, top+80)
+    f:SetSize(w, activeRoute(f, w, top+80))
 end
 
 local function columns(guide)
@@ -124,13 +143,62 @@ local function columns(guide)
     end
 end
 
-local function status(warning)
+local function status(warning, hint)
     local f = panel
-    f.warning = warning
-    f.status:SetText(warning or f.selected and L.edit or M.pins and L.hint or M.navigation and L.usage or L.exploreHint)
+    f.status:SetText(warning or hint)
     W.Tint(f.edge, f.status, warning and W.warning or W.muted)
     f.edge:SetShown(warning ~= nil)
     W.SetGlyph(f.notice, warning and "warning" or "info", warning and W.warning or W.muted)
+end
+
+local function draft(f)
+    return M.read(f.pair.GetText, f.pair), M.read(f.name.GetText, f.name)
+end
+
+local function entered(f, pair, name)
+    if not pair or not name or not M.id(f.id) then return nil, E.L.unavailable end
+    local x, y, extra = M.splitPair(pair)
+    local p = extra == "" and M.parse(f.id, x, y)
+    if not p then
+        if pair ~= "" then return nil, L.badPair end
+        return
+    end
+    -- A mouse pick has more precision than the visible pair. Keep each
+    -- original axis unless the player changed that coordinate.
+    local source = f.source
+    if source and x == ("%.2f"):format(source.x*100) then p.x = source.x end
+    if source and y == ("%.2f"):format(source.y*100) then p.y = source.y end
+    p.name = M.pinName(name)
+    if not p.name and (name ~= "" or f.selected) then return nil, L.badName end
+    return p
+end
+
+local function suggested(p)
+    return M.pinName(M.mapName(p.id) .. " " .. M.pair(p)) or M.pair(p)
+end
+
+local function validate()
+    local f = panel
+    if f.loading then return end
+    local pair, name = draft(f)
+    local p, warning = entered(f, pair, name)
+    local edit = f.selected ~= nil
+    local save = edit or not M.navigation
+    local title = edit and L.editPin or M.navigation and L.setWaypoint or M.pins and L.save or L.guide
+    W.SetFittedText(f.title, title)
+    W.SetFittedText(f.name.caption, edit and L.name or L.optional)
+    W.SetFittedText(f.go.label, M.destination and L.change or L.go)
+    W.SetFittedText(f.save.label, edit and E.L.apply or L.save)
+    f.go:SetVariant(save and "secondary" or "primary"):SetState(false, M.navigation and p ~= nil)
+    f.save:SetVariant(save and "primary" or "secondary"):SetState(false, M.pins and p ~= nil)
+    local emptyPair, emptyName = pair == "", name == ""
+    f.pair.hint:SetShown(emptyPair)
+    f.new:SetShown(not (emptyPair and emptyName) or f.source ~= nil)
+    f.name.hint:SetText(emptyName and not edit and (p and M.pins and suggested(p) or L.example) or "")
+    W.HideTooltip(f.name)
+    local hint = edit and L.edit or not (M.navigation or M.pins) and L.exploreHint
+        or not p and L.hint or save and L.saveHint or L.startHint
+    status(warning, hint)
 end
 
 local function render(offset)
@@ -138,9 +206,9 @@ local function render(offset)
     local guide = f.browse
     local entries = guide and f.guide or M.pins and M.places() or {}
     local matches = {}
-    local filter = f.search:GetText()
+    local filter = M.read(f.search.GetText, f.search)
     for _, p in ipairs(entries) do
-        if E.Matches(p.name .. " " .. M.mapName(p.id) .. " " .. M.pair(p), filter) then
+        if filter and E.Matches(p.name .. " " .. M.mapName(p.id) .. " " .. M.pair(p), filter) then
             matches[#matches+1] = p
         end
     end
@@ -148,10 +216,6 @@ local function render(offset)
     f.empty:SetText(guide and L.noGuide or L.noPins)
     f.pins:SetState(not guide and M.pins, M.pins)
     f.explore:SetState(guide, M.explore)
-    f.save:SetState(false, M.pins)
-    f.save.label:SetText(f.selected and E.L.apply or L.save)
-    f.go:SetState(false, M.navigation)
-    f.stop:SetState(false, M.destination ~= nil)
     f.place:SetState(false, M.navigation)
     f.undo:SetState(false, M.pins and f.undoEdit ~= nil and E.undo == f.undoEdit)
     f.matches = matches
@@ -167,10 +231,11 @@ local function selectPoint(p, saved, offset)
     f.source, f.selected = p, saved and p or nil
     describe(f.map, M.mapName(f.id))
     f.map.label:SetText(f.map.full)
+    f.loading = true
+    f.pair:SetText(p and ("%.2f, %.2f"):format(p.x*100, p.y*100) or "")
     f.name:SetText(p and p.name or "")
-    f.x:SetText(p and ("%.2f"):format(p.x*100) or "")
-    f.y:SetText(p and ("%.2f"):format(p.y*100) or "")
-    status()
+    f.loading = nil
+    validate()
     render(offset)
 end
 
@@ -182,16 +247,6 @@ local function refreshList(guide)
     f.guide = guide and M.guide(f.guideID) or nil
     f.search:SetText("")
     selectPoint(nil, nil, 0)
-end
-
-local function entered()
-    local f = panel
-    local x, y = f.x:GetText(), f.y:GetText()
-    local p, source = M.parse(f.id, x, y), f.source
-    if not p then status(L.invalid) return end
-    if source and x == ("%.2f"):format(source.x*100) then p.x = source.x end
-    if source and y == ("%.2f"):format(source.y*100) then p.y = source.y end
-    return p
 end
 
 local function commit(previous, p, name)
@@ -206,44 +261,76 @@ local function commit(previous, p, name)
     end
 end
 
+local function submit(save, close)
+    local f = panel
+    if not M.editable() or not f:IsVisible() then return end
+    local p, warning = entered(f, draft(f))
+    if not p then return status(warning or L.badPair) end
+    if save and M.pins then
+        if commit(f.selected, p, p.name or suggested(p)) and close then f:Hide() end
+    elseif not save and M.navigation then
+        p.name = p.name or M.mapName(p.id) .. "   ·   " .. M.pair(p)
+        M.navigate(p)
+    end
+end
+
 local function editor(f)
     local group = W.GroupRow(f, 16, 56, inside, 136)
     f.editor = group
     f.fields = CreateFrame("Frame", nil, group)
-    f.fields:SetSize(512, 66)
-    local function field(x, w, label, limit)
-        W.Label(f.fields, x, 0, w, 26, W.font.body, W.muted):SetText(label)
-        return W.Field(f.fields, x, 28, w, limit)
+    move(f.fields, 16, 12)
+    local function field(x, label, limit)
+        local box = W.Field(f.fields, x, 28, 280, limit)
+        box.caption = W.Label(f.fields, x, 0, 280, 26, W.font.body, W.muted)
+        W.SetFittedText(box.caption, label)
+        box.hint = W.Label(box, 10, 0, 260, 38, W.font.body, W.muted)
+        box.hint:SetWordWrap(false)
+        box:SetScript("OnTextChanged", validate)
+        box:SetScript("OnTabPressed", function(self)
+            if M.editable() and self:IsVisible() then
+                local nextField = self == f.pair and f.name or f.pair
+                self:ClearFocus()
+                nextField:SetFocus()
+                nextField:HighlightText()
+            end
+        end)
+        box:SetScript("OnEnterPressed", function(self)
+            if M.navigation or M.pins then submit(f.selected ~= nil or not M.navigation, true)
+            else self:ClearFocus() end
+        end)
+        return box
     end
-    f.name = field(0, 280, L.name, 48)
-    f.x = field(288, 108, "X %", 8)
-    f.y = field(404, 108, "Y %", 8)
-    f.save = W.Button(group, 0, 0, 164, 38, L.save, function()
-        local p = entered()
-        if p then commit(f.selected, p, f.name:GetText()) end
-    end):SetVariant("primary")
-    f.go = W.Action(group, 0, 0, 124, 38, "compass", L.go, function()
-        local p = entered()
-        if not p then return end
-        p.name = M.pinName(f.name:GetText()) or M.mapName(p.id) .. "   ·   " .. M.pair(p)
-        M.navigate(p)
+    f.pair = field(0, L.pair, 64)
+    f.pair.hint:SetText(L.pairExample)
+    f.name = field(288, L.optional, 48)
+    f.name:HookScript("OnEnter", function(self)
+        if self.hint:IsTruncated() then W.ShowTooltip(self, self.hint:GetText()) end
     end)
-    f.here = W.Button(group, 0, 0, 252, 38, L.here, function()
+    f.name:HookScript("OnLeave", W.HideTooltip)
+    f.name:HookScript("OnHide", W.HideTooltip)
+    f.save = W.Button(group, 0, 0, 164, 38, L.save, function() submit(true) end)
+    f.go = W.Action(group, 0, 0, 220, 38, "compass", L.go, function() submit(false) end)
+    f.here = W.Button(group, 0, 0, 184, 38, L.useHere, function()
         local p = M.position(M.zone())
         if not p then return status(E.L.unavailable) end
         selectPoint(p)
-        if M.pins then
-            local label = M.mapName(p.id) .. " " .. M.pair(p)
-            f.name:SetText(M.pinName(label) or M.pair(p))
-            f.name:HighlightText()
-        end
         f.name:SetFocus()
     end)
-    f.new = W.Button(group, 0, 0, 252, 38, L.new, function() selectPoint() end)
-    f.undo = W.Action(group, 0, 0, 164, 38, "undo", E.L.undo, function()
+    f.new = tooltip(W.Action(group, 0, 0, 38, 38, "reset", nil, function()
+        selectPoint()
+        f.pair:SetFocus()
+    end, "ghost"), L.new)
+    f.undo = W.Action(f, 0, 0, 152, 38, "undo", E.L.undo, function()
         if M.editable() and f.undoEdit and f.undoEdit == E.undo then E.Undo() end
     end)
-    f.stop = W.Button(group, 0, 0, 124, 38, L.stop, function() M.navigate(nil) end)
+    f.active = tooltip(CreateFrame("Frame", nil, f))
+    f.active:EnableMouse(true)
+    W.Label(f.active, 0, 0, 380, 26, W.font.small, W.muted):SetText(L.guiding)
+    f.active.label = W.Label(f.active, 0, 26, 380, 26, W.font.body, W.accent)
+    f.active.label:SetWordWrap(false)
+    f.stop = W.Button(f, 0, 0, 212, 38, L.stop, function()
+        if M.destination then M.navigate(nil, true) end
+    end)
 end
 
 local function results(f)
@@ -286,30 +373,22 @@ end
 local function build()
     local f = W.Panel("EkoMapsPlaces", width, 582, M.name, M.icon)
     panel, M.panel = f, f
-    f.title:SetSize(152, 32)
+    f.title:SetSize(240, 32)
     f.map = tooltip(CreateFrame("Frame", nil, f))
-    f.map:SetPoint("TOPLEFT", 216, -12)
+    f.map:SetPoint("TOPLEFT", 304, -12)
     f.map:SetSize(532, 32)
     f.map:EnableMouse(true)
     f.map.label = W.Label(f.map, 0, 0, 532, 32, nil, W.muted, "RIGHT")
     f.map.label:SetWordWrap(false)
     f.place = tooltip(W.Action(f, 756, 12, 32, 32, "layout", nil, M.placeRoute, "ghost"), L.place, L.sample)
-    tooltip(W.Action(f, 794, 12, 32, 32, "general", nil, M.settings, "ghost"), E.L.title)
+    f.gear = tooltip(W.Action(f, 794, 12, 32, 32, "general", nil, M.settings, "ghost"), E.L.title)
     editor(f)
     results(f)
     f.edge = W.Block(f, 16, 0, 3, 72, W.warning)
     f.notice = W.Glyph(f, 24, 0, 20, "info")
     f.status = W.Label(f, 56, 0, 808, 72, W.font.body, W.muted)
     f.status:SetWordWrap(true)
-    for _, box in ipairs({ f.name, f.x, f.y, f.search }) do
-        box:SetScript("OnEnterPressed", box.ClearFocus)
-    end
-    f.name:SetScript("OnEnterPressed", function(self)
-        self:ClearFocus()
-        if not M.editable() or not M.pins then return end
-        local p = entered()
-        if p and commit(f.selected, p, self:GetText()) then f:Hide() end
-    end)
+    f.search:SetScript("OnEnterPressed", f.search.ClearFocus)
     f.onClose = function()
         f.quick = nil
         M.endSample()
@@ -331,23 +410,22 @@ function M.open(point, saved)
     W.FocusWindow(panel)
     if point then
         selectPoint(point, saved)
-        if M.pins then
-            if not saved then
-                local label = M.mapName(point.id) .. " " .. M.pair(point)
-                panel.name:SetText(M.pinName(label) or M.pair(point))
-            end
-            panel.name:SetFocus()
-            panel.name:HighlightText()
-        end
+        panel.name:SetFocus()
+        panel.name:HighlightText()
+    elseif M.navigation or M.pins then
+        panel.pair:SetFocus()
+    else
+        panel.search:SetFocus()
     end
 end
 
 function M.refreshPanel()
     if not panel or not panel:IsShown() then return end
+    if not M.pins and not M.navigation then panel.quick = nil end
     if not M.editable() or not (M.pins or M.navigation or M.explore) then panel:Hide() return end
     layout(panel)
     columns(panel.browse)
-    status(panel.warning)
+    validate()
     if panel.selected then
         local exists
         for _, p in ipairs(M.places()) do
@@ -371,7 +449,8 @@ function M.refreshGuide()
     if changed then
         f.guideID, f.guide = id, M.guide(id)
     end
-    if not f.source and f.id ~= id and f.name:GetText() == "" and f.x:GetText() == "" and f.y:GetText() == "" then
+    local pair, name = draft(f)
+    if not f.source and f.id ~= id and name == "" and pair == "" then
         selectPoint(nil, nil, 0)
     elseif changed then
         render(0)

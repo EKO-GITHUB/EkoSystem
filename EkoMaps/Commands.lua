@@ -46,11 +46,7 @@ local function target(input, native)
     local zone, pair
     if input:match("^%d") then pair = input
     else zone, pair = input:match("^(.-)%s+(%d.*)$") end
-    if not pair or pair:match("^%S*,,") then return end
-    -- Prefer two space-separated numbers, so 42,5 61,2 stays decimal.
-    pair = pair .. " "
-    local x, y, name = pair:match("^(%d+[.,]?%d*),?%s+(%d+[.,]?%d*)%s+(.-)%s*$")
-    if not x then x, y, name = pair:match("^(%d+%.?%d*),(%d+%.?%d*)%s+(.-)%s*$") end
+    local x, y, name = M.splitPair(pair)
     if not x or name ~= "" and (not M.pinName(name) or native and tonumber(name)) then return end
     local id
     if zone then

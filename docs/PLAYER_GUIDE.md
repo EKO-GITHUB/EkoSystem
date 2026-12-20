@@ -216,13 +216,19 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 ### Save a pin
 
-1. Enable **Saved pins**. Middle-click a clear spot on the world map, without modifiers, to fill in its coordinates. Press **Enter** to save with the suggested name or type a new one first. Middle-click a saved marker to edit it. You can also click the pin button on the map or type **/ekomap**.
-2. Check the map name at the top. Choose **My location** for your player position, **New point** for the displayed map or select a place from **Map guide**. You can enter X and Y as percentages from 0 to 100, using a decimal point or comma. With the map closed, new points use your current zone.
-3. Enter a name and choose **Save**. Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Select a row to rename or reposition the pin, then choose **Apply**. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
+1. Enable **Saved pins**. Middle-click a clear spot on the world map without modifiers, or open **/ekomap** and paste a coordinate pair like `42.5, 61`. You can also choose **Use my location** or select a place in **Map guide**.
+2. Check the map name at the top. With the map closed, new points use your current zone. A draft keeps its original map as you browse. The circular arrow clears the form and switches to the displayed map.
+3. Choose **Save pin** to keep the suggested name or type a new one first. With **Waypoints** off, Enter also saves a new pin. With both features on, Enter starts guidance for a new point without saving it. The silver button shows what Enter will do.
+
+Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Middle-click a saved marker or select its row to **Edit pin**. Change its name or position and click **Apply** or press Enter. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
 
 ### Follow a waypoint
 
-Enable **Waypoints**. The compass beside each saved pin or guide result starts guidance immediately. Choose a saved pin or guide entry, or enter coordinates and click **Go**. The silver arrow appears above your character and turns as you turn, even when standing still. Point it straight up to face the destination. The caption shows the name or coordinates and straight-line distance. The arrow cannot plan around obstacles. A compass marks the destination on the map.
+Enable **Waypoints**. Middle-click a clear spot on the map or open **/ekomap** and paste both coordinates into the first field. Use Tab to move between the coordinates and the optional name. Press Enter or click **Start guidance**. The compass beside any saved pin or guide result starts guidance immediately.
+
+Reopen **/ekomap** to see your current destination. Enter a new point and choose **Change destination** to replace it. **Stop guidance** beside the active destination leaves your draft intact.
+
+The silver arrow appears above your character and turns as you turn, even when standing still. Point it straight up to face the destination. The caption shows the name or coordinates and straight-line distance. The arrow cannot plan around obstacles. A compass marks the destination on the map.
 
 Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to restore the centered position for this account. If WoW withholds your heading, look for a compass direction beside the distance. If it cannot measure distance on that map, the display gives coordinates and either your position or the destination map.
 
@@ -234,7 +240,7 @@ Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to r
 | `/way #37 42.5 61 Inn` | Choose a map by its numeric ID. Use the ID for your client, especially if several maps share a name. |
 | `/wayb Return` or `/wayback Return` | Set your current location as the destination. |
 | `/way list` or `/way arrow` | Print your destination locally. `/way local` checks only your current zone. |
-| `/ekomap clear`, `/way arrow clear`, `/way arrow remove` or `/way reset all` | Stop guidance. You can also click **Stop**. |
+| `/ekomap clear`, `/way arrow clear`, `/way arrow remove` or `/way reset all` | Stop guidance. You can also click **Stop guidance**. |
 | `/way reset away`, `/way reset #37` or `/way reset not #37` | Stop only for a destination outside your zone, on the specified map or outside that map, respectively. Zone names work here too. |
 
 Coordinates run from 0 to 100. Both `42,5 61,2` and `42.5, 61.2` work. Use up to 48 plain characters for a name.

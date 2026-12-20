@@ -22,6 +22,7 @@ local localized = {
     "tests/maps/places.lua",
     "tests/maps/areas.lua",
     "tests/maps/panel.lua",
+    "tests/maps/waypoint_editor.lua",
     "tests/maps/arrow.lua",
     "tests/maps/breadcrumbs.lua",
 }
