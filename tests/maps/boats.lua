@@ -37,6 +37,8 @@ return function(newClient, eq, forever)
         for _, p in ipairs(M.view.travel) do
             eq(p.id, id)
             eq(p.kind, "boat")
+            -- Some client fonts render the arrow as a missing-glyph box.
+            eq(p.name:find("→", 1, true), nil)
         end
     end
     local function hover(label, x, y)
@@ -59,19 +61,26 @@ return function(newClient, eq, forever)
     eq(next(reads), nil)
     E.Edit(M, "account", "boat", true)
     if forever then
-        local loop = "Southshore → Auberdine"
         switch(east, 5)
-        hover("Theramore\n" .. prefix .. loop, 0.471035, 0.480425)
-        hover("Auberdine → Menethil", 0.47031, 0.36517)
+        local fromMenethil = M.L.boatStops:format("Southshore", "Auberdine")
+        local fromSouthshore = M.L.boatStops:format("Auberdine", "Menethil")
+        local fromAuberdine = M.L.boatStops:format("Menethil", "Southshore")
+        if g.GetLocale() == "enUS" then eq(fromMenethil, "Southshore, then Auberdine") end
+        hover("Theramore\n" .. prefix .. fromMenethil, 0.471035, 0.480425)
+        hover(fromSouthshore, 0.47031, 0.36517)
         switch(west, 7)
-        hover("702\n" .. prefix .. "Menethil → Southshore\n" .. prefix .. "17203", 0.44089, 0.25612)
+        hover("702\n" .. prefix .. fromAuberdine .. "\n" .. prefix .. "17203", 0.44089, 0.25612)
         switch(wet, 2)
         hover("Theramore", 0.04745, 0.63757)
-        hover(loop, 0.04486, 0.56655)
+        hover(fromMenethil, 0.04486, 0.56655)
+        areas[442] = secret
+        switch(wet, 2)
+        hover("Southshore", 0.04486, 0.56655)
+        areas[442] = "Auberdine"
         switch(1424, 1)
-        hover("Auberdine → Menethil", 0.50669, 0.70435)
+        hover(fromSouthshore, 0.50669, 0.70435)
         switch(1439, 3)
-        hover("Menethil → Southshore", 0.32345, 0.44132)
+        hover(fromAuberdine, 0.32345, 0.44132)
         eq(next(reads), nil)
     else
         eq(#M.view.travel, 0)
