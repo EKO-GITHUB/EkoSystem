@@ -295,18 +295,34 @@ local function bagIcon(bag)
     if ok and not (issecretvalue and issecretvalue(icon)) then return icon end
 end
 
--- Blizzard classifies both quivers and ammo pouches by the equipped item.
--- Contents, free space and localized bag names cannot identify an empty quiver.
-local function ammunitionBag(id)
-    local quiver = Enum and Enum.ItemClass and Enum.ItemClass.Quiver
-    if id == 0 or id > regular or not quiver or not C.ContainerIDToInventoryID
-        or not GetInventoryItemID or not C_Item or not C_Item.GetItemInfoInstant then return false end
+-- Family zero is general-purpose. If the optional family is absent,
+-- use the equipped item so empty specialty bags still get a section.
+local function readSpecialty(id)
+    local _, family = C.GetContainerNumFreeSlots(id)
+    if secret(family) then return false end
+    if family ~= nil then
+        return type(family) == "number" and family > 0 and family % 1 == 0
+    end
+
+    local classes = Enum and Enum.ItemClass
+    if not classes or not C.ContainerIDToInventoryID or not GetInventoryItemID
+        or not C_Item or not C_Item.GetItemInfoInstant then return false end
     local slot = C.ContainerIDToInventoryID(id)
     if secret(slot) or not slot then return false end
     local item = GetInventoryItemID("player", slot)
     if secret(item) or not item then return false end
-    local class = select(6, C_Item.GetItemInfoInstant(item))
-    return not secret(class) and class == quiver
+    local class, subtype = select(6, C_Item.GetItemInfoInstant(item))
+    if secret(class) or not class then return false end
+    if class == classes.Quiver then return true end
+    local types = Enum.ItemContainerSubclass
+    return class == classes.Container and types and types.Bag and not secret(subtype)
+        and type(subtype) == "number" and subtype >= 0 and subtype % 1 == 0 and subtype ~= types.Bag
+end
+
+local function specialtyBag(id)
+    if id == 0 or id > regular then return false end
+    local ok, specialty = pcall(readSpecialty, id)
+    return ok and specialty
 end
 
 local function collect(settings)
@@ -345,9 +361,9 @@ local function collect(settings)
         local bag = bags[id]
         if bag then
             local group
-            if settings.mode == "separate" or (settings.mode == "regular" and ammunitionBag(id)) then
+            if settings.mode == "separate" or (settings.mode == "regular" and specialtyBag(id)) then
                 group = { title = entry.name }
-                if settings.mode == "separate" and id > 0 and id <= regular and not ammunitionBag(id) then
+                if settings.mode == "separate" and id > 0 and id <= regular and not specialtyBag(id) then
                     group.assignment = A.read(id)
                 end
                 groups[#groups+1] = group

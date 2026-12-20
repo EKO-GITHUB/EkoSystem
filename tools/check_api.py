@@ -46,7 +46,7 @@ SYSTEMS = {
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
-    "ItemConstants": "ItemClass ItemQuiverSubclass BankType",
+    "ItemConstants": "ItemClass ItemContainerSubclass ItemQuiverSubclass BankType",
     "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
             "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",
     "ItemConstants_Mainline": "InventoryConstants",
