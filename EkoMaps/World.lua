@@ -102,6 +102,31 @@ local function pin(canvas, index, active, kind, level)
     return frame
 end
 
+-- A harbor and its flight master can be only a few units apart on a
+-- continent. Move the boat just clear of the wing until zoom separates them.
+-- Leave the underlying map coordinates intact.
+local function harborOffset(frame, width, height)
+    if frame.kind ~= "boat" or not view.travel.continent then return 0, 0 end
+    local gap = frame.radius*2 + 2
+    local best, x, y = gap*gap*2, 0, 0
+    local p = frame.position
+    for _, q in ipairs(view.travel) do
+        if q.kind == "flight" then
+            local dx, dy = (p.x-q.x)*width, (p.y-q.y)*height
+            local d = dx*dx + dy*dy
+            if d < best and math.abs(dx) < gap and math.abs(dy) < gap then
+                best = d
+                if math.abs(dx) >= math.abs(dy) then
+                    x, y = (dx < 0 and -gap or gap)-dx, 0
+                else
+                    x, y = 0, (dy < 0 and -gap or gap)-dy
+                end
+            end
+        end
+    end
+    return x, y
+end
+
 -- Blizzard scrolls and clips the canvas itself. Anchor the center in canvas
 -- units and cancel only its zoom so pins stay legible at every zoom level.
 local function positionPins()
@@ -114,7 +139,8 @@ local function positionPins()
         if p and positive(width) and positive(height) and positive(zoom) then
             frame:ClearAllPoints()
             frame:SetScale(1/zoom)
-            frame:SetPoint("CENTER", canvas, "TOPLEFT", width * p.x * zoom, -height * p.y * zoom)
+            frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
+            frame:SetPoint("CENTER", canvas, "TOPLEFT", width*p.x*zoom + frame.shiftX, -height*p.y*zoom - frame.shiftY)
             frame:Show()
         else
             frame:Hide()
@@ -157,8 +183,9 @@ nearPin = function(p, savedOnly)
         local frame = view.pool[i]
         local q = frame.position
         if q and savedOnly and frame.kind then break end
-        if q and (not savedOnly or q ~= M.destination) and p.id == q.id then
-            local dx, dy = math.abs(q.x-p.x)*width*zoom, math.abs(q.y-p.y)*height*zoom
+        if q and frame:IsShown() and (not savedOnly or q ~= M.destination) and p.id == q.id then
+            local dx = math.abs((q.x-p.x)*width*zoom + frame.shiftX)
+            local dy = math.abs((q.y-p.y)*height*zoom + frame.shiftY)
             if dx <= frame.radius and dy <= frame.radius then
                 if not frame.kind then return q.name, q end
                 local d = dx*dx + dy*dy

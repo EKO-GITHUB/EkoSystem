@@ -42,15 +42,57 @@ local function flights(id, list, faction, seen)
     end
 end
 
-local function transports(id, list, pois)
-    local ids = read(C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIForMap, id)
-    if not M.table(ids) then return end
-    for _, poi in ipairs(ids) do
-        -- Only classify reviewed IDs. Client names and descriptions are localized.
-        local kind = M.id(poi) and pois[poi]
-        if kind and M.travel[kind] then
-            add(list, kind, M.landmark(id, read(C_AreaPoiInfo.GetAreaPOIInfo, id, poi)))
+-- On a continent the piers in one harbor can be only a pixel apart.
+-- Center a single marker on the available piers and keep each sailing.
+local function boat(list, harbors, harbor, p)
+    local marker = harbors[harbor]
+    if marker then
+        marker.count = marker.count + 1
+        marker.x = marker.x + (p.x - marker.x)/marker.count
+        marker.y = marker.y + (p.y - marker.y)/marker.count
+        marker.name = marker.name .. "\n" .. L.boat .. " · " .. p.name
+    else
+        if harbor then harbors[harbor], p.count = p, 1 end
+        add(list, "boat", p)
+    end
+end
+
+-- Retail POIs sharing Menethil, Stormwind and Boralus respectively.
+local shared = { [5874] = 56, [5875] = 56, [5878] = 84, [5879] = 84, [7335] = 84,
+    [5880] = 1161, [6140] = 1161 }
+
+local function transportPoint(id, poi, rect)
+    local source = rect and rect[1] or id
+    local p = M.landmark(source, read(C_AreaPoiInfo.GetAreaPOIInfo, source, poi))
+    if not p or not rect then return p end
+    local projected = M.point(id, rect[2] + p.x*rect[4], rect[3] + p.y*rect[5])
+    if projected then projected.name = p.name end
+    return projected
+end
+
+local function transports(id, list, pois, docks, harbors)
+    local seen = {}
+    local function scan(rect)
+        local source = rect and rect[1] or id
+        local ids = read(C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIForMap, source)
+        if not M.table(ids) then return end
+        for _, poi in ipairs(ids) do
+            local kind = M.id(poi) and pois[poi]
+            if kind and M.travel[kind] and not seen[poi] and (not rect or kind == "boat") then
+                local p = transportPoint(id, poi, rect)
+                if p then
+                    seen[poi] = true
+                    if kind == "boat" then boat(list, harbors, docks and shared[poi], p)
+                    else add(list, kind, p) end
+                end
+            end
         end
+    end
+    -- Prefer live continent pins. Only consult the reviewed port maps for
+    -- boats the current character can see there. Never infer availability.
+    scan()
+    if M.travel.boat and docks then
+        for _, rect in ipairs(docks) do scan(rect) end
     end
 end
 
@@ -58,24 +100,30 @@ end
 -- existing markers. Live data takes precedence over the fixed flight nodes.
 function M.travelPoints(id)
     if not M.travel or not M.id(id) then return end
-    local index, pois = M.travelData()
+    local index, pois, docks = M.travelData()
     local types = Enum and Enum.UIMapType
     local current = M.table(types) and mapType(id)
-    local list, seen = {}, {}
+    local list, seen, harbors = {}, {}, {}
     list.continent = current and M.number(types.Continent) and current == types.Continent
     local faction = M.travel.flight and read(UnitFactionGroup, "player")
     if M.travel.flight then flights(id, list, faction, seen) end
     if M.travel.crossing and current and M.number(types.Zone) and current == types.Zone then
         links(id, list, pois, current)
     end
-    if (M.travel.portal or M.travel.boat) and next(pois) then transports(id, list, pois) end
+    if (M.travel.portal or M.travel.boat) and next(pois) then transports(id, list, pois, docks[id], harbors) end
     for _, entry in ipairs(index[id] or {}) do
         local kind, x, y, area, side, node = unpack(entry, 1, 6)
         if M.travel[kind] and (not side or side == faction) and not seen[node] then
             local p, name = M.point(id, x, y), M.areaName(area)
             if p and name then
                 p.name = name
-                add(list, kind, p)
+                if kind == "boat" then
+                    local following = M.areaName(entry.following)
+                    if following then p.name = name .. " → " .. following end
+                    boat(list, harbors, entry.harbor, p)
+                else
+                    add(list, kind, p)
+                end
             end
         end
     end

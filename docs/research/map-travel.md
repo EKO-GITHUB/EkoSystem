@@ -7,11 +7,19 @@ The [travel index](../../EkoMaps/TravelData.lua) supplements the current client'
 | Source | Forever 1.60.1.71542 | Retail 12.1.7.71586 |
 | --- | --- | --- |
 | Flight masters | 65 permanent locations on zone or city maps, also projected onto the two continent maps | Current client taxi nodes |
-| Boats | 14 stops from seven transport paths | Client-visible travel POIs |
+| Boats | 15 docks on seven routes, also shown at 12 continental harbors | Client-visible boat POIs on zones, cities and six continents |
 | Portals | Both ends of the Darnassus and Rut'theran Village connection | Client-visible portal and portal room POIs |
 | Road and tunnel approaches | 88 markers | 64 markers on shared routes |
 
-There are 234 static markers on 50 Forever maps and 64 on 35 Retail maps. Retail also has 51 classified boat and portal POI IDs. Look up their positions and localized names in the client to respect phasing and availability. An area with no validated coordinates is left empty. A marker indicates a place to visit. It cannot confirm current service, character eligibility, a learned flight path, an unlocked portal or a safe route.
+There are 250 static positions on 50 Forever maps and 64 on 35 Retail maps. Retail also has 51 classified boat and portal POI IDs. Look up their positions and localized names in the client to respect phasing and availability. An area with no validated coordinates is left empty. A marker indicates a place to visit. It cannot confirm current service, character eligibility, a learned flight path, an unlocked portal or a safe route.
+
+## Boat routes
+
+Forever path 11167 stops at Menethil Harbor, Southshore and Auberdine at nodes 7, 20 and 34. Each has a 60-second delay. Show the next two destinations in that order around the loop. The old two-stop path 295 shares the Menethil and Auberdine docks and would duplicate this service. The other six routes each have two distinct stops. On path 303 the final layover repeats the first dock and arrival event.
+
+On Retail, the [AreaPOI providers](maps.md#travel-overlays) and generated declarations on both clients support querying a specific map ID. Read the displayed map first. For Kalimdor, Eastern Kingdoms, Northrend, Zandalar, Kul Tiras and the Dragon Isles, also check the listed port maps when Boats is enabled. Convert each visible boat’s local position to continent coordinates using its map rectangle from UiMapAssignment. Skip duplicate POI IDs, unavailable names and invalid positions. Only boats can come from these secondary reads.
+
+On continents, group adjacent piers in the same harbor at their mean position. Each sailing gets a line on hover. If a flight master overlaps the harbor, shift the boat symbol and its hover area just clear of the wing. Zooming in removes the offset as soon as both symbols fit. A zone or city retains individual piers. Native pins, personal markers and map clicks remain independent.
 
 ## Sources and reproduction
 

@@ -218,6 +218,8 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 Open **/eko → EkoMaps → Travel**. Turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
 
+On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the Menethil Harbor → Southshore → Auberdine loop shows the next two stops in sailing order.
+
 Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols shrink on continent maps to keep quest markers and names readable. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Travel leaves Blizzard tracking and map clicks alone.
