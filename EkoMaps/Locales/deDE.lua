@@ -2,6 +2,14 @@ if GetLocale() ~= "deDE" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Karten"
+L.travel = "Reisen"
+L.flight = "Flugpunkte"
+L.portal = "Portale"
+L.boat = "Schiffe"
+L.crossing = "Gebietsübergänge"
+L.travelHint = "Zeige auf eine silberne Markierung, um den Namen zu sehen. Die Routen variieren je nach Karte und Spielversion."
+
 L.world = "Weltkarte"
 L.resetFilters = "Kartenfilter zurücksetzen"
 L.scale = "Fenstergröße"

@@ -1,6 +1,14 @@
 local _, M = ...
 local L = M.L
 
+L.maps = "Maps"
+L.travel = "Travel"
+L.flight = "Flight paths"
+L.portal = "Portals"
+L.boat = "Boats"
+L.crossing = "Zone crossings"
+L.travelHint = "Hover over a silver marker to see its name. Available routes vary by map and game version."
+
 L.world = "World map"
 L.resetFilters = "Reset map filters"
 L.scale = "Window size"

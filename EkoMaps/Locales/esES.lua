@@ -2,6 +2,14 @@ if GetLocale() ~= "esES" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Mapas"
+L.travel = "Viajes"
+L.flight = "Rutas de vuelo"
+L.portal = "Portales"
+L.boat = "Barcos"
+L.crossing = "Pasos entre zonas"
+L.travelHint = "Pasa el cursor sobre un marcador plateado para ver su nombre. Las rutas varían según el mapa y la versión del juego."
+
 L.world = "Mapa del mundo"
 L.resetFilters = "Restablecer filtros del mapa"
 L.scale = "Tamaño de ventana"

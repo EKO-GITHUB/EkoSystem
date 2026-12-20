@@ -76,18 +76,23 @@ function M.region(p, terrain)
     if M.table(info) then return text(info.name) end
 end
 
+function M.landmark(id, info)
+    if not M.table(info) then return end
+    local name, p = text(info.name), vector(id, info.position)
+    if p and name then
+        p.name = name
+        return p
+    end
+end
+
 -- This guide is a snapshot of the displayed map. Never cache client data in
 -- SavedVariables unless the player explicitly copies one entry to their pins.
 function M.guide(id)
     local list = {}
     if M.id(id) then
         local function add(info)
-            if not M.table(info) then return end
-            local name, p = text(info.name), vector(id, info.position)
-            if p and name then
-                p.name = name
-                list[#list+1] = p
-            end
+            local p = M.landmark(id, info)
+            if p then list[#list+1] = p end
         end
         for _, fn in pairs({ C_Map and C_Map.GetMapLinksForMap,
             C_EncounterJournal and C_EncounterJournal.GetDungeonEntrancesForMap }) do

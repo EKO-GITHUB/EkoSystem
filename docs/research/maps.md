@@ -14,6 +14,18 @@ The [CurseForge Map & Minimap list sorted by popularity](https://www.curseforge.
 
 No code, graphics or databases from other addons were imported. See the [terrain data and client checks](map-art.md) for the numerical index built from public game data. Party and raid markers stay native. The guide is assembled from each client’s own responses for the displayed map. The settings hint suggests avoiding overlap. No other addon is changed.
 
+## Remaining feature differences in 0.20.0
+
+The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
+
+| Reference | Features outside EkoMaps |
+| --- | --- |
+| [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) for Forever 1.60.44 | Zeppelin, tram, spirit healer and raid layers, icon size and draw order, discovery numbers, customizable exploration colors, zone levels, fishing requirements and dungeon floors with bosses |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) 4.5.0 | A waypoint queue, nearest destination, bulk paste, configurable modifier clicks, minimap markers and corpse guidance |
+| [Mapster](https://github.com/Nevcairiel/Mapster/blob/HEAD/Config.lua) | Adjustable movement opacity, quest and [group icon sizing](https://github.com/Nevcairiel/Mapster/blob/HEAD/GroupIcons.lua) and battlefield map styling |
+| [HandyNotes](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes.lua) | [Selectable note symbols](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes_HandyNotes.lua) and plugin layers with separate world map and minimap display settings |
+| [Routes](https://github.com/Nevcairiel/Routes/blob/HEAD/Routes.lua) | Connected paths, clustering and visit order optimization for repeated gathering runs |
+
 ## Reviewed interfaces
 
 Reviewed the [Forever source](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns) and [Retail source](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns). The generated declarations in [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated) agree on the map functions used. Retail includes an additional unseen-glow field on AreaPOIInfo. Only the name and normalized position are used. EkoMaps never marks an icon seen.
@@ -23,6 +35,12 @@ Reviewed the [Forever source](https://github.com/Gethe/wow-ui-source/tree/28a0b3
 - WorldMapCoordsPanel uses GetPlayerMapPosition on the displayed map. EkoMaps never substitutes coordinates from a different map. The minimap uses GetBestMapForUnit independently. Movement and taxi events drive position sampling. Only a visible map tracks the mouse.
 - MapUtil.FindBestAreaNameAtMouse reads explored area IDs at a Vector2D and looks up their localized names. A missing result gives no evidence that a player still needs to discover anything. GetMapInfoAtPosition can provide a region name without an exploration claim. The map link, dungeon entrance and area POI providers use the same positions and names as the guide. Missing or restricted entries are skipped.
 - Blizzard's WaypointLocationDataProvider consults WorldMapTrackingPinDisabled and CanSetUserWaypointOnMap for native waypoints. EkoMaps has no native waypoint or super-tracking requests. Its destination is a session-local reference for a private marker and distance display. Clearing, disabling and reloading leave native pins, CVars, input and quest tracking alone.
+
+## Travel overlays
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_SharedMapDataProviders/FlightPointDataProvider.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_SharedMapDataProviders/FlightPointDataProvider.lua) flight providers use the same faction filter and refresh on `TAXI_NODE_STATUS_CHANGED`. Both TaxiMap declarations document `GetTaxiNodesForMap` as independent of the current flight master. Match the player's faction token against `FlightPathFaction`, keep neutral nodes and deduplicate by node ID.
+
+Both AreaPOI providers refresh on `AREA_POIS_UPDATED`. Resolve only [known transport IDs](map-travel.md) using the displayed map and client-supplied names and positions. The MapLink providers identify targets by `linkedUiMapID`. The Map and MapConstants declarations on both clients expose `mapType` and `UIMapType.Zone`. Check both ends of a crossing to exclude dungeon stairs. None of these reads changes tracking or requests a flight.
 
 ## Window appearance and coordinate ownership
 

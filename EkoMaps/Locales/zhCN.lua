@@ -2,6 +2,14 @@ if GetLocale() ~= "zhCN" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "地图"
+L.travel = "旅行"
+L.flight = "飞行点"
+L.portal = "传送门"
+L.boat = "船只"
+L.crossing = "区域通道"
+L.travelHint = "将鼠标悬停在银色标记上可查看名称。可用路线因地图和游戏版本而异。"
+
 L.world = "世界地图"
 L.resetFilters = "重置地图筛选条件"
 L.scale = "窗口大小"

@@ -16,6 +16,16 @@ M.options = {
     { key = "navigation", label = L.navigation, default = false, help = L.usage,
         keywords = L.place .. " " .. L.wayHelp .. " /waypoint /tomtom /tway /tomtomway" },
 }
+M.pageLabel = L.maps
+M.subpage = {
+    pageLabel = L.travel, guidance = L.travelHint,
+    options = {
+        { key = "flight", section = L.travel, symbol = "flight", label = L.flight, default = false },
+        { key = "portal", label = L.portal, default = false },
+        { key = "boat", label = L.boat, default = false },
+        { key = "crossing", label = L.crossing, default = false },
+    },
+}
 M.guidance = L.hint
 M.blocked = {}
 M.deferDisable = true
@@ -88,6 +98,11 @@ function M.refresh()
             E.Listen(events, name)
         end
         if M.world then E.Listen(events, "MAP_EXPLORATION_UPDATED") end
+        if M.travel and M.travel.flight then E.Listen(events, "TAXI_NODE_STATUS_CHANGED") end
+        if M.travel and (M.travel.portal or M.travel.boat) then
+            local _, pois = M.travelData()
+            if next(pois) then E.Listen(events, "AREA_POIS_UPDATED") end
+        end
         if M.world and not M.view then E.Listen(events, "ADDON_LOADED") end
         if M.pins or M.navigation then E.Listen(events, "GLOBAL_MOUSE_DOWN") end
         if M.minimap or M.destination or M.fade then
@@ -121,6 +136,8 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         for _, key in ipairs({ "Scale", "Alpha", "Point" }) do
             if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
         end
+    elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
+        M.refreshTravel()
     elseif event == "MAP_EXPLORATION_UPDATED" then
         local view = M.view
         if view and view.visible and (M.terrain or view.eye:IsVisible()) then
@@ -155,7 +172,15 @@ function M:Apply(settings)
     M.fade, M.coords, M.explore = settings.fade == true, settings.coords == true, settings.explore == true
     M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
     M.terrain = settings.terrain == true
+    M.travel = nil
+    for _, option in ipairs(M.subpage.options) do
+        if settings[option.key] == true then
+            M.travel = M.travel or {}
+            M.travel[option.key] = true
+        end
+    end
     M.world = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation
+        or M.travel ~= nil
     M.active = M.world or M.minimap
     if not M.navigation then
         M.destination, M.destinationLabel = nil, nil

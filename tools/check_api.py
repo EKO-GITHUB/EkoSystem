@@ -82,7 +82,7 @@ SYSTEMS = {
     "SpecializationInfo": "GetSpecialization GetSpecializationInfo GetActiveSpecGroup GetCombatConfigIDForSpecGroup",
     "SharedTraits": "GetConfigInfo GenerateImportString GetConfigIDByTreeID GetNodeInfo TraitNodeInfo",
     "LegacyConstants": "LegacyConsts",
-    "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState",
+    "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState GetTaxiNodesForMap MapTaxiNodeInfo FlightPathFaction",
     "Map": "GetMapWorldSize GetWorldPosFromMapPos GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
            "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
     "MapConstants": "UIMapType",
@@ -139,6 +139,7 @@ FRAME_FILES = [
     "Blizzard_SharedMapDataProviders/WaypointLocationDataProvider.lua",
     "Blizzard_SharedMapDataProviders/ZoneLabelDataProvider.lua",
     "Blizzard_SharedMapDataProviders/MapLinkDataProvider.lua",
+    "Blizzard_SharedMapDataProviders/FlightPointDataProvider.lua",
     "Blizzard_SharedMapDataProviders/DungeonEntranceDataProvider.lua",
     "Blizzard_SharedMapDataProviders/AreaPOIDataProvider.lua",
     # Native stack capture, error dispatch, dates and selectable reports.

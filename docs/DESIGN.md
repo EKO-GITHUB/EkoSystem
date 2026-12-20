@@ -11,7 +11,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory, live bank windows and saved character banks | Style, grouping, display order and compact empty slots. Assignments, native sorting and keyring packing apply only to carried inventory. |
 | EkoMerchant | Merchant interactions, native window styling and confirmed deletion with full bags | Review button, quick sell, equipment inclusion, stack cap, optional junk learning and persistent Keep and Sell rules |
-| EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, personal pins and one local waypoint |
+| EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, travel markers, personal pins and one local waypoint |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
@@ -37,6 +37,8 @@ The [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d368666
 The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState) for EkoBags is disabled. Loading the module through AddOns is the sole inventory opt-in. Ignore legacy `combined` preferences without deleting saved data. EkoBags uses the [native combined container](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) for slots, search, tooltips and drag behavior. A temporary display change must leave saved Blizzard preferences intact. A bag open can request one native sort. Never schedule a delayed surprise sort after an unsafe opening.
 
 ### Maps
+
+The [travel overlays](../EkoMaps/Travel.lua) combine live map data with a [client-specific index](research/map-travel.md). Resolve each category separately at account and character scope. Keep travel points in memory for the displayed map and reuse them on zoom and resize. Place them below personal pins and the current destination. Only personal pins can be edited. Leave native map data providers and tracking in place.
 
 The eye starts off and retains its state on the EkoMaps view across map openings. Disabling world map features clears it. Keep the gray terrain preference in the existing profile. Resolve [terrain cells](research/map-art.md) once per map layout and use the same positions for names, shading and dotted outlines. Read discoveries from the current character's explored textures. Show a checklist on hover in either state without activating a map feature. Use a single animation clock on an EkoMaps frame while blue shading is visible. Leave the exploration pin's own update handler and opacity alone.
 

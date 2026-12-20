@@ -2,6 +2,14 @@ if GetLocale() ~= "ruRU" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Карты"
+L.travel = "Поездки"
+L.flight = "Пункты перелётов"
+L.portal = "Порталы"
+L.boat = "Корабли"
+L.crossing = "Переходы между зонами"
+L.travelHint = "Наведите курсор на серебристую метку, чтобы увидеть название. Маршруты зависят от карты и версии игры."
+
 L.world = "Карта мира"
 L.resetFilters = "Сбросить фильтры карты"
 L.scale = "Размер окна"

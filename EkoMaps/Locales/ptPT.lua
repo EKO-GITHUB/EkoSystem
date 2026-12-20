@@ -2,6 +2,14 @@ if GetLocale() ~= "ptPT" then return end
 local _, M = ...
 local L = M.L
 
+L.maps = "Mapas"
+L.travel = "Viagens"
+L.flight = "Rotas de voo"
+L.portal = "Portais"
+L.boat = "Barcos"
+L.crossing = "Passagens entre zonas"
+L.travelHint = "Passe o cursor sobre um marcador prateado para ver o nome. As rotas variam consoante o mapa e a versão do jogo."
+
 L.world = "Mapa-múndi"
 L.resetFilters = "Repor filtros do mapa"
 L.scale = "Tamanho da janela"

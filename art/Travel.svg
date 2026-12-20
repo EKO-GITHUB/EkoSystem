@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="64" viewBox="0 0 96 24" fill="none" stroke="white" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+  <g id="flight"><path d="M3 19C8 3 12 6 22 3c-2 5-5 7-11 8m7-2q-2 5-9 6m5-1q-2 5-9 5"/></g>
+  <g id="portal" transform="translate(24 0)"><ellipse cx="12" cy="12" rx="8" ry="10"/><path stroke="none" fill="white" d="M12 5Q13 11 17 12Q13 13 12 19Q11 13 7 12Q11 11 12 5"/></g>
+  <g id="boat" transform="translate(48 0)"><path d="M11 3v11m3-9 5 6h-5M8 7l-4 5h4M2 15h20l-4 5H6z"/></g>
+  <g id="crossing" transform="translate(72 0)"><path d="M12 2v3m0 14v3M4 5h14l4 3-4 3H4zM20 14H6l-4 3 4 3h14z"/></g>
+</svg>
