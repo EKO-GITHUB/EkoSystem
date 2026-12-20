@@ -1,12 +1,12 @@
 # EkoSystem player guide
 
-[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [Diagnostics](#diagnostics)
+[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [EkoSocial](#ekosocial) · [Diagnostics](#diagnostics)
 
 ## Upgrading
 
-Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools` and `EkoMaps` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
+Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools`, `EkoMaps` and `EkoSocial` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
 
-Follow the [installation steps](../README.md#get-started). Check that all five addon folders sit side by side directly inside `AddOns`.
+Follow the [installation steps](../README.md#get-started). Check that all six addon folders sit side by side directly inside `AddOns`.
 
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
@@ -42,10 +42,11 @@ Search across modules in your current language. Use one or more words from a lab
 Open WoW’s **Settings → Key Bindings → EkoSystem** to assign or clear keys. All actions start unassigned and pause while typing or in combat.
 
 - **Toggle EkoSystem settings** opens or closes the same panel as **/eko**.
+- **Send emote** sends only the visible EkoSocial preview. It appears when EkoSocial is loaded.
 - **Open Keep / Sell review** opens EkoMerchant on the **Bags** tab, even away from a merchant.
 - **Toggle junk on hovered bag item** marks or unmarks the item under the pointer in Blizzard’s bags or EkoBags.
 
-The last two actions appear when EkoMerchant is loaded. They work with both selling options off and never sell items. WoW manages these keys, including conflicts. EkoSystem reset and Undo leave them alone.
+The two inventory actions appear when EkoMerchant is loaded. They work with both selling options off and never sell items. WoW manages these keys, including conflicts. EkoSystem reset and Undo leave them alone.
 
 ### Reset everything
 
@@ -277,6 +278,19 @@ Coordinates run from 0 to 100. Both `42,5 61,2` and `42.5, 61.2` work. Use up to
 With Waypoints on, EkoMaps uses free shortcuts only. Type `/ekomap help` to see yours. It accepts TomTom’s `/way`, `/tway` and `/tomtomway` syntax for one destination. EkoMaps also accepts `/waypoint`, `/tomtom 42.5 61` and `/tomtom way 42.5 61`. Bare `/tomtom` opens EkoMaps settings and `/tomtom help` prints help when EkoMaps owns the command. If you use TomTom, its commands stay with TomTom. Use `/ekomap` for EkoMaps.
 
 Each destination replaces the last. Map tools pause during combat. Reloading or turning Waypoints off ends guidance. Clearing a destination leaves saved pins, tracked quests and Blizzard’s waypoint intact.
+
+## EkoSocial
+
+Open **/eko → EkoSocial**. All four switches start off. Set each for the account or just this character. Party and raid members are excluded. You can still thank someone outside your group.
+
+- **Thank players for buffs** immediately previews a reply that matches the spell. When Aldric gives you Blessing of Kings, you’ll see `/e casts Blessing of Gratitude on Aldric.` Return a recognized buff to Aldric and the preview closes. No need to target Aldric to send thanks. Refreshes, passive auras, world buffs, group spells and buffs already present at login are skipped.
+- **Thank players for resurrection** offers thanks when you accept a named resurrection and return to life. When grouped, a name alone is insufficient to identify an outsider.
+- **Thank players for gifts** looks for a completed trade in which you received items or gold and gave nothing. Check the preview yourself because the addon cannot know whether a trade was a gift.
+- **Congratulate on level-up** watches nearby friendly players while targeted or visible on a nameplate. It needs to see both the old and new levels. It never turns on nameplates.
+
+**Send emote** shares the preview in public nearby chat. You can also use its [key binding](#key-bindings). Close with the X or Escape, or ignore it for eight seconds. Only one preview appears at a time, at most once every 15 seconds and once per person in ten minutes. Combat, death or leaving the world cancels the prompt. No messages are queued.
+
+The client must expose the relevant spell, player and event. Some ranks, returned buffs and nearby level changes can go undetected. The addon sends nothing automatically, never whispers and cannot confirm delivery. See [supported spells and client limits](../EkoSocial/README.md).
 
 ## Diagnostics
 

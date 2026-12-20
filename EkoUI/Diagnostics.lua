@@ -34,7 +34,7 @@ local function location(line)
     local folder, file, n = line:match("(Eko%a+)/([%w_]+%.lua)[\"%]]*:(%d+)")
     if folder and #file <= 48 and #n <= 8 and file ~= "Diagnostics.lua"
         and (folder == "EkoUI" or folder == "EkoBags" or folder == "EkoMerchant"
-            or folder == "EkoTools" or folder == "EkoMaps") then
+            or folder == "EkoTools" or folder == "EkoMaps" or folder == "EkoSocial") then
         return folder .. "/" .. file .. ":" .. n
     end
 end
@@ -290,7 +290,7 @@ end
 -- actions from other addons and may provide a formatted argument list.
 local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
-    ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true,
+    ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true, SendChatMessage = true,
     SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }

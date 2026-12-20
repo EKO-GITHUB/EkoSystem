@@ -15,12 +15,18 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "api-baseline.json"
 SYSTEMS = {
-    "Unit": "UnitName UnitGUID UnitClass UnitOnTaxi UnitPosition UnitFactionGroup",
+    "Unit": "UnitName UnitGUID UnitClass UnitOnTaxi UnitPosition UnitFactionGroup "
+            "UnitNameFromGUID UnitIsDeadOrGhost UnitLevel UnitIsFriend UnitIsVisible",
+    "UnitAura": "GetAuraCasterGUID",
+    "UnitConstants": "UnitAuraUpdateInfo",
+    "PartyInfo": "IsGUIDInGroup",
+    "PlayerLocation": "GUIDIsPlayer",
     "ClassColor": "GetClassColor",
     "ColorUtil": "WrapTextInColor",
     "Connection": "GetRealmName",
-    "PlayerScript": "GetMoney IsInGuild IsPlayerMoving GetPlayerFacing",
-    "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage InChatMessagingLockdown",
+    "PlayerScript": "GetMoney IsInGuild IsPlayerMoving GetPlayerFacing "
+                    "ResurrectGetOfferer ResurrectHasSickness AcceptResurrect DeclineResurrect CheckInteractDistance",
+    "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage SendChatMessage InChatMessagingLockdown",
     "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
     "SystemTime": "GetServerTime GetTime",
@@ -96,6 +102,17 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    # Trade slot and money getters are legacy globals. Watch their native callers
+    # along with the aura, cast, roster and nameplate consumers for EkoSocial.
+    "Blizzard_UIPanels_Game/Mainline/TradeFrame.lua",
+    "Blizzard_AuraContainer/Blizzard_AuraContainerSources.lua",
+    "Blizzard_AuraContainer/Blizzard_CustomAuraButton.lua",
+    "Blizzard_AuraContainer/Blizzard_ManagedAuraContainer.lua",
+    "Blizzard_ChatFrameBase/Shared/CastSequenceManager.lua",
+    "Blizzard_NamePlates/Blizzard_NamePlates.lua",
+    "Blizzard_UnitFrame/Mainline/TargetFrame.lua",
+    "Blizzard_UnitFrame/Camelot/TargetFrame.lua",
+    "Blizzard_UnitPopupShared/UnitPopupSharedUtils.lua",
     # Localized book names on GET_ITEM_INFO_RECEIVED. The tutorial logic
     # below already watches IsQuestFlaggedCompleted and QUEST_TURNED_IN.
     "Blizzard_EncounterJournal/Mainline/Blizzard_LootJournalItems.lua",
@@ -304,7 +321,8 @@ def inspect(archive):
             event = re.search(r'LiteralName = "([^"]+)"', block)
             if event:
                 events[event[1]] = fingerprint(block)
-            if system in SYSTEMS:
+            # UnitLevel names both a function and an event. Keep the two watches independent.
+            if not event and system in SYSTEMS:
                 name = re.search(r'Name = "([^"]+)"', block)
                 if name and name[1] in SYSTEMS[system].split():
                     facts[system + "." + name[1]] = fingerprint((namespace[1] if namespace else "") + block)

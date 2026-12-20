@@ -20,6 +20,7 @@ W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "G
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
+W.socialGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\SocialGlyph.tga]]
 W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
 local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4 }
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
@@ -92,8 +93,13 @@ function W.SetGlyph(region, name, tint)
     local columns, rows = travel and 4 or 8, travel and 2 or 4
     local cell = travel or glyphs[name] or glyphs.general
     local x, y = cell % columns, math.floor(cell / columns)
-    region:SetTexture(travel and W.travelSheet or W.sheet)
-    region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
+    if name == "EkoSocial" then
+        region:SetTexture(W.socialGlyph)
+        region:SetTexCoord(0, 1, 0, 1)
+    else
+        region:SetTexture(travel and W.travelSheet or W.sheet)
+        region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
+    end
     region:SetVertexColor(unpack(tint or W.accent))
 end
 
@@ -1643,7 +1649,7 @@ local function resolveNavRegion(region, ...)
 end
 
 function W.Nav(parent, y, label, symbol, status, click)
-    local height = status and 44 or 52
+    local height = status and 36 or 52
     local b = buttonBase(parent, 200, height, "LEFT", parent, "TOPLEFT", 16, -y-height/2)
     b.nav = true
     b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)

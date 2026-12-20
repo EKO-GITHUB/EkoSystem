@@ -12,7 +12,7 @@ return function(s, eq, E)
     eq(window.scopeLabel.point[2]+window.scopeLabel:GetWidth() < window.scopes[1].point[2], true)
     eq(window.search.icon.texture, E.Widgets.sheet)
     for _, tab in pairs(window.tabs) do
-        eq(tab.icon.texture, E.Widgets.sheet)
+        eq(tab.icon.texture, tab == window.tabs.EkoSocial and E.Widgets.socialGlyph or E.Widgets.sheet)
         local _, bottom = tab:GetRect()
         eq(bottom >= select(2, window:GetRect())+16, true)
     end
