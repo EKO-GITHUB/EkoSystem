@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "Mappa del mondo"
+L.resetFilters = "Ripristina i filtri della mappa"
 L.scale = "Dimensioni finestra"
 L.windowHint = "Trascina il titolo per spostare la finestra. Fai clic destro sul titolo per ripristinare la posizione. Trascina il triangolo in basso a destra per ridimensionarla."
 L.opacity = "Opacità finestra"

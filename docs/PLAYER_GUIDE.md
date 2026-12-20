@@ -196,6 +196,8 @@ Type **/ekomap** to open the tools you’ve enabled. With only **Waypoints** on,
 
 Turning on a world map feature styles the window and navigation controls. Use the pin at the top left for places and the gear for settings. The map and minimap coordinate switches each replace the corresponding Blizzard readout while active. World map coordinates also replace Questie’s title display. Your other addons’ settings and Blizzard’s coordinate and fade preferences stay intact.
 
+The silver line marks the current map. Hover over a shortened name to see it in full. Use the down arrows to choose another map. The sliders open Blizzard’s map filters. When the blue circular arrow appears beside them, click it to reset the map filters to Blizzard’s defaults.
+
 Turn on a world map feature or change **Window size** or **Window opacity** to use the window controls. They appear outside combat on the smaller map. Maximizing the map gives Blizzard control of the full screen.
 
 - **Drag the middle of the title bar** to move the window. All characters on this account share its position. **Right-click the title bar** to reset the position.

@@ -100,6 +100,9 @@ FRAME_FILES = [
     "Blizzard_WorldMap/Blizzard_WorldMap.xml",
     "Blizzard_WorldMap/Camelot/Blizzard_WorldMap.lua",
     "Blizzard_WorldMap/Blizzard_WorldMapTemplates.lua",
+    # Forever omits the active filter counter. Both clients manage ResetButton.
+    "Blizzard_WorldMap/Camelot/Blizzard_WorldMapTemplates.lua",
+    "Blizzard_WorldMap/Mainline/Blizzard_WorldMapTemplates.lua",
     "Blizzard_WorldMap/Blizzard_WorldMapTemplates.xml",
     "Blizzard_WorldMap/Camelot/Blizzard_WorldMapTemplates.xml",
     "Blizzard_WorldMap/Mainline/Blizzard_WorldMapTemplates.xml",

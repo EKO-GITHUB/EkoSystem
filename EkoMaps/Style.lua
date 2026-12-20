@@ -64,6 +64,26 @@ end
 
 -- The native nav bar recycles buttons and rebuilds their names on a map
 -- change. Match their current widths and leave the dropdown targets intact.
+local function breadcrumb(s, nav, b)
+    if not safe(b, nav) or not M.available(b.text) then return end
+    local name, w = read(b.text.GetText, b.text), read(b.GetWidth, b)
+    if type(name) ~= "string" or name == "" or not M.number(w) or w < 28 then return end
+    local arrow = b.MenuArrowButton
+    if M.secret(arrow) then return end
+    if arrow then
+        if not safe(arrow, b) then return end
+        local shown = read(arrow.IsShown, arrow)
+        if shown == nil then return end
+        if shown then
+            if w < 53 then return end
+            face(s, b, arrow, "down", "menuArrow")
+            w = w-32
+        end
+    end
+    decorations(s, b, { "arrowUp", "arrowDown" })
+    face(s, nav, b, b ~= nav.homeButton and "next" or nil, "crumb", name, w)
+end
+
 local function navigation(s, map)
     local nav = map.NavBar
     if not safe(nav, map) or not M.table(nav.navList) then return end
@@ -77,21 +97,33 @@ local function navigation(s, map)
     end
     s.fills[nav]:Show()
     s.show[s.fills[nav]] = true
-    face(s, nav, nav.overflowButton, "down")
-    for _, b in ipairs(nav.navList) do
-        if safe(b, nav) and M.available(b.text) then
-            local name, w = read(b.text.GetText, b.text), read(b.GetWidth, b)
-            local arrow = b.MenuArrowButton
-            if type(name) == "string" and name ~= "" and M.number(w) and w >= 28 then
-                decorations(s, b, { "arrowUp", "arrowDown" })
-                if safe(arrow, b) and read(arrow.IsShown, arrow) then
-                    face(s, b, arrow, "down")
-                    w = w-28
-                end
-                face(s, nav, b, b ~= nav.homeButton and "next" or nil, "crumb", name, w)
-            end
-        end
+    face(s, nav, nav.overflowButton, "down", "overflow")
+    for _, b in ipairs(nav.navList) do breadcrumb(s, nav, b) end
+end
+
+local function filters(s, map)
+    local filter = map.WorldMapTrackingOptionsButton
+    if not safe(filter, map) then return end
+    decorations(s, filter, { "Border", "Background" })
+    if safe(filter.FilterCounter, filter) then
+        mute(s, filter, filter.FilterCounterBanner)
+        surface(s, filter.FilterCounter, W.surface)
     end
+    local main = face(s, map, filter, "sliders")
+    local reset = face(s, filter, filter.ResetButton, "reset")
+    if not main or not reset or reset.tooltip then return end
+    reset.tooltip = M.L.resetFilters
+    -- Move only the sliders glyph clear of the 23-unit reset target.
+    -- A menu response can toggle Reset without a map change.
+    local function align()
+        local compact = read(reset.IsVisible, reset)
+        local size = compact and 16 or 18
+        main.glyph:SetSize(size, size)
+        main.glyph:SetPoint("CENTER", compact and -8 or 0, compact and -8 or 0)
+    end
+    reset:HookScript("OnShow", align)
+    reset:HookScript("OnHide", align)
+    align()
 end
 
 -- Forever's 28-unit targets start three units above the frame. Retail's
@@ -131,12 +163,8 @@ local function controls(s, map, border)
         mute(s, help, read(help.GetHighlightTexture, help))
         face(s, border, help, "info", "help")
     end
-    local filter = map.WorldMapTrackingOptionsButton
-    if safe(filter, map) then
-        decorations(s, filter, { "Border", "Background" })
-        face(s, map, filter, "sliders")
-    end
-    -- Keep Blizzard's active-pin glow, desaturation, counter and reset button.
+    filters(s, map)
+    -- Keep Blizzard's active-pin glow and desaturation.
     local pin = map.WorldMapTrackingPinButton
     if safe(pin, map) then
         decorations(s, pin, { "Border", "Background" })

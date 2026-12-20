@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "世界地图"
+L.resetFilters = "重置地图筛选条件"
 L.scale = "窗口大小"
 L.windowHint = "拖动标题可移动窗口，右键点击标题可重置位置。拖动右下角的三角形可调整大小。"
 L.opacity = "窗口不透明度"

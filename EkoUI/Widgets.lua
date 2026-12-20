@@ -298,7 +298,7 @@ local function applyFont(region, style, face, size)
     if style.fitWidth and region.GetUnboundedStringWidth then
         local width = region:GetUnboundedStringWidth()
         if not (issecretvalue and issecretvalue(width)) and width > style.fitWidth then
-            setFace(region, valid and face or style.path, math.max(8, math.floor(height * style.fitWidth / width)))
+            setFace(region, valid and face or style.path, math.max(style.minSize or 8, math.floor(height * style.fitWidth / width)))
         end
     end
     region:SetShadowOffset(0, 0)
@@ -1058,6 +1058,10 @@ function W.ButtonSkin(button, symbol, variant)
         -- MainHelpPlateButton has 20-unit hit insets on every side.
         face:SetSize(24, 24)
         face:SetPoint("CENTER")
+    elseif variant == "menuArrow" then
+        -- Blizzard shows a 32-unit square over the 27-unit arrow on hover.
+        face:SetSize(32, 32)
+        face:SetPoint("CENTER")
     else
         face:SetAllPoints()
     end
@@ -1065,27 +1069,36 @@ function W.ButtonSkin(button, symbol, variant)
     local label, rule
     local crumb = variant == "crumb"
     local rest = variant and { background = W.ink }
+    if variant == "menuArrow" or variant == "overflow" then rest = W.theme.tab end
+    -- Home and overflow overlap the next button by 15 and 18 units. Put
+    -- that separator on the upper button so it cannot be clipped in half.
+    if (crumb and not symbol) or variant == "overflow" then
+        face.separator = W.Glyph(face, 0, 0, 16, "next")
+        face.separator:ClearAllPoints()
+        face.separator:SetPoint("RIGHT")
+    end
     if symbol == "close" then
         closeMark(face)
     elseif symbol == "expand" or symbol == "restore" then
         windowMark(face, symbol == "expand")
     elseif crumb then
-        if symbol then W.Glyph(face, 1, 7, 16, symbol, W.muted) end
+        if symbol then W.Glyph(face, 1, 7, 16, symbol) end
         label = W.Label(face, symbol and 18 or 8, 0, 1, 30, W.font.small, W.white)
-        label:SetWordWrap(false)
+        textStyles[label].minSize = 12
         rule = W.Block(face, 0, 28, 1, 2, W.accent)
         face.label, face.rule = label, rule
     elseif symbol and not variant then
         W.Glyph(face, 6, 6, 20, symbol)
     elseif symbol then
-        local glyph = W.Glyph(face, 0, 0, 18, symbol)
+        local glyph = W.Glyph(face, 0, 0, 18, symbol, symbol == "reset" and W.override or W.accent)
         glyph:ClearAllPoints()
-        glyph:SetPoint("CENTER")
+        glyph:SetPoint("CENTER", variant == "overflow" and -9 or 0, 0)
+        face.glyph = glyph
     else
         label = W.Label(face, 4, 0, 1, 28, nil, nil, "CENTER")
         label:SetWordWrap(false)
     end
-    local enabled, over
+    local enabled, over, fullName
     local function draw(style)
         if not face:IsShown() then return end
         -- Opaque faces cover native artwork without changing click or drag
@@ -1095,6 +1108,7 @@ function W.ButtonSkin(button, symbol, variant)
         if variant then
             if crumb then
                 rule:SetShown(not enabled)
+                if face.separator then face.separator:SetShown(enabled) end
                 rest = enabled and W.theme.tab or W.theme.secondary
             end
             pair = enabled and style or rest
@@ -1102,16 +1116,27 @@ function W.ButtonSkin(button, symbol, variant)
         bg:SetShown(pair.background ~= nil)
         if pair.background then bg:SetColorTexture(unpack(pair.background)) end
     end
+    local function describe()
+        if symbol == "close" then W.ShowTooltip(face, E.L.close)
+        elseif face.tooltip then W.ShowTooltip(face, face.tooltip)
+        elseif crumb then
+            local truncated = label:IsTruncated()
+            if not (issecretvalue and issecretvalue(truncated)) and truncated then
+                W.ShowTooltip(face, fullName)
+            else
+                W.HideTooltip(face)
+            end
+        end
+    end
     local function leave()
-        if over and (symbol == "close" or crumb) then W.HideTooltip(face) end
+        if over and (symbol == "close" or crumb or face.tooltip) then W.HideTooltip(face) end
         over = nil
         draw()
     end
     button:HookScript("OnEnter", function()
         if not face:IsShown() then return end
         over = true
-        if symbol == "close" then W.ShowTooltip(face, E.L.close) end
-        if crumb and label:IsTruncated() then W.ShowTooltip(face, label:GetText()) end
+        describe()
         draw(W.theme.hover)
     end)
     button:HookScript("OnLeave", leave)
@@ -1121,9 +1146,12 @@ function W.ButtonSkin(button, symbol, variant)
     button:HookScript("OnDisable", function() enabled = false leave() end)
     face:SetScript("OnHide", leave)
     function face:Apply(text, width)
+        enabled = enabledButton(button)
         if crumb then
-            label:SetSize(math.max(1, width-(symbol and 22 or 12)), 30)
-            label:SetText(text)
+            fullName = text
+            local room = math.max(1, width-(symbol and 20 or enabled and 26 or 12))
+            label:SetSize(room, 30)
+            W.SetFittedText(label, text, room)
             rule:SetSize(width, 2)
         elseif label then
             label:SetSize(width-8, 28)
@@ -1131,9 +1159,9 @@ function W.ButtonSkin(button, symbol, variant)
             textStyles[label].fitWidth = width-8
             W.PreviewFont(label, E.db.typeface, E.db.fontSize)
         end
-        enabled = enabledButton(button)
         self:Show()
-        draw()
+        if over and crumb then describe() end
+        draw(over and W.theme.hover)
     end
     return face
 end

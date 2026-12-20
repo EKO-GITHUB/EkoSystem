@@ -3,6 +3,7 @@ local _, M = ...
 local L = M.L
 
 L.world = "世界地圖"
+L.resetFilters = "重設地圖篩選條件"
 L.scale = "視窗大小"
 L.windowHint = "拖曳標題可移動視窗，右鍵點擊標題可重設位置。拖曳右下角的三角形可調整大小。"
 L.opacity = "視窗不透明度"
