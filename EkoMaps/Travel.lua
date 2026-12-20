@@ -8,21 +8,19 @@ local function add(list, kind, p)
     list[#list+1] = p
 end
 
-local function isZone(id)
-    if not M.id(id) then return false end
+local function mapType(id)
+    if not M.id(id) then return end
     local info = read(C_Map and C_Map.GetMapInfo, id)
-    local zone = Enum and Enum.UIMapType and Enum.UIMapType.Zone
-    return M.number(zone) and M.table(info) and M.number(info.mapType) and info.mapType == zone
+    if M.table(info) and M.number(info.mapType) then return info.mapType end
 end
 
-local function links(id, list, pois)
-    if not isZone(id) then return end
+local function links(id, list, pois, zone)
     local entries = read(C_Map.GetMapLinksForMap, id)
     if not M.table(entries) then return end
     for _, link in ipairs(entries) do
         -- Dungeon stairs and links to other floors are not zone crossings.
         if M.table(link) and M.id(link.areaPoiID) and not pois[link.areaPoiID]
-            and M.id(link.linkedUiMapID) and link.linkedUiMapID ~= id and isZone(link.linkedUiMapID) then
+            and M.id(link.linkedUiMapID) and link.linkedUiMapID ~= id and mapType(link.linkedUiMapID) == zone then
             add(list, "crossing", M.landmark(id, link))
         end
     end
@@ -61,10 +59,15 @@ end
 function M.travelPoints(id)
     if not M.travel or not M.id(id) then return end
     local index, pois = M.travelData()
+    local types = Enum and Enum.UIMapType
+    local current = M.table(types) and mapType(id)
     local list, seen = {}, {}
+    list.continent = current and M.number(types.Continent) and current == types.Continent
     local faction = M.travel.flight and read(UnitFactionGroup, "player")
     if M.travel.flight then flights(id, list, faction, seen) end
-    if M.travel.crossing then links(id, list, pois) end
+    if M.travel.crossing and current and M.number(types.Zone) and current == types.Zone then
+        links(id, list, pois, current)
+    end
     if (M.travel.portal or M.travel.boat) and next(pois) then transports(id, list, pois) end
     for _, entry in ipairs(index[id] or {}) do
         local kind, x, y, area, side, node = unpack(entry, 1, 6)
