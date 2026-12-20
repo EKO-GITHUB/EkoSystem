@@ -1,6 +1,7 @@
 -- Run from the repository root with Lua 5.1.
 local makeClient = dofile("tests/client.lua")
 local localized = {
+    "tests/social/prompts.lua",
     "tests/core/error_viewer.lua",
     "tests/core/sidebar.lua",
     "tests/integration/session.lua",
@@ -35,6 +36,8 @@ local localized = {
 }
 
 local perClient = {
+    "tests/social/buffs.lua",
+    "tests/social/interactions.lua",
     "tests/core/components.lua",
     "tests/core/motion.lua",
     "tests/core/diagnostics.lua",

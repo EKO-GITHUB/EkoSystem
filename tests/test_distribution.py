@@ -42,7 +42,10 @@ class Distribution(unittest.TestCase):
 
     def test_tools_and_maps_are_standalone_children(self):
         names = {path.name for path in self.addons.iterdir()}
-        self.assertEqual(names, {"EkoSystem", "EkoBags", "EkoMerchant", "EkoTools", "EkoMaps"})
+        self.assertEqual(names, {"EkoSystem", "EkoBags", "EkoMerchant", "EkoTools", "EkoMaps", "EkoSocial"})
+        social = self.addons / "EkoSocial"
+        self.assertEqual(check_client.metadata(social / "EkoSocial.toc", "Dependencies"), "EkoSystem")
+        self.assertTrue((social / "Media" / "EkoSocial.tga").is_file())
         self.assertEqual(check_client.metadata(self.addons / "EkoMaps" / "EkoMaps.toc", "Dependencies"), "EkoSystem")
         self.assertTrue((self.addons / "EkoMaps" / "Media" / "EkoMaps.tga").is_file())
         tools = self.addons / "EkoTools"
@@ -52,7 +55,7 @@ class Distribution(unittest.TestCase):
 
     def test_auto_loaded_bindings(self):
         paths = {p.relative_to(self.addons).as_posix() for p in self.addons.rglob("*.xml")}
-        self.assertEqual(paths, {"EkoSystem/Bindings.xml", "EkoMerchant/Bindings.xml"})
+        self.assertEqual(paths, {"EkoSystem/Bindings.xml", "EkoMerchant/Bindings.xml", "EkoSocial/Bindings.xml"})
         for path in paths:
             target = self.addons / path
             data = target.read_bytes()

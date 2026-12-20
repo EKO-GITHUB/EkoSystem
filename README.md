@@ -1,4 +1,4 @@
-# EkoSystem 0.25.0
+# EkoSystem 0.26.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
@@ -6,15 +6,16 @@ A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge]
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
 - [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload.
 - [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) lets you move and resize the world map, preview unexplored terrain, see coordinates and find landmarks, travel routes and saved pins. On Forever, you can also find [library books](docs/PLAYER_GUIDE.md#library-books). Start in `/eko` or type `/ekomap`.
+- [**EkoSocial**](docs/PLAYER_GUIDE.md#ekosocial) previews public emotes for buffs, resurrections, gifts and nearby level-ups. Click **Send emote** or use an assigned key to respond.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.25.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.26.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 
 **EkoMerchant → Repairs → Auto-repair equipment** starts on. Opening a shop that offers repairs spends your character’s money on Repair All, including when EkoTools opens the shop.
 
-EkoBags, map changes, selling, flight timers and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
+EkoBags, social prompts, map changes, selling, flight timers and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
 
 [Player guide](docs/PLAYER_GUIDE.md) · [Upgrading](docs/PLAYER_GUIDE.md#upgrading) · [Diagnostics](docs/PLAYER_GUIDE.md#diagnostics) · [Contributing](CONTRIBUTING.md)

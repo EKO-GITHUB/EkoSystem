@@ -1,12 +1,12 @@
 **EkoSystem** brings customizable bags, merchant tools, world map navigation, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
 
-Choose any combination of EkoBags, EkoMerchant, EkoTools and EkoMaps. For example, you can review junk at the vendor while keeping your favorite bag addon.
+Choose any combination of EkoBags, EkoMerchant, EkoTools, EkoMaps and EkoSocial. For example, you can review junk at the vendor while keeping your favorite bag addon.
 
 ## Getting started
 
 Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options, flight timing and automatic NPC services are off by default.
 
-In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchant loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. All three actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
+In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchant loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. With EkoSocial loaded, **Send emote** sends the visible preview. All actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
 
 ## EkoBags
 
@@ -49,9 +49,15 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Middle-click the map or paste a coordinate pair into **/ekomap**. Give the point an optional name. Choose **Start guidance** to follow it or **Save pin** to keep it on your account. Search saved pins and browse the map guide for landmarks and dungeon entrances.
 - Follow a compact arrow above your character. It turns with you and shows the destination and distance where available. Try **/ekomap 42.5 61** or a TomTom-style **/way 42.5 61 Camp** if that shortcut is free. **/ekomap clear** stops guidance. Blizzard tracking stays intact.
 
+## EkoSocial
+
+- Choose separate prompts for buffs, resurrections, gifts and nearby level-ups. They start off and exclude your party and raid.
+- If a passing paladin gives you Blessing of Kings, preview *casts Blessing of Gratitude on Aldric.* Return a recognized buff and the prompt disappears.
+- Click **Send emote** or press your assigned key to share the preview in nearby chat. Closing or ignoring it sends nothing. Detection depends on which events and identities your client makes available.
+
 ## EkoUI
 
-- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths and maps.
+- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths, maps and social prompts.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
 - **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.

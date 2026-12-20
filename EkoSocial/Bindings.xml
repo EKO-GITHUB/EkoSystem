@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="EKOSOCIAL_RESPOND" category="BINDING_HEADER_EKOSYSTEM">
+        EkoSystem.Bindings.SocialRespond()
+    </Binding>
+</Bindings>

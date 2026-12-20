@@ -17,10 +17,11 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
 | EkoAuras | Visible status effects | Player buffs, debuffs and permitted reminders |
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
+| EkoSocial | Nearby public emote previews | Separate switches for buff, resurrection and gift gratitude and nearby level-up congratulations. [Detection and restrictions](../EkoSocial/README.md) |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
 | EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. |
 
-EkoUI, EkoBags, EkoMerchant, EkoTools and EkoMaps ship together. The four feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
+EkoUI, EkoBags, EkoMerchant, EkoTools, EkoMaps and EkoSocial ship together. The five feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
 ## A setting on a healing Priest
 
@@ -35,6 +36,10 @@ On 16 December 2026 the local executables reported Forever 1.60.1.71427 and Reta
 The [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_APIDocumentationGenerated) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_APIDocumentationGenerated) source snapshots had identical generated definitions for Container, MerchantFrame, Bank, ClassTalents and SpecializationInfo. GameRules differed. Runtime rules can still differ. The [Forever talent UI](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua) and [Retail loadout UI](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_PlayerSpells/ClassTalents/Blizzard_ClassTalentsFrame.lua) demonstrate why the adapters differ.
 
 The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState) for EkoBags is disabled. Loading the module through AddOns is the sole inventory opt-in. Ignore legacy `combined` preferences without deleting saved data. EkoBags uses the [native combined container](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) for slots, search, tooltips and drag behavior. A temporary display change must leave saved Blizzard preferences intact. A bag open can request one native sort. Never schedule a delayed surprise sort after an unsafe opening.
+
+### Social prompts
+
+[EkoSocial](../EkoSocial/README.md) identifies passersby using game events only. Each enabled source owns its listeners and temporary observations. They share one expiring preview and session cooldowns. Only the button and native binding can request a public emote. Recheck group membership, combat, chat restrictions, life and expiry before sending. Discard uncertainty without retrying. Keep all player identities in memory only.
 
 ### Maps
 

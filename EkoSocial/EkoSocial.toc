@@ -1,0 +1,40 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoSocial|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoSocial\Media\EkoSocial.tga
+## Author: EKO
+## Version: 0.26.0
+## Notes: Choose public thank-you and congratulations prompts with /eko.
+## Notes-deDE: Mit /eko öffentliche Gesten für Dank und Glückwünsche einrichten.
+## Notes-esES: Configura con /eko los gestos públicos de agradecimiento y felicitación.
+## Notes-esMX: Configura con /eko los gestos públicos de agradecimiento y felicitación.
+## Notes-frFR: Configurez les emotes publiques de remerciement et de félicitations avec /eko.
+## Notes-itIT: Configura i gesti pubblici di ringraziamento e congratulazioni con /eko.
+## Notes-koKR: /eko에서 공개 감사와 축하 감정표현을 설정하세요.
+## Notes-ptBR: Configure os gestos públicos de agradecimento e parabéns com /eko.
+## Notes-ptPT: Configure os gestos públicos de agradecimento e parabéns com /eko.
+## Notes-ruRU: Настройте публичные эмоции благодарности и поздравления с помощью /eko.
+## Notes-zhCN: 使用 /eko 设置公开致谢与祝贺表情。
+## Notes-zhTW: 使用 /eko 設定公開致謝與祝賀表情。
+## Notes-enGB: Choose public thank-you and congratulations prompts with /eko.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Prompt.lua
+Buffs.lua
+Resurrection.lua
+Gifts.lua
+Levels.lua
+Settings.lua
