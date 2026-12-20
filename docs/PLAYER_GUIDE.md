@@ -75,6 +75,8 @@ The title bar shows **EkoBags** followed by your character’s name in their cla
 
 **Drag the title bar with the left mouse button** to move the window outside combat. All characters on the account share the position in that client. **Right-click the title bar** or type **/eko bags reset** to return to Blizzard’s default position, even if the bags are closed or off-screen. You can Undo either change in settings.
 
+**Track a currency** by selecting **Show on Backpack** in your character’s currency panel. Its icon and balance appear below the coins. Hover for details or click to open the currency panel. Narrow bags wrap the balances onto more lines. Removing the last tracked currency frees the space.
+
 **Hover over the coins** to see your total and each character’s balance across realms. Your current character appears first. Names use each character’s class color. Log in with EkoBags enabled on each character to record their gold and class. Older balances keep their original label until then. Other characters show their last recorded balance. Forever and Retail have separate totals. Bank funds are excluded.
 
 **Visit your character bank** with EkoBags enabled. Click **Bank** just left of the settings gear in your bags to open the saved grid. Click it again to close just that window. The warning below the grid shows when EkoBags last saved a complete visit. The coins show the character’s recorded balance at that time. Account and guild banks stay separate.

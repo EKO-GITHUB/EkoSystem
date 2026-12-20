@@ -48,6 +48,7 @@ local perClient = {
     "tests/bags/bank_guards.lua",
     "tests/bags/bank_window.lua",
     "tests/bags/money.lua",
+    "tests/bags/currencies.lua",
     "tests/bags/bank_history.lua",
     "tests/bags/bank_history_guards.lua",
     "tests/bags/bank_grid.lua",
