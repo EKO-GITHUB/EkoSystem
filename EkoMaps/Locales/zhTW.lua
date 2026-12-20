@@ -73,3 +73,4 @@ L.highlightUnavailable = "此地圖沒有可用的探索資料。請嘗試開啟
 L.fullyExplored = "你已探索此地圖上的所有區域。"
 L.unexploredCount = "以藍色標示的未探索區域：%d"
 L.highlightHint = "點擊可讓未探索區域閃爍藍光。將游標移到地圖上可查看區域名稱。已探索區域會打勾。重新開啟地圖時會保留你的選擇。"
+L.checkAchievement = "請查看成就中%s的探索進度。"

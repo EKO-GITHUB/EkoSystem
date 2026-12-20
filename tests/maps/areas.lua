@@ -34,6 +34,12 @@ return function(newClient, eq, forever)
         return "Area " .. id
     end
     g.C_MapExplorationInfo.GetExploredMapTextures = function() return known end
+    if forever then
+        g.GetAchievementNumCriteria = function(id) return id == 776 and 1 or 0 end
+        g.GetAchievementCriteriaInfo = function()
+            return long, 43, known[1] ~= nil, nil, nil, nil, nil, 121, nil, 1149
+        end
+    end
     s.fire("PLAYER_LOGIN")
     E.Edit(M, "account", "opacity", 90)
     map:Show()

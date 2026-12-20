@@ -4,7 +4,7 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 
-from map_art import FOREVER, RETAIL, index
+from map_art import FOREVER, RETAIL, index, objectives
 
 
 def regions(source, relevant):
@@ -49,6 +49,8 @@ def generate(exports, folder):
             lines.append("else")
         relevant = {area for art, _, rows, _, names in index(exports, build)
                     for _, ids in rows for area in names[art, ids[0]]}
+        for _, _, _, _, ids, _, _ in objectives(exports, build):
+            relevant.update(ids)
         for world, runs in regions(folder / (name+"-terrain.csv"), relevant):
             lines.append(f"    worlds[{world}] = function() return {{")
             for area, values in sorted(runs.items()):

@@ -73,3 +73,4 @@ L.highlightUnavailable = "이 지도에서는 탐험 정보를 확인할 수 없
 L.fullyExplored = "이 지도의 모든 지역을 탐험했습니다."
 L.unexploredCount = "파란색 미탐험 지역: %d개"
 L.highlightHint = "클릭하면 미탐험 지역이 파란색으로 깜박입니다. 지도에 마우스를 올리면 지역 이름이 표시됩니다. 탐험한 지역은 체크 표시로 구분됩니다. 지도를 다시 열어도 설정이 유지됩니다."
+L.checkAchievement = "업적에서 %s 탐험 진행 상황을 확인하세요."

@@ -17,12 +17,16 @@ local function checkArt(index, eq, forever)
             local key = area.cx .. "," .. area.cy
             assert(not centers[key])
             centers[key] = true
-            assert(not first[area[5]])
-            first[area[5]] = true
-            local count = math.ceil(w/256)*math.ceil(h/256)
-            assert(#area == count+4)
-            for i = 5, #area do assert(area[i] > 0 and area[i]%1 == 0) end
-            regions, tiles = regions+1, tiles+count
+            if not area[5] then
+                assert(area.criterion and #area == 4 and art[area.index] == area)
+            else
+                assert(not first[area[5]])
+                first[area[5]] = true
+                local count = math.ceil(w/256)*math.ceil(h/256)
+                assert(#area == count+4)
+                for i = 5, #area do assert(area[i] > 0 and area[i]%1 == 0) end
+                regions, tiles = regions+1, tiles+count
+            end
         end
     end
     eq(maps, forever and 44 or 140)
@@ -96,6 +100,13 @@ return function(newClient, eq, forever)
         GetMapArtLayers = function() return { layer } end,
     }
     g.C_MapExplorationInfo = { GetExploredMapTextures = function() return known end }
+    local accountCredit
+    if forever then
+        g.GetAchievementNumCriteria = function(id) assert(id == 776) return 1 end
+        g.GetAchievementCriteriaInfo = function()
+            return "Stormwind", 43, accountCredit or known[1] ~= nil, nil, nil, nil, nil, 121, nil, 1149
+        end
+    end
 
     M.ShowTerrain(map)
     eq(#pin.children, count+1)
@@ -179,6 +190,15 @@ return function(newClient, eq, forever)
     eq(tile.vertex[1], E.Widgets.override[1])
     eq(tile:GetAlpha(), 1)
     eq(edge.vertex[1], tile.vertex[1])
+    if forever then
+        -- Earlier account credit cannot reveal this character's gray map.
+        accountCredit = true
+        s.fire("CRITERIA_UPDATE")
+        eq(M.view.missing, 12)
+        eq(tile.texture, first)
+        eq(tile:GetAlpha(), 1)
+        accountCredit = nil
+    end
     local dots = checkDots(pin, art, {})
     eq(#dots > 100, true)
     local clock = pin.children[#pin.children]

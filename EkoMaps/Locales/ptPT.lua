@@ -73,3 +73,4 @@ L.highlightUnavailable = "Não há dados de exploração disponíveis para este 
 L.fullyExplored = "Já exploraste todas as áreas deste mapa."
 L.unexploredCount = "Zonas por explorar a azul: %d"
 L.highlightHint = "Clica para que as zonas por explorar pisquem a azul. Passa o cursor sobre o mapa para veres os nomes. As marcas indicam zonas exploradas. O mapa guarda a tua escolha quando o reabres."
+L.checkAchievement = "Consulta o progresso da conquista para %s."

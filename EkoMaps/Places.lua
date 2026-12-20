@@ -40,6 +40,7 @@ local function text(s)
     if M.secret(s) or type(s) ~= "string" or s:find("[|%c]") then return end
     return s:match("^%s*(%S.-)%s*$")
 end
+M.cleanName = text
 
 function M.mapName(id)
     if not M.id(id) then return E.L.unavailable end
@@ -57,6 +58,10 @@ end
 
 function M.region(p, terrain)
     if not p then return end
+    if terrain then
+        local target = M.objectiveAt(p, terrain)
+        if target then return target end
+    end
     local v = read(CreateVector2D, p.x, p.y)
     if M.table(v) then
         local areas = read(C_MapExplorationInfo and C_MapExplorationInfo.GetExploredAreaIDsAtPosition, p.id, v)

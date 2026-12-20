@@ -143,7 +143,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         end
     elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
         M.refreshTravel()
-    elseif event == "MAP_EXPLORATION_UPDATED" then
+    elseif event == "MAP_EXPLORATION_UPDATED" or event == "CRITERIA_UPDATE" then
         local view = M.view
         if view and view.visible and (M.terrain or view.eye:IsVisible()) then
             M.updateTerrain()

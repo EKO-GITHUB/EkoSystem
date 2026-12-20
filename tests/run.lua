@@ -26,6 +26,7 @@ local localized = {
     "tests/maps/travel_menu.lua",
     "tests/maps/boats.lua",
     "tests/maps/areas.lua",
+    "tests/maps/stranglethorn.lua",
     "tests/maps/panel.lua",
     "tests/maps/waypoint_editor.lua",
     "tests/maps/arrow.lua",
@@ -106,6 +107,7 @@ local perClient = {
     "tests/maps/navigation.lua",
     "tests/maps/commands.lua",
     "tests/maps/terrain.lua",
+    "tests/maps/exploration.lua",
     "tests/maps/style.lua",
     "tests/maps/quests.lua",
 

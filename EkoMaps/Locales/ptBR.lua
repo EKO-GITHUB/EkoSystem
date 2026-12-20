@@ -73,3 +73,4 @@ L.highlightUnavailable = "Não há dados de exploração disponíveis para este 
 L.fullyExplored = "Você já explorou todas as áreas deste mapa."
 L.unexploredCount = "Áreas inexploradas em azul: %d"
 L.highlightHint = "Clique para fazer as áreas inexploradas piscarem em azul. Passe o cursor sobre o mapa para ver os nomes. As marcas indicam áreas exploradas. O mapa mantém sua escolha ao ser reaberto."
+L.checkAchievement = "Confira o progresso da conquista para %s."

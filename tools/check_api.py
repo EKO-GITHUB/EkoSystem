@@ -136,6 +136,11 @@ FRAME_FILES = [
     "Blizzard_MapCanvas/MapCanvas_DataProviderBase.lua",
     "Blizzard_SharedMapDataProviders/MapExplorationDataProvider.lua",
     "Blizzard_SharedMapDataProviders/MapExplorationDataProvider.xml",
+    # Legacy exploration uses achievement globals without generated signatures.
+    # The objective tracker also consumes the asset and criterion ID results.
+    "Blizzard_LegacySystem/Blizzard_LegacyChallengeButton.lua",
+    "Blizzard_LegacySystem/Blizzard_LegacyChallenges.lua",
+    "Blizzard_ObjectiveTracker/Blizzard_AchievementObjectiveTracker.lua",
     "Blizzard_MapCanvas/MapCanvas_PinFrameLevelsManager.lua",
     "Blizzard_MapCanvas/MapCanvas_ScrollContainerMixin.lua",
     "Blizzard_SharedXML/Vector2D.lua",
