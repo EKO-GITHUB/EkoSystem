@@ -129,7 +129,7 @@ function M.travelPoints(id)
                 p.name = name
                 if kind == "boat" then
                     local following = M.areaName(entry.following)
-                    if following then p.name = name .. " → " .. following end
+                    if following then p.name = L.boatStops:format(name, following) end
                     boat(list, harbors, entry.harbor, p)
                 else
                     if kind == "crossing" and zone and entry.targetMap ~= id and mapType(entry.targetMap) == current then
