@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSocial\Media\EkoSocial.tga
 ## Author: EKO
-## Version: 0.29.1
+## Version: 0.29.2
 ## Notes: Choose public thank-you and congratulations prompts with /eko.
 ## Notes-deDE: Mit /eko öffentliche Gesten für Dank und Glückwünsche einrichten.
 ## Notes-esES: Configura con /eko los gestos públicos de agradecimiento y felicitación.

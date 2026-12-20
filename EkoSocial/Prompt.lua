@@ -9,17 +9,27 @@ function S.dismiss()
     if panel and panel:IsShown() then panel:Hide() end
 end
 
+local function canSend()
+    return S.ready() and S.read(UnitIsDeadOrGhost, "player") == false
+        and S.read(C_SocialRestrictions and C_SocialRestrictions.CanSendChat) == true
+end
+
+local function send(offer)
+    if not canSend() or GetTime() >= offer.expires or not S.outside(offer.person) then return end
+    if panel.preview:IsTruncated() or (offer.validate and not offer.validate()) then return end
+    if S.blocked or not offer.source.active or not panel:IsVisible() then return end
+    -- Request the displayed emote directly in the input handler, before
+    -- any OnHide scripts run. A normal return does not confirm delivery.
+    C_ChatInfo.SendChatMessage(offer.message, "EMOTE")
+end
+
 local function respond()
     local offer = S.pending
     if not offer or not panel:IsVisible() then return end
+    S.pending = nil -- Consume before any callback can re-enter this handler.
+    local ok = E.Diagnostics.Call(S.name, "emote", "SendChatMessage", send, offer)
     S.dismiss()
-    if not offer.source.active or S.blocked or not S.ready() or S.read(UnitIsDeadOrGhost, "player") ~= false
-        or GetTime() >= offer.expires or not S.outside(offer.person) then return end
-    if panel.preview:IsTruncated() or (offer.validate and not offer.validate()) then return end
-    -- Only a button click or an assigned key reaches this point. The API
-    -- returns no delivery receipt. Never retry or fall back to another channel.
-    if not E.Diagnostics.Call(S.name, "emote", "SendChatMessage", C_ChatInfo.SendChatMessage,
-            offer.message, "EMOTE") then S.stop() end
+    if not ok and not S.blocked then S.stop() end
 end
 
 BINDING_NAME_EKOSOCIAL_RESPOND = L.respond
@@ -39,8 +49,7 @@ local function build()
 end
 
 function S.offer(source, person, title, phrase, validate)
-    if S.pending or not person or S.blocked or not source.active or not S.ready()
-        or S.read(UnitIsDeadOrGhost, "player") ~= false then return end
+    if S.pending or not person or S.blocked or not source.active or not canSend() then return end
     local now, id = GetTime(), person.guid or person.name
     if last and now - last < 15 then return end
     for key, time in pairs(recent) do if now - time >= 600 then recent[key] = nil end end

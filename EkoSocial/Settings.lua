@@ -32,7 +32,8 @@ end
 local function available()
     return not S.blocked and C_PartyInfo and C_PartyInfo.IsGUIDInGroup and C_PlayerInfo and C_PlayerInfo.GUIDIsPlayer
         and LE_PARTY_CATEGORY_HOME and LE_PARTY_CATEGORY_INSTANCE and C_ChatInfo and C_ChatInfo.SendChatMessage
-        and C_ChatInfo.InChatMessagingLockdown and issecretvalue and InCombatLockdown and UnitIsDeadOrGhost
+        and C_ChatInfo.InChatMessagingLockdown and C_SocialRestrictions and C_SocialRestrictions.CanSendChat
+        and issecretvalue and InCombatLockdown and UnitIsDeadOrGhost
         and UnitGUID and UnitName and GetTime and C_Timer and C_Timer.NewTimer
 end
 
