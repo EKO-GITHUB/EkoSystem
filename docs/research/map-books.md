@@ -8,6 +8,12 @@ Each row identifies a quest, its map position and the item required for that que
 
 For 34 quests, use the Forever object position rounded to five decimal places on the normalized map. For [object 386691](https://forever.warcraftdb.com/data/object/386691), project its Dun Morogh coordinates onto Ironforge before rounding. For [object 463209](https://forever.warcraftdb.com/data/object/463209) in Felwood, check 65.25, 3.24 against [Meilosh](https://forever.warcraftdb.com/data/npc/11557) at 65.65, 2.85. The book is in Timbermaw Hold. A y coordinate of 33% would put it far south of the tunnel.
 
+## Pickup directions
+
+The [Warcraft Tavern Forever walkthrough](https://www.warcrafttavern.com/forever/guides/library-books/) gives room, floor and object details for all 38 books. Match its English title to the quest and objective item above, then compare the walkthrough and screenshots with the local marker. The [Forever area names](https://wago.tools/db2/AreaTable?build=1.60.1.71542) help identify landmarks in other languages. The [locale entries](../../EkoMaps/Locales/enUS.lua) use the turn-in quest ID so each local and continent marker shares one hint, even before the client loads the item name.
+
+For quest 78147, the guide gives the Raven Hill crypt entrance at 16.0, 38.5. Keep the Forever pickup at 16.6, 28.5 inside the catacombs. Entrance and trail coordinates in directions always refer to the local map. In Blackrock Mountain, compare quest 81953 on the central island with 84396 at the bottom of the chains. For 84400 use the ruined house on the east shore of Blackwood Lake at 47.3, 42.2, where the Forever guide and object agree.
+
 ## Location exceptions
 
 The [Classic book location tables](https://www.zockify.com/wowclassic/mage/runes/) provide an independent reference for four locations where the Forever object data is missing or disagrees with the checklist. The shared geography is useful here even though the quests have changed since Season of Discovery.
@@ -16,7 +22,7 @@ The [Classic book location tables](https://www.zockify.com/wowclassic/mage/runes
 | --- | --- | --- |
 | 78124 | Darkshore 59.6, 22.2 | Ruins of Mathystra |
 | 79094 | Orgrimmar 38.7, 78.4 | Valley of Spirits |
-| 79093 | Loch Modan 35.6, 48.9 | Use the Thelsamar inn as in 4.09. The guide lists a second location in Westfall, and [object 408014](https://forever.warcraftdb.com/data/object/408014) only reports that second location. The availability of both copies in Forever needs in-game confirmation. |
+| 79093 | Loch Modan 35.6, 48.9 | Use the Thelsamar inn as in 4.09. The guide lists a second location in Westfall, and [object 408014](https://forever.warcraftdb.com/data/object/408014) only reports that second location. The Forever walkthrough describes both pickups for this one quest. EkoMaps marks Thelsamar only. |
 | 78143 | The Barrens 46.0, 36.3 | Mark the cave entrance with [AreaPOI](https://wago.tools/db2/AreaPOI?build=1.60.1.71542) 1068. The scroll is in the room with the Wailing Caverns portal, outside the instance. |
 
 Two older quests, [79953](https://forever.warcraftdb.com/data/quest/79953) and [81951](https://forever.warcraftdb.com/data/quest/81951), have no item objective in the reviewed Forever records. The addon leaves them out of its active totals. Omit those historical locations, route hints, NPCs and progress counters from the pickup layer.

@@ -253,7 +253,7 @@ Hover over a silver marker to see its name or destination near the bottom of the
 
 On WoW Forever, open **/eko → EkoMaps → Icons** and turn on **Collectibles → Library books** below **Travel**. It starts off. You can also use the compass menu. EkoMaps has its own [38 book locations](research/map-books.md) and works without another addon. If you also use Library Books, choose which addon should show the markers to avoid duplicates.
 
-Look for an open book on Kalimdor or Eastern Kingdoms. Open the zone or city map and hover over the book for local coordinates and its title when available. A book symbol can move slightly to clear a nearby marker. Its coordinates stay accurate. In the Barrens, the marker at **46.0, 36.3** leads to Wailing Caverns. Look opposite the instance portal inside the cave, before entering the instance.
+Look for an open book on Kalimdor or Eastern Kingdoms. Hover over any book for directions to the pickup, even while the title is loading. Open the zone or city map for local coordinates. A book symbol can move slightly to clear a nearby marker. Its coordinates stay accurate. In the Barrens, the marker at **46.0, 36.3** leads to Wailing Caverns. Look opposite the instance portal inside the cave, before entering the instance.
 
 **Hide collected books** starts on under **Library books**. Picking up a book hides its markers on both the full and windowed world map. The book stays hidden in your personal bank and after you turn it in. If you lose your last copy before handing it in, its marker returns.
 
