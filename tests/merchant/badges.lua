@@ -5,11 +5,12 @@ return function(s, eq, E, M, buttons, extra)
     local host, button = g.ContainerFrameCombinedBags, buttons[1]
     local item, other = s.slots[1], s.slots[2]
     s.key("J")
-    eq(s.messages[1]:find("Charm was set as junk", 1, true) ~= nil, true)
+    eq(s.messages[1]:find(item.hyperlink .. " was set as junk", 1, true) ~= nil, true)
     eq(R.get(200), "sell")
     local badge = junkBadge(button)
     eq(badge:IsVisible(), true)
     item.hyperlink = "|cffa335ee|Hitem:200:0:0:0|h[Charm]|h|r"
+    s.prices[item.hyperlink] = 7
     item.isFiltered = true
     host:UpdateSearchResults()
     eq(badge:IsVisible(), false)

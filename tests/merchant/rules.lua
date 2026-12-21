@@ -111,7 +111,10 @@ return function(newClient, eq)
     eq(R.toggle(22, 3, rare.hyperlink), true)
     eq(R.toggle(22, 3, rare.hyperlink), true)
     eq(R.get(22), nil)
-    for id = 101, 109 do R.set(id, "Item " .. id, "sell") end
+    for id = 101, 109 do
+        s.prices["item:" .. id] = 1
+        R.set(id, "Item " .. id, "sell")
+    end
     eq(panel.scroll:IsVisible(), true)
     panel.list.handlers.OnMouseWheel(panel.list, -1)
     eq(first.item.id, 102)

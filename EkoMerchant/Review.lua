@@ -45,10 +45,11 @@ local function carriedKinds()
         if not first then
             items[#items+1] = stack
             byID[stack.id] = stack
-            stack.unitPrice = unit
-        elseif first.unitPrice ~= unit then
-            -- Variants of one item ID need not have the same vendor value.
-            first.unitPrice = nil
+            stack.unitPrice, stack.canMark = unit, unit > 0
+        else
+            -- Variants can differ in price, but each must have vendor value.
+            first.canMark = first.canMark and unit > 0
+            if first.unitPrice ~= unit then first.unitPrice = nil end
         end
     end
     return items, pending
@@ -69,7 +70,9 @@ local function edit(row, button)
     end
     if rule == "reset" then return R.reset(item.id, item.link or item.name) end
     if rule == item.rule then rule = nil end
-    R.set(item.id, item.name, rule)
+    if not R.set(item.id, item.name, rule) and rule == "sell" then
+        if editingList() then V.refresh() else V.invalidate(L.stale) end
+    end
 end
 
 local function amount(item)
@@ -96,7 +99,7 @@ local function setAction(button, item)
         return
     end
     local selected = item.rule == button.rule
-    button:SetState(selected, true)
+    button:SetState(selected, selected or button.rule ~= "sell" or item.canMark == true)
     local id = "#" .. item.id
     local detail = item.name == id and id or item.name .. "   " .. id
     if button.rule == "reset" then detail = detail .. "\n" .. L.resetHint
@@ -124,7 +127,17 @@ end
 local function drawRules()
     if not panel.items then return end
     local offset = panel.scroll:GetValue()
-    for i, row in ipairs(panel.rows) do showRow(row, panel.items[offset+i]) end
+    local markable
+    if tab == "keep" then
+        local ids = {}
+        for i = offset+1, math.min(offset+ROWS, #panel.items) do ids[panel.items[i].id] = true end
+        markable = I.markableIDs(ids)
+    end
+    for i, row in ipairs(panel.rows) do
+        local item = panel.items[offset+i]
+        if markable and item then item.canMark = markable[item.id] end
+        showRow(row, item)
+    end
 end
 
 local function note(message, pending)
@@ -323,9 +336,19 @@ local function build()
     return f
 end
 
-events:SetScript("OnEvent", E.Diagnostics.Guard(B, "review", nil, function(_, event)
+events:SetScript("OnEvent", E.Diagnostics.Guard(B, "review", nil, function(_, event, id, loaded)
     if event == "PLAYER_REGEN_DISABLED" then panel:Hide() return end
-    if B.Merchant.selling or stale or editingList() then return end
+    if B.Merchant.selling or stale then return end
+    if tab == "sell" then return end
+    if tab == "keep" then
+        if event == "BAG_UPDATE_DELAYED" then return drawRules() end
+        if event ~= "ITEM_DATA_LOAD_RESULT" or (issecretvalue and (issecretvalue(id) or issecretvalue(loaded)))
+            or not loaded then return end
+        for _, row in ipairs(panel.rows) do
+            if row.item and row.item.id == id then return drawRules() end
+        end
+        return
+    end
     if event == "ITEM_DATA_LOAD_RESULT" then
         if not panel.pending then return end
         if #visible == 0 then V.refresh() return end

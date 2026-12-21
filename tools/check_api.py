@@ -47,6 +47,7 @@ SYSTEMS = {
     "Cursor": "GetCursorItem",
     "BagConstants": "BagSlotFlags",
     "BagIndexConstants": "BagIndex",
+    # Junk marks and badges require ContainerItemInfo.hasNoValue and GetItemInfo sellPrice.
     # Full-bag deletion compares ContainerItemInfo.stackCount times GetItemInfo sellPrice
     # and submits the confirmed slot GUID via DeleteItem. Watch both systems together.
     "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem",

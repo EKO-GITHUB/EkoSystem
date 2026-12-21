@@ -93,6 +93,7 @@ local perClient = {
     "tests/merchant/sell_all.lua",
     "tests/merchant/repair_guards.lua",
     "tests/merchant/quick_interruptions.lua",
+    "tests/merchant/mark_price.lua",
     "tests/merchant/marked_sales.lua",
     "tests/merchant/drop_layout.lua",
     "tests/merchant/drop_guards.lua",

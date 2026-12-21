@@ -101,6 +101,8 @@ return function(newClient, eq)
         function(c) c.env.ClearCursor = function() c.env.GetCursorInfo = function() return nil end end end,
         function(c) c.onClear = function() c.item(1, 22, 2, 5) end end,
         function(c) c.onClear = function() c.slots[1].stackCount = 1 end end,
+        function(c) c.onClear = function() c.slots[1].hasNoValue = true end end,
+        function(c) c.onClear = function() c.prices["item:21"] = 0 end end,
         function(c) c.onClear = function() c.combat = true end end,
         function(c) c.onClear = function() c.env.BankFrame:Show() end end,
         function(c) c.onClear = function() c.env.ContainerFrameCombinedBags:Hide() end end,
@@ -145,6 +147,7 @@ return function(newClient, eq)
     s, g, E, M, item, sell = setup(newClient)
     local reset = s.dropTarget("reset")
     M.Rules.set(21, "A", "keep")
+    s.prices["item:22"] = 8
     M.Rules.set(22, "B", "sell")
     s.pick(0, 1)
     s.onClear = function() s.item(1, 22, 2, 8) end

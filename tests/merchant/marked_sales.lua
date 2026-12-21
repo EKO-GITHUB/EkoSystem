@@ -21,8 +21,9 @@ return function(newClient, eq)
     mark(5, 2, 10).isLocked = true
     mark(6, 2, 10).hasNoValue = true
     mark(7, 2, 10).hasLoot = true
-    mark(8, 2, nil)
-    mark(9, 2, 0)
+    -- Simulate marks saved before the items lost their vendor prices.
+    s.prices[mark(8, 2, 10).hyperlink] = nil
+    s.prices[mark(9, 2, 10).hyperlink] = 0
     mark(10, 2, 50).purchase = { money = 10, currencyCount = 0, itemCount = 0, refundSeconds = 120 }
     s.classes[mark(11, 2, 10).hyperlink] = g.Enum.ItemClass.Questitem
     local rows, total, pending = I.scan(keep)
