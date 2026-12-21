@@ -19,7 +19,8 @@ W.yellow = rgb("FFE465")
 W.pending = W.yellow
 W.missing = rgb("FF7979")
 W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA") }
-W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall" }
+W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall",
+    multilingual = "SystemFont_Med1" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
@@ -328,6 +329,12 @@ end
 local function applyFont(region, style, face, size)
     local height = size and math.max(12, size + style.offset) or style.defaultSize
     if style.maxSize then height = math.min(height, style.maxSize) end
+    -- SetFont would replace the native family's per-alphabet faces with a single file.
+    if style.multilingual then
+        if region.SetFontHeight then region:SetFontHeight(height) end
+        region:SetShadowOffset(0, 0)
+        return true
+    end
     local valid = not face or setFace(region, face, height)
     if not face or not valid then setFace(region, style.path, height) end
     if style.fitWidth and region.GetUnboundedStringWidth then
@@ -344,6 +351,7 @@ local function readable(s, font)
     local path, size = s:GetFont()
     local offset = font == W.font.title and 4 or font == W.font.small and -1 or 0
     local style = { path = path, offset = offset, defaultSize = math.max(size or 0, 15 + offset) }
+    if font == W.font.multilingual then style.multilingual = true end
     textStyles[s] = style
     local db = E.db or {}
     applyFont(s, style, db.typeface, db.fontSize)

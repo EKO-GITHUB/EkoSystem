@@ -10,7 +10,7 @@ Each interaction has independent Account and Character values. [Settings.lua](Se
 
 **Automatic** requests one public `C_ChatInfo.PerformEmote` with the recipient’s full name. Use `THANK` for buffs, resurrections and gifts and `CONGRATULATE` for level-ups. Require a living player outside combat, unlocked chat, chat permission and a recipient outside both group categories. Record the cooldown before dispatch. Never change targets, whisper, retry or fall back to custom chat.
 
-**Ask** shows one personalized preview.
+**Ask** shows one personalized preview. When the displayed name contains a non-ASCII character, the preview uses Blizzard’s multilingual font family at the selected body size. The name and the text sent to chat stay unchanged.
 
 The [Forever API change](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes) and [chat restrictions](https://warcraft.wiki.gg/wiki/API_SendChatMessage#Patch_changes) require physical input for custom outdoor emotes. Use `C_ChatInfo.SendChatMessage(text, "EMOTE")` only from **Send emote** or its unassigned WoW binding. The panel expires after eight seconds. Require both an unlocked chat API and permission to send chat before previewing. Recheck both group categories, chat availability, expiry, combat and life on input. Consume the offer before validation so nested callbacks cannot resend it. Make one direct call from Lua during the click or key event, then close the panel. A blocked or failed request suspends sending for the session. A successful call cannot prove delivery. The sender does not target anyone or send whispers.
 
@@ -35,6 +35,8 @@ The [Forever API change](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes)
 | Water Walking | Promises to remember the giver at the next river |
 
 ## Reviewed APIs
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/d3c9f5a2632e742b0314bd01ac547abf30d4b8f5/Interface/AddOns/Blizzard_Fonts_Shared/Shared/Fonts.xml) and [Retail](https://github.com/Gethe/wow-ui-source/blob/1b7e7107d1f403ecbffa334516e711861f8eb15e/Interface/AddOns/Blizzard_Fonts_Shared/Shared/Fonts.xml) definitions of `SystemFont_Med1` include Roman, Russian, Korean and both Chinese faces. Both clients declare `FontString:SetFontHeight` and use it in `CompactUnitFrame.lua`. Resize the inherited family directly. Calling `SetFont` with the file returned by `GetFont` selects just one face.
 
 For Automatic, the [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua#L277) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua#L277) callers pass an emote token and target text to `PerformEmote`. Both clients define the two tokens in `ChatEmoteConstants.lua`. The generated `ChatInfoDocumentation.lua` marks the function restricted and names its boolean result `success`, while the native callers interpret it as `restricted`. Ignore the result. A blocked-action event or thrown error suspends sending for the session. Neither the declaration nor the native callers prove an addon can send an automatic emote in a particular context.
 

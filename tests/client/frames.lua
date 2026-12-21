@@ -133,6 +133,7 @@ return function(s)
     function Frame:SetStartPoint(...) self.startPoint = { ... } end
     function Frame:SetEndPoint(...) self.endPoint = { ... } end
     function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
+    function Frame:SetFontHeight(size) self.fontSize = size end
     function Frame:GetUnboundedStringWidth()
         local _, chars = self:GetText():gsub("[^\128-\191]", "")
         return chars * self.fontSize * 0.6
@@ -190,9 +191,9 @@ return function(s)
         return texture
     end
     function Frame:SetColorTexture(...) self.color = { ... } end
-    function Frame:CreateFontString(_, layer)
+    function Frame:CreateFontString(_, layer, template)
         local label = env.CreateFrame("FontString", nil, self)
-        label.layer = layer
+        label.layer, label.fontTemplate = layer, template
         return label
     end
     function Frame:SetTextColor(...) self.fg = { ... } end

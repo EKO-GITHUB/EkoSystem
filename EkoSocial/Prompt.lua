@@ -46,12 +46,25 @@ local function build()
     panel:ClearAllPoints()
     panel:SetPoint("TOP", UIParent, "TOP", 0, -100)
     panel.title:SetSize(344, 32)
-    panel.preview = W.Label(panel, 16, 48, 424, 62, W.font.body, W.white, "CENTER")
-    panel.preview:SetWordWrap(true)
-    panel.preview:SetNonSpaceWrap(true)
+    panel.previews = {}
     panel.send = W.Button(panel, 92, 114, 272, 32, L.respond, respond):SetVariant("primary")
     W.SetFittedText(panel.send.label, L.respond, 264)
     panel.onClose = S.dismiss
+end
+
+local function preview(name, message)
+    local font = name:find("[\128-\255]") and W.font.multilingual or W.font.body
+    local label = panel.previews[font]
+    if not label then
+        label = W.Label(panel, 16, 48, 424, 62, font, W.white, "CENTER")
+        label:SetWordWrap(true)
+        label:SetNonSpaceWrap(true)
+        panel.previews[font] = label
+    end
+    if panel.preview and panel.preview ~= label then panel.preview:Hide() end
+    panel.preview = label
+    label:SetText("/e " .. message)
+    label:Show()
 end
 
 local function perform(token, recipient)
@@ -82,7 +95,7 @@ function S.offer(source, person, title, phrase, validate)
     if #message > 255 then return end
     if not panel then build() end
     W.SetFittedText(panel.title, title, 344)
-    panel.preview:SetText("/e " .. message)
+    preview(person.name, message)
     if panel.preview:IsTruncated() then return end
     local offer = { source = source, person = person, message = message, expires = now+8, validate = validate }
     S.pending, last, recent[id], recent[recipient] = offer, now, now, now
