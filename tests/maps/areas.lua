@@ -35,9 +35,9 @@ return function(newClient, eq, forever)
     end
     g.C_MapExplorationInfo.GetExploredMapTextures = function() return known end
     if forever then
-        g.GetAchievementNumCriteria = function(id) return id == 776 and 1 or 0 end
-        g.GetAchievementCriteriaInfo = function()
-            return long, 43, known[1] ~= nil, nil, nil, nil, nil, 121, nil, 1149
+        g.GetAchievementNumCriteria = function(id) return id == 776 and #art or 0 end
+        g.GetAchievementCriteriaInfo = function(_, i)
+            return long, 43, known[i] ~= nil, nil, nil, nil, nil, 120+i
         end
     end
     s.fire("PLAYER_LOGIN")

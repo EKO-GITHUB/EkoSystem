@@ -83,6 +83,11 @@ L.highlightUnavailable = "I dati di esplorazione non sono disponibili per questa
 L.fullyExplored = "Hai esplorato tutte le aree di questa mappa."
 L.unexploredCount = "Aree inesplorate in blu: %d"
 L.highlightHint = "Clicca per far lampeggiare le aree inesplorate in blu. Passa il puntatore sulla mappa per vedere i nomi. Le spunte indicano le aree esplorate. La scelta resta attiva quando riapri la mappa."
+L.optionalArea = "%s · Facoltativa"
+L.optionalHint = "Clicca per evidenziare le aree inesplorate. Quelle color ambra sono facoltative per l’impresa di zona."
+L.optionalCount = "Aree inesplorate: %d. Quelle color ambra sono facoltative per l’impresa di zona."
+L.mapOnly = "Esplora quest’area per rivelare la mappa. È facoltativa per l’impresa di zona."
+L.alreadyCredited = "Quest’area conta già per l’impresa. Esplorala per rivelare la mappa."
 L.checkAchievement = "Controlla i progressi dell'impresa per %s."
 
 -- Library book pickup directions by turn-in quest.

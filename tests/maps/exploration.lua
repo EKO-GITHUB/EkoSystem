@@ -85,6 +85,18 @@ return function(newClient, eq, forever)
             -- Undercity is underground. Its marker points to the entrance.
             if id ~= 1420 then eq(M.cellAt(data.grid, p), row.index) end
             eq(M.region(p, data), rows[1].name)
+            if id == 1420 then
+                -- The blue Undercity entrance covers the optional ruins.
+                local surface = M.cellAt(data.grid, p)
+                eq(art[surface].ids[1], 153)
+                local image = table.remove(textures, surface)
+                local both, overlap = M.ShowTerrain(map, true)
+                eq(both, 2)
+                eq(overlap.optional[art[surface]], M.L.mapOnly)
+                eq(M.region(p, overlap), "Goal 1045")
+                table.insert(textures, surface, image)
+                M.ShowTerrain(map, true)
+            end
             local visible = false
             for _, t in ipairs(pin.children) do
                 if t.color and t:IsShown() then

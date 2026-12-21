@@ -11,7 +11,7 @@
 | [Forever 1.60.1.71542](https://wago.tools/db2/WorldMapOverlay/csv?build=1.60.1.71542) | 44 | 569 | 964 |
 | [Retail 12.1.7.71535](https://wago.tools/db2/WorldMapOverlay/csv?build=12.1.7.71535) | 140 | 1,825 | 11,249 |
 
-To reproduce the index, download the six CSV exports for each build from `https://wago.tools/db2/<table>/csv?build=<build>` into an untracked directory. Use the names `<build>-<table>.csv`. The table names are `UiMap`, `UiMapXMapArt`, `UiMapArt`, `UiMapArtStyleLayer`, `WorldMapOverlay` and `WorldMapOverlayTile`. Run `py tools/map_art.py PATH --check` from the repository root to compare. For a new pair of builds, review the schemas, update the build constants, regenerate without `--check`, inspect the diff and run the map tests. Packaging and normal play require no network access to this service.
+To reproduce the index, download the six CSV exports for each build from `https://wago.tools/db2/<table>/csv?build=<build>` into an untracked directory. Use the names `<build>-<table>.csv`. The table names are `UiMap`, `UiMapXMapArt`, `UiMapArt`, `UiMapArtStyleLayer`, `WorldMapOverlay` and `WorldMapOverlayTile`. For Forever also include the three [achievement exports](#audit-against-db2). Run `py tools/map_art.py PATH --check` from the repository root to compare. For a new pair of builds, review the schemas, update the build constants, regenerate without `--check`, inspect the diff and run the map tests. Packaging and normal play require no network access to this service.
 
 ## Coverage and checks
 
@@ -46,7 +46,7 @@ Ordinary discoveries use the same first texture ID as the preview. Resolve the p
 
 ## Achievement objectives
 
-The Forever 1.60.1.71542 and Retail 12.1.7.71535 enUS DB2 exports include exploration objectives with no independent map image. The eye reads progress directly for 14 Forever and 35 Retail objectives across nine zone layouts per client. A missing objective stays blue above the colored map and uses the localized criterion text, falling back to the area name. If progress is unavailable on revealed terrain, the tooltip names the areas to check in achievements. The gray preview continues to use only verified image tiles.
+The Forever 1.60.1.71542 and Retail 12.1.7.71535 enUS DB2 exports include exploration objectives with no independent map image. Shared or missing artwork needs special handling for 14 Forever and 35 Retail objectives across nine zone layouts per client. The eye also checks the remaining Forever criteria to identify optional terrain. A missing objective stays blue above the colored map and uses the localized criterion text, falling back to the area name. If progress is unavailable on revealed terrain, the tooltip names the areas to check in achievements. The gray preview continues to use only verified image tiles.
 
 On Forever, Stranglethorn Vale has 26 images and 27 objectives. Achievement 781 uses tree 123710. Node 123723 refers to criterion 1222, whose asset is old overlay 527 for area 19. The current overlay 5252 has a rectangle but no tiles. The outdoor approach to Zul’Gurub at 51.3, 17.6 lies inside area 19 on world 0. Check that the [regression test](../../tests/maps/stranglethorn.lua) leaves this area blue until criterion 1222 is complete.
 
@@ -56,9 +56,54 @@ An image can unlock from an area outside the achievement's criteria. Examples in
 
 On Retail, the [generator](../../tools/map_art.py) includes objectives from Burning Steppes, Azshara, Netherstorm, Isle of Quel’Danas, Deepholm, Valley of the Four Winds, Revendreth, the Forbidden Reach and K’aresh. It uses area IDs from the achievement’s overlay even if its image is absent, incomplete, shared or outside the supported bounds. For each objective, the [map tests](../../tests/maps/exploration.lua) check a fallback position against the local terrain grid, with the Undercity entrance as the underground exception.
 
+### Optional discoveries on Forever
+
+For Forever 1.60.1.71542, compare each discovery in all 44 supported layouts with the exploration achievement for its own zone. Of 569 map images, 547 correspond to a criterion. Two additional criteria have no image. Seven discoveries across six zones have no corresponding requirement even though their zones have an exploration achievement.
+
+| Zone | Achievement | Optional map discovery (area ID) |
+| --- | --- | --- |
+| Eastern Plaguelands | 771 | New Avalon (16335) |
+| Mulgore | 736 | Skywatcher Plateau (17045) |
+| Riverglades | 62354 | Krol'dok Stronghold (17780) |
+| Shen'dralas | 63684 | Shen'dralas (16651) |
+| Silithus | 856 | Hive'Ashi (2742) |
+| Tirisfal Glades | 768 | Whispering Forest (16616), Ruins of Lordaeron (153) |
+
+Zephras Isle (map 2521, art 2031) has 15 more map discoveries and no zone exploration achievement in this build. All 22 map-only discoveries use amber until revealed. The separate blue Undercity entrance takes priority over the Ruins of Lordaeron beneath it.
+
+**Misty Reed Strand** is a different case. In Swamp of Sorrows (map 1435), [achievement 782](https://wago.tools/db2/Achievement?build=1.60.1.71542&filter%5BID%5D=782) includes node 123749 in tree 123738. Criterion 1233 uses [overlay 551](https://wago.tools/db2/WorldMapOverlay?build=1.60.1.71542&filter%5BID%5D=551), which lists both area 300 (Strand) and 1978 (Post). Current overlay 5256 on art 2161 lists only 300. The exports alone cannot show whether a particular character still needs the Strand.
+
+For each zone, the [live check](../../EkoMaps/Terrain.lua) matches the criteria reported by the Legacy UI to reviewed criterion or overlay IDs. When the character still lacks a map image, a credited or omitted criterion makes it amber. A pending criterion keeps it blue. [Tests](../../tests/maps/optional.lua) cover all three outcomes. Inferring an omission requires a positive count and a distinct, recognized match with readable completion for every reported row. If that check fails, keep the ordinary blue shading for mapped criteria. A check mark still depends on discovery.
+
+Across 21 zones, 34 ordinary map images have a narrower set of area IDs than their matching Legacy overlays. The table shows each map discovery followed by the additional Legacy areas in parentheses. These are possible differences in credit, not a list of areas to skip. The comparison excludes the separately reviewed objectives with shared or missing images described above.
+
+| Zone | Map discovery (additional Legacy areas) |
+| --- | --- |
+| Arathi Highlands | Hammerfall (Drywhisker Gorge) |
+| Ashenvale | Mystral Lake (Silverwind Refuge, Greenpaw Village), Fallen Sky Lake (The Dor'Danil Barrow Den), Night Run (Splintertree Post) |
+| Badlands | Camp Cagg (Dustbelch Grotto), The Maker's Terrace (Uldaman) |
+| Darkshore | Cliffspring River (Cliffspring Falls) |
+| Deadwind Pass | Deadman's Crossing (Sleeping Gorge) |
+| Dun Morogh | Kharanos (Steelgrill's Depot), Helm's Bed Lake (Ironband's Compound) |
+| Durotar | Drygulch Ravine (Razorwind Canyon) |
+| Duskwood | Raven Hill Cemetery (Forlorn Rowe), Darkshire (Beggar's Haunt) |
+| Elwynn Forest | Forest's Edge (Westbrook Garrison), Fargodeep Mine (The Stonefield Farm, The Maclure Vineyards), Tower of Azora (Jasperlode Mine) |
+| Felwood | Felpaw Village (Timbermaw Hold) |
+| Feralas | The Writhing Deep (Woodpaw Hills) |
+| Loch Modan | North Gate Pass (Algaz Station) |
+| Silithus | The Scarab Wall (The Scarab Dais), Hive'Regal (Bronzebeard Encampment), Twilight Base Camp (The Swarming Pillar, Cenarion Hold), Southwind Village (Valor's Rest) |
+| Silverpine Forest | The Shining Strand (Valgan's Field), Malden's Orchard (The Ivar Patch), Fenris Isle (The Dawning Isles) |
+| Stonetalon Mountains | Windshear Crag (The Talondeep Path) |
+| Stranglethorn Vale | Booty Bay (Janeiro's Point) |
+| Swamp of Sorrows | Misty Reed Strand (Misty Reed Post) |
+| Teldrassil | Wellspring Lake (Wellspring River) |
+| Thousand Needles | Camp E'thok (Whitereach Post) |
+| Westfall | Moonbrook (Stendel's Pond) |
+| Wetlands | Thelgen Rock (Dun Algaz), Grim Batol (Dragonmaw Gates) |
+
 ### Audit against DB2
 
-Add [Achievement](https://wago.tools/db2/Achievement), [CriteriaTree](https://wago.tools/db2/CriteriaTree) and [Criteria](https://wago.tools/db2/Criteria) CSVs for each build to the six exports above, using the same file naming scheme. Run `py tools/check_exploration.py PATH --lua PATH_TO_LUA51`. It loads the shipped Lua index, follows the achievement tree to each type 43 criterion and resolves its asset through WorldMapOverlay. Forever’s older art IDs are paired with the current layouts in the [audit](../../tools/check_exploration.py). The reviewed builds cover 549 Forever and 1,778 Retail criteria. Twelve additional objectives belong to the unsupported conditional map of the Maw. These checks establish data coverage. Only the game can verify individual credit.
+Add [Achievement](https://wago.tools/db2/Achievement), [CriteriaTree](https://wago.tools/db2/CriteriaTree) and [Criteria](https://wago.tools/db2/Criteria) CSVs for each build to the six exports above, using the same file naming scheme. Run `py tools/check_exploration.py PATH --lua PATH_TO_LUA51`. It loads the shipped Lua index, follows the achievement tree to each type 43 criterion and resolves its asset through WorldMapOverlay. The [generator](../../tools/map_art.py) pairs Forever’s older art IDs with the current layouts. The [audit](../../tools/check_exploration.py) reports map-only discoveries and additional Legacy area IDs. Match those IDs to the enUS [AreaTable](https://wago.tools/db2/AreaTable?build=1.60.1.71542) for the tables above. The reviewed builds cover 549 Forever and 1,778 Retail criteria. Twelve additional objectives belong to the unsupported conditional map of the Maw. These checks establish data coverage. Only the game can verify individual credit.
 
 ### Client behavior
 
@@ -66,6 +111,6 @@ Neither client generates signatures for `GetAchievementNumCriteria` or `GetAchie
 
 ## Fallback for missing cells or unavailable projections
 
-The game supplies the shapes of the blue areas through the terrain textures. The exported rectangles do not describe the exact outline of each discovery. To estimate the dividing lines, the generator takes the center of each nonempty hit rectangle contained in the image. When several records share an image, it averages their distinct valid centers. An image without a valid hit rectangle uses its own center.
+The game supplies the shapes of the highlighted areas through the terrain textures. The exported rectangles do not describe the exact outline of each discovery. To estimate the dividing lines, the generator takes the center of each nonempty hit rectangle contained in the image. When several records share an image, it averages their distinct valid centers. An image without a valid hit rectangle uses its own center.
 
-EkoMaps constructs a Voronoi diagram for the current layout. It clips each shared edge to the overlap of the two images. Explored regions still participate in the geometry so discoveries remove the affected dots without shifting other borders. Each adjacent pair gets different blue tints. A single clock updates opacity at most 30 times per second while the map shows highlighted terrain. The player's map, discovered areas and dotted borders stay steady.
+EkoMaps constructs a Voronoi diagram for the current layout. It clips each shared edge to the overlap of the two images. Explored regions still participate in the geometry so discoveries remove the affected dots without shifting other borders. Adjacent areas use different tints within the blue and amber palettes. A single clock updates opacity at most 30 times per second while the map shows highlighted terrain. The player's map, discovered areas and dotted borders stay steady.

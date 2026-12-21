@@ -83,6 +83,11 @@ L.highlightUnavailable = "Les données d’exploration sont indisponibles sur ce
 L.fullyExplored = "Vous avez exploré toutes les zones de cette carte."
 L.unexploredCount = "Zones inexplorées en bleu : %d"
 L.highlightHint = "Cliquez pour faire clignoter les zones inexplorées en bleu. Survolez la carte pour voir les noms. Les coches indiquent les zones explorées. Votre choix est conservé à la réouverture de la carte."
+L.optionalArea = "%s · Facultatif"
+L.optionalHint = "Cliquez pour repérer les zones inexplorées. Les lieux en ambre sont facultatifs pour le haut fait de la zone."
+L.optionalCount = "Zones inexplorées : %d. Les lieux en ambre sont facultatifs pour le haut fait de la zone."
+L.mapOnly = "Explorer ce lieu dévoile la carte. Il est facultatif pour le haut fait de la zone."
+L.alreadyCredited = "Ce lieu compte déjà pour le haut fait. Explorez-le pour dévoiler la carte."
 L.checkAchievement = "Vérifiez votre progression dans le haut fait pour %s."
 
 -- Library book pickup directions by turn-in quest.

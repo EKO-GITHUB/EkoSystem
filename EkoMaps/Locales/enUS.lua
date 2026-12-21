@@ -82,6 +82,11 @@ L.highlightUnavailable = "Exploration data is unavailable on this map. Try openi
 L.fullyExplored = "You’ve explored every area on this map."
 L.unexploredCount = "Unexplored areas in blue: %d"
 L.highlightHint = "Click to make unexplored areas blink blue and hover over the map for names. Checks mark explored areas. The map remembers your choice when reopened."
+L.optionalArea = "%s · Optional"
+L.optionalHint = "Click to highlight unexplored areas. Amber marks areas you can skip for the zone achievement."
+L.optionalCount = "Unexplored areas: %d. Amber marks areas you can skip for the zone achievement."
+L.mapOnly = "Exploring here reveals the map. This area is optional for the zone achievement."
+L.alreadyCredited = "You already have achievement credit here. Explore to reveal the map."
 L.checkAchievement = "Check your achievement progress for %s."
 
 -- Library book pickup directions by turn-in quest.

@@ -83,6 +83,11 @@ L.highlightUnavailable = "此地图没有可用的探索数据。请尝试打开
 L.fullyExplored = "你已探索此地图上的所有区域。"
 L.unexploredCount = "蓝色未探索区域：%d"
 L.highlightHint = "点击可让未探索区域闪烁蓝光。将鼠标悬停在地图上可查看区域名称。已探索区域带有对勾。重新打开地图时会保留你的选择。"
+L.optionalArea = "%s · 可选"
+L.optionalHint = "点击高亮显示未探索区域。琥珀色区域无需探索即可完成本区探索成就。"
+L.optionalCount = "未探索区域：%d。琥珀色区域无需探索即可完成本区探索成就。"
+L.mapOnly = "探索这里可以点亮地图。完成本区探索成就无需探索此处。"
+L.alreadyCredited = "此处已计入探索成就。前来探索即可点亮地图。"
 L.checkAchievement = "请查看成就中%s的探索进度。"
 
 -- Library book pickup directions by turn-in quest.
