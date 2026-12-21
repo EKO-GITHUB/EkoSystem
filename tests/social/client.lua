@@ -1,6 +1,6 @@
 return function(s)
     local g = s.env
-    local x = { messages = {}, units = { player = "Player-1", NPC = "Player-2" },
+    local x = { messages = {}, emotes = {}, units = { player = "Player-1", NPC = "Player-2" },
         groups = { {}, {} }, offers = {}, items = {}, timers = {}, caster = "Player-2",
         canSend = true, dead = false, friendly = true, visible = true, level = 20, inviter = "Aldric" }
     s.chatLocked, s.combat = false, false
@@ -36,6 +36,9 @@ return function(s)
     g.C_PartyInfo = { IsGUIDInGroup = function(id, group) return x.groups[group][id] == true end }
     g.C_PlayerInfo = { GUIDIsPlayer = function(id) return id:find("^Player%-") ~= nil end }
     g.C_SocialRestrictions = { CanSendChat = function() return x.canSend end }
+    g.C_ChatInfo.PerformEmote = function(token, recipient)
+        table.insert(x.emotes, { token, recipient })
+    end
     g.C_ChatInfo.SendChatMessage = function(text, kind)
         assert(kind == "EMOTE")
         table.insert(x.messages, text)

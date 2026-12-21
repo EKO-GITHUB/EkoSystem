@@ -304,16 +304,22 @@ Each destination replaces the last. Map tools pause during combat. Reloading or 
 
 ## EkoSocial
 
-Open **/eko → EkoSocial**. All four switches start off. Set each for the account or just this character. Party and raid members are excluded. You can still thank someone outside your group.
+Open **/eko → EkoSocial** and choose a mode for each interaction, for the account or just this character. Party and raid members are excluded. You can still thank someone outside your group.
 
-- **Thank players for buffs** immediately previews a reply that matches the spell. When Aldric gives you Blessing of Kings, you’ll see `/e casts Blessing of Gratitude on Aldric.` Return a recognized buff to Aldric and the preview closes. No need to target Aldric to send thanks. Refreshes, passive auras, world buffs, group spells and buffs already present at login are skipped.
+- **Off** is the default. EkoSocial ignores this interaction.
+- **Ask** previews a personalized public emote. Existing On settings use Ask after an upgrade. Click **Send emote** or use its [key binding](#key-bindings) to send. Close with the X or Escape, or ignore it for eight seconds.
+- **Automatic** immediately requests WoW’s built-in public thank-you for buffs, resurrections and gifts, or congratulations for a level-up. It skips the preview and confirmation. It leaves your target alone.
+
+Each interaction has its own trigger.
+
+- **Thank players for buffs** recognizes new individual buffs. In Ask mode, when Aldric gives you Blessing of Kings, you’ll see `/e casts Blessing of Gratitude on Aldric.` Return a recognized buff to Aldric and the preview closes. Refreshes, passive auras, world buffs, group spells and buffs already present at login are skipped.
 - **Thank players for resurrection** offers thanks when you accept a named resurrection and return to life. When grouped, a name alone is insufficient to identify an outsider.
-- **Thank players for gifts** looks for a completed trade in which you received items or gold and gave nothing. Check the preview yourself because the addon cannot know whether a trade was a gift.
+- **Thank players for gifts** looks for a completed trade in which you received items or gold and gave nothing. Choose Ask if you want to distinguish gifts from payments or loans.
 - **Congratulate on level-up** watches nearby friendly players while targeted or visible on a nameplate. It needs to see both the old and new levels. It never turns on nameplates.
 
-**Send emote** shares the preview in public nearby chat. You can also use its [key binding](#key-bindings). Close with the X or Escape, or ignore it for eight seconds. Only one preview appears at a time, at most once every 15 seconds and once per person in ten minutes. Combat, death or leaving the world cancels the prompt. No messages are queued.
+Both modes share a limit of one preview or automatic response every 15 seconds and one per person in ten minutes. Dismissed previews count. Combat, death, leaving the world or changing that interaction’s mode cancels its preview. No messages are queued.
 
-The client must expose the relevant spell, player and event. Some ranks, returned buffs and nearby level changes can go undetected. The addon sends nothing automatically, never whispers and cannot confirm delivery. See [supported spells and client limits](../EkoSocial/README.md).
+The client must expose the relevant spell, player and event. Some ranks, returned buffs and nearby level changes can go undetected. The addon never whispers and cannot confirm delivery. If WoW blocks a request, EkoSocial stops sending for the session. See [supported spells and client limits](../EkoSocial/README.md).
 
 ## Diagnostics
 

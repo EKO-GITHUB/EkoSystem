@@ -132,7 +132,8 @@ local function makeRow(parent, y, height, opt)
     elseif opt.choices then
         for i, item in ipairs(opt.choices) do
             local value = item[1]
-            choice(i, #opt.choices, item[2], function() edit(value) end, item.help)
+            local button = choice(i, #opt.choices, item[2], function() edit(value) end, item.help)
+            W.SetFittedText(button.label, item[2])
         end
     elseif opt.min then
         choice(1, 3, "−", function() edit(math.max(opt.min, row.value-1)) end)

@@ -38,6 +38,7 @@ local localized = {
 }
 
 local perClient = {
+    "tests/social/automatic.lua",
     "tests/social/buffs.lua",
     "tests/social/send.lua",
     "tests/social/interactions.lua",

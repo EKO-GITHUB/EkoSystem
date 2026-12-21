@@ -4,7 +4,13 @@ EkoSocial depends only on EkoSystem. [Player guide](../docs/PLAYER_GUIDE.md#ekos
 
 ## Recognition and delivery
 
-The four switches have independent Account and Character values. All start off. [Settings.lua](Settings.lua) registers only enabled event sources. A single panel previews the exact public emote. [Prompt.lua](Prompt.lua) limits previews to one per 15 seconds and one per person per ten minutes in memory. Ignored and dismissed previews count. Never queue another response behind one already shown.
+Each interaction has independent Account and Character values. [Settings.lua](Settings.lua) preserves saved `false` as Off (the default) and `true` as Ask. Only `"automatic"` enables Automatic. A mode change discards pending observations for that interaction. Missing sending APIs disable only sources that use them.
+
+[Prompt.lua](Prompt.lua) limits previews and automatic responses together to one per 15 seconds and one per person per ten minutes. Track both the GUID and full name in memory so a named resurrection shares the same cooldown. Ignored and dismissed previews count. Never queue another response behind one already shown.
+
+**Automatic** requests one public `C_ChatInfo.PerformEmote` with the recipient’s full name. Use `THANK` for buffs, resurrections and gifts and `CONGRATULATE` for level-ups. Require a living player outside combat, unlocked chat, chat permission and a recipient outside both group categories. Record the cooldown before dispatch. Never change targets, whisper, retry or fall back to custom chat.
+
+**Ask** shows one personalized preview.
 
 The [Forever API change](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes) and [chat restrictions](https://warcraft.wiki.gg/wiki/API_SendChatMessage#Patch_changes) require physical input for custom outdoor emotes. Use `C_ChatInfo.SendChatMessage(text, "EMOTE")` only from **Send emote** or its unassigned WoW binding. The panel expires after eight seconds. Require both an unlocked chat API and permission to send chat before previewing. Recheck both group categories, chat availability, expiry, combat and life on input. Consume the offer before validation so nested callbacks cannot resend it. Make one direct call from Lua during the click or key event, then close the panel. A blocked or failed request suspends sending for the session. A successful call cannot prove delivery. The sender does not target anyone or send whispers.
 
@@ -12,10 +18,10 @@ The [Forever API change](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes)
 
 - [Buffs](Buffs.lua) consumes only helpful entries in `UNIT_AURA` additions on the player, keyed by spell ID, with a readable player caster GUID and name. Ignore full scans, ordinary instance refresh updates and unknown IDs. `UNIT_SPELLCAST_SENT` identifies the recipient of a recognized return buff. Match the same cast GUID and spell on `UNIT_SPELLCAST_SUCCEEDED` before dismissing. Missing or restricted recipients, unknown ranks and other spells cannot confirm a return. A spell may have different coverage across clients. This initial list uses classic ranks, without a claim that every rank is obtainable on each build.
 - [Resurrection](Resurrection.lua) requires a matching offer without sickness. Passive post-hooks observe the native decision. An accepted offer needs a living player within ten seconds. A named request alone can qualify only while solo. When grouped, a matching target or mouseover must identify a player outside both rosters. Offers expire after 60 seconds. Hooks are installed once and remain inert while disabled.
-- [Gifts](Gifts.lua) uses the NPC trade token and snapshots a one-way offer when the player accepts. The [acceptance event](https://warcraft.wiki.gg/wiki/TRADE_ACCEPT_UPDATE) may omit the second acceptance. Require the localized completion message, including up to two seconds after close. Reject outgoing items or money, currency changes, service slots, modified offers and unreadable data. A transfer can represent payment or a loan. Only the player decides whether to send thanks.
-- [Level-ups](Levels.lua) require a positive previous level and a one-level increase for the same visible friendly target or nameplate in follow range. The unit must still qualify on click. Changes without a tracked token or a client event are invisible. No frame or nameplate settings are changed.
+- [Gifts](Gifts.lua) uses the NPC trade token and snapshots a one-way offer when the player accepts. The [acceptance event](https://warcraft.wiki.gg/wiki/TRADE_ACCEPT_UPDATE) may omit the second acceptance. Require the localized completion message, including up to two seconds after close. Reject outgoing items or money, currency changes, service slots, modified offers and unreadable data. Ask lets the player distinguish gifts from payments or loans.
+- [Level-ups](Levels.lua) require a positive previous level and a one-level increase for the same visible friendly target or nameplate in follow range. Recheck the unit before either mode sends. Changes without a tracked token or a client event are invisible. No frame or nameplate settings are changed.
 
-| Incoming spell | English response |
+| Incoming spell | English response in Ask mode |
 | --- | --- |
 | Blessing of Kings | Blessing of Gratitude |
 | Blessing of Might | Blessing of Appreciation |
@@ -29,6 +35,8 @@ The [Forever API change](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes)
 | Water Walking | Promises to remember the giver at the next river |
 
 ## Reviewed APIs
+
+For Automatic, the [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua#L277) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua#L277) callers pass an emote token and target text to `PerformEmote`. Both clients define the two tokens in `ChatEmoteConstants.lua`. The generated `ChatInfoDocumentation.lua` marks the function restricted and names its boolean result `success`, while the native callers interpret it as `restricted`. Ignore the result. A blocked-action event or thrown error suspends sending for the session. Neither the declaration nor the native callers prove an addon can send an automatic emote in a particular context.
 
 Compared generated declarations and Blizzard callers in [Forever d3c9f5a](https://github.com/Gethe/wow-ui-source/tree/d3c9f5a2632e742b0314bd01ac547abf30d4b8f5/Interface/AddOns) and [Retail 1b7e710](https://github.com/Gethe/wow-ui-source/tree/1b7e7107d1f403ecbffa334516e711861f8eb15e/Interface/AddOns). The [API watch](../tools/check_api.py) covers event payloads, unit, aura, group and chat calls, and native callers for legacy trade slot and money globals. The new declarations match across both. Differences in the aura button timer and target frame layout do not affect caster names or level events.
 
