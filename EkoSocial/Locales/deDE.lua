@@ -2,6 +2,7 @@ if GetLocale() ~= "deDE" then return end
 local _, S = ...
 local L = S.L
 
+L.mode = "Antwortmodus"
 L.gratitude = "Dank"
 L.milestones = "Meilensteine"
 L.buffs = "Für Stärkungszauber danken"
@@ -15,7 +16,7 @@ L.levelsHint = "Gratuliert freundlichen Spielern in der Nähe beim Stufenaufstie
 L.ask = "Nachfragen"
 L.askHint = "Vorschau per Klick oder zugewiesener Taste senden. Gruppen- und Schlachtzugsmitglieder sind ausgenommen."
 L.automaticHint = "Sendet sofort ein öffentliches Standardemote von WoW ohne Bestätigung."
-L.guidance = "Nachfragen zeigt eine Vorschau. Automatisch sendet ein öffentliches Emote. Gruppen- und Schlachtzugsmitglieder sind ausgenommen."
+L.guidance = "Der Modus gilt für alle aktiven Antworten. Gruppen- und Schlachtzugsmitglieder sind ausgenommen."
 L.respond = "Emote senden"
 L.kings = "wirkt Segen der Dankbarkeit auf %s."
 L.might = "wirkt Segen der Anerkennung auf %s."

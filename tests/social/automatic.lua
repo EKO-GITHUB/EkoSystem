@@ -13,7 +13,7 @@ return function(newClient, eq, forever)
     eq(S.levels.active, false)
     x.buff()
     eq(S.pending.source, S.buffs)
-    E.Edit(S, "account", "buffs", "automatic")
+    E.Edit(S, "account", "mode", "automatic")
     eq(S.pending, nil)
     eq(next(x.timers), nil)
     s.clickButton(g.EkoSocialPrompt.send)
@@ -29,7 +29,7 @@ return function(newClient, eq, forever)
     eq(x.units.target, "Player-3")
     eq(next(x.timers), nil)
     E.Edit(S, "character", "gifts", nil)
-    E.Edit(S, "account", "levels", "automatic")
+    E.Edit(S, "account", "levels", true)
     x.level = 21
     s.fire("UNIT_LEVEL", "target")
     eq(#x.emotes, 1)
@@ -50,9 +50,9 @@ return function(newClient, eq, forever)
     complete()
     eq(#x.emotes, 2) -- Per-player cooldown is shared across sources.
     x.advance(600)
-    E.Edit(S, "account", "gifts", true)
+    E.Edit(S, "account", "mode", "ask")
     gift()
-    E.Edit(S, "account", "gifts", "automatic")
+    E.Edit(S, "account", "mode", "automatic")
     complete()
     eq(#x.emotes, 2)
     eq(next(x.timers), nil)
@@ -64,6 +64,7 @@ return function(newClient, eq, forever)
 
     x.advance(600)
     E.Edit(S, "account", "resurrection", true)
+    E.Edit(S, "account", "mode", "ask")
     local function accept()
         x.dead = true
         s.fire("RESURRECT_REQUEST", x.inviter)
@@ -71,7 +72,7 @@ return function(newClient, eq, forever)
         x.dead = false
     end
     accept()
-    E.Edit(S, "account", "resurrection", "automatic")
+    E.Edit(S, "account", "mode", "automatic")
     s.fire("PLAYER_ALIVE")
     eq(#x.emotes, 3)
     accept()
@@ -90,14 +91,14 @@ return function(newClient, eq, forever)
         s = newClient()
         x, g = fixture(s), s.env
         x.inviter = recipient
-        E, S = x.load()
-        E.Edit(S, "account", "buffs", "automatic")
-        E.Edit(S, "account", "resurrection", "automatic")
+        E, S = x.load("buffs")
+        E.Edit(S, "account", "resurrection", true)
+        E.Edit(S, "account", "mode", "automatic")
         if first == "buffs" then x.buff() else accept() s.fire("PLAYER_ALIVE") end
         x.advance(20)
         if first == "buffs" then accept() s.fire("PLAYER_ALIVE") else x.buff() end
         eq(#x.emotes, 1)
-        E.Edit(S, "account", "resurrection", true)
+        E.Edit(S, "account", "mode", "ask")
         accept()
         s.fire("PLAYER_ALIVE")
         eq(S.pending, nil)
@@ -105,6 +106,7 @@ return function(newClient, eq, forever)
         accept()
         s.fire("PLAYER_ALIVE")
         s.clickButton(g.EkoSocialPrompt.close)
+        E.Edit(S, "account", "mode", "automatic")
         x.advance(20)
         x.buff()
         eq(#x.emotes, 1)
@@ -116,19 +118,26 @@ return function(newClient, eq, forever)
         end
     end
 
-    -- A missing API only disables the sources that need that mode.
+    -- If the shared mode is unavailable, no source may fall back to another mode.
     s = newClient()
     x, g = fixture(s), s.env
     local perform = g.C_ChatInfo.PerformEmote
     g.C_ChatInfo.PerformEmote = nil
     E, S = x.load("gifts")
-    E.Edit(S, "account", "buffs", "automatic")
-    eq(S.buffs.active, false)
+    E.Edit(S, "account", "buffs", true)
     eq(S.gifts.active, true)
+    eq(S.buffs.active, true)
+    E.Edit(S, "account", "mode", "automatic")
+    eq(S.buffs.active, false)
+    eq(S.gifts.active, false)
+    eq(S:Hint(), S.L.buffs .. "   /   " .. E.L.unavailable)
     x.buff()
     g.C_ChatInfo.PerformEmote, g.C_ChatInfo.SendChatMessage = perform, nil
-    E.Refresh()
+    E.Edit(S, "account", "mode", "ask")
     eq(S.gifts.active, false)
+    eq(S.buffs.active, false)
+    E.Edit(S, "account", "mode", "automatic")
+    eq(S.gifts.active, true)
     eq(S.buffs.active, true)
     for _, group in ipairs(x.groups) do
         group[x.caster] = true
@@ -157,8 +166,8 @@ return function(newClient, eq, forever)
     for _, event in ipairs({ "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "error" }) do
         s = newClient()
         x, g = fixture(s), s.env
-        E, S = x.load()
-        E.Edit(S, "account", "buffs", "automatic")
+        E, S = x.load("buffs")
+        E.Edit(S, "account", "mode", "automatic")
         local attempts = 0
         g.C_ChatInfo.PerformEmote = function(token, target)
             attempts = attempts + 1

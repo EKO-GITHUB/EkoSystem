@@ -3,16 +3,51 @@ local E, L = EkoSystem, S.L
 local sources = { S.buffs, S.resurrection, S.gifts, S.levels }
 local common = CreateFrame("Frame")
 
-S.options, S.guidance = {}, L.guidance
--- Preserve saved Off and On values, including explicit character overrides.
-local modes = {
-    { false, E.L.no }, { true, L.ask, help = L.askHint }, { "automatic", E.L.auto, help = L.automaticHint },
+S.guidance = L.guidance
+S.options = {
+    { key = "mode", label = L.mode, help = L.guidance, default = "ask", section = E.L.general, symbol = "sliders",
+        choices = { { "ask", L.ask, help = L.askHint }, { "automatic", E.L.auto, help = L.automaticHint } } },
 }
-for i, source in ipairs(sources) do
-    S.options[i] = { key = source.key, label = source.label, help = source.help, default = false, choices = modes }
+for _, source in ipairs(sources) do
+    source.option = { key = source.key, label = source.label, help = source.help, default = false }
+    table.insert(S.options, source.option)
 end
-S.options[1].section, S.options[1].symbol = L.gratitude, "EkoSocial"
-S.options[4].section, S.options[4].symbol = L.milestones, "up"
+S.buffs.option.section, S.buffs.option.symbol = L.gratitude, "EkoSocial"
+S.levels.option.section, S.levels.option.symbol = L.milestones, "up"
+
+-- In 0.32 each switch held false, true (Ask) or "automatic". Resolve old
+-- character overrides before replacing the account's values with booleans.
+local function legacyMode(profile, account)
+    local mode
+    for _, source in ipairs(sources) do
+        local value = profile[source.key]
+        if value == nil and account then value = account[source.key] end
+        if value == true then return "ask" end -- Mixed modes always require confirmation.
+        if value == "automatic" then mode = "automatic" end
+    end
+    return mode
+end
+
+local function migrate(profile, mode, inherited)
+    if mode and mode ~= inherited then profile.mode = mode end
+    for _, source in ipairs(sources) do
+        local value = profile[source.key]
+        if value ~= nil then profile[source.key] = value == true or value == "automatic" end
+    end
+end
+
+if E.db then
+    local values = E.db.values
+    local account = values.account and values.account.account and values.account.account[S.name] or {}
+    if account.mode == nil then
+        local mode = legacyMode(account) or "ask"
+        for _, row in pairs(values.character or {}) do
+            local profile = row[S.name]
+            if profile and profile.mode == nil then migrate(profile, legacyMode(profile, account), mode) end
+        end
+        migrate(account, mode, "ask")
+    end
+end
 
 local function disable(source)
     if source.frame then source.frame:UnregisterAllEvents() end
@@ -78,14 +113,15 @@ end
 function S:Apply(settings)
     if not available() then return self:Disable() end
     self.settings = settings
+    local mode = settings.mode
+    local supported = (mode == "ask" and C_ChatInfo.SendChatMessage)
+        or (mode == "automatic" and C_ChatInfo.PerformEmote)
     local active
     for _, source in ipairs(sources) do
-        local mode = settings[source.key]
-        local supported = (mode == true and C_ChatInfo.SendChatMessage)
-            or (mode == "automatic" and C_ChatInfo.PerformEmote)
+        local enabled = settings[source.key] == true and supported
         -- Discard the previous mode's preview, trade, level or resurrection observation.
-        if source.mode ~= mode or not supported then disable(source) end
-        if supported then enable(source, mode) end
+        if source.mode ~= mode or not enabled then disable(source) end
+        if enabled then enable(source, mode) end
         active = active or source.active
     end
     if not active then return common:UnregisterAllEvents() end
@@ -98,8 +134,8 @@ end
 
 function S:Hint()
     if self.blocked then return E.L.unavailable end
-    for index, source in ipairs(sources) do
-        if E.Profiles.option(E.db, E.context, S.name, S.options[index]) and not source.active then
+    for _, source in ipairs(sources) do
+        if E.Profiles.option(E.db, E.context, S.name, source.option) and not source.active then
             return source.label .. "   /   " .. E.L.unavailable
         end
     end

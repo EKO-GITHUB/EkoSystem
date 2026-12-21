@@ -304,11 +304,12 @@ Each destination replaces the last. Map tools pause during combat. Reloading or 
 
 ## EkoSocial
 
-Open **/eko → EkoSocial** and choose a mode for each interaction, for the account or just this character. Party and raid members are excluded. You can still thank someone outside your group.
+Open **/eko → EkoSocial** and turn on the interactions you want. All four switches start off. Choose one **Response mode** for all enabled interactions. You can change the mode or any switch for just this character. Party and raid members are excluded. You can still thank someone outside your group.
 
-- **Off** is the default. EkoSocial ignores this interaction.
-- **Ask** previews a personalized public emote. Existing On settings use Ask after an upgrade. Click **Send emote** or use its [key binding](#key-bindings) to send. Close with the X or Escape, or ignore it for eight seconds.
+- **Ask** (default) previews a personalized public emote. Click **Send emote** or use its [key binding](#key-bindings) to send. Close with the X or Escape, or ignore it for eight seconds.
 - **Automatic** immediately requests WoW’s built-in public thank-you for buffs, resurrections and gifts, or congratulations for a level-up. It skips the preview and confirmation. It leaves your target alone.
+
+When you upgrade, each switch keeps its previous On or Off state. If every enabled interaction used Automatic, you keep Automatic. If any used Ask, all enabled interactions use Ask.
 
 Each interaction has its own trigger.
 
@@ -317,7 +318,7 @@ Each interaction has its own trigger.
 - **Thank players for gifts** looks for a completed trade in which you received items or gold and gave nothing. Choose Ask if you want to distinguish gifts from payments or loans.
 - **Congratulate on level-up** watches nearby friendly players while targeted or visible on a nameplate. It needs to see both the old and new levels. It never turns on nameplates.
 
-Both modes share a limit of one preview or automatic response every 15 seconds and one per person in ten minutes. Dismissed previews count. Combat, death, leaving the world or changing that interaction’s mode cancels its preview. No messages are queued.
+Both modes share a limit of one preview or automatic response every 15 seconds and one per person in ten minutes. Dismissed previews count. Combat, death, leaving the world, changing the mode or turning off the interaction cancels its preview. No messages are queued.
 
 The client must expose the relevant spell, player and event. Some ranks, returned buffs and nearby level changes can go undetected. The addon never whispers and cannot confirm delivery. If WoW blocks a request, EkoSocial stops sending for the session. See [supported spells and client limits](../EkoSocial/README.md).
 

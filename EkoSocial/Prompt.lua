@@ -24,7 +24,7 @@ end
 local function send(offer)
     if not canSend() or GetTime() >= offer.expires or not S.outside(offer.person) then return end
     if panel.preview:IsTruncated() or (offer.validate and not offer.validate()) then return end
-    if S.blocked or offer.source.mode ~= true or not panel:IsVisible() then return end
+    if S.blocked or offer.source.mode ~= "ask" or not panel:IsVisible() then return end
     -- Request the displayed emote directly in the input handler, before
     -- any OnHide scripts run. A normal return does not confirm delivery.
     C_ChatInfo.SendChatMessage(offer.message, "EMOTE")
@@ -90,7 +90,7 @@ function S.offer(source, person, title, phrase, validate)
         request("PerformEmote", perform, source == S.levels and "CONGRATULATE" or "THANK", recipient)
         return true
     end
-    if source.mode ~= true then return end
+    if source.mode ~= "ask" then return end
     local message = phrase:format(person.name)
     if #message > 255 then return end
     if not panel then build() end

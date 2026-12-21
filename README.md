@@ -1,4 +1,4 @@
-# EkoSystem 0.32.1
+# EkoSystem 0.33.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
@@ -6,11 +6,11 @@ A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge]
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
 - [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload.
 - [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) lets you move and resize the world map, preview unexplored terrain, see coordinates and find landmarks, travel routes and saved pins. On Forever, you can also find [library books](docs/PLAYER_GUIDE.md#library-books). Start in `/eko` or type `/ekomap`.
-- [**EkoSocial**](docs/PLAYER_GUIDE.md#ekosocial) lets you choose **Off**, **Ask** or **Automatic** separately for buffs, resurrections, gifts and nearby level-ups. Ask previews a personalized reply. Automatic sends a built-in public emote without confirmation.
+- [**EkoSocial**](docs/PLAYER_GUIDE.md#ekosocial) has separate switches for buffs, resurrections, gifts and nearby level-ups. Choose one mode for all enabled responses. **Ask** previews a personalized reply. **Automatic** sends a built-in public emote without confirmation.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.32.1.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.33.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 

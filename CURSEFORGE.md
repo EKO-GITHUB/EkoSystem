@@ -53,7 +53,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoSocial
 
-- Choose **Off**, **Ask** or **Automatic** separately for buffs, resurrections, gifts and nearby level-ups. They start off and exclude your party and raid.
+- Turn on responses to buffs, resurrections, gifts and nearby level-ups individually. All four start off and exclude your party and raid. Choose **Ask** (default) or **Automatic** once for all enabled responses.
 - **Automatic** immediately requests a public thank-you or congratulations using WoW’s built-in emotes, without a confirmation prompt.
 - With **Ask**, if a passing paladin gives you Blessing of Kings, preview *casts Blessing of Gratitude on Aldric.* Return a recognized buff and the prompt disappears.
 - Click **Send emote** or press your assigned key to share the preview in nearby chat. Closing or ignoring it sends nothing. Detection depends on which events and identities your client makes available.

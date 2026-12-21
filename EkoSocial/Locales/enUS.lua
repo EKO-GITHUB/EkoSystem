@@ -1,6 +1,7 @@
 local _, S = ...
 local L = S.L
 
+L.mode = "Response mode"
 L.gratitude = "Gratitude"
 L.milestones = "Milestones"
 L.buffs = "Thank players for buffs"
@@ -14,7 +15,7 @@ L.levelsHint = "Congratulate nearby friendly players who gain a level while targ
 L.ask = "Ask"
 L.askHint = "Send the preview with a click or assigned key. Party and raid members are excluded."
 L.automaticHint = "Send WoW’s built-in public emote immediately without confirmation."
-L.guidance = "Ask shows a preview. Automatic sends a public emote. Party and raid members are excluded."
+L.guidance = "One mode applies to all enabled responses. Party and raid members are excluded."
 L.respond = "Send emote"
 L.kings = "casts Blessing of Gratitude on %s."
 L.might = "casts Blessing of Appreciation on %s."
