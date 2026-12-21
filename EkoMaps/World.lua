@@ -489,6 +489,8 @@ local function attach(map, scroll, canvas)
         local hint = L.highlightHint
         if not view.missing then hint = L.highlightUnavailable
         elseif view.missing == 0 then hint = L.fullyExplored
+        elseif next(view.terrain.optional) then
+            hint = view.inspect and L.optionalCount:format(view.missing) or L.optionalHint
         elseif view.inspect then hint = L.unexploredCount:format(view.missing) end
         local rows, unknown = M.terrainChecklist(view)
         if unknown then

@@ -1,5 +1,5 @@
 local _, M = ...
-local W = EkoSystem.Widgets
+local W, L = EkoSystem.Widgets, M.L
 local owner, used, tiles = nil, 0, {}
 local clock, phase, elapsed, rendering
 local blinking = {}
@@ -26,7 +26,7 @@ function M.ClearTerrain()
 end
 
 local function updateEye(view)
-    if view.terrain and view.terrain.art.objectives then
+    if view.terrain and (view.terrain.art.objectives or view.terrain.art.legacy) then
         EkoSystem.Listen(M.events, "CRITERIA_UPDATE")
     else
         M.events:UnregisterEvent("CRITERIA_UPDATE")
@@ -187,32 +187,51 @@ local function knownTextures(id, empty)
     return known
 end
 
--- Match the objective independently of its translated text and list order.
--- Unknown progress must not count as either a discovery or a missing area.
+-- Forever maps every Legacy criterion to its current discovery. Retail
+-- keeps its smaller set of exceptional objectives with shared or absent art.
+local function objective(art, criterion, kind, asset)
+    if art.legacy then
+        local row = art.criteria[criterion]
+        local byAsset = kind == 43 and art.assets[asset]
+        if row and byAsset and row ~= byAsset then return end
+        return row or byAsset
+    end
+    for _, area in ipairs(art.objectives) do
+        if criterion == area.criterion or kind == 43 and asset == area.asset then return area end
+    end
+end
+
+-- The live list can omit a criterion present in the exported tree. Only
+-- infer omissions after matching the entire list, without relying on order
+-- or translated text. Keep explicit objectives independent of texture state.
 local function objectives(data)
-    local list = data.art.objectives
-    if not list then return end
-    local achievement = list[1].achievement
+    local art = data.art
+    local achievement = art.legacy or art.objectives and art.objectives[1].achievement
+    if not achievement then return end
     local count = M.read(GetAchievementNumCriteria, achievement)
     if not M.id(count) or count > 100 or M.secret(GetAchievementCriteriaInfo)
         or type(GetAchievementCriteriaInfo) ~= "function" then return end
+    local progress, complete = {}, true
     for i = 1, count do
         local ok, name, kind, done, _, _, _, _, asset, _, criterion =
             pcall(GetAchievementCriteriaInfo, achievement, i)
         if not ok or M.secret(criterion) or M.secret(kind) or M.secret(asset) then return end
-        for _, area in ipairs(list) do
-            if criterion == area.criterion or kind == 43 and asset == area.asset then
-                if not M.secret(done) and type(done) == "boolean" then
-                    data.known[area] = done
-                    data.names[area] = M.cleanName(name)
-                end
-                break
+        local area = objective(art, criterion, kind, asset)
+        if not area or M.secret(done) or type(done) ~= "boolean" then
+            complete = false
+        else
+            if progress[area] ~= nil or kind ~= 43 then complete = false end
+            progress[area] = done
+            if area.criterion then
+                data.known[area] = done
+                data.names[area] = M.cleanName(name)
             end
         end
     end
+    if art.legacy and complete then return progress end
 end
 
-local function draw(region, shade)
+local function draw(region, shade, optional)
     local width, height, index = region[3], region[4], 5
     for y = 0, height-1, 256 do
         for x = 0, width-1, 256 do
@@ -220,7 +239,7 @@ local function draw(region, shade)
             used = used+1
             tiles[used] = tile
             if M.blocked.Terrain or not W.SetMapTile(tile, region[index], region[1]+x, region[2]+y,
-                math.min(256, width-x), math.min(256, height-y), shade) then return false end
+                math.min(256, width-x), math.min(256, height-y), shade, optional) then return false end
             if shade then blinking[#blinking+1] = tile end
             index = index + 1
         end
@@ -249,14 +268,21 @@ local function snapshot(map)
         or layer.tileWidth ~= 256 or layer.tileHeight ~= 256 then return end
     local textures = knownTextures(id, art.emptyOverlays)
     if not textures then return end
-    local data = { id = id, art = art, known = {}, names = {}, textures = textures }
-    objectives(data)
+    local data = { id = id, art = art, known = {}, names = {}, textures = textures, optional = {} }
+    local progress = objectives(data)
     for _, region in ipairs(art) do
         -- An account achievement can precede this character's discovery.
         -- A shared image needs both checks, except for unrelated preview art.
         if not region.criterion then data.known[region] = textures[region[5]] == true
         elseif region[5] and not region.previewOnly and not textures[region[5]] then
             data.known[region] = false
+        end
+        if region[5] and data.known[region] == false then
+            if region.optional or progress and progress[region] == nil then
+                data.optional[region] = L.mapOnly
+            elseif progress and progress[region] then
+                data.optional[region] = L.alreadyCredited
+            end
         end
     end
     return data
@@ -272,22 +298,32 @@ local function nameOf(data, area)
     return data.names[area] or ("#" .. area.ids[1])
 end
 
+local function description(data, area)
+    local name = nameOf(data, area)
+    local reason = data.optional[area]
+    return reason and name .. "\n" .. reason or name
+end
+
 -- The native hover name can describe the already discovered surface over
 -- an outstanding objective. Prefer the actual target only within its cells.
+local noObjectives = {}
 function M.objectiveAt(p, data)
-    if not data.art.objectives or p.id ~= data.id then return end
+    if p.id ~= data.id then return end
     local index = data.grid and M.cellAt(data.grid, p)
-    for _, area in ipairs(data.art.objectives) do
+    -- A required entrance can sit on optional surface terrain, as with
+    -- Undercity over the Ruins of Lordaeron. The foreground target wins.
+    for _, area in ipairs(data.art.objectives or noObjectives) do
         if data.known[area] == false then
             if data.grid and data.grid.covered[area.index] then
-                if index == area.index then return nameOf(data, area) end
+                if index == area.index then return description(data, area) end
             else
                 local box = area.fallback
                 local x, y = p.x*data.art.width, p.y*data.art.height
-                if x >= box.x and x < box.x+box.w and y >= box.y and y < box.y+box.h then return nameOf(data, area) end
+                if x >= box.x and x < box.x+box.w and y >= box.y and y < box.y+box.h then return description(data, area) end
             end
         end
     end
+    if index and data.optional[data.art[index]] then return description(data, data.art[index]) end
 end
 
 function M.terrainChecklist(view)
@@ -296,6 +332,7 @@ function M.terrainChecklist(view)
     if data then
         for _, area in ipairs(data.art) do
             local name = nameOf(data, area)
+            if data.optional[area] then name = L.optionalArea:format(name) end
             if data.known[area] == nil then unknown[#unknown+1] = name end
             rows[#rows+1] = { name = name, done = data.known[area] == true }
         end
@@ -313,7 +350,7 @@ function M.terrainName(p, data)
     if p.id ~= data.id then return end
     if data.grid then
         local i = M.cellAt(data.grid, p)
-        if i then return nameOf(data, data.art[i]) end
+        if i then return description(data, data.art[i]) end
     end
     local x, y = p.x*data.art.width, p.y*data.art.height
     local nearest, best
@@ -324,7 +361,7 @@ function M.terrainName(p, data)
             if not best or distance < best then nearest, best = area, distance end
         end
     end
-    if nearest then return nameOf(data, nearest) end
+    if nearest then return description(data, nearest) end
 end
 
 local function render(map, highlight, checkOnly)
@@ -360,7 +397,7 @@ local function render(map, highlight, checkOnly)
         local cell = layer.cells[index] or W.MapCell(owner, layer.foreground)
         if not cell or M.blocked.Terrain then return false end
         layer.visibleCells, layer.cells[index] = index, cell
-        W.SetMapCell(cell, rect, shades[i])
+        W.SetMapCell(cell, rect, shades[i], data.optional[art[i]] ~= nil)
         blinking[#blinking+1] = cell
         return true
     end
@@ -371,7 +408,7 @@ local function render(map, highlight, checkOnly)
             fallback = false
         end
         if region[5] and not data.textures[region[5]] and (preview or fallback) then
-            if not draw(region, fallback and shades[i]) then return end
+            if not draw(region, fallback and shades[i], data.optional[region] ~= nil) then return end
         end
     end
     if highlight then

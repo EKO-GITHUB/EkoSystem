@@ -197,6 +197,8 @@ return function(newClient, eq, forever)
         eq(M.view.missing, 12)
         eq(tile.texture, first)
         eq(tile:GetAlpha(), 1)
+        eq(tile.vertex[1] > tile.vertex[3], true)
+        eq(M.view.terrain.optional[art[1]], M.L.alreadyCredited)
         accountCredit = nil
     end
     local dots = checkDots(pin, art, {})

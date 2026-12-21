@@ -44,6 +44,67 @@ OBJECTIVES = {
 }
 
 
+# Forever still points many criteria at the old overlay set. Pair those
+# layouts with the reviewed current art for the same zone, never by name.
+FOREVER_ART = {
+    1194: 2169, 1202: 2181, 1205: 2133, 1206: 2147, 1207: 2159, 1209: 2148,
+    1210: 2126, 1211: 2158, 1212: 2164, 1213: 2134, 1214: 2154, 1215: 2162,
+    1216: 2151, 1220: 2157, 1224: 2149, 1228: 2153, 1233: 2150, 1235: 2152,
+    1236: 2156, 1238: 2160, 1239: 2161, 1240: 2165, 1243: 2166, 1244: 2180,
+    1247: 2171, 1248: 2167, 1249: 2182, 1250: 2178, 1251: 2130, 1252: 2170,
+    1253: 2173, 1254: 2179, 1259: 2168, 1260: 2174, 1261: 2184, 1263: 2175,
+    1264: 2177, 1266: 2185,
+}
+
+def exploration_criteria(folder, build):
+    def records(name):
+        with (folder / f"{build}-{name}.csv").open(encoding="utf-8-sig", newline="") as src:
+            yield from csv.DictReader(src)
+
+    first_tiles = {int(r["WorldMapOverlayID"]): int(r["FileDataID"]) for r in records("WorldMapOverlayTile")
+                   if r["LayerIndex"] == r["RowIndex"] == r["ColIndex"] == "0"}
+    overlays = {int(r["ID"]): r for r in records("WorldMapOverlay")}
+    assets = {int(r["ID"]): int(r["Asset"]) for r in records("Criteria") if r["Type"] == "43"}
+    children = defaultdict(list)
+    for row in records("CriteriaTree"):
+        children[int(row["Parent"])].append((int(row["ID"]), int(row["CriteriaID"])))
+    for achievement in records("Achievement"):
+        root = int(achievement["Criteria_tree"])
+        if not root:
+            continue
+        pending = [root]
+        while pending:
+            for node, criterion in children[pending.pop()]:
+                pending.append(node)
+                if criterion not in assets:
+                    continue
+                asset = assets[criterion]
+                overlay = overlays[asset]
+                art = int(overlay["UiMapArtID"])
+                if build == FOREVER:
+                    art = FOREVER_ART.get(art, art)
+                ids = {int(overlay[f"AreaID_{i}"]) for i in range(4)} - {0}
+                yield art, (int(achievement["ID"]), criterion, asset), first_tiles.get(asset), ids
+
+
+def legacy_keys(art, rows, criteria):
+    """Match normal images by every unlock ID, reviewed exceptions by exact asset."""
+    achievements = {key[0] for key, _, _ in criteria}
+    if len(achievements) > 1 or not achievements and art != 2031:
+        raise ValueError(f"review Forever achievements for art {art}")
+    pairs = []
+    for areas, tile, asset in rows:
+        matches = [(key[1], key[2]) for key, first, ids in criteria if areas & ids
+                   and (asset == key[2] if asset else tile == first or areas <= ids)]
+        if len(matches) > 1 or asset and not matches:
+            raise ValueError(f"review Forever objectives for art {art}, areas {areas}")
+        pairs.append(matches[0] if matches else (0, 0))
+    if sorted(p for p in pairs if p[0]) != sorted(key[1:] for key, _, _ in criteria):
+        raise ValueError(f"review missing or duplicate Forever objectives for art {art}")
+    keys = ", ".join(f"{criterion}, {asset}" for criterion, asset in pairs)
+    return f"        legacy(art[{art}], {next(iter(achievements), 'nil')}, {{ {keys} }})"
+
+
 def objectives(folder, build):
     """Use the achievement assets' actual area IDs, even without an image."""
     with (folder / f"{build}-WorldMapOverlay.csv").open(encoding="utf-8-sig", newline="") as src:
@@ -178,6 +239,16 @@ def generate(folder):
         "    art.objectives[#art.objectives+1] = row",
         "end",
         "",
+        "-- Forever criterion and asset pairs follow the discovery rows. Zero means map only.",
+        "local function legacy(art, achievement, keys)",
+        "    art.legacy, art.criteria, art.assets = achievement, {}, {}",
+        "    for i, area in ipairs(art) do",
+        "        local criterion, asset = keys[2*i-1], keys[2*i]",
+        "        if criterion == 0 then area.optional = true",
+        "        else art.criteria[criterion], art.assets[asset] = area, area end",
+        "    end",
+        "end",
+        "",
         "-- Build the zone tables only when a player first requests terrain.",
         "local art",
         "function M.terrainIndex()",
@@ -185,6 +256,9 @@ def generate(folder):
         "    art = {}",
         "    if WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then",
     ]
+    legacy = defaultdict(list)
+    for art, key, tile, ids in exploration_criteria(folder, FOREVER):
+        legacy[art].append((key, tile, ids))
     for build in (FOREVER, RETAIL):
         if build == RETAIL:
             lines.append("    else")
@@ -205,6 +279,7 @@ def generate(folder):
             # texture once, with separate discovery cells for every objective.
             # Quel'Danas overlay 1454 is itself required by criterion 1789.
             # Keep it separate from Dawnstar Village and Greengill Coast.
+            rows = [(set(areas[art, files[0]]), files[0], None) for _, files in regions]
             claimed = {i for i, (_, files) in enumerate(regions, 1)
                        if build == RETAIL and art == 127 and files[0] == 272721}
             for achievement, criterion, asset, ids, px, py in extra.pop(art, []):
@@ -213,11 +288,17 @@ def generate(folder):
                     raise ValueError(f"{build}: review ambiguous image for objective {criterion}")
                 pos = matches[0] if matches and matches[0] not in claimed else "nil"
                 claimed.update(matches)
+                if pos == "nil":
+                    rows.append((set(ids), None, asset))
+                else:
+                    rows[pos-1] = (set(ids), rows[pos-1][1], asset)
                 names = "{ " + ", ".join(map(str, ids)) + " }"
                 lines.append(f"        objective(art[{art}], {pos}, {achievement}, {criterion},"
                              f" {asset}, {names}, {px:g}, {py:g})")
                 if build == FOREVER and art == 2168:
                     lines.append(f"        art[{art}][{pos}].previewOnly = true")
+            if build == FOREVER:
+                lines.append(legacy_keys(art, rows, legacy[art]))
             if art in empty:
                 rects = ", ".join("{ " + ", ".join(map(str, rect)) + " }" for rect in sorted(empty[art]))
                 lines.append(f"        art[{art}].emptyOverlays = {{ {rects} }}")

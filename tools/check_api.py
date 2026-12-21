@@ -165,7 +165,7 @@ FRAME_FILES = [
     "Blizzard_MapCanvas/MapCanvas_DataProviderBase.lua",
     "Blizzard_SharedMapDataProviders/MapExplorationDataProvider.lua",
     "Blizzard_SharedMapDataProviders/MapExplorationDataProvider.xml",
-    # Legacy exploration uses achievement globals without generated signatures.
+    # Forever uses the full Legacy list for shading. Both clients use achievement globals without generated signatures.
     # The objective tracker also consumes the asset and criterion ID results.
     "Blizzard_LegacySystem/Blizzard_LegacyChallengeButton.lua",
     "Blizzard_LegacySystem/Blizzard_LegacyChallenges.lua",

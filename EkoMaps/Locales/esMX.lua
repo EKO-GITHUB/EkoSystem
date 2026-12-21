@@ -83,6 +83,11 @@ L.highlightUnavailable = "No hay datos de exploración disponibles para este map
 L.fullyExplored = "Has explorado todas las áreas de este mapa."
 L.unexploredCount = "Zonas sin explorar en azul: %d"
 L.highlightHint = "Haz clic para que las zonas sin explorar parpadeen en azul. Pasa el cursor por el mapa para ver los nombres. Las marcas indican zonas exploradas. El mapa recuerda tu elección al volver a abrirlo."
+L.optionalArea = "%s · Opcional"
+L.optionalHint = "Haz clic para resaltar las zonas sin explorar. Las de color ámbar son opcionales para el logro de la zona."
+L.optionalCount = "Zonas sin explorar: %d. Las de color ámbar son opcionales para el logro de la zona."
+L.mapOnly = "Explorar este lugar revela el mapa. Es opcional para el logro de la zona."
+L.alreadyCredited = "Este lugar ya cuenta para el logro. Explóralo para revelar el mapa."
 L.checkAchievement = "Consulta el progreso de tu logro para %s."
 
 -- Library book pickup directions by turn-in quest.

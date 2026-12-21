@@ -139,15 +139,24 @@ function W.MapTile(parent)
     return t
 end
 
--- Give adjacent areas different shades of blue without changing the map art.
-local blues = { W.override }
-for _, mix in ipairs({ 0.6, 0.3, 0.15, 0.45 }) do
-    local tone = {}
-    for i = 1, 3 do tone[i] = W.override[i] + mix*(W.raised[i]-W.override[i]) end
-    blues[#blues+1] = tone
+-- Keep neighboring discoveries distinct within each highlight color.
+local function shades(base, dark)
+    local tones = { base }
+    for _, mix in ipairs({ 0.6, 0.3, 0.15, 0.45 }) do
+        local tone = {}
+        for i = 1, 3 do tone[i] = base[i] + mix*(dark[i]-base[i]) end
+        tones[#tones+1] = tone
+    end
+    return tones
+end
+local blues, ambers = shades(W.override, W.raised), shades(W.warning, W.ink)
+
+local function highlightColor(shade, optional)
+    local palette = optional and ambers or blues
+    return palette[shade] or palette[1]
 end
 
-function W.SetMapTile(tile, fileID, x, y, width, height, shade)
+function W.SetMapTile(tile, fileID, x, y, width, height, shade, optional)
     tile:Hide()
     tile:ClearAllPoints()
     if not fileID then
@@ -155,7 +164,7 @@ function W.SetMapTile(tile, fileID, x, y, width, height, shade)
         return
     end
     -- Always reset the pooled tile when returning to the quiet gray preview.
-    if shade then tile:SetVertexColor(unpack(blues[shade] or W.override)) else tile:SetVertexColor(1, 1, 1, 1) end
+    if shade then tile:SetVertexColor(unpack(highlightColor(shade, optional))) else tile:SetVertexColor(1, 1, 1, 1) end
     tile:SetAlpha(shade and 1 or 0.55)
     tile:SetSize(width, height)
     tile:SetPoint("TOPLEFT", x, -y)
@@ -171,11 +180,11 @@ function W.MapCell(parent, foreground)
     return t
 end
 
-function W.SetMapCell(cell, rect, shade)
+function W.SetMapCell(cell, rect, shade, optional)
     cell:Hide()
     cell:ClearAllPoints()
     if not rect then return end
-    local color = blues[shade] or W.override
+    local color = highlightColor(shade, optional)
     cell:SetColorTexture(color[1], color[2], color[3], 0.65)
     cell:SetAlpha(1)
     cell:SetPoint("TOPLEFT", rect.x, -rect.y)

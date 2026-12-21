@@ -83,6 +83,11 @@ L.highlightUnavailable = "이 지도에서는 탐험 정보를 확인할 수 없
 L.fullyExplored = "이 지도의 모든 지역을 탐험했습니다."
 L.unexploredCount = "파란색 미탐험 지역: %d개"
 L.highlightHint = "클릭하면 미탐험 지역이 파란색으로 깜박입니다. 지도에 마우스를 올리면 지역 이름이 표시됩니다. 탐험한 지역은 체크 표시로 구분됩니다. 지도를 다시 열어도 설정이 유지됩니다."
+L.optionalArea = "%s · 선택 사항"
+L.optionalHint = "클릭하면 미탐험 지역이 강조됩니다. 호박색 지역은 해당 지역 탐험 업적에 필요하지 않습니다."
+L.optionalCount = "미탐험 지역: %d개. 호박색 지역은 해당 지역 탐험 업적에 필요하지 않습니다."
+L.mapOnly = "이곳을 탐험하면 지도가 밝혀집니다. 지역 탐험 업적에는 필요하지 않습니다."
+L.alreadyCredited = "이미 업적에 반영된 곳입니다. 이곳을 탐험하면 지도가 밝혀집니다."
 L.checkAchievement = "업적에서 %s 탐험 진행 상황을 확인하세요."
 
 -- Library book pickup directions by turn-in quest.
