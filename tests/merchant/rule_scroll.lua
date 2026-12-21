@@ -41,6 +41,7 @@ return function(newClient, eq)
     s.click(L.refresh)
     eq(f.total.text, L.itemTypes:format(11))
     eq(first.amount.text, "—")
+    eq(first.mark:IsEnabled(), true)
     s.contents[1][1].hyperlink = dew.hyperlink
     s.click(L.refresh)
 
@@ -115,6 +116,7 @@ return function(newClient, eq)
     eq(first.item.id, 304)
     first.reset.handlers.OnEnter(first.reset)
     s.mouseDown(first.reset)
+    s.prices["item:304"] = 1
     R.set(304, "Saved 304", "sell")
     first.reset.handlers.OnMouseUp(first.reset, "LeftButton")
     first.reset.handlers.OnClick(first.reset, "LeftButton")

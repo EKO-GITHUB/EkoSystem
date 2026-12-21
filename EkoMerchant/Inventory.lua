@@ -97,6 +97,51 @@ local function positive(value)
     return not secret(value) and type(value) == "number" and value > 0
 end
 
+-- A rule applies to the whole item ID. A carried variant's own link and
+-- no-value flag take precedence over the generic price for an absent item.
+local function priced(item, price)
+    return (not item or (knownFlag(item.hasNoValue) and not item.hasNoValue))
+        and positive(price) and price % 1 == 0
+end
+
+function I.hasVendorPrice(id, item)
+    if not C_Item or not C_Item.GetItemInfo then return false end
+    if item and (secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "") then return false end
+    local ok, _, _, _, _, _, _, _, _, _, _, price = pcall(C_Item.GetItemInfo, item and item.hyperlink or id)
+    return ok and priced(item, price)
+end
+
+-- Check the visible Keep rows together, or a single ID just before writing.
+-- A failed bag read cannot establish that the item is absent.
+local function checkPrices(ids)
+    if not next(ids) or not I.canBrowse() then return {} end
+    local result = {}
+    for bag = 0, E.LastBag() do
+        local slots = C.GetContainerNumSlots(bag)
+        if secret(slots) or type(slots) ~= "number" or slots < 0 or slots % 1 ~= 0 then return {} end
+        for slot = 1, slots do
+            local item = C.GetContainerItemInfo(bag, slot)
+            if secret(item) or (item and not positive(item.itemID)) then return {} end
+            if item and ids[item.itemID] and result[item.itemID] ~= false then
+                result[item.itemID] = I.hasVendorPrice(item.itemID, item)
+            end
+        end
+    end
+    for id in pairs(ids) do
+        if result[id] == nil then result[id] = I.hasVendorPrice(id) end
+    end
+    return result
+end
+
+function I.markableIDs(ids)
+    local ok, result = pcall(checkPrices, ids)
+    return ok and result or {}
+end
+
+function I.canMark(id)
+    return I.markableIDs({ [id] = true })[id] == true
+end
+
 local function protected(bag, slot, item, discard)
     if not knownFlag(item.isLocked) or not knownFlag(item.hasNoValue) or not knownFlag(item.hasLoot) then return end
     if item.isLocked or item.hasNoValue or item.hasLoot then return true end
@@ -116,8 +161,8 @@ local function protected(bag, slot, item, discard)
     return purchase.money ~= 0 or purchase.itemCount ~= 0 or purchase.currencyCount ~= 0
 end
 
--- The Bags tab can edit rules for protected and unpriced items too. Only sale
--- candidates carry a revision, so management rows can never be offered.
+-- Keep and Reset remain available on unpriced items. Only sale candidates
+-- carry a revision, so management rows can never be offered.
 local function describe(bag, slot, item, mode)
     local browsing, discard = mode == "browse", mode == "discard"
     if secret(item.quality) or secret(item.iconFileID)
@@ -136,8 +181,9 @@ local function describe(bag, slot, item, mode)
         if discard and (name == "" or quality ~= 0 or price < 0 or price % 1 ~= 0 or class < 0
             or class % 1 ~= 0 or secret(item.itemName) or (item.itemName and item.itemName ~= name)) then return nil, true end
         if quality < 0 or quality ~= item.quality or price <= 0 or class == Enum.ItemClass.Questitem then return end
-    elseif not name and not secret(item.itemName) then
-        name = item.itemName
+    else
+        if not priced(item, price) then price = 0 end
+        if not name and not secret(item.itemName) then name = item.itemName end
     end
     return {
         bag = bag, slot = slot, id = item.itemID, link = item.hyperlink, name = name or "#" .. item.itemID,

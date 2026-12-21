@@ -130,7 +130,8 @@ local function refresh(frame, painted)
                     elseif bag ~= state.bag or slot ~= state.slot or item.itemID ~= state.id then
                         state.id = nil
                     end
-                    showBadge(button, not item.isFiltered and R.isJunk(item.itemID, item.quality))
+                    showBadge(button, not item.isFiltered and R.isJunk(item.itemID, item.quality)
+                        and B.Inventory.hasVendorPrice(item.itemID, item))
                 end
             end
         end
@@ -173,7 +174,15 @@ function bags.Refresh()
     if not bags.active then return end
     for frame in pairs(containers) do refresh(frame, false) end
 end
-bags:SetScript("OnEvent", E.Diagnostics.Guard(B, "badges", nil, bags.Refresh, suspend))
+bags:SetScript("OnEvent", E.Diagnostics.Guard(B, "badges", nil, function(_, event, id, loaded)
+    if event ~= "ITEM_DATA_LOAD_RESULT" then return bags.Refresh() end
+    if not integer(id, 1) or secret(loaded) or not loaded then return end
+    for frame, slots in pairs(containers) do
+        for _, state in pairs(slots) do
+            if state.id == id then refresh(frame, false) break end
+        end
+    end
+end, suspend))
 
 function bags.Apply()
     if bags.failed then return end
@@ -185,6 +194,7 @@ function bags.Apply()
         for _, frame in ipairs(ContainerFrameContainer.ContainerFrames or {}) do watch(frame) end
     end
     E.Listen(bags, "BAG_UPDATE_DELAYED")
+    E.Listen(bags, "ITEM_DATA_LOAD_RESULT")
     E.Listen(bags, "PLAYER_REGEN_ENABLED")
     for frame in pairs(containers) do refresh(frame, true) end
 end

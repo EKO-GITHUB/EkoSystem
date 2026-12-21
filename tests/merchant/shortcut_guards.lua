@@ -8,7 +8,7 @@ return function(newClient, eq, forever)
     local buttons = s.addBag(0, 3, 1)
     local button = buttons[1]
     local item = s.item(1, 200, 1, 7)
-    item.quality, item.hyperlink, item.itemName = 5, nil, "Charm"
+    item.quality, item.itemName = 5, "Charm"
     local other = s.item(2, 201, 2, 6)
     local extra
     if not forever then
@@ -59,6 +59,15 @@ return function(newClient, eq, forever)
     blocked(s, "cursor", "item")
     blocked(s.bindings, "J", "TOGGLECHARACTER0")
     blocked(s.overrides, "J", "CLICK Addon")
+    blocked(item, "hyperlink", nil)
+    blocked(item, "hyperlink", "")
+    blocked(item, "hasNoValue", true)
+    blocked(item, "hasNoValue", nil)
+    blocked(s.prices, item.hyperlink, 0)
+    blocked(s.prices, item.hyperlink, -1)
+    blocked(s.prices, item.hyperlink, nil)
+    blocked(g.C_Item, "GetItemInfo", nil)
+    blocked(g.C_Item, "GetItemInfo", function() error("unavailable price") end)
     blocked(item, "isLocked", true)
     blocked(item, "isFiltered", true)
     blocked(item, "quality", nil)
@@ -78,7 +87,8 @@ return function(newClient, eq, forever)
 
     local restricted = {}
     g.issecretvalue = function(value) return value == restricted end
-    for _, field in ipairs({ "itemID", "quality", "hyperlink", "itemName", "isFiltered", "isLocked", "stackCount" }) do
+    blocked(s.prices, item.hyperlink, restricted)
+    for _, field in ipairs({ "itemID", "quality", "hyperlink", "itemName", "isFiltered", "isLocked", "stackCount", "hasNoValue" }) do
         blocked(item, field, restricted)
     end
     for _, field in ipairs({ "GetCurrentKeyBoardFocus", "InCombatLockdown", "GetMouseFoci" }) do

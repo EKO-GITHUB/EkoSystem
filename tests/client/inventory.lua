@@ -74,6 +74,7 @@ return function(s, forever)
 
     s.quality, s.classes = {}, {}
     env.C_Item = { GetItemIconByID = function(id) return id + 1000 end, GetItemInfo = function(link)
+        if type(link) == "number" then link = "item:" .. link end
         if s.prices[link] then return link, link, s.quality[link] or 0, nil, nil, nil, nil, nil,
             s.gear[link] and "INVTYPE_HEAD" or "", nil, s.prices[link], s.classes[link] or 15 end
     end }

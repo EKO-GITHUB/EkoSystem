@@ -135,14 +135,16 @@ All four Trash tabs list items alphabetically by name, ignoring capitalization. 
 
 Scroll **Bags**, **Keep list** and **Sell list** with the wheel or drag the scrollbar. Hover over an icon to see its action and the item it affects.
 
+**Mark junk** requires a positive vendor sell price. If any carried copy has no vendor value or its price is still loading, the bin is disabled and the shortcut and drop target will ignore it. For items you no longer carry, EkoMerchant checks the price by item ID. You can still protect an item, remove an old rule or reset it.
+
 - **Bags** shows each carried item ID once, even across several bags or stacks. The header counts item types. Prices are per item. A dash means there’s no single known positive vendor price.
 - **Keep list** and **Sell list** include items you no longer carry. On all three tabs, the **check mark** protects every copy and the **bin** marks an item of any quality as junk. Click a highlighted icon again to remove the rule. Rules apply to every character on this account in this client, even when you edit from the Character tab.
-- The **circular arrow** resets only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
+- The **circular arrow** resets only that item ID’s Keep or Sell rule, completed learning visits and pending pickup or sale observation. You can reset a carried item before it has a rule. Gray items with vendor value count as junk again immediately and can auto-sell on the next visit. Higher qualities stop counting as junk. **Undo** in settings restores the previous rule and completed visits.
 - **To sell** shows each eligible stack separately. The check mark protects all copies of that item. The header totals all eligible stacks. **Sell shown** offers only the displayed page of up to eight stacks for the amount on the button. Check the result with the merchant, then choose **Refresh**.
 
 After assigning the [junk binding](#key-bindings), hover over a bag item of any quality and press your key to mark it as junk. Press again to unmark it. The rule applies to all copies across the account. Unmarking a gray item adds it to **Keep**. You’ll see the change in local chat.
 
-A tiny bin in the top right of a slot marks junk, including gray items you haven’t protected. It works away from merchants and with no key assigned. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
+A tiny bin in the top right of a slot marks junk with a known vendor sell price, including gray items you haven’t protected. It works away from merchants and with no key assigned. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
 
 Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchant** and the legacy **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
 
