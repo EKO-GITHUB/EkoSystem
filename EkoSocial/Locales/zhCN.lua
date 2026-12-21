@@ -2,6 +2,7 @@ if GetLocale() ~= "zhCN" then return end
 local _, S = ...
 local L = S.L
 
+L.mode = "回应方式"
 L.gratitude = "感谢"
 L.milestones = "里程碑"
 L.buffs = "感谢增益效果"
@@ -15,7 +16,7 @@ L.levelsHint = "向附近升级的友方玩家表示祝贺，前提是你选中�
 L.ask = "询问"
 L.askHint = "点击按钮或使用已绑定的按键发送表情。小队和团队成员除外。"
 L.automaticHint = "无需确认，立即发送魔兽世界内置的公开表情。"
-L.guidance = "询问会显示预览。自动会发送公开表情。小队和团队成员除外。"
+L.guidance = "所有已开启的回应共用同一种方式。小队和团队成员除外。"
 L.respond = "发送表情"
 L.kings = "对%s施放了感恩祝福。"
 L.might = "对%s施放了感激祝福。"

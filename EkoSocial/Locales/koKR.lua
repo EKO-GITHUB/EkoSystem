@@ -2,6 +2,7 @@ if GetLocale() ~= "koKR" then return end
 local _, S = ...
 local L = S.L
 
+L.mode = "응답 방식"
 L.gratitude = "감사"
 L.milestones = "성장"
 L.buffs = "강화 효과에 감사"
@@ -15,7 +16,7 @@ L.levelsHint = "근처에서 대상으로 지정했거나 이름표가 보이는
 L.ask = "묻기"
 L.askHint = "클릭하거나 지정한 단축키로 감정표현을 보냅니다. 파티원과 공격대원은 제외합니다."
 L.automaticHint = "확인 없이 즉시 WoW 기본 감정표현을 공개적으로 보냅니다."
-L.guidance = "묻기는 미리보기를 표시하고 자동은 공개 감정표현을 보냅니다. 파티원과 공격대원은 제외합니다."
+L.guidance = "활성화한 모든 응답에 같은 방식이 적용됩니다. 파티원과 공격대원은 제외됩니다."
 L.respond = "감정표현 보내기"
 L.kings = "%s 님에게 감사의 축복을 시전합니다."
 L.might = "%s 님에게 고마움의 축복을 시전합니다."

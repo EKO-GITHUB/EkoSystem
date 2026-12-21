@@ -2,6 +2,7 @@ if GetLocale() ~= "frFR" then return end
 local _, S = ...
 local L = S.L
 
+L.mode = "Mode de réponse"
 L.gratitude = "Remerciements"
 L.milestones = "Étapes"
 L.buffs = "Remercier pour les bonus"
@@ -15,7 +16,7 @@ L.levelsHint = "Félicite un personnage allié proche qui gagne un niveau si vou
 L.ask = "Demander"
 L.askHint = "Envoyez l’emote par clic ou raccourci. Les membres du groupe et du raid sont exclus."
 L.automaticHint = "Envoie aussitôt une emote publique de WoW sans confirmation."
-L.guidance = "Demander affiche un aperçu. Auto envoie une emote publique. Les membres du groupe et du raid sont exclus."
+L.guidance = "Ce mode vaut pour toutes les réponses activées. Les membres du groupe et du raid sont exclus."
 L.respond = "Envoyer l’emote"
 L.kings = "lance Bénédiction de gratitude sur %s."
 L.might = "lance Bénédiction de reconnaissance sur %s."

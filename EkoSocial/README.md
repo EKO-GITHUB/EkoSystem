@@ -4,7 +4,9 @@ EkoSocial depends only on EkoSystem. [Player guide](../docs/PLAYER_GUIDE.md#ekos
 
 ## Recognition and delivery
 
-Each interaction has independent Account and Character values. [Settings.lua](Settings.lua) preserves saved `false` as Off (the default) and `true` as Ask. Only `"automatic"` enables Automatic. A mode change discards pending observations for that interaction. Missing sending APIs disable only sources that use them.
+Each interaction has an independent switch, Off by default. All enabled interactions share one Response mode, Ask by default. Both the switches and the mode support Account and Character overrides. Changing the mode cancels previews and observations across all sources. Turning off one switch clears only that source. An unavailable sending API disables responses in the selected mode without switching modes.
+
+[Settings.lua](Settings.lua) converts legacy `true` (Ask) and `"automatic"` to On, keeping explicit Off and missing switches distinct. It resolves each character’s old choices against the old account settings before conversion. Only uniformly automatic enabled responses keep Automatic. Mixed choices become Ask. Characters inherit the account mode unless their effective choices require a different mode.
 
 [Prompt.lua](Prompt.lua) limits previews and automatic responses together to one per 15 seconds and one per person per ten minutes. Track both the GUID and full name in memory so a named resurrection shares the same cooldown. Ignored and dismissed previews count. Never queue another response behind one already shown.
 

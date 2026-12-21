@@ -2,6 +2,7 @@ if GetLocale() ~= "ptBR" then return end
 local _, S = ...
 local L = S.L
 
+L.mode = "Modo de resposta"
 L.gratitude = "Agradecimentos"
 L.milestones = "Conquistas"
 L.buffs = "Agradecer por benefícios"
@@ -15,7 +16,7 @@ L.levelsHint = "Parabeniza um aliado próximo ao subir de nível se estiver sele
 L.ask = "Perguntar"
 L.askHint = "Envie o gesto com um clique ou uma tecla atribuída. Integrantes do grupo e da raide são excluídos."
 L.automaticHint = "Envia imediatamente um gesto público padrão do WoW sem pedir confirmação."
-L.guidance = "Perguntar mostra uma prévia. Auto envia um gesto público. Integrantes do grupo e da raide são excluídos."
+L.guidance = "O modo vale para todas as respostas ativas. Integrantes do grupo e da raide são excluídos."
 L.respond = "Enviar gesto"
 L.kings = "lança Bênção da Gratidão em %s."
 L.might = "lança Bênção do Apreço em %s."
