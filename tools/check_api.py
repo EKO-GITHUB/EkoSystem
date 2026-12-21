@@ -60,7 +60,7 @@ SYSTEMS = {
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset "
                         "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
     "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
-    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
+    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetFontHeight SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetHeight SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
@@ -108,6 +108,8 @@ SYSTEMS = {
     "Build": "GetBuildInfo",
 }
 FRAME_FILES = [
+    # EkoSocial's multilingual preview inherits the SystemFont_Med1 family.
+    "Blizzard_Fonts_Shared/Shared/Fonts.xml",
     # Trade slot and money getters are legacy globals. Watch their native callers
     # along with the aura, cast, roster and nameplate consumers for EkoSocial.
     "Blizzard_UIPanels_Game/Mainline/TradeFrame.lua",
