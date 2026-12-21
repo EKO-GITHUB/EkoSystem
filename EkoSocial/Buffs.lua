@@ -43,10 +43,7 @@ local function incoming(update)
             and S.text(aura.name) then
             local guid = S.read(C_UnitAuras.GetAuraCasterGUID, "player", aura.auraInstanceID)
             local person = S.person(guid)
-            if person then
-                S.offer(buffs, person, aura.name, replies[aura.spellId])
-                if S.pending then return end
-            end
+            if person and S.offer(buffs, person, aura.name, replies[aura.spellId]) then return end
         end
     end
 end

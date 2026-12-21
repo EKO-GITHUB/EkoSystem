@@ -14,10 +14,17 @@ local function canSend()
         and S.read(C_SocialRestrictions and C_SocialRestrictions.CanSendChat) == true
 end
 
+local function request(action, fn, ...)
+    S.sending = true
+    local ok = E.Diagnostics.Call(S.name, "emote", action, fn, ...)
+    S.sending = nil
+    if not ok and not S.blocked then S.stop() end
+end
+
 local function send(offer)
     if not canSend() or GetTime() >= offer.expires or not S.outside(offer.person) then return end
     if panel.preview:IsTruncated() or (offer.validate and not offer.validate()) then return end
-    if S.blocked or not offer.source.active or not panel:IsVisible() then return end
+    if S.blocked or offer.source.mode ~= true or not panel:IsVisible() then return end
     -- Request the displayed emote directly in the input handler, before
     -- any OnHide scripts run. A normal return does not confirm delivery.
     C_ChatInfo.SendChatMessage(offer.message, "EMOTE")
@@ -27,9 +34,8 @@ local function respond()
     local offer = S.pending
     if not offer or not panel:IsVisible() then return end
     S.pending = nil -- Consume before any callback can re-enter this handler.
-    local ok = E.Diagnostics.Call(S.name, "emote", "SendChatMessage", send, offer)
+    request("SendChatMessage", send, offer)
     S.dismiss()
-    if not ok and not S.blocked then S.stop() end
 end
 
 BINDING_NAME_EKOSOCIAL_RESPOND = L.respond
@@ -48,12 +54,30 @@ local function build()
     panel.onClose = S.dismiss
 end
 
+local function perform(token, recipient)
+    -- Blizzard's caller and declaration disagree on the return value.
+    -- Request one directed emote without changing target or retrying.
+    C_ChatInfo.PerformEmote(token, recipient)
+end
+
 function S.offer(source, person, title, phrase, validate)
-    if S.pending or not person or S.blocked or not source.active or not canSend() then return end
-    local now, id = GetTime(), person.guid or person.name
+    if S.pending or S.sending or not person or S.blocked or not source.active or not canSend() then return end
+    local now, recipient = GetTime(), person.full or person.name
+    if not S.text(recipient) then return end
     if last and now - last < 15 then return end
     for key, time in pairs(recent) do if now - time >= 600 then recent[key] = nil end end
-    if recent[id] then return end
+    -- Solo resurrection can identify the same person only by name. Keep the
+    -- realm on Retail so namesakes from other realms have distinct cooldowns.
+    local id = person.guid or recipient
+    if recent[id] or recent[recipient] then return end
+    if source.mode == "automatic" then
+        if not S.outside(person) or (validate and not validate()) then return end
+        if S.blocked or source.mode ~= "automatic" or not C_ChatInfo.PerformEmote then return end
+        last, recent[id], recent[recipient] = now, now, now
+        request("PerformEmote", perform, source == S.levels and "CONGRATULATE" or "THANK", recipient)
+        return true
+    end
+    if source.mode ~= true then return end
     local message = phrase:format(person.name)
     if #message > 255 then return end
     if not panel then build() end
@@ -61,7 +85,8 @@ function S.offer(source, person, title, phrase, validate)
     panel.preview:SetText("/e " .. message)
     if panel.preview:IsTruncated() then return end
     local offer = { source = source, person = person, message = message, expires = now+8, validate = validate }
-    S.pending, recent[id], last = offer, now, now
+    S.pending, last, recent[id], recent[recipient] = offer, now, now, now
     timer = C_Timer.NewTimer(8, function() if S.pending == offer then S.dismiss() end end)
     panel:Show()
+    return true
 end

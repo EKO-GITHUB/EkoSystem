@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga
 ## Author: EKO
-## Version: 0.31.1
+## Version: 0.32.0
 ## Notes: Review junk and manage Keep and Sell rules with /ekomerchant.
 ## Notes-deDE: Mit /ekomerchant Plunder prüfen und Schutz- und Verkaufsliste verwalten.
 ## Notes-esES: Revisa la basura y gestiona las listas de protección y venta con /ekomerchant.

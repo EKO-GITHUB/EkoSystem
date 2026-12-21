@@ -26,7 +26,7 @@ SYSTEMS = {
     "Connection": "GetRealmName",
     "PlayerScript": "GetMoney IsInGuild IsPlayerMoving GetPlayerFacing "
                     "ResurrectGetOfferer ResurrectHasSickness AcceptResurrect DeclineResurrect CheckInteractDistance",
-    "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage SendChatMessage InChatMessagingLockdown",
+    "ChatInfo": "RegisterAddonMessagePrefix SendAddonMessage SendChatMessage PerformEmote InChatMessagingLockdown",
     "ChatConstants": "RegisterAddonMessagePrefixResult SendAddonMessageResult RestrictedForMacroChatMessages",
     "SocialRestrictions": "CanSendChat",
     "Expansion": "IsTrialAccount IsVeteranTrialAccount",
@@ -212,6 +212,8 @@ FRAME_FILES = [
     "Blizzard_SettingsDefinitions_Frame/Keybindings.lua",
     "Blizzard_Settings_Shared/Blizzard_Keybindings.lua",
     "Blizzard_SharedXML/BindingUtil.lua",
+    # Directed built-in emote tokens and the native PerformEmote caller.
+    "Blizzard_ChatFrameBase/Mainline/ChatEmoteConstants.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameSetup.lua",
     "Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua",

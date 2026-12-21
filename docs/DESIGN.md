@@ -17,7 +17,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
 | EkoAuras | Visible status effects | Player buffs, debuffs and permitted reminders |
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
-| EkoSocial | Nearby public emote previews | Separate switches for buff, resurrection and gift gratitude and nearby level-up congratulations. [Detection and restrictions](../EkoSocial/README.md) |
+| EkoSocial | Nearby public emotes | Separate Off, Ask and Automatic choices for buff, resurrection and gift gratitude and nearby level-up congratulations. [Detection and restrictions](../EkoSocial/README.md) |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
 | EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. |
 
@@ -37,9 +37,9 @@ The [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d368666
 
 The [TOC DefaultState](https://warcraft.wiki.gg/wiki/The_TOC_Format#DefaultState) for EkoBags is disabled. Loading the module through AddOns is the sole inventory opt-in. Ignore legacy `combined` preferences without deleting saved data. EkoBags uses the [native combined container](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua) for slots, search, tooltips and drag behavior. A temporary display change must leave saved Blizzard preferences intact. A bag open can request one native sort. Never schedule a delayed surprise sort after an unsafe opening.
 
-### Social prompts
+### Social responses
 
-[EkoSocial](../EkoSocial/README.md) identifies passersby using game events only. Each enabled source owns its listeners and temporary observations. They share one expiring preview and session cooldowns. Only the button and native binding can request a public emote. Recheck group membership, combat, chat restrictions, life and expiry before sending. Discard uncertainty without retrying. Keep all player identities in memory only.
+[EkoSocial](../EkoSocial/README.md) identifies passersby using game events only. Each enabled source owns its listeners and temporary observations. A mode change discards that source’s pending interaction. Preserve saved booleans as Off and Ask. Only the explicit `"automatic"` choice requests a directed built-in emote on the event. Ask requires the button or native binding for its expiring custom preview. Both modes share session cooldowns. Recheck group membership, combat, chat restrictions, life and any event-specific conditions before sending. Discard uncertainty without retrying. Keep all player identities in memory only.
 
 ### Maps
 
