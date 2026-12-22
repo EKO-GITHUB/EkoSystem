@@ -34,6 +34,9 @@ SYSTEMS = {
     "Locale": "GetLocale",
     # Uncapped quick sales use After between individually checked UseContainerItem calls.
     "UITimer": "After NewTimer",
+    # Breath value, maximum, drain rate and pause state for the low breath warning.
+    "MirrorTimer": "GetMirrorTimerInfo GetMirrorTimerProgress",
+    "Sound": "PlaySound",
     "FrameScript": "issecretvalue issecrettable",
     "GameCursor": "GetCursorInfo ClearCursor ResetCursor",
     "RestrictedActions": "InCombatLockdown IsAddOnRestrictionActive",
@@ -202,6 +205,10 @@ FRAME_FILES = [
     # Native UI reload flags and stopwatch state saved on PLAYER_LOGOUT.
     "Blizzard_Gamepad/Core.lua",
     "Blizzard_TimeManager/Mainline/Blizzard_TimeManager.lua",
+    # The native breath bar, its Edit Mode container and the RAID_WARNING sound ID.
+    "Blizzard_MirrorTimer/Mainline/MirrorTimer.lua",
+    "Blizzard_MirrorTimer/Mainline/MirrorTimer.xml",
+    "Blizzard_SharedXML/Mainline/SoundKitConstants.lua",
     # UnitPosition movement sampling and its fourth result (world map ID).
     "Blizzard_BoostTutorial/Blizzard_TutorialLogic.lua",
     "Blizzard_PTRFeedback/Blizzard_PTRFeedback.lua",
