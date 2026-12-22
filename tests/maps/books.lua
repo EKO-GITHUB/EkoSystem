@@ -60,7 +60,7 @@ return function(newClient, eq, forever)
     eq(book.glyph.texture, E.Widgets.travelSheet)
     eq(book.glyph.coords[3], 0.5)
     eq(book.glyph:GetWidth(), 16)
-    eq(v.info.label.text, M.L.book .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
     eq(names, 1)
     eq(M.events.events.GET_ITEM_INFO_RECEIVED, true)
     eq(M.events.events.QUEST_TURNED_IN, true)
@@ -78,7 +78,7 @@ return function(newClient, eq, forever)
     s.fire("GET_ITEM_INFO_RECEIVED", 209848, true)
     eq(names, 2)
     eq(M.events.events.GET_ITEM_INFO_RECEIVED, nil)
-    eq(v.info.label.text, title .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · " .. title .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
     eq(queries, reads)
     credit[78146] = true
     s.fire("QUEST_TURNED_IN", 78146)
@@ -91,12 +91,12 @@ return function(newClient, eq, forever)
     credit[78146], title = hidden, hidden
     M.refreshTravel()
     eq(book:IsShown(), true)
-    eq(v.info.label.text, M.L.book .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
     s.fire("GET_ITEM_INFO_RECEIVED", 209848, false)
     eq(M.events.events.GET_ITEM_INFO_RECEIVED, nil)
     g.C_QuestLog, g.C_Item.GetItemInfo = nil, nil
     M.refreshTravel()
-    eq(v.info.label.text, M.L.book .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
     map:Hide()
     eq(M.events.events.QUEST_TURNED_IN, nil)
     eq(M.events.events.GET_ITEM_INFO_RECEIVED, nil)
@@ -107,7 +107,7 @@ return function(newClient, eq, forever)
         return "Book " .. id
     end
     map:Show()
-    eq(v.info.label.text, "Book 209846 · 46.0, 36.3\n" .. M.L.bookAt78143)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · Book 209846 · 46.0, 36.3\n" .. M.L.bookAt78143)
 
     -- Check both projections against the local quest and item pairs. Hover
     -- every book, including crowded ports and the two Blackrock markers.
@@ -153,7 +153,7 @@ return function(newClient, eq, forever)
                 v.root.handlers.OnUpdate(v.root, 0.2)
                 local hint = M.L["bookAt" .. quest]
                 eq(hint ~= nil and hint ~= "", true)
-                eq(v.info.label.text, "Book " .. item .. " · " .. M.pair(p) .. "\n" .. hint)
+                eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · Book " .. item .. " · " .. M.pair(p) .. "\n" .. hint)
                 eq(v.info:GetHeight() >= v.info.label:GetStringHeight()+10, true)
             end
         end
@@ -190,7 +190,7 @@ return function(newClient, eq, forever)
     local before = names
     map:OnMapChanged()
     eq(v.travel, nil)
-    eq(v.info.label.text, "Mine")
+    eq(v.info.label.text, E.Widgets.GlyphText("EkoMaps") .. " · Mine")
     eq(names, before)
     eq(pin.item, 209848)
     M:Disable()

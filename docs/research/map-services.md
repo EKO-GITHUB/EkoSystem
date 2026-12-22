@@ -40,7 +40,7 @@ A marker does not check reputation, level, skill, stock or whether an NPC is cur
 
 ## Names
 
-Category, station and special trainer names are EkoMaps translations. Profession names come from `C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID)`. Both clients declare the same function and use it in the [guild member list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Communities/CommunitiesMemberList.lua). If no name is available, show the category and position. NPC names are not shipped because only the English ones would be readable everywhere.
+Category, station and special trainer names are EkoMaps translations. Profession names come from `C_TradeSkillUI.GetTradeSkillDisplayName(skillLineID)`. Both clients declare the same function and use it in the [guild member list](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Communities/CommunitiesMemberList.lua). The readout shows the category’s symbol, then the profession, station or special trainer name and the position. If there is no such name, show the category instead. NPC names are not shipped because only the English ones would be readable everywhere.
 
 ## Coordinate check
 

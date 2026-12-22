@@ -74,7 +74,7 @@ return function(newClient, eq, forever)
         return v.info.label.text
     end
     eq(M.events.events.GLOBAL_MOUSE_DOWN, nil)
-    eq(readout(), M.L.crossing .. " · Area 45")
+    eq(readout(), E.Widgets.GlyphText("crossing") .. " · Area 45")
     assert(not click("RightButton") and not click("MiddleButton") and not click(secret))
     s.modified = true
     assert(not click())
@@ -93,7 +93,7 @@ return function(newClient, eq, forever)
     map.id, unavailable = wet, arathi
     assert(not click())
     map:OnMapChanged()
-    eq(readout(), M.L.crossing .. " · Area 45")
+    eq(readout(), E.Widgets.GlyphText("crossing") .. " · Area 45")
     unavailable = nil
     map:OnMapChanged()
     canvas:SetScale(2)
@@ -139,7 +139,7 @@ return function(newClient, eq, forever)
     pin.poiInfo.areaPoiID, pin.protected = 123, true
     assert(not pins(map, 3, "LeftButton"))
     pin.protected = false
-    eq(readout(), M.L.crossing .. " · Bridge")
+    eq(readout(), E.Widgets.GlyphText("crossing") .. " · Bridge")
     assert(not pins(map, 1, "LeftButton") and not pins(map, 2, "LeftButton"))
     assert(not pins(map, 3, "RightButton"))
     eq(pins(map, 3, "LeftButton"), true)
@@ -148,7 +148,7 @@ return function(newClient, eq, forever)
     back()
     E.Edit(M, "account", "pins", true)
     assert(M.change(nil, M.point(wet, map.x, map.y), "My pin"))
-    eq(readout(), "My pin")
+    eq(readout(), E.Widgets.GlyphText("EkoMaps") .. " · My pin")
     assert(not click())
     map.x, map.y = 0.503, 0.804
     local stale = clicks
@@ -168,7 +168,7 @@ return function(newClient, eq, forever)
     E.Undo()
     eq(#E.Diagnostics.List(), 0)
     s.fire("ADDON_ACTION_BLOCKED", M.name, "WorldMapFrame:SetMapID()")
-    eq(readout(), M.L.crossing .. " · Area 38")
+    eq(readout(), E.Widgets.GlyphText("crossing") .. " · Area 38")
     assert(not click())
     M:Disable()
     eq(clicks, nil)

@@ -277,7 +277,11 @@ nearPin = function(p, savedOnly)
             local dx = math.abs((q.x-p.x)*width*zoom + frame.shiftX)
             local dy = math.abs((q.y-p.y)*height*zoom + frame.shiftY)
             if dx <= frame.radius and dy <= frame.radius then
-                if not frame.kind then return q.name, q end
+                if not frame.kind then
+                    -- Match the drawn marker. The point keeps its plain name.
+                    local icon = W.GlyphText(frame.active and "compass" or "EkoMaps", frame.active and W.warning)
+                    return icon .. " · " .. q.name, q
+                end
                 -- A travel marker wins over any service it still touches.
                 local d = dx*dx + dy*dy + (q.service and 1000 or 0)
                 if not distance or d < distance or d == distance and q.linkPOI then nearest, distance = q, d end

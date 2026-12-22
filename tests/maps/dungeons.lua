@@ -76,7 +76,7 @@ return function(newClient, eq, forever)
     end
     local function title(ids)
         local lines = {}
-        for i, id in ipairs(ids) do lines[i] = L.dungeon .. " · Instance " .. id end
+        for i, id in ipairs(ids) do lines[i] = E.Widgets.GlyphText("dungeon") .. " · Instance " .. id end
         return table.concat(lines, "\n")
     end
     -- Every instance inside Blackrock Mountain gets a line. Zoom and hover
@@ -123,7 +123,7 @@ return function(newClient, eq, forever)
     eq(crossing.shiftX, 0)
     eq(crossing.shiftY, 0)
     eq(math.max(math.abs(entrance.shiftX), math.abs(entrance.shiftY)) >= 16, true)
-    eq(hover(crossing), L.crossing .. " · Area 46")
+    eq(hover(crossing), E.Widgets.GlyphText("crossing") .. " · Area 46")
     eq(hover(entrance), title({ 230, 229 }))
     eq(entrance.position.x, 0.348)
 
@@ -200,7 +200,7 @@ return function(newClient, eq, forever)
     E.Edit(M, "account", "places", { { id=1453, x=0.524, y=0.7, name="Mine" } })
     E.Edit(M, "account", "pins", true)
     v.root.handlers.OnUpdate(v.root, 0.2)
-    eq(v.info.label.text, "Mine")
+    eq(v.info.label.text, E.Widgets.GlyphText("EkoMaps") .. " · Mine")
     eq(v.pool[2].glyph:GetWidth(), 24)
     E.Edit(M, "account", "pins", false)
     s.loaded.ForeverDungeonJournal = true

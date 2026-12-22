@@ -118,7 +118,7 @@ return function(newClient, eq, forever)
     eq(first:IsMouseEnabled(), false)
     map.x, map.y = first.position.x, first.position.y
     v.root.handlers.OnUpdate(v.root, 0.2)
-    eq(v.info.label.text, L.mailbox .. " · " .. M.pair(first.position))
+    eq(v.info.label.text, W.GlyphText("mailbox") .. " · " .. L.mailbox .. " · " .. M.pair(first.position))
 
     -- The compass menu offers the same groups in one column.
     local button = v.travelButton

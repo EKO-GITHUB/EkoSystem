@@ -252,13 +252,13 @@ Once a world map feature is on, click the **compass beside the gear** on the map
 
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the three-stop loop lists the next two stops in sailing order. At Menethil Harbor, it reads “Southshore, then Auberdine”.
 
-Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
+Hover over a silver marker to see its symbol and its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
 
 ### Dungeon and raid entrances
 
-On WoW Forever, turn on **/eko → EkoMaps → Icons → Dungeons and raids**, or use the compass menu. It starts off. Open a zone or city map and look for a silver gate. Hover over it for the name. A shared entrance such as Blackrock Mountain lists each dungeon inside.
+On WoW Forever, turn on **/eko → EkoMaps → Icons → Dungeons and raids**, or use the compass menu. It starts off. Open a zone or city map and look for a silver gate. Hover over it for the gate symbol and the name. A shared entrance such as Blackrock Mountain lists each dungeon inside.
 
 The gate marks [the way in from the open world](research/map-dungeons.md), such as the farmhouse in Moonbrook for the Deadmines or the lift for Gnomeregan. The portal can be further inside. A gate can move slightly to clear a nearby marker. Raids without an opening date are left out. A marker does not check your level, keys or attunement.
 
@@ -271,7 +271,7 @@ On WoW Forever, the **Icons** page has three groups at the top right: **Travel**
 - **Services** has innkeepers, mailboxes, bankers, auctioneers, repairs, stable masters, battlemasters, spirit healers and meeting stones.
 - **Trainers and vendors** has class trainers, profession trainers, weapon masters, five kinds of vendors and crafting stations. Class trainers covers your own class, including pet trainers for hunters and demon trainers for warlocks.
 
-Open a zone or city map and hover over a silver symbol for its category and position. Profession trainers show the profession. Crafting stations show whether it’s an anvil, a forge, a moonwell or an alchemy lab. You see what your faction can use. Neighboring NPCs of the same kind share one marker. In a crowded city, a symbol can move slightly to clear another one. Turn on only what you need to keep the map readable.
+Open a zone or city map and hover over a silver symbol for its category and position. Profession trainers show the profession instead of the category. Crafting stations show whether it’s an anvil, a forge, a moonwell or an alchemy lab. You see what your faction can use. Neighboring NPCs of the same kind share one marker. In a crowded city, a symbol can move slightly to clear another one. Turn on only what you need to keep the map readable.
 
 [Locations](research/map-services.md) come from the Questie team. If you also use Questie’s townsfolk icons, choose which addon should show them. A marker does not check your level, reputation or the vendor’s stock.
 
@@ -299,7 +299,7 @@ EkoMaps reads the game’s item count without needing EkoBags. If it cannot conf
 2. Check the map name at the top. With the map closed, new points use your current zone. A draft keeps its original map as you browse. The circular arrow clears the form and switches to the displayed map.
 3. Choose **Save pin** to keep the suggested name or type a new one first. With **Waypoints** off, Enter also saves a new pin. With both features on, Enter starts guidance for a new point without saving it. The silver button shows what Enter will do.
 
-Pins are shared by all characters on this account in this client. Hover a pin for its name. Scroll through **Saved pins** or search by name, map or coordinates. Middle-click a saved marker or select its row to **Edit pin**. Change its name or position and click **Apply** or press Enter. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
+Pins are shared by all characters on this account in this client. Hover a pin for its symbol and name. Scroll through **Saved pins** or search by name, map or coordinates. Middle-click a saved marker or select its row to **Edit pin**. Change its name or position and click **Apply** or press Enter. **Remove** affects just that row. **Undo** reverses the last pin edit before another edit or reload.
 
 ### Follow a waypoint
 

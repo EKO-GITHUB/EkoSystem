@@ -29,7 +29,7 @@ return function(newClient, eq, forever)
         if poi == 5881 then return site("Hidden", secret, 0.4) end
         if poi == 6014 then return site("Portal", 0.4, 0.4) end
     end
-    local prefix = M.L.boat .. " · "
+    local prefix = E.Widgets.GlyphText("boat") .. " · "
     local function switch(id, n)
         map.id = id
         map:OnMapChanged()
@@ -130,7 +130,7 @@ return function(newClient, eq, forever)
     local wing, ship
     for _, frame in ipairs(M.view.pool) do
         if frame.position and frame.position.name == dock.name then ship = frame end
-        if frame.position and frame.position.name == M.L.flight .. " · Wing" then wing = frame end
+        if frame.position and frame.position.name == E.Widgets.GlyphText("flight") .. " · Wing" then wing = frame end
     end
     eq(ship.glyph:GetWidth(), 12)
     eq(math.abs(wing.point[4]-ship.point[4]-14) < 0.001, true)

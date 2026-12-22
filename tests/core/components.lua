@@ -19,6 +19,24 @@ return function(newClient, eq)
             eq((math.max(a, b)+0.05)/(math.min(a, b)+0.05) >= 4.5, true)
         end
     end
+    -- Inline symbols show the same sheet, cell and tint as a texture.
+    local media = [[|TInterface\AddOns\EkoSystem\EkoUI\Media\]]
+    eq(W.GlyphText("dungeon"), media .. "Travel.tga:16:16:0:0:256:128:64:128:64:128:207:222:239|t")
+    eq(W.GlyphText("station"), media .. "Services.tga:16:16:0:0:256:256:192:256:192:256:207:222:239|t")
+    eq(W.GlyphText("compass", W.warning), media .. "Settings.tga:16:16:0:0:512:256:320:384:128:192:255:209:138|t")
+    eq(W.GlyphText("EkoSocial"), media .. "SocialGlyph.tga:16:16:0:0:64:64:0:64:0:64:207:222:239|t")
+    eq(W.GlyphText("missing"), W.GlyphText("general"))
+    eq(W.GlyphText(), W.GlyphText("general"))
+    local drawn = W.Glyph(f, 0, 0, 16, "general")
+    for _, name in ipairs({ "general", "EkoMaps", "banker", "repair", "flight", "book", "innkeeper",
+        "professiontrainer", "EkoSocial", "missing" }) do
+        W.SetGlyph(drawn, name, W.success)
+        local sheet, w, h, left, right, top, bottom = W.GlyphText(name, W.success)
+            :match("^|T(.-):16:16:0:0:(%d+):(%d+):(%d+):(%d+):(%d+):(%d+):121:229:165|t$")
+        eq(sheet, drawn.texture)
+        for i, value in ipairs({ left/w, right/w, top/h, bottom/h }) do eq(value, drawn.coords[i]) end
+    end
+    drawn:Hide()
     local clicks = 0
     local b = W.Button(f, 2, 4, 120, 32, "Test", function() clicks = clicks + 1 end)
     color(b.bg.color, W.surface)

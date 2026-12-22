@@ -95,10 +95,10 @@ return function(newClient, eq, forever)
     -- Questie's default Forever objectives and Blizzard's first quest pins.
     local questLevel = forever and 2020 or 2228
     eq(first:GetFrameLevel() < questLevel, true)
-    eq(v.info.label.text, M.L.flight .. " · Harbor")
+    eq(v.info.label.text, E.Widgets.GlyphText("flight") .. " · Harbor")
     map.x = 0.13
     v.root.handlers.OnUpdate(v.root, 0.2)
-    eq(v.info.label.text, M.L.flight .. " · Inn")
+    eq(v.info.label.text, E.Widgets.GlyphText("flight") .. " · Inn")
     local reads = taxiReads
     map.forbidden = true
     s.fire("TAXI_NODE_STATUS_CHANGED")
@@ -153,7 +153,7 @@ return function(newClient, eq, forever)
     eq(hover(7), true)
     faction = "Horde"
     s.fire("TAXI_NODE_STATUS_CHANGED")
-    eq(first.position.name, M.L.flight .. " · Camp")
+    eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Camp")
     eq(#v.travel, 2)
     faction = secret
     s.fire("TAXI_NODE_STATUS_CHANGED")
@@ -161,7 +161,7 @@ return function(newClient, eq, forever)
     faction, nodes = "Alliance", {}
     s.fire("TAXI_NODE_STATUS_CHANGED")
     eq(#v.travel, forever and 1 or 0)
-    if forever then eq(first.position.name, M.L.flight .. " · Area 150") end
+    if forever then eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Area 150") end
     s.clickButton(options.scopes[2])
     s.clickButton(rows[1].toggle)
     eq(M.active, false)
@@ -175,9 +175,9 @@ return function(newClient, eq, forever)
     eq(#v.travel, 3)
     eq(first.kind, "crossing")
     eq(first.glyph.coords[1], 0.75)
-    eq(first.position.name, M.L.crossing .. " · Bridge")
-    eq(v.pool[2].position.name, M.L.crossing .. " · Area 45")
-    eq(v.pool[3].position.name, M.L.crossing .. " · Area 38")
+    eq(first.position.name, E.Widgets.GlyphText("crossing") .. " · Bridge")
+    eq(v.pool[2].position.name, E.Widgets.GlyphText("crossing") .. " · Area 45")
+    eq(v.pool[3].position.name, E.Widgets.GlyphText("crossing") .. " · Area 38")
     s.clickButton(rows[4].toggle)
     s.clickButton(rows[3].toggle)
     eq(#v.travel, forever and 2 or 1)
@@ -195,7 +195,7 @@ return function(newClient, eq, forever)
     eq(#v.travel, 1)
     eq(first.kind, "portal")
     eq(first.glyph.coords[1], 0.25)
-    eq(first.position.name, M.L.portal .. (forever and " · Area 1657" or " · Gate"))
+    eq(first.position.name, E.Widgets.GlyphText("portal") .. (forever and " · Area 1657" or " · Gate"))
     if not forever then
         pois = secret
         s.fire("AREA_POIS_UPDATED")
@@ -241,10 +241,18 @@ return function(newClient, eq, forever)
     eq(saved, true)
     eq(opened.name, "Mine")
     M.open = open
-    eq(v.info.label.text, "Mine")
+    -- The readout adds the drawn symbol. The saved pin keeps a plain name.
+    local W = E.Widgets
+    eq(v.info.label.text, W.GlyphText("EkoMaps") .. " · Mine")
+    eq(v.pool[2].position, M.places()[1])
+    eq(M.places()[1].name, "Mine")
+    eq(E.Profiles.get(E.db, E.context, M.name, "account", "places")[1].name, "Mine")
     E.Edit(M, "account", "navigation", true)
     M.navigate({ id = map.id, x = map.x, y = map.y, name = "Destination" })
-    eq(v.info.label.text, "Destination")
+    eq(v.info.label.text, W.GlyphText("compass", W.warning) .. " · Destination")
+    eq(v.pool[3].glyph.vertex[1], W.warning[1])
+    eq(M.destination.name, "Destination")
+    eq(M.destinationLabel, "Destination")
     eq(v.pool[3]:GetFrameLevel(), 3201)
     checkSize(v.pool[3], 24)
     E.Edit(M, "character", "portal", false)

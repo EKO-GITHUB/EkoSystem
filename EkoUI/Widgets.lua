@@ -102,19 +102,31 @@ function W.SetIcon(region, asset)
     region:SetTexture(asset)
 end
 
-function W.SetGlyph(region, name, tint)
+-- Find the sheet, column and row of a symbol, then the size of its grid.
+local function glyphCell(name)
+    if name == "EkoSocial" then return W.socialGlyph, 0, 0, 1, 1 end
     local travel, service = travelCells[name], serviceCells[name]
     local columns, rows = (travel or service) and 4 or 8, travel and 2 or 4
     local cell = travel or service or glyphs[name] or glyphs.general
-    local x, y = cell % columns, math.floor(cell / columns)
-    if name == "EkoSocial" then
-        region:SetTexture(W.socialGlyph)
-        region:SetTexCoord(0, 1, 0, 1)
-    else
-        region:SetTexture(travel and W.travelSheet or service and W.serviceSheet or W.sheet)
-        region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
-    end
+    return travel and W.travelSheet or service and W.serviceSheet or W.sheet,
+        cell % columns, math.floor(cell / columns), columns, rows
+end
+
+function W.SetGlyph(region, name, tint)
+    local sheet, x, y, columns, rows = glyphCell(name)
+    region:SetTexture(sheet)
+    region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
     region:SetVertexColor(unpack(tint or W.accent))
+end
+
+-- The same symbol as inline text, for display only. Never save it or pass
+-- it on as a name. Cells are 64 pixels wide and colors run from 0 to 255.
+function W.GlyphText(name, tint)
+    local sheet, x, y, columns, rows = glyphCell(name)
+    local color = tint or W.accent
+    local function byte(i) return math.floor(color[i]*255 + 0.5) end
+    return ("|T%s:16:16:0:0:%d:%d:%d:%d:%d:%d:%d:%d:%d|t"):format(sheet, columns*64, rows*64,
+        x*64, (x+1)*64, y*64, (y+1)*64, byte(1), byte(2), byte(3))
 end
 
 function W.Glyph(parent, x, y, size, name, tint)
