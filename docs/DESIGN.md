@@ -19,7 +19,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
 | EkoSocial | Nearby public emotes | Separate switches for buffs, resurrections, gifts and nearby level-ups. One shared Ask or Automatic response mode. [Detection and restrictions](../EkoSocial/README.md) |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
-| EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. |
+| EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. Optional low breath warning. |
 
 EkoUI, EkoBags, EkoMerchant, EkoTools, EkoMaps and EkoSocial ship together. The five feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
@@ -243,6 +243,12 @@ Save only item IDs and completed visit counts in `EkoBagsDB.junkVisits`, shared 
 [Services.lua](../EkoTools/Services.lua) handles one ordinary service on the first gossip page. See the [reviewed client and addon behavior](research/npc-services.md). The Account and Character switch starts Off, has its own listeners and never enables travel, selling or inventory features. An actual merchant opening still follows the separate EkoMerchant visit rules.
 
 Consume the opening even if Shift, quests, another option, combat or unavailable data prevent selection. Recheck a safe candidate once on the next frame, after other listeners have run. Compare the NPC GUID, base service icon, optional ID and order index. Require the visible standard frame and a live gossip interaction. Cancel on interruption, another selection, close or disable. Leave Blizzard’s automatic path and all confirmation handling intact. A denied or failed request stops service selection for the session.
+
+### Low breath warning
+
+[Breath.lua](../EkoTools/Breath.lua) listens only to the native breath timer. See the [client contract and addon comparison](research/breath.md). The Account and Character switch starts Off and has its own listeners. While breath drains, one timer waits for 25% of its maximum and reads the value again before warning. Nothing polls. Refilling, pausing, stopping, death, a loading screen or opting out cancels the timer and hides the warning. A reload or enabling it underwater picks up the active dive.
+
+Play one sound per drop below the mark. Arm it again after breath recovers above it or the timer ends. Anchor the shared warning to Blizzard’s bar without changing that bar. An internal failure turns off this warning for the session and leaves flights and NPC services running.
 
 ### Flight paths
 

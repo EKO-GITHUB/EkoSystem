@@ -653,6 +653,52 @@ function W.ProgressBar()
     return bar
 end
 
+-- A short, urgent warning over gameplay. Pulse once a second and stay
+-- readable at the dimmest point. The owner decides when it applies.
+function W.Alert()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:Hide()
+    f:SetFrameStrata("HIGH")
+    f:EnableMouse(false)
+    f:SetClampedToScreen(true)
+    W.Fill(f, W.ink)
+    f.glyph = W.Glyph(f, 12, 8, 32, "warning", W.warning)
+    f.label = W.Label(f, 52, 8, 1, 0, W.font.title, W.warning)
+    f.label:SetWordWrap(true)
+    function f:Display(text)
+        local label = self.label
+        label:SetText(text)
+        local width = label:GetUnboundedStringWidth()
+        if issecretvalue and issecretvalue(width) then return false end
+        width = math.max(1, math.min(math.ceil(width)+2, 400, UIParent:GetWidth()-96))
+        label:SetSize(width, 0)
+        local height = label:GetStringHeight()
+        if issecretvalue and issecretvalue(height) then return false end
+        local content = math.max(32, height)
+        label:ClearAllPoints()
+        label:SetPoint("TOPLEFT", 52, -8-(content-height)/2)
+        self.glyph:ClearAllPoints()
+        self.glyph:SetPoint("TOPLEFT", 12, -8-(content-32)/2)
+        self:SetSize(width+64, content+16)
+        return true
+    end
+    W.OnFontChanged(f.label, function()
+        if f:IsShown() then f:Display(f.label:GetText()) end
+    end)
+    local phase, elapsed
+    f:SetScript("OnShow", function(self)
+        phase, elapsed = 0, 0
+        self:SetAlpha(1)
+    end)
+    f:SetScript("OnUpdate", function(self, dt)
+        elapsed = elapsed + dt
+        if elapsed < 1/30 then return end
+        phase, elapsed = (phase+elapsed)%1, 0
+        self:SetAlpha(0.7 + 0.3*math.cos(2*math.pi*phase))
+    end)
+    return f
+end
+
 function W.InventoryHeading(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.icon = W.Icon(f, 2, 2, 24)
