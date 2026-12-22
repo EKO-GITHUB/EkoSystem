@@ -19,6 +19,8 @@ L.portal = "传送门"
 L.boat = "船只"
 L.boatStops = "先到%s，再到%s"
 L.crossing = "区域通道"
+L.dungeon = "地下城和团队副本"
+L.dungeonHint = "在 WoW Forever 的区域和城市地图上显示地下城和团队副本入口。"
 L.travelHint = "将鼠标悬停在银色图标上可查看名称。可用图标因地图和游戏版本而异。"
 
 L.world = "世界地图"

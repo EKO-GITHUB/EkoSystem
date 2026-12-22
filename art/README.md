@@ -12,11 +12,11 @@ The silver E, satchel, coins, pin and wrench share a four-point star and midnigh
 | [<img src="EkoSocial.svg" width="72" alt="Heart and star">](EkoSocial.svg) | EkoSocial AddOns entry and emote preview | [EkoSocial.tga](../EkoSocial/Media/EkoSocial.tga) |
 | [SocialGlyph.svg](SocialGlyph.svg) | Core EkoSocial navigation, search and settings | [SocialGlyph.tga](../EkoUI/Media/SocialGlyph.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
-| [Travel.svg](Travel.svg) | Travel and library book markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
+| [Travel.svg](Travel.svg) | Travel, dungeon entrance and library book markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
 
 The heart and four-point star are original hand-authored SVGs. Exported with ImageMagick at 64 × 64 with bottom-left origin, the AddOns icon is opaque 24-bit and the 1.85-unit outline is a 32-bit white alpha mask. Both are uncompressed. The separate mask keeps the 32 existing sheet cells intact when EkoSocial is missing. Inspected at 20 and 24 units respectively.
 
-The five original hand-drawn map symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in the first row. The open book starts the second row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 80 × 40, 64 × 32 and 48 × 24.
+The six original hand-drawn map symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in the first row. The open book and the crenellated gate for dungeons and raids start the second row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 80 × 40, 64 × 32 and 48 × 24.
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 

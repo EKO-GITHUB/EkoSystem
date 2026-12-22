@@ -41,13 +41,13 @@ return function(newClient, eq, forever)
     eq(settings.results[1].result.key, "hideCollected")
     s.clickButton(settings.results[1])
     local rows = settings.rows[M.subpage]
-    local row = rows[6]
+    local row = rows[7]
     eq(row.toggle:IsEnabled(), false)
     eq(row.value, true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)
     eq(settings.hint.text, M.L.hideCollectedHint)
     eq(settings.hint:GetStringHeight() <= settings.hint:GetHeight(), true)
-    s.clickButton(rows[5].toggle)
+    s.clickButton(rows[6].toggle)
     eq(row.toggle:IsEnabled(), true)
     local v = M.view
     eq(#v.travel, 1)

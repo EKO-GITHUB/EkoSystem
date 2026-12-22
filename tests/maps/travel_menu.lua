@@ -55,22 +55,37 @@ return function(newClient, eq, forever)
     open()
     eq(g.EkoMapsTravelMenu, menu)
     eq(menu:GetFrameStrata(), "DIALOG")
-    eq(#menu.rows, forever and 6 or 4)
+    eq(#menu.rows, forever and 7 or 4)
     eq(#rows, #menu.rows)
     eq(rows[1].section.label.text, M.L.travel)
     if forever then
-        local row, item = rows[5], menu.rows[5]
+        local gate = menu.rows[5]
+        eq(rows[5].section, nil)
+        eq(gate.label:GetText(), M.L.dungeon)
+        eq(gate.label:GetUnboundedStringWidth() <= gate.label:GetWidth(), true)
+        eq(gate.check:IsVisible(), false)
+        for _, glyph in ipairs({ rows[5].icon, gate.glyph }) do
+            eq(glyph.texture, E.Widgets.travelSheet)
+            eq(glyph.coords[1], 0.25)
+            eq(glyph.coords[3], 0.5)
+        end
+        s.clickButton(gate)
+        eq(get("account", "dungeon"), true)
+        eq(gate.check:IsVisible(), true)
+        E.Undo()
+        eq(gate.check:IsVisible(), false)
+        local row, item = rows[6], menu.rows[6]
         eq(row.section.label.text, M.L.collectibles)
         eq(item.label.text, M.L.book)
         eq(item.label:GetUnboundedStringWidth() <= item.label:GetWidth(), true)
         eq(item.check:IsVisible(), false)
-        eq(menu.rows[4].point[3]-item.point[3] >= 36+36, true)
+        eq(menu.rows[5].point[3]-item.point[3] >= 36+36, true)
         for _, glyph in ipairs({ row.icon, item.glyph }) do
             eq(glyph.texture, E.Widgets.travelSheet)
             eq(glyph.coords[1], 0)
             eq(glyph.coords[3], 0.5)
         end
-        local filter, toggle = menu.rows[6], rows[6].toggle
+        local filter, toggle = menu.rows[7], rows[7].toggle
         eq(filter.label:GetText(), M.L.hideCollected)
         eq(filter.label:GetUnboundedStringWidth() <= filter.label:GetWidth(), true)
         eq(filter.point[2] > item.point[2], true)

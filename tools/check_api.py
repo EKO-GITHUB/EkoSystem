@@ -97,6 +97,8 @@ SYSTEMS = {
     "Map": "GetMapWorldSize GetWorldPosFromMapPos GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
            "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
     "MapConstants": "UIMapType",
+    # Localized instance names for Forever entrance markers, by Map.db2 ID.
+    "ZoneScript": "GetRealZoneText",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
     "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",

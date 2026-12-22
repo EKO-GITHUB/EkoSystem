@@ -16,11 +16,11 @@ No code, graphics or databases from other addons were imported. See the [terrain
 
 ## Remaining feature differences in 0.20.0
 
-The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
+The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. [Dungeon and raid entrances](map-dungeons.md) followed in 0.36.0 for Forever. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
 
 | Reference | Features outside EkoMaps |
 | --- | --- |
-| [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) for Forever 1.60.44 | Zeppelin, tram, spirit healer and raid layers, icon size and draw order, discovery numbers, customizable exploration colors, zone levels, fishing requirements and dungeon floors with bosses |
+| [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) for Forever 1.60.44 | Zeppelin, tram and spirit healer layers, icon size and draw order, discovery numbers, customizable exploration colors, zone levels, fishing requirements and dungeon floors with bosses |
 | [TomTom](https://www.curseforge.com/wow/addons/tomtom) 4.5.0 | A waypoint queue, nearest destination, bulk paste, configurable modifier clicks, minimap markers and corpse guidance |
 | [Mapster](https://github.com/Nevcairiel/Mapster/blob/HEAD/Config.lua) | Adjustable movement opacity, quest and [group icon sizing](https://github.com/Nevcairiel/Mapster/blob/HEAD/GroupIcons.lua) and battlefield map styling |
 | [HandyNotes](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes.lua) | [Selectable note symbols](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes_HandyNotes.lua) and plugin layers with separate world map and minimap display settings |

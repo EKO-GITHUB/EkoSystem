@@ -19,6 +19,8 @@ L.portal = "차원문"
 L.boat = "선박"
 L.boatStops = "%s 경유 후 %s"
 L.crossing = "지역 간 통로"
+L.dungeon = "던전 및 공격대"
+L.dungeonHint = "WoW Forever 지역 및 도시 지도에 던전과 공격대 입구를 표시합니다."
 L.travelHint = "은색 아이콘 위에 마우스를 올리면 이름이 보입니다. 표시되는 아이콘은 지도와 게임 버전에 따라 다릅니다."
 
 L.world = "세계 지도"

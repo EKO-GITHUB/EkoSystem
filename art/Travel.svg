@@ -4,4 +4,5 @@
   <g id="boat" transform="translate(48 0)"><path d="M11 3v11m3-9 5 6h-5M8 7l-4 5h4M2 15h20l-4 5H6z"/></g>
   <g id="crossing" transform="translate(72 0)"><path d="M12 2v3m0 14v3M4 5h14l4 3-4 3H4zM20 14H6l-4 3 4 3h14z"/></g>
   <g id="book" transform="translate(0 24)"><path d="M12 7Q8 3 2 4v14q6-1 10 3 4-4 10-3V4q-6-1-10 3v14"/></g>
+  <g id="dungeon" transform="translate(24 24)"><path d="M3 21V3h4v3h3V3h4v3h3V3h4v18h-5v-6a4 4 0 0 0-8 0v6z"/></g>
 </svg>

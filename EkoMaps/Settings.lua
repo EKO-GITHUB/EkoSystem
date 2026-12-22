@@ -26,6 +26,10 @@ M.subpage = {
         { key = "crossing", rowSymbol = "crossing", label = L.crossing, default = false },
     },
 }
+if M.dungeons then
+    table.insert(M.subpage.options, { key = "dungeon", rowSymbol = "dungeon", label = L.dungeon, default = false,
+        help = L.dungeonHint, keywords = L.worldIcons })
+end
 if M.books then
     local book = { key = "book", section = L.collectibles, symbol = "review",
         rowSymbol = "book", label = L.book, default = false, help = L.bookHint, keywords = L.worldIcons .. " Library Books" }
@@ -43,6 +47,7 @@ function M:Hint()
     for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes", "Questie" }) do
         if M.read(loaded, name) then addons[#addons+1] = name end
     end
+    if M.dungeons and M.read(loaded, "ForeverDungeonJournal") then addons[#addons+1] = "DungeonJournal" end
     if M.books and M.read(loaded, "Library Books") then addons[#addons+1] = "Library Books" end
     if next(M.blocked) or M.minimap and not M.available(Minimap) or M.world and not M.available(WorldMapFrame) then
         return E.L.unavailable
