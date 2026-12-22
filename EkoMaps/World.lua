@@ -161,6 +161,41 @@ local function clearOffset(frame, index, width, height)
     return x, y
 end
 
+-- Cities can hold more services than fit side by side. Look for a free spot
+-- within two marker widths and otherwise leave the marker in place. The grid
+-- limits each lookup to nearby markers, so a zoom step stays inexpensive.
+local around = { {0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1},
+    {2, 0}, {-2, 0}, {0, 2}, {0, -2} }
+local nothing = {}
+local function cell(grid, x, y)
+    return grid[math.floor(x/18)*8192 + math.floor(y/18)] or nothing
+end
+
+local function occupy(grid, x, y)
+    local key = math.floor(x/18)*8192 + math.floor(y/18)
+    grid[key] = grid[key] or {}
+    table.insert(grid[key], { x, y })
+end
+
+local function serviceOffset(frame, grid, width, height)
+    local p, radius = frame.position, frame.radius
+    local x, y = p.x*width, p.y*height
+    for _, step in ipairs(around) do
+        local sx, sy = step[1]*18, step[2]*18
+        local px, py = x+sx, y+sy
+        local free = px >= radius and px <= width-radius and py >= radius and py <= height-radius
+        for i = -1, 1 do
+            for j = -1, 1 do
+                for _, q in ipairs(free and cell(grid, px+i*18, py+j*18) or nothing) do
+                    if math.abs(q[1]-px) < 16 and math.abs(q[2]-py) < 16 then free = false break end
+                end
+            end
+        end
+        if free then return sx, sy end
+    end
+    return 0, 0
+end
+
 -- Blizzard scrolls and clips the canvas itself. Anchor the center in canvas
 -- units and cancel only its zoom so pins stay legible at every zoom level.
 local function positionPins()
@@ -168,16 +203,20 @@ local function positionPins()
     local canvas = view.canvas
     if not M.available(canvas) then return end
     local width, height, zoom = read(canvas.GetWidth, canvas), read(canvas.GetHeight, canvas), read(canvas.GetScale, canvas)
+    local grid = {}
     for i, frame in ipairs(view.pool) do
         local p = frame.position
         if p and positive(width) and positive(height) and positive(zoom) then
             frame:ClearAllPoints()
             frame:SetScale(1/zoom)
-            if frame.kind == "book" or frame.kind == "dungeon" then
+            if p.service then
+                frame.shiftX, frame.shiftY = serviceOffset(frame, grid, width*zoom, height*zoom)
+            elseif frame.kind == "book" or frame.kind == "dungeon" then
                 frame.shiftX, frame.shiftY = clearOffset(frame, i, width*zoom, height*zoom)
             else
                 frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
             end
+            if frame.kind then occupy(grid, width*p.x*zoom + frame.shiftX, height*p.y*zoom + frame.shiftY) end
             frame:SetPoint("CENTER", canvas, "TOPLEFT", width*p.x*zoom + frame.shiftX, -height*p.y*zoom - frame.shiftY)
             frame:Show()
         else
@@ -209,7 +248,8 @@ local function refreshPins()
             level = M.number(base) and base+1
         end
         if level then
-            for _, p in ipairs(view.travel) do add(p, level, nil, p.kind) end
+            -- Services stay beneath every other marker.
+            for _, p in ipairs(view.travel) do add(p, p.service and level-1 or level, nil, p.kind) end
         end
     end
     local waypoint = (M.pins or M.destination) and pinLevel("PIN_FRAME_LEVEL_WAYPOINT_LOCATION")
@@ -238,7 +278,8 @@ nearPin = function(p, savedOnly)
             local dy = math.abs((q.y-p.y)*height*zoom + frame.shiftY)
             if dx <= frame.radius and dy <= frame.radius then
                 if not frame.kind then return q.name, q end
-                local d = dx*dx + dy*dy
+                -- A travel marker wins over any service it still touches.
+                local d = dx*dx + dy*dy + (q.service and 1000 or 0)
                 if not distance or d < distance or d == distance and q.linkPOI then nearest, distance = q, d end
             end
         end

@@ -102,6 +102,8 @@ SYSTEMS = {
     "MapConstants": "UIMapType",
     # Localized instance names for Forever entrance markers, by Map.db2 ID.
     "ZoneScript": "GetRealZoneText",
+    # Localized profession names for Forever trainer markers, by skill line.
+    "TradeSkillUI": "GetTradeSkillDisplayName",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
     "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",

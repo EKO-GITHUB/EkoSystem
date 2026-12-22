@@ -60,6 +60,15 @@ function E.Refresh()
     if E.Diagnostics.Refresh then E.Diagnostics.Refresh() end
 end
 
+-- A module can have one subpage. That subpage can split its options into
+-- groups. The first group is the subpage itself.
+function E.Pages(module)
+    local pages = { module }
+    local subpage = module.subpage
+    for _, page in ipairs(subpage and (subpage.groups or { subpage }) or {}) do pages[#pages+1] = page end
+    return pages
+end
+
 function E.Register(module)
     assert(type(module.name) == "string" and module.Apply and module.Disable and module.options)
     for _, current in ipairs(E.modules) do assert(current.name ~= module.name) end
@@ -67,8 +76,10 @@ function E.Register(module)
     module.allOptions = module.options
     if module.subpage then
         module.allOptions = {}
-        for _, opt in ipairs(module.options) do table.insert(module.allOptions, opt) end
-        for _, opt in ipairs(module.subpage.options) do table.insert(module.allOptions, opt) end
+        assert(not module.subpage.groups or module.subpage.groups[1] == module.subpage)
+        for _, page in ipairs(E.Pages(module)) do
+            for _, opt in ipairs(page.options) do table.insert(module.allOptions, opt) end
+        end
     end
     table.insert(E.modules, module)
     if E.context then E.Refresh() end

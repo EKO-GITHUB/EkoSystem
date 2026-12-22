@@ -264,6 +264,17 @@ The gate marks [the way in from the open world](research/map-dungeons.md), such 
 
 Retail already shows entrances. Open the filter on the world map and turn on Blizzard’s own instance entrance option.
 
+### Services, trainers and vendors
+
+On WoW Forever, the **Icons** page has three groups at the top right: **Travel**, **Services** and **Trainers and vendors**. The compass menu on the map has the same three groups as symbols. Hover over a symbol for its name. Every category starts off and has its own switch.
+
+- **Services** has innkeepers, mailboxes, bankers, auctioneers, repairs, stable masters, battlemasters, spirit healers and meeting stones.
+- **Trainers and vendors** has class trainers, profession trainers, weapon masters, five kinds of vendors and crafting stations. Class trainers covers your own class, including pet trainers for hunters and demon trainers for warlocks.
+
+Open a zone or city map and hover over a silver symbol for its category and position. Profession trainers show the profession. Crafting stations show whether it’s an anvil, a forge, a moonwell or an alchemy lab. You see what your faction can use. Neighboring NPCs of the same kind share one marker. In a crowded city, a symbol can move slightly to clear another one. Turn on only what you need to keep the map readable.
+
+[Locations](research/map-services.md) come from the Questie team. If you also use Questie’s townsfolk icons, choose which addon should show them. A marker does not check your level, reputation or the vendor’s stock.
+
 ### Library books
 
 On WoW Forever, open **/eko → EkoMaps → Icons** and turn on **Collectibles → Library books** below **Travel**. It starts off. You can also use the compass menu. EkoMaps has its own [38 book locations](research/map-books.md) and works without another addon. If you also use Library Books, choose which addon should show the markers to avoid duplicates.

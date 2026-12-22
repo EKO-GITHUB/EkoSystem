@@ -37,6 +37,37 @@ if M.books then
     table.insert(M.subpage.options, { key = "hideCollected", parent = book, rowSymbol = "book",
         label = L.hideCollected, default = true, help = L.hideCollectedHint, keywords = L.book })
 end
+if M.services then
+    -- The first group is the original page. Retail keeps just that page.
+    local function page(label, symbol, sections)
+        local options = {}
+        for _, section in ipairs(sections) do
+            for i, key in ipairs(section.keys) do
+                options[#options+1] = { key = key, rowSymbol = key, label = L[key], default = false,
+                    section = i == 1 and section.label or nil, symbol = section.symbol,
+                    help = key == "classtrainer" and L.classHint or L.servicesHint, keywords = L.worldIcons }
+            end
+        end
+        return { pageLabel = L.icons, groupLabel = label, groupSymbol = symbol, guidance = L.servicesHint, options = options }
+    end
+    M.subpage.groupLabel, M.subpage.groupSymbol = L.travel, "compass"
+    M.subpage.groups = {
+        M.subpage,
+        page(L.servicesGroup, "innkeeper", {
+            { label = L.servicesGroup, symbol = "innkeeper", keys = { "innkeeper", "mailbox", "banker", "auctioneer", "repair",
+                "stable", "battlemaster", "spirithealer", "meetingstone" } },
+        }),
+        page(L.trainersGroup, "classtrainer", {
+            { label = L.trainers, symbol = "classtrainer", keys = { "classtrainer", "professiontrainer", "weaponmaster" } },
+            { label = L.vendors, symbol = "EkoMerchant", keys = { "reagents", "food", "ammo", "tradegoods", "supplies" } },
+            { label = L.crafting, symbol = "station", keys = { "station" } },
+        }),
+    }
+    M.serviceKinds = {}
+    for i = 2, 3 do
+        for _, option in ipairs(M.subpage.groups[i].options) do table.insert(M.serviceKinds, option.key) end
+    end
+end
 M.guidance = L.hint
 M.blocked = {}
 M.deferDisable = true
@@ -196,10 +227,12 @@ function M:Apply(settings)
     M.terrain = settings.terrain == true
     M.travel = nil
     M.hideCollected = settings.hideCollected ~= false
-    for _, option in ipairs(M.subpage.options) do
-        if not option.parent and settings[option.key] == true then
-            M.travel = M.travel or {}
-            M.travel[option.key] = true
+    for i, page in ipairs(E.Pages(M)) do
+        for _, option in ipairs(i > 1 and page.options or {}) do
+            if not option.parent and settings[option.key] == true then
+                M.travel = M.travel or {}
+                M.travel[option.key] = true
+            end
         end
     end
     M.worldEnabled = M.scale ~= 100 or M.opacity ~= 100 or M.fade or M.coords or M.explore or M.terrain or M.pins or M.navigation

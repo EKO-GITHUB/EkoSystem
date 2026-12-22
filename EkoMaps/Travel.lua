@@ -253,5 +253,6 @@ function M.travelPoints(id)
     -- Place entrances and then books last so they can clear nearby markers.
     if M.travel.dungeon and M.dungeons then dungeons(id, list) end
     if M.travel.book then books(id, list) end
+    if M.services then M.servicePoints(id, list, add) end
     return list
 end

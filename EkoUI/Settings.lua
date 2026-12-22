@@ -290,32 +290,35 @@ local function searchResults(f)
             end
             local shared = table.concat(info, " ")
             local section = ""
-            for i, opt in ipairs(m.allOptions) do
-                local destination = i > #m.options and m.subpage or nil
-                section = opt.section or section
-                local parts = { shared, section, opt.keywords or "", opt.help or "", destination and destination.guidance or "" }
-                if opt.action then
-                    parts[#parts+1] = opt.button
-                elseif opt.slider then
-                    if opt.slider.auto then parts[#parts+1] = L.auto end
-                    for n = opt.slider.min, opt.slider.max, opt.slider.step or 1 do
-                        parts[#parts+1] = W.SliderText(opt.slider, n)
+            for i, target in ipairs(E.Pages(m)) do
+                local destination = i > 1 and target or nil
+                for _, opt in ipairs(target.options) do
+                    section = opt.section or section
+                    local parts = { shared, section, opt.keywords or "", opt.help or "", destination and destination.guidance or "",
+                        destination and destination.groupLabel or "" }
+                    if opt.action then
+                        parts[#parts+1] = opt.button
+                    elseif opt.slider then
+                        if opt.slider.auto then parts[#parts+1] = L.auto end
+                        for n = opt.slider.min, opt.slider.max, opt.slider.step or 1 do
+                            parts[#parts+1] = W.SliderText(opt.slider, n)
+                        end
+                    elseif opt.choices then
+                        for _, item in ipairs(opt.choices) do
+                            parts[#parts+1] = item[2]
+                            if item.help then parts[#parts+1] = item.help end
+                        end
+                    elseif opt.sequence then
+                        for _, item in ipairs(opt.sequence(opt.default)) do parts[#parts+1] = item.key .. " " .. item.name end
+                    elseif opt.min then
+                        for n = opt.min, opt.max do parts[#parts+1] = tostring(n) end
+                    else
+                        parts[#parts+1] = L.yes .. " " .. L.no
                     end
-                elseif opt.choices then
-                    for _, item in ipairs(opt.choices) do
-                        parts[#parts+1] = item[2]
-                        if item.help then parts[#parts+1] = item.help end
-                    end
-                elseif opt.sequence then
-                    for _, item in ipairs(opt.sequence(opt.default)) do parts[#parts+1] = item.key .. " " .. item.name end
-                elseif opt.min then
-                    for n = opt.min, opt.max do parts[#parts+1] = tostring(n) end
-                else
-                    parts[#parts+1] = L.yes .. " " .. L.no
+                    local pageLabel = (destination or m).pageLabel
+                    local prefix = pageLabel and (pageLabel .. "   /   ") or ""
+                    add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination, opt.rowSymbol)
                 end
-                local pageLabel = (destination or m).pageLabel
-                local prefix = pageLabel and (pageLabel .. "   /   ") or ""
-                add(m.name .. "   /   " .. prefix .. opt.label, table.concat(parts, " "), m, opt.key, nil, destination, opt.rowSymbol)
             end
         end
     end
@@ -602,6 +605,12 @@ local function build()
         subpage, highlight, moveFrom = button.destination, nil, nil
         E.Redraw()
     end
+    -- Groups of one subpage share the first section heading.
+    f.groupTabs = {}
+    function f.selectGroup(index)
+        local groups = selected and selected.subpage and selected.subpage.groups
+        if groups then switchPage({ destination = groups[index] }) end
+    end
     for i = 1, 2 do
         f.pageTabs[i] = W.Button(f.content, left+(i-1)*104, 76, 102, 34, "", switchPage):SetVariant("tab")
     end
@@ -717,7 +726,7 @@ function E.Redraw()
     for i, button in ipairs(f.pageTabs) do
         button:SetShown(selected.subpage ~= nil)
         if selected.subpage then
-            button.destination = i == 2 and selected.subpage or nil
+            button.destination = i == 2 and (subpage or selected.subpage) or nil
             W.SetFittedText(button.label, (button.destination or selected).pageLabel)
             button:SetState(subpage == button.destination)
         end
@@ -734,6 +743,14 @@ function E.Redraw()
             button.label:SetText(title(ctx, key))
             button:SetState(scope == key, P.key(db, ctx, name, key, preview) ~= nil)
         end
+    end
+    local groups = subpage and selected.subpage and selected.subpage.groups
+    if groups and not f.groupTabs[name] then
+        f.groupTabs[name] = W.GroupTabs(f.content, left+268, 118, 512, 32, groups, f.selectGroup)
+    end
+    for module, tabs in pairs(f.groupTabs) do
+        tabs:SetShown(groups ~= nil and module == name)
+        if groups and module == name then tabs:Select(subpage) end
     end
     local editable = not locked and not selected.failed
     local group = subpage or name
