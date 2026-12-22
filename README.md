@@ -1,22 +1,22 @@
-# EkoSystem 0.34.0
+# EkoSystem 0.35.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
 - [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines bags, arranges bank and guild bank slots, and tracks gold across characters. Customize your bank separately and search the same grid from your bags in read-only mode.
 - [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
-- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload.
+- [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload. An optional sound and flashing warning tell you when your breath runs low underwater.
 - [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) lets you move and resize the world map, preview unexplored terrain, see coordinates and find landmarks, travel routes and saved pins. On Forever, you can also find [library books](docs/PLAYER_GUIDE.md#library-books). Start in `/eko` or type `/ekomap`.
 - [**EkoSocial**](docs/PLAYER_GUIDE.md#ekosocial) has separate switches for buffs, resurrections, gifts and nearby level-ups. Choose one mode for all enabled responses. **Ask** previews a personalized reply. **Automatic** sends a built-in public emote without confirmation.
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.34.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.35.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 
 **EkoMerchant → Repairs → Auto-repair equipment** starts on. Opening a shop that offers repairs spends your character’s money on Repair All, including when EkoTools opens the shop.
 
-EkoBags, social responses, map changes, selling, flight timers and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
+EkoBags, social responses, map changes, selling, flight timers, the low breath warning and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
 
 Quick sell defaults to eight stacks per visit. **Sell all eligible stacks** starts off. Turning it on removes the limit. **Only the last 12 stacks can be bought back.**
 

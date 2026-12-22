@@ -198,6 +198,12 @@ Hold **Shift** before talking to the NPC to keep EkoTools from choosing. WoW’s
 
 You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchant. **With EkoMerchant loaded, the shop can spend personal funds on repairs and sell junk without confirmation.** Auto-repair starts on and Auto-sell junk starts off.
 
+### Low breath warning
+
+Turn on **/eko → EkoTools → Warnings → Low breath warning** for your account or character. It starts **Off**. When your breath bar drops to 25% underwater, you hear the raid warning sound once and **Low breath** flashes beside the bar, including in combat. It disappears when you surface or gain water breathing. The sound can play again on your next dive or after your breath recovers above 25%.
+
+The warning follows WoW’s breath bar. To move both, use WoW’s **Edit Mode** and drag the timer bars. The sound uses the Master volume. RestedXP Guides and EllesmereUI can show a similar warning, so use only one.
+
 ### Flight paths
 
 Turn on **/eko → EkoTools → Travel → Flight paths** for your account or character. The switch starts **Off**. At a flight master, hover over a reachable destination to see the estimated time alongside Blizzard’s fare. Choose the flight as usual. Once you take off, a bar near the top of the screen shows your destination, progress and estimated time remaining. It disappears when you land or request an early stop.
