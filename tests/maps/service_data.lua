@@ -117,9 +117,14 @@ return function(newClient, eq, forever)
     end
     eq(count("classtrainer", L.petTrainer) > 0, true)
     eq(count("classtrainer", L.demonTrainer), 0)
-    eq(count("professiontrainer", L.professiontrainer .. " · Skill 164 · ") > 0, true)
-    eq(count("station", L.station .. " · " .. L.anvil .. " · ") > 0, true)
+    eq(count("professiontrainer", E.Widgets.GlyphText("professiontrainer") .. " · Skill 164 · ") > 0, true)
+    eq(count("station", E.Widgets.GlyphText("station") .. " · " .. L.anvil .. " · ") > 0, true)
     eq(count("station", L.forge) > 0, true)
+    -- Without a name of its own, a marker still says what it is.
+    for _, kind in ipairs({ "innkeeper", "banker", "repair" }) do
+        eq(count(kind) > 0, true)
+        eq(count(kind, E.Widgets.GlyphText(kind) .. " · " .. L[kind] .. " · "), count(kind))
+    end
     local hunters = count("classtrainer")
     class = "WARLOCK"
     M.refreshTravel()
@@ -147,7 +152,8 @@ return function(newClient, eq, forever)
     g.C_TradeSkillUI.GetTradeSkillDisplayName = function() return hidden end
     M.refreshTravel()
     eq(count("classtrainer"), hunters)
-    eq(count("professiontrainer", L.professiontrainer .. " · " .. "%d") == 0, true)
+    eq(count("professiontrainer", E.Widgets.GlyphText("professiontrainer") .. " · " .. L.professiontrainer .. " · "),
+        count("professiontrainer"))
     eq(count("professiontrainer") > 0, true)
     g.C_TradeSkillUI = nil
     M.refreshTravel()

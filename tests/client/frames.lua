@@ -135,8 +135,14 @@ return function(s)
     function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
     function Frame:SetFontHeight(size) self.fontSize = size end
     function Frame:GetUnboundedStringWidth()
-        local _, chars = self:GetText():gsub("[^\128-\191]", "")
-        return chars * self.fontSize * 0.6
+        -- An inline texture takes its own width, whatever the font size.
+        local icons = 0
+        local text = self:GetText():gsub("|T[^|:]+:%d+:(%d+)[^|]*|t", function(width)
+            icons = icons + width
+            return ""
+        end)
+        local _, chars = text:gsub("[^\128-\191]", "")
+        return chars * self.fontSize * 0.6 + icons
     end
     function Frame:GetStringHeight()
         local lines = math.max(1, math.ceil(self:GetUnboundedStringWidth()/self:GetWidth()))

@@ -32,7 +32,8 @@ function M.servicePoints(id, list, add)
                 end
                 local p = M.point(id, tonumber(x)/10000, tonumber(y)/10000)
                 if p then
-                    p.name = (names[sub] and names[sub] .. " · " or "") .. M.pair(p)
+                    -- The symbol alone cannot name a marker. Keep a word beside it.
+                    p.name = (names[sub] or L[kind]) .. " · " .. M.pair(p)
                     p.service = true
                     add(list, kind, p)
                     left = left-1

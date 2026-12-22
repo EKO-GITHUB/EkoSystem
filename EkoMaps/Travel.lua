@@ -1,10 +1,15 @@
 local _, M = ...
-local L, read = M.L, M.read
+local L, read, W = M.L, M.read, EkoSystem.Widgets
+
+-- Start each line of the hover readout with its marker's own symbol.
+local function titled(kind, name)
+    return W.GlyphText(kind) .. " · " .. name
+end
 
 local function add(list, kind, p)
     if not p then return end
     p.kind = kind
-    p.name = L[kind] .. " · " .. p.name
+    p.name = titled(kind, p.name)
     list[#list+1] = p
 end
 
@@ -59,7 +64,7 @@ local function boat(list, harbors, harbor, p)
         marker.count = marker.count + 1
         marker.x = marker.x + (p.x - marker.x)/marker.count
         marker.y = marker.y + (p.y - marker.y)/marker.count
-        marker.name = marker.name .. "\n" .. L.boat .. " · " .. p.name
+        marker.name = marker.name .. "\n" .. titled("boat", p.name)
     else
         if harbor then harbors[harbor], p.count = p, 1 end
         add(list, "boat", p)
@@ -116,7 +121,7 @@ local function dungeons(id, list)
         end
         local p = #names > 0 and M.point(id, entry[1], entry[2])
         if p then
-            p.name = table.concat(names, "\n" .. L.dungeon .. " · ")
+            p.name = table.concat(names, "\n" .. titled("dungeon", ""))
             add(list, "dungeon", p)
         end
     end
@@ -165,7 +170,7 @@ end
 local function title(p, item)
     local name = M.cleanName(read(C_Item and C_Item.GetItemInfo, item))
     if name then
-        p.name = name .. " · " .. p.details
+        p.name = titled("book", name .. " · " .. p.details)
         return true
     end
 end

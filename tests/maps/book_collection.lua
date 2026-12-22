@@ -91,7 +91,8 @@ return function(newClient, eq, forever)
     local line = v.info.line
     local function status(text)
         eq(#v.travel, 1)
-        eq(v.info.label.text, (title or M.L.book) .. " · 33.6, 48.0\n" .. M.L.bookAt78146)
+        eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · " .. (title and title .. " · " or "")
+            .. "33.6, 48.0\n" .. M.L.bookAt78146)
         eq(v.info.line, line)
         eq(line:IsVisible(), true)
         eq(line.label.text, text)
@@ -140,7 +141,7 @@ return function(newClient, eq, forever)
     eq(line:IsVisible(), false)
     map.id, map.x, map.y = 1413, 0.45986, 0.36270
     map:OnMapChanged()
-    eq(v.info.label.text, title .. " · 46.0, 36.3\n" .. M.L.bookAt78143)
+    eq(v.info.label.text, E.Widgets.GlyphText("book") .. " · " .. title .. " · 46.0, 36.3\n" .. M.L.bookAt78143)
     eq(line.cross:IsVisible(), true)
     map.id, map.x, map.y, map.full = 1437, 0.33574, 0.47967, false
     map:OnMapChanged()
