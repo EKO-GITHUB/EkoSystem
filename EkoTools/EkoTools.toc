@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoTools\Media\EkoTools.tga
 ## Author: EKO
-## Version: 0.36.0
+## Version: 0.37.0
 ## Notes: Set up flight times and NPC services with /eko.
 ## Notes-deDE: Flugzeiten und NSC-Dienste mit /eko einrichten.
 ## Notes-esES: Configura los tiempos de vuelo y los servicios de PNJ con /eko.

@@ -13,10 +13,13 @@ The silver E, satchel, coins, pin and wrench share a four-point star and midnigh
 | [SocialGlyph.svg](SocialGlyph.svg) | Core EkoSocial navigation, search and settings | [SocialGlyph.tga](../EkoUI/Media/SocialGlyph.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
 | [Travel.svg](Travel.svg) | Travel, dungeon entrance and library book markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
+| [Services.svg](Services.svg) | Service, trainer, vendor and crafting station markers | [Services.tga](../EkoUI/Media/Services.tga) |
 
 The heart and four-point star are original hand-authored SVGs. Exported with ImageMagick at 64 × 64 with bottom-left origin, the AddOns icon is opaque 24-bit and the 1.85-unit outline is a 32-bit white alpha mask. Both are uncompressed. The separate mask keeps the 32 existing sheet cells intact when EkoSocial is missing. Inspected at 20 and 24 units respectively.
 
 The six original hand-drawn map symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in the first row. The open book and the crenellated gate for dungeons and raids start the second row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 80 × 40, 64 × 32 and 48 × 24.
+
+The 16 service symbols are original hand-drawn outlines on the same 24-unit grid with the 1.85-unit stroke. In source order they are a bed, envelope, gavel, horseshoe, crossed swords, ankh, standing stone, mortarboard, hammer, sword, mortar, apple, arrow, crate, flask and anvil. Each fills a 64-pixel cell of a 4 × 4 sheet. Bankers and repairs reuse the bank and wrench from Settings.svg. Marker positions come from the Questie team. No Questie artwork is used. Inspect the sheet at 64 × 64, where each symbol is 16 pixels.
 
 The 32 line symbols are drawn in source order. Each occupies a 64-pixel square with transparent margins. Keep the names and indices in EkoUI/Widgets.lua aligned with the SVG. The export keeps the white channel uniform to avoid dark edges when tinting.
 
@@ -54,6 +57,7 @@ magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueC
 magick -density 384 art/EkoMaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMaps/Media/EkoMaps.tga
 magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
 magick -background none -density 384 art/Travel.svg -resize 256x128! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Travel.tga
+magick -background none -density 384 art/Services.svg -resize 256x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Services.tga
 ```
 
 See the [design language](../docs/DESIGN_LANGUAGE.md) for sizing and usage. Native item icons are requested from the running game. No Blizzard or third-party addon artwork is bundled.

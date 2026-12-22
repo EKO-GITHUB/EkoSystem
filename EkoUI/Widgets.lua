@@ -26,7 +26,15 @@ W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
 W.socialGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\SocialGlyph.tga]]
 W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
+W.serviceSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Services.tga]]
 local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4, dungeon = 5 }
+-- Row order matches art/Services.svg.
+local serviceCells = {
+    innkeeper = 0, mailbox = 1, auctioneer = 2, stable = 3,
+    battlemaster = 4, spirithealer = 5, meetingstone = 6, classtrainer = 7,
+    professiontrainer = 8, weaponmaster = 9, reagents = 10, food = 11,
+    ammo = 12, tradegoods = 13, supplies = 14, station = 15,
+}
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
 local glyphs = {
     general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,
@@ -37,6 +45,8 @@ local glyphs = {
     font = 20, compass = 21, info = 22, down = 23,
     check = 24, next = 25, prev = 26, warning = 27,
     bank = 28, sliders = 29, EkoMaps = 30, up = 31,
+    -- Map services drawn with an existing symbol.
+    banker = 28, repair = 9,
 }
 W.panel = rgb("10203A")
 W.override = rgb("92CBFF")
@@ -93,15 +103,15 @@ function W.SetIcon(region, asset)
 end
 
 function W.SetGlyph(region, name, tint)
-    local travel = travelCells[name]
-    local columns, rows = travel and 4 or 8, travel and 2 or 4
-    local cell = travel or glyphs[name] or glyphs.general
+    local travel, service = travelCells[name], serviceCells[name]
+    local columns, rows = (travel or service) and 4 or 8, travel and 2 or 4
+    local cell = travel or service or glyphs[name] or glyphs.general
     local x, y = cell % columns, math.floor(cell / columns)
     if name == "EkoSocial" then
         region:SetTexture(W.socialGlyph)
         region:SetTexCoord(0, 1, 0, 1)
     else
-        region:SetTexture(travel and W.travelSheet or W.sheet)
+        region:SetTexture(travel and W.travelSheet or service and W.serviceSheet or W.sheet)
         region:SetTexCoord(x/columns, (x+1)/columns, y/rows, (y+1)/rows)
     end
     region:SetVertexColor(unpack(tint or W.accent))
@@ -782,6 +792,32 @@ function W.Section(parent, x, y, width, symbol, text)
     f.icon = W.Glyph(f, 2, 8, 20, symbol)
     f.label = W.Label(f, 30, 0, width-36, 36, W.font.body, W.accent)
     f.label:SetText(text)
+    return f
+end
+
+-- Switch between groups of related options that share one heading. The
+-- compact form shows symbols and names each group on hover.
+function W.GroupTabs(parent, x, y, width, height, groups, change, compact)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetPoint("TOPLEFT", x, -y)
+    f:SetSize(width, height)
+    f.buttons = {}
+    local step = (width+4)/#groups
+    for i, group in ipairs(groups) do
+        local b = W.Action(f, (i-1)*step, 0, step-4, height, group.groupSymbol, not compact and "" or nil,
+            function() change(i) end, "tab")
+        if compact then
+            b:HookScript("OnEnter", function(self) W.ShowTooltip(self, group.groupLabel) end)
+            b:HookScript("OnLeave", W.HideTooltip)
+            b:HookScript("OnHide", W.HideTooltip)
+        else
+            W.SetFittedText(b.label, group.groupLabel)
+        end
+        f.buttons[i] = b
+    end
+    function f:Select(group)
+        for i, b in ipairs(self.buttons) do b:SetState(groups[i] == group) end
+    end
     return f
 end
 

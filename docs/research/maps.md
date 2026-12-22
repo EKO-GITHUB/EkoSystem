@@ -16,7 +16,7 @@ No code, graphics or databases from other addons were imported. See the [terrain
 
 ## Remaining feature differences in 0.20.0
 
-The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. [Dungeon and raid entrances](map-dungeons.md) followed in 0.36.0 for Forever. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
+The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. [Dungeon and raid entrances](map-dungeons.md) followed in 0.36.0 and [services](map-services.md) in 0.37.0, both for Forever. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
 
 | Reference | Features outside EkoMaps |
 | --- | --- |
