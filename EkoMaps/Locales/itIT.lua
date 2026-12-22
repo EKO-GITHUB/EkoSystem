@@ -19,6 +19,8 @@ L.portal = "Portali"
 L.boat = "Navi"
 L.boatStops = "%s, poi %s"
 L.crossing = "Passaggi tra zone"
+L.dungeon = "Spedizioni e incursioni"
+L.dungeonHint = "Mostra gli ingressi di spedizioni e incursioni sulle mappe di zone e città di WoW Forever."
 L.travelHint = "Passa il cursore su un’icona argentata per vederne il nome. Le icone variano in base alla mappa e alla versione del gioco."
 
 L.world = "Mappa del mondo"

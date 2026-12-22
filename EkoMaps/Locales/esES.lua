@@ -19,6 +19,8 @@ L.portal = "Portales"
 L.boat = "Barcos"
 L.boatStops = "%s y después %s"
 L.crossing = "Pasos entre zonas"
+L.dungeon = "Mazmorras y bandas"
+L.dungeonHint = "Muestra las entradas de mazmorras y bandas en mapas de zonas y ciudades de WoW Forever."
 L.travelHint = "Pasa el cursor sobre un icono plateado para ver su nombre. Los iconos varían según el mapa y la versión del juego."
 
 L.world = "Mapa del mundo"

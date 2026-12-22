@@ -105,6 +105,23 @@ local function transports(id, list, pois, docks, harbors)
     end
 end
 
+-- One entrance can lead to several instances. Give each its own line and
+-- skip any the client cannot name.
+local function dungeons(id, list)
+    for _, entry in ipairs(M.dungeons[id] or {}) do
+        local names = {}
+        for i = 3, #entry do
+            local name = M.cleanName(read(GetRealZoneText, entry[i]))
+            if name then names[#names+1] = name end
+        end
+        local p = #names > 0 and M.point(id, entry[1], entry[2])
+        if p then
+            p.name = table.concat(names, "\n" .. L.dungeon .. " · ")
+            add(list, "dungeon", p)
+        end
+    end
+end
+
 -- Count the character's bags and personal bank, including when EkoBags
 -- is absent. A failed or restricted read cannot establish a missing book.
 local function ownership(item)
@@ -233,7 +250,8 @@ function M.travelPoints(id)
             end
         end
     end
-    -- Place books after travel symbols so they can clear nearby markers.
+    -- Place entrances and then books last so they can clear nearby markers.
+    if M.travel.dungeon and M.dungeons then dungeons(id, list) end
     if M.travel.book then books(id, list) end
     return list
 end

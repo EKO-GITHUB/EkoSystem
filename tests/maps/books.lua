@@ -26,7 +26,7 @@ return function(newClient, eq, forever)
     eq(M.world, false)
     eq(queries+names, 0)
     eq(M.events.events.QUEST_TURNED_IN, nil)
-    eq(#M.subpage.options, forever and 6 or 4)
+    eq(#M.subpage.options, forever and 7 or 4)
     if not forever then
         eq(M.books, nil)
         E.Edit(M, "account", "book", true)
@@ -44,7 +44,7 @@ return function(newClient, eq, forever)
     eq(result.icon.texture, E.Widgets.travelSheet)
     eq(result.icon.coords[3], 0.5)
     s.clickButton(result)
-    local row = settings.rows[M.subpage][5]
+    local row = settings.rows[M.subpage][6]
     eq(row.value, false)
     eq(row.focus:IsVisible(), true)
     eq(settings.hint.text, M.L.bookHint)
@@ -116,7 +116,8 @@ return function(newClient, eq, forever)
     map:OnCanvasScaleChanged()
     g.UnitFactionGroup = function() return "Alliance" end
     g.C_Map.GetAreaInfo = function(id) return "Area " .. id end
-    for _, key in ipairs({ "flight", "boat", "crossing", "portal" }) do E.Edit(M, "account", key, true) end
+    g.GetRealZoneText = function(id) return "Instance " .. id end
+    for _, key in ipairs({ "flight", "boat", "crossing", "portal", "dungeon" }) do E.Edit(M, "account", key, true) end
     local zones, projected, localCount, maps = {}, {}, 0, 0
     for id, entries in pairs(M.books) do
         maps = maps+1
@@ -184,7 +185,7 @@ return function(newClient, eq, forever)
     local pin = { id=1437, x=0.33574, y=0.47967, name="Mine", kind="book", item=209848 }
     E.Edit(M, "account", "places", { pin })
     E.Edit(M, "account", "pins", true)
-    for _, key in ipairs({ "flight", "boat", "crossing", "portal" }) do E.Edit(M, "account", key, false) end
+    for _, key in ipairs({ "flight", "boat", "crossing", "portal", "dungeon" }) do E.Edit(M, "account", key, false) end
     map.id, map.x, map.y = pin.id, pin.x, pin.y
     local before = names
     map:OnMapChanged()

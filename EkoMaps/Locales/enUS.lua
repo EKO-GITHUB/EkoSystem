@@ -18,6 +18,8 @@ L.portal = "Portals"
 L.boat = "Boats"
 L.boatStops = "%s, then %s"
 L.crossing = "Zone crossings"
+L.dungeon = "Dungeons and raids"
+L.dungeonHint = "Show dungeon and raid entrances on zone and city maps in WoW Forever."
 L.travelHint = "Hover over a silver icon to see its name. Available icons vary by map and game version."
 
 L.world = "World map"

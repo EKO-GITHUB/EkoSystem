@@ -19,6 +19,8 @@ L.portal = "Portale"
 L.boat = "Schiffe"
 L.boatStops = "%s, dann %s"
 L.crossing = "Gebietsübergänge"
+L.dungeon = "Dungeons und Schlachtzüge"
+L.dungeonHint = "Zeigt Eingänge zu Dungeons und Schlachtzügen auf Gebiets- und Stadtkarten in WoW Forever."
 L.travelHint = "Zeige auf ein silbernes Symbol, um den Namen zu sehen. Die Symbole variieren je nach Karte und Spielversion."
 
 L.world = "Weltkarte"

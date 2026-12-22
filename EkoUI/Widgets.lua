@@ -26,7 +26,7 @@ W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
 W.socialGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\SocialGlyph.tga]]
 W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
-local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4 }
+local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4, dungeon = 5 }
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
 local glyphs = {
     general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,

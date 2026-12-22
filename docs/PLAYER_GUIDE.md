@@ -246,7 +246,7 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 ### Travel
 
-Open **/eko → EkoMaps → Icons**. Under **Travel**, turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. Choose **Maps** to return to the other map options.
+Open **/eko → EkoMaps → Icons**. Under **Travel**, turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. WoW Forever adds [**Dungeons and raids**](#dungeon-and-raid-entrances). Choose **Maps** to return to the other map options.
 
 Once a world map feature is on, click the **compass beside the gear** on the map. The menu matches the **Icons** tab. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
 
@@ -255,6 +255,14 @@ On continent maps, hover over a boat to see the sailings from that harbor. Open 
 Hover over a silver marker to see its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
+
+### Dungeon and raid entrances
+
+On WoW Forever, turn on **/eko → EkoMaps → Icons → Dungeons and raids**, or use the compass menu. It starts off. Open a zone or city map and look for a silver gate. Hover over it for the name. A shared entrance such as Blackrock Mountain lists each dungeon inside.
+
+The gate marks [the way in from the open world](research/map-dungeons.md), such as the farmhouse in Moonbrook for the Deadmines or the lift for Gnomeregan. The portal can be further inside. A gate can move slightly to clear a nearby marker. Raids without an opening date are left out. A marker does not check your level, keys or attunement.
+
+Retail already shows entrances. Open the filter on the world map and turn on Blizzard’s own instance entrance option.
 
 ### Library books
 

@@ -127,9 +127,9 @@ local function harborOffset(frame, width, height)
     return x, y
 end
 
--- Leave travel icons in place. If a book would cover one (or another book),
--- find the shortest clear shift along either axis at the current zoom.
-local function bookOffset(frame, index, width, height)
+-- Leave travel icons in place. If an entrance or a book would cover an
+-- earlier marker, find the shortest clear shift along either axis at the current zoom.
+local function clearOffset(frame, index, width, height)
     local p, gap = frame.position, frame.radius*2 + 2
     local best, x, y = math.huge, 0, 0
     local function try(sx, sy)
@@ -173,8 +173,8 @@ local function positionPins()
         if p and positive(width) and positive(height) and positive(zoom) then
             frame:ClearAllPoints()
             frame:SetScale(1/zoom)
-            if frame.kind == "book" then
-                frame.shiftX, frame.shiftY = bookOffset(frame, i, width*zoom, height*zoom)
+            if frame.kind == "book" or frame.kind == "dungeon" then
+                frame.shiftX, frame.shiftY = clearOffset(frame, i, width*zoom, height*zoom)
             else
                 frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
             end
