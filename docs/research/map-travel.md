@@ -13,6 +13,18 @@ The [travel index](../../EkoMaps/TravelData.lua) supplements the current client'
 
 There are 250 static positions on 50 Forever maps and 64 on 35 Retail maps. Retail also has 51 classified boat and portal POI IDs. Look up their positions and localized names in the client to respect phasing and availability. An area with no validated coordinates is left empty. A marker indicates a place to visit. It cannot confirm current service, character eligibility, a learned flight path, an unlocked portal or a safe route.
 
+## Retired flight points
+
+Forever 1.60.1.71542 still returns retired TaxiNodes records from `C_TaxiMap.GetTaxiNodesForMap`. Three share the exact position of a working flight master:
+
+| Retired node | Name | Faction | Working node |
+| --- | --- | --- | --- |
+| 3206 | zzOLDBolder'ok, Riverglades | Horde | 75 Thorium Point |
+| 3207 | zzOLDRiverglades, Farholde Keep | Alliance | 14 Southshore |
+| 3208 | zzOLDPowderfuse Port, Riverglades | Neutral | 80 Ratchet |
+
+Skip any live node whose name starts with `zzOLD`. The prefix is identical in the German, French, Russian, Simplified Chinese and Korean exports, which translate the names of working stations. The working node still comes from the client or the static index. Retail 12.1.7.71586 has no such records.
+
 ## Crossing destinations
 
 Store each road marker’s destination UI map ID separately from the area ID used to localize its name. For instance, the Thandol Span marker names area 45 on both clients. Its destination is UI map 1417 on Forever and 14 on Retail. A live map link supplies its own destination through `linkedUiMapID`. Check that both ends are zone maps before offering [left-click navigation](maps.md#travel-overlays).

@@ -165,6 +165,22 @@ return function(newClient, eq, forever)
     s.fire("TAXI_NODE_STATUS_CHANGED")
     eq(#v.travel, forever and 1 or 0)
     if forever then eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Area 150") end
+    -- A retired station can share the exact spot of the one in service.
+    local southshore = site("Southshore", 0.49442, 0.52101, 14, 2)
+    local retired = site("zzOLDRiverglades, Farholde Keep", 0.49442, 0.52101, 3207, 2)
+    map.id = forever and 1424 or 25
+    for _, order in ipairs({ { southshore, retired }, { retired, southshore } }) do
+        nodes = order
+        map:OnMapChanged()
+        eq(#v.travel, 1)
+        eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Southshore")
+    end
+    nodes = { retired }
+    s.fire("TAXI_NODE_STATUS_CHANGED")
+    eq(#v.travel, forever and 1 or 0)
+    if forever then eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Area 271") end
+    map.id, nodes = wet, {}
+    map:OnMapChanged()
     s.clickButton(options.scopes[2])
     s.clickButton(rows[1].toggle)
     eq(M.active, false)
