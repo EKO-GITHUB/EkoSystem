@@ -26,7 +26,7 @@ return function(newClient, eq, forever)
     eq(M.world, false)
     eq(queries+names, 0)
     eq(M.events.events.QUEST_TURNED_IN, nil)
-    eq(#M.subpage.options, forever and 7 or 4)
+    eq(#M.subpage.options, forever and 8 or 5)
     if not forever then
         eq(M.books, nil)
         E.Edit(M, "account", "book", true)

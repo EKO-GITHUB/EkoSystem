@@ -175,52 +175,64 @@ local function title(p, item)
     end
 end
 
-function M.bookName(p)
-    local item, list = p.item, M.view.travel
+function M.bookName(p, list)
+    local item = p.item
     p.item = nil
     if not title(p, item) then
         list.pending = list.pending or {}
         list.pending[item] = p
-        EkoSystem.Listen(M.events, "GET_ITEM_INFO_RECEIVED")
+        M.bookEvents()
     end
     return p.name
 end
 
-function M.checkBookCounts()
-    local list = M.view and M.view.travel
-    if not list or not list.owned or not M.editable() then return end
-    for item, previous in pairs(list.owned) do
-        if ownership(item) ~= previous then return M.refreshTravel() end
+-- The world map and the minimap each hold their own snapshot, which carries
+-- its book progress and unnamed titles. They share one set of listeners.
+local watched = {}
+local bookEvents = { "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED" }
+function M.bookEvents()
+    local quests, pending
+    for _, watch in pairs(watched) do
+        quests, pending = quests or watch.list.quests, pending or watch.list.pending
     end
+    local function listen(event, wanted)
+        if wanted then EkoSystem.Listen(M.events, event) else M.events:UnregisterEvent(event) end
+    end
+    for _, event in ipairs(bookEvents) do listen(event, quests) end
+    listen("GET_ITEM_INFO_RECEIVED", pending)
 end
 
-local bookEvents = { "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED" }
-function M.bookEvents(list)
-    for _, event in ipairs(bookEvents) do
-        if list and list.quests then EkoSystem.Listen(M.events, event)
-        else M.events:UnregisterEvent(event) end
+-- Pass no list to stop. Only an owner whose own books changed is refreshed.
+function M.watchBooks(owner, list, refresh, renamed)
+    watched[owner] = list and { list = list, refresh = refresh, renamed = renamed } or nil
+    M.bookEvents()
+end
+
+function M.checkBookCounts()
+    for _, watch in pairs(watched) do
+        for item, previous in pairs(watch.list.owned or {}) do
+            if ownership(item) ~= previous then watch.refresh() break end
+        end
     end
-    if list and list.pending then EkoSystem.Listen(M.events, "GET_ITEM_INFO_RECEIVED")
-    else M.events:UnregisterEvent("GET_ITEM_INFO_RECEIVED") end
 end
 
 function M.bookUpdate(event, id, success)
-    local list = M.view and M.view.travel
-    if not list or not M.id(id) then return end
-    if event == "QUEST_TURNED_IN" then
-        if list.quests and list.quests[id] then M.refreshTravel() end
-    elseif list.pending and list.pending[id] then
-        local p = list.pending[id]
-        list.pending[id] = nil
-        if not next(list.pending) then
-            list.pending = nil
-            M.events:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+    if not M.id(id) then return end
+    for _, watch in pairs(watched) do
+        local list = watch.list
+        if event == "QUEST_TURNED_IN" then
+            if list.quests and list.quests[id] then watch.refresh() end
+        elseif list.pending and list.pending[id] then
+            local p = list.pending[id]
+            list.pending[id] = nil
+            if not next(list.pending) then list.pending = nil end
+            if not M.secret(success) and success == true and title(p, id) and watch.renamed then watch.renamed() end
         end
-        if not M.secret(success) and success == true and title(p, id) then M.updateMapText() end
     end
+    M.bookEvents()
 end
 
--- A snapshot belongs to the displayed map. Zooming or resizing only moves
+-- A snapshot belongs to one map. Zooming, resizing or walking only moves
 -- existing markers. Live data takes precedence over the fixed flight nodes.
 function M.travelPoints(id)
     if not M.travel or not M.id(id) then return end

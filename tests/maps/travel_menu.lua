@@ -55,7 +55,7 @@ return function(newClient, eq, forever)
     open()
     eq(g.EkoMapsTravelMenu, menu)
     eq(menu:GetFrameStrata(), "DIALOG")
-    eq(#menu.rows, forever and 7 or 4)
+    eq(#menu.rows, forever and 8 or 5)
     eq(#rows, #menu.rows)
     eq(rows[1].section.label.text, M.L.travel)
     if forever then

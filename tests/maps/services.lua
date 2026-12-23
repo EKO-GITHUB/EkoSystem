@@ -73,7 +73,7 @@ return function(newClient, eq, forever)
                 end
             end
         end
-        eq(sections, i == 3 and 3 or i == 1 and 2 or 1)
+        eq(sections, i == 2 and 1 or 3)
         local last = rows[#rows]
         eq(-last.point[3]+last:GetHeight() <= 636, true)
         eq(f.hint:GetStringHeight() <= f.hint:GetHeight(), true)

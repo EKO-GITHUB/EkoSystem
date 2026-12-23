@@ -53,6 +53,9 @@ return function(newClient, eq, forever)
     eq(M.active, false)
     eq(M.view, nil)
     eq(taxiReads+poiReads+linkReads, 0)
+    -- Count only the world map's reads here.
+    E.Edit(M, "account", "minimapIcons", false)
+    eq(M.active, false)
     g.SlashCmdList.EKOMAPS("")
     local options = g.EkoSystemOptions
     eq(options.pageTabs[1].label:GetText(), M.L.maps)
