@@ -110,6 +110,8 @@ local function gamepad()
     return secret(enabled) or enabled
 end
 
+V.gamepad = gamepad
+
 local function holdingItem()
     if not GetCursorInfo then return false end
     local kind = GetCursorInfo()
@@ -164,6 +166,19 @@ local function extraID(frame)
     local id = frame:GetBagID()
     if secret(id) then return end
     if (reagent and id == reagent) or (id == keyring and hasKeysBag()) then return id end
+end
+
+-- What is open, and which special bags the bag key still has to add.
+function V.openState()
+    local paired = {}
+    for _, frame in ipairs(extras) do
+        local id = visibility(frame) and extraID(frame)
+        if id then paired[id] = true end
+    end
+    local size = reagent and C.GetContainerNumSlots(reagent)
+    return visibility(host) ~= false,
+        not secret(size) and type(size) == "number" and size > 0 and not paired[reagent],
+        hasKeysBag() and not paired[keyring]
 end
 
 -- Blizzard's combined highlight loop cannot see the individual container
@@ -1217,11 +1232,13 @@ function V.enable()
         B.active = true
     end
     B.Money.update()
+    B.Shortcut.enable()
     schedule()
 end
 
 function V.disable()
     B.Keyring.cancel()
+    B.Shortcut.disable()
     activeDB = nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end

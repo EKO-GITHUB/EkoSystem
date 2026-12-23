@@ -9,6 +9,7 @@ local installChat = dofile("tests/client/chat.lua")
 local installContainers = dofile("tests/client/containers.lua")
 local installSlots = dofile("tests/client/slots.lua")
 local installFilters = dofile("tests/client/filters.lua")
+local installBindings = dofile("tests/client/bindings.lua")
 
 local function newClient(forever, locale)
     local env = setmetatable({ Enum = {} }, { __index = _G })
@@ -26,6 +27,7 @@ local function newClient(forever, locale)
     installContainers(s, forever)
     installSlots(s)
     installFilters(s)
+    installBindings(s)
     return s
 end
 

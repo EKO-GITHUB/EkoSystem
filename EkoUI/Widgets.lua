@@ -1977,3 +1977,15 @@ function W.Panel(name, width, height, title, icon, maxScale)
     table.insert(UISpecialFrames, name)
     return panel
 end
+
+-- An invisible target for a borrowed key. WoW runs the macro in its own code
+-- on key down. It has no size, so the mouse can never reach it.
+function W.SecureKey(name, macro, prepare)
+    local button = CreateFrame("Button", name, UIParent, "SecureActionButtonTemplate")
+    button:RegisterForClicks("AnyDown")
+    button:SetAttribute("useOnKeyDown", true)
+    button:SetAttribute("type", "macro")
+    button:SetAttribute("macrotext", macro)
+    button:SetScript("PreClick", prepare)
+    return button
+end

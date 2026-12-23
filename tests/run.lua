@@ -85,6 +85,7 @@ local perClient = {
     "tests/bags/close.lua",
     "tests/bags/combat.lua",
     "tests/bags/native_opens.lua",
+    "tests/bags/shortcut.lua",
     "tests/bags/combat_special_bags.lua",
     "tests/bags/bag_hover.lua",
     "tests/bags/combat_restrictions.lua",

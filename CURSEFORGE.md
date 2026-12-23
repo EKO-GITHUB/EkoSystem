@@ -11,6 +11,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoBags
 
 - Open **EkoBags** in **/eko** to start on **Bags**. Switch to **Bank** to customize your bank layout separately.
+- Press your usual WoW bag key to open your bags, reagent bag and visible keyring together. Your saved key bindings stay unchanged. In combat, click the keyring button to add your keys.
 - Combine your bags into one grid or group items by bag. Adjust the width, slot size and display order without moving items.
 - In **By bag**, click the sliders beside a bag’s name to choose which item types Blizzard’s sort should put there.
 - Choose **Regular** to combine ordinary bags and give each specialty bag its own section, including soul bags, profession bags, quivers and ammo pouches.
