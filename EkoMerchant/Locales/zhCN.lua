@@ -5,6 +5,7 @@ local L = B.L
 L.repairs = "修理"
 L.repair = "自动修理装备"
 L.repairHint = "打开可修理装备的商人窗口时，自动修理所有装备。仅使用当前角色的钱。"
+L.repaired = "已修理装备，花费 %s。"
 
 L.vendorSearch = "搜索商品"
 L.vendorEmpty = "此商人没有商品。"

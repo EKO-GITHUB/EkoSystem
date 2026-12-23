@@ -24,7 +24,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoMerchant
 
-- **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched.
+- **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched. A chat line only you can see shows what it cost.
 - Search all the stock in the merchant’s current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
 - Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
 - Click the **check mark** to protect every copy or the **bin** to mark an item of any quality as junk. Scroll and edit both account-wide lists even when the items are out of your bags.

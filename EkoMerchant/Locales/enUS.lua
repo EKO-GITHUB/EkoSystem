@@ -4,6 +4,7 @@ local L = B.L
 L.repairs = "Repairs"
 L.repair = "Auto-repair equipment"
 L.repairHint = "Repair all equipment when you open a shop that offers repairs. Uses only this character’s money."
+L.repaired = "Repaired your equipment for %s."
 
 L.vendorSearch = "Search stock"
 L.vendorEmpty = "This merchant has no items."
