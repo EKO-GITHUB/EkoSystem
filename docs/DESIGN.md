@@ -18,10 +18,11 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoAuras | Visible status effects | Player buffs, debuffs and permitted reminders |
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
 | EkoSocial | Nearby public emotes | Separate switches for buffs, resurrections, gifts and nearby level-ups. One shared Ask or Automatic response mode. [Detection and restrictions](../EkoSocial/README.md) |
+| EkoMinimaps | Minimap outline, zoom, addon buttons and surrounding controls | Square shape, automatic zoom-out, addon buttons always, on hover or in Blizzard’s menu, and separate hover groups per client |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
 | EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. Optional low breath warning. |
 
-EkoUI, EkoBags, EkoMerchant, EkoTools, EkoMaps and EkoSocial ship together. The five feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
+EkoUI, EkoBags, EkoMerchant, EkoTools, EkoMaps, EkoSocial and EkoMinimaps ship together. The six feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
 ## A setting on a healing Priest
 
@@ -62,6 +63,20 @@ Book progress, pending titles and the professions used to filter trainers belong
 The [window adapter](../EkoMaps/Window.lua) follows the opt-in world map. Save the top left as screen fractions in the account's `windowPosition` field. Keep the waypoint display's `position` separate. Resize the native map about its visible top left using the effective Window size scope. A drag updates only the preview until release. If a smaller screen or an open quest log has forced the window inward, keep the visible corner fixed when shrinking and undo both changes together. Dismissal, maximizing, combat and gamepad mode cancel pending edits.
 
 See the [map references and API review](research/maps.md). EkoMaps uses the native world map and one account list in the core profile. A pin edit replaces the array for Undo. Feature settings resolve per character. The current waypoint and guide results stay in memory. Respect existing tracking, quest controls and map input. Never transmit places. The [terrain index](research/map-art.md) identifies client textures for each supported zone layout. Preview tiles belong to EkoMaps. Clear their texture references on map changes, dismissal, combat or disable. Leave the game’s explored areas and party markers intact.
+
+### Minimap appearance
+
+[EkoMinimaps](../EkoMinimaps/Settings.lua) changes only masks, alpha, zoom and lists. It never moves, resizes, reparents, shows or hides a Blizzard frame and writes no Edit Mode value. Each option is a separate feature with its own listeners and recovery, so one failure restores only that option. A blocked action attributed to the module stops all of it for the session. See the [client evidence](research/minimaps.md#client-evidence).
+
+`M.hide` and `M.show` own alpha. Save the original value and set zero. Restore only while the value is still zero. Any other value belongs to Blizzard or another addon, so leave that region alone until the option is switched off. Alpha, masks and zoom are unprotected in both generated declarations and keep working in combat.
+
+**Shape.** Publish `GetMinimapShape` while the square is on and remove it afterwards. Step back if another addon defines that function or sets a different mask. Forever sets its round mask again whenever rotation changes, so reapply from a hook on `SetMaskTexture`. There is no mask getter. Forever restores the atlas its own code uses. Retail’s default appears nowhere in Blizzard’s Lua or XML, so restore the round mask of the hybrid minimap and tell the player to reload. Never describe that as an exact restore.
+
+The core launcher watches the same function on the next frame after any mask change and at the end of a loading screen. It keeps the saved direction and moves the E to the straight edge where the shape is square. When the published shape changed, the core refreshes every module once. EkoMaps then redraws its icons even while the player stands still. Neither module refers to the other.
+
+**Addon buttons.** Find LibDBIcon through LibStub at runtime and use its public calls only. Its `AddButtonToCompartment` writes to the other addon’s saved settings, so never call it. Register separate entries with `AddonCompartmentFrame:RegisterAddon`, which forward to the button’s own callbacks. Remove an entry from `registeredAddons` as the library does and call `UpdateDisplay`. Skip buttons that another addon has reparented or the player has hidden, and names already in the menu. Errors inside another addon’s callback go to WoW’s own handler. Changes to the menu wait for the end of combat.
+
+**Hover.** Hook `OnEnter` only on frames that already accept the mouse, since hooking a mouse script can enable input. Buttons of other addons cover the map without reporting when the pointer leaves. Check about three times a second, only while the controls are revealed. An unreadable pointer counts as present, so an uncertain state shows the controls. A native hover state or an open menu also keeps them visible.
 
 ### Shared controls
 

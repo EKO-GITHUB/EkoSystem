@@ -5,6 +5,7 @@ local localized = {
     "tests/social/names.lua",
     "tests/core/error_viewer.lua",
     "tests/core/sidebar.lua",
+    "tests/minimaps/settings.lua",
     "tests/integration/session.lua",
     "tests/integration/bindings.lua",
     "tests/integration/reset_all.lua",
@@ -55,6 +56,12 @@ local perClient = {
     "tests/integration/diagnostics.lua",
     "tests/core/character_name.lua",
     "tests/core/updates.lua",
+    "tests/core/launcher_shape.lua",
+    "tests/core/sidebar_capacity.lua",
+    "tests/minimaps/shape.lua",
+    "tests/minimaps/zoom.lua",
+    "tests/minimaps/buttons.lua",
+    "tests/minimaps/hover.lua",
 
     "tests/bags/ammunition.lua",
     "tests/bags/combined.lua",
@@ -138,6 +145,7 @@ local perClient = {
     "tests/maps/style.lua",
     "tests/maps/quests.lua",
 
+    "tests/integration/minimap_shape.lua",
     "tests/integration/reset_guards.lua",
     "tests/integration/reset_modules.lua",
     "tests/integration/service_merchant.lua",

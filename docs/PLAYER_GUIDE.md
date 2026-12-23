@@ -1,12 +1,12 @@
 # EkoSystem player guide
 
-[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [EkoSocial](#ekosocial) · [Diagnostics](#diagnostics)
+[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [EkoSocial](#ekosocial) · [EkoMinimaps](#ekominimaps) · [Diagnostics](#diagnostics)
 
 ## Upgrading
 
-Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools`, `EkoMaps` and `EkoSocial` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
+Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools`, `EkoMaps`, `EkoSocial` and `EkoMinimaps` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
 
-Follow the [installation steps](../README.md#get-started). Check that all six addon folders sit side by side directly inside `AddOns`.
+Follow the [installation steps](../README.md#get-started). Check that all seven addon folders sit side by side directly inside `AddOns`.
 
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
@@ -360,6 +360,21 @@ Each interaction has its own trigger.
 Both modes share a limit of one preview or automatic response every 15 seconds and one per person in ten minutes. Dismissed previews count. Combat, death, leaving the world, changing the mode or turning off the interaction cancels its preview. No messages are queued.
 
 The client must expose the relevant spell, player and event. Some ranks, returned buffs and nearby level changes can go undetected. The addon never whispers and cannot confirm delivery. If WoW blocks a request, EkoSocial stops sending for the session. See [supported spells and client limits](../EkoSocial/README.md).
+
+## EkoMinimaps
+
+Open **/eko → EkoMinimaps**. Every option starts with Blizzard’s look, and you can choose differently for one character. To move or resize the minimap, use Blizzard’s Edit Mode.
+
+- **Square minimap** shows the corners the round map hides, with a thin silver edge. The map stays round while **Rotate Minimap** is on in Edit Mode. Clicking a corner doesn’t ping, because Blizzard only accepts pings inside the circle. Blizzard’s round quest area rings can still appear.
+- **On Retail, type /reload after turning Square minimap off.** You get a round map right away, but only a reload fully restores Blizzard’s own.
+- **Zoom out after** returns to the widest view 5, 10 or 20 seconds after your last zoom.
+- **Addon buttons** offers three choices. **Always show** leaves them alone. **On hover** shows them while you point at the minimap. **In addon menu** lists them in Blizzard’s addon menu beside the minimap, where left- and right-clicks work as before. New entries wait until combat ends.
+- **Zone, clock and tracking** hides the zone bar, clock, calendar, tracking and addon menu until you point at the minimap. Mail and queues stay visible. A clock alarm or an unanswered calendar invite shows its button. The addon menu stays while it holds your buttons.
+- On Forever, **Day and night dial** hides the dial until you point at the minimap. On Retail, **Expansion button** does the same for that button, and an alert brings it back.
+
+Addon buttons only covers buttons made with LibDBIcon, a library most addons use. Buttons you hid in an addon’s own settings stay hidden. The silver **E** always stays on the minimap unless you hide it in **General**. It follows the edge of a square map, whichever addon made it square.
+
+If another addon already sets the minimap’s shape, EkoMinimaps leaves it alone and names that addon at the bottom of the settings. If you use another minimap addon, choose which one controls each part.
 
 ## Diagnostics
 

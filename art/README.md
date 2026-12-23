@@ -11,11 +11,15 @@ The silver E, satchel, coins, pin and wrench share a four-point star and midnigh
 | [<img src="EkoMaps.svg" width="72" alt="Pin with star cutout">](EkoMaps.svg) | EkoMaps AddOns entry and places panel | [EkoMaps.tga](../EkoMaps/Media/EkoMaps.tga) |
 | [<img src="EkoSocial.svg" width="72" alt="Heart and star">](EkoSocial.svg) | EkoSocial AddOns entry and emote preview | [EkoSocial.tga](../EkoSocial/Media/EkoSocial.tga) |
 | [SocialGlyph.svg](SocialGlyph.svg) | Core EkoSocial navigation, search and settings | [SocialGlyph.tga](../EkoUI/Media/SocialGlyph.tga) |
+| [<img src="EkoMinimaps.svg" width="72" alt="Ring with two buttons and a star">](EkoMinimaps.svg) | EkoMinimaps AddOns entry | [EkoMinimaps.tga](../EkoMinimaps/Media/EkoMinimaps.tga) |
+| [MinimapGlyph.svg](MinimapGlyph.svg) | Core EkoMinimaps navigation, search and settings | [MinimapGlyph.tga](../EkoUI/Media/MinimapGlyph.tga) |
 | [Settings.svg](Settings.svg) | Navigation, module and control symbols | [Settings.tga](../EkoUI/Media/Settings.tga) |
 | [Travel.svg](Travel.svg) | Travel, dungeon entrance and library book markers | [Travel.tga](../EkoUI/Media/Travel.tga) |
 | [Services.svg](Services.svg) | Service, trainer, vendor and crafting station markers | [Services.tga](../EkoUI/Media/Services.tga) |
 
 The heart and four-point star are original hand-authored SVGs. Exported with ImageMagick at 64 × 64 with bottom-left origin, the AddOns icon is opaque 24-bit and the 1.85-unit outline is a 32-bit white alpha mask. Both are uncompressed. The separate mask keeps the 32 existing sheet cells intact when EkoSocial is missing. Inspected at 20 and 24 units respectively.
+
+The EkoMinimaps ring, its two round buttons and the star are original hand-authored SVGs. The AddOns icon is opaque 24-bit and the 1.85-unit outline is a 32-bit white alpha mask, both 64 × 64 and uncompressed. The separate mask leaves the full settings sheet unchanged. Inspected at 20 and 24 units respectively.
 
 The six original hand-drawn map symbols share the 24-unit settings grid and 1.85-unit stroke. The wing, star portal, sailboat and signpost occupy successive 64-pixel cells in the first row. The open book and the crenellated gate for dungeons and raids start the second row. The white mask takes the suite's silver tint and ink contour at runtime. Inspect the exported sheet at 80 × 40, 64 × 32 and 48 × 24.
 
@@ -55,6 +59,8 @@ magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 
 magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
 magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoTools/Media/EkoTools.tga
 magick -density 384 art/EkoMaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMaps/Media/EkoMaps.tga
+magick -density 384 art/EkoMinimaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMinimaps/Media/EkoMinimaps.tga
+magick -background none -density 384 art/MinimapGlyph.svg -resize 64x64! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/MinimapGlyph.tga
 magick -background none -density 384 art/Settings.svg -resize 512x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Settings.tga
 magick -background none -density 384 art/Travel.svg -resize 256x128! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Travel.tga
 magick -background none -density 384 art/Services.svg -resize 256x256! -channel RGB -evaluate set 100% +channel -alpha on -type TrueColorAlpha -depth 8 -strip -compress None -flip -orient BottomLeft EkoUI/Media/Services.tga

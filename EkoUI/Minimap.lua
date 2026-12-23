@@ -2,10 +2,33 @@ local _, E = ...
 local W, L = E.Widgets, E.L
 local button
 
--- Save the unit vector, so resizing the map never invalidates the chosen direction.
+-- Addons that reshape the minimap publish GetMinimapShape. Its names list the
+-- rounded parts: one corner, a side with two, or three around a corner.
+local function outline()
+    local ok, shape = pcall(GetMinimapShape)
+    if not ok or issecretvalue and issecretvalue(shape) or type(shape) ~= "string" then return "ROUND" end
+    return shape
+end
+
+local function rounded(x, y)
+    local shape = outline()
+    if shape == "SQUARE" then return false end
+    local kind, place = shape:match("^(%u+)%-(%u+)$")
+    local row, column = y > 0 and "TOP" or "BOTTOM", x < 0 and "LEFT" or "RIGHT"
+    if kind == "CORNER" then return place == row .. column end
+    if kind == "SIDE" then return place == row or place == column end
+    if kind == "TRICORNER" then return place:find(row, 1, true) ~= nil or place:find(column, 1, true) ~= nil end
+    return true
+end
+
+-- Save the unit vector, so resizing or reshaping the map never invalidates the chosen direction.
 local function anchor()
     local x, y = E.db.mapX, E.db.mapY
     if type(x) ~= "number" or type(y) ~= "number" then x, y = -0.8, -0.6 end
+    if not rounded(x, y) then
+        local reach = math.max(math.abs(x), math.abs(y))
+        if reach > 0 then x, y = x/reach, y/reach end
+    end
     button:ClearAllPoints()
     button:SetPoint("CENTER", Minimap, "CENTER", x * Minimap:GetWidth()/2, y * Minimap:GetHeight()/2)
 end
@@ -46,6 +69,29 @@ local function create()
     button:SetScript("OnHide", stop)
     track:SetScript("OnSizeChanged", anchor)
     E.mapButton = button
+    -- A new shape needs a new mask. Read the shape on the next frame, since
+    -- an addon can publish it after the mask. Late addons finish loading by
+    -- the end of the loading screen. Modules that draw on the minimap read
+    -- the shape as they apply, so refresh them when it really changed.
+    local pending
+    local seen, events = outline(), CreateFrame("Frame")
+    local follow = E.Diagnostics.Guard(E, "minimap", "After", function()
+        pending = nil
+        anchor()
+        local shape = outline()
+        if shape == seen then return end
+        seen = shape
+        E.Refresh()
+    end)
+    local function changed()
+        if pending then return end
+        pending = true
+        C_Timer.After(0, follow)
+    end
+    if Minimap.SetMaskTexture then hooksecurefunc(Minimap, "SetMaskTexture", changed) end
+    events:SetScript("OnEvent", changed)
+    E.Listen(events, "PLAYER_ENTERING_WORLD")
+    E.Listen(events, "LOADING_SCREEN_DISABLED")
 end
 
 function E.SetupMinimap()

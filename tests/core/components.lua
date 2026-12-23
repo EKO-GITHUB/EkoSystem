@@ -25,11 +25,12 @@ return function(newClient, eq)
     eq(W.GlyphText("station"), media .. "Services.tga:16:16:0:0:256:256:192:256:192:256:207:222:239|t")
     eq(W.GlyphText("compass", W.warning), media .. "Settings.tga:16:16:0:0:512:256:320:384:128:192:255:209:138|t")
     eq(W.GlyphText("EkoSocial"), media .. "SocialGlyph.tga:16:16:0:0:64:64:0:64:0:64:207:222:239|t")
+    eq(W.GlyphText("EkoMinimaps"), media .. "MinimapGlyph.tga:16:16:0:0:64:64:0:64:0:64:207:222:239|t")
     eq(W.GlyphText("missing"), W.GlyphText("general"))
     eq(W.GlyphText(), W.GlyphText("general"))
     local drawn = W.Glyph(f, 0, 0, 16, "general")
     for _, name in ipairs({ "general", "EkoMaps", "banker", "repair", "flight", "book", "innkeeper",
-        "professiontrainer", "EkoSocial", "missing" }) do
+        "professiontrainer", "EkoSocial", "EkoMinimaps", "missing" }) do
         W.SetGlyph(drawn, name, W.success)
         local sheet, w, h, left, right, top, bottom = W.GlyphText(name, W.success)
             :match("^|T(.-):16:16:0:0:(%d+):(%d+):(%d+):(%d+):(%d+):(%d+):121:229:165|t$")

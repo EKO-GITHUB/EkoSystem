@@ -1,6 +1,6 @@
 # What players keep installed
 
-See the [flight timer comparison and data sources](flight-paths.md) and the [breath timer contract](breath.md) for EkoTools, and the [dungeon and raid entrances](map-dungeons.md) and [services](map-services.md) for EkoMaps.
+See the [flight timer comparison and data sources](flight-paths.md) and the [breath timer contract](breath.md) for EkoTools, and the [dungeon and raid entrances](map-dungeons.md) and [services](map-services.md) for EkoMaps. The [minimap comparison](minimaps.md) covers EkoMinimaps.
 
 Snapshot taken 16 December 2026. **[Browse the 1,000 projects](popular.csv)** for individual purposes, categories, links, favorites, downloads and release tags. [The lifetime comparison](by-downloads.csv) has the same project IDs for joins. Both tables include libraries, historical projects, content packs and forks.
 

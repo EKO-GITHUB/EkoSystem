@@ -25,6 +25,7 @@ W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
 W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
 W.socialGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\SocialGlyph.tga]]
+W.minimapGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\MinimapGlyph.tga]]
 W.travelSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Travel.tga]]
 W.serviceSheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Services.tga]]
 local travelCells = { flight = 0, portal = 1, boat = 2, crossing = 3, book = 4, dungeon = 5 }
@@ -102,9 +103,16 @@ function W.SetIcon(region, asset)
     region:SetTexture(asset)
 end
 
+-- Blizzard's plain white texture leaves every corner of a map visible.
+W.solid = [[Interface\Buttons\WHITE8X8]]
+function W.SetMask(region, asset, wrap)
+    region:SetTexture(asset, wrap, wrap)
+end
+
 -- Find the sheet, column and row of a symbol, then the size of its grid.
 local function glyphCell(name)
     if name == "EkoSocial" then return W.socialGlyph, 0, 0, 1, 1 end
+    if name == "EkoMinimaps" then return W.minimapGlyph, 0, 0, 1, 1 end
     local travel, service = travelCells[name], serviceCells[name]
     local columns, rows = (travel or service) and 4 or 8, travel and 2 or 4
     local cell = travel or service or glyphs[name] or glyphs.general
@@ -1821,7 +1829,7 @@ local function resolveNavRegion(region, ...)
 end
 
 function W.Nav(parent, y, label, symbol, status, click)
-    local height = status and 36 or 52
+    local height = status and 32 or 52
     local b = buttonBase(parent, 200, height, "LEFT", parent, "TOPLEFT", 16, -y-height/2)
     b.nav = true
     b.icon = W.Glyph(b, 12, (height-24)/2, 24, symbol)

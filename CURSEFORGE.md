@@ -1,6 +1,6 @@
 **EkoSystem** brings customizable bags, merchant tools, world map navigation, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
 
-Choose any combination of EkoBags, EkoMerchant, EkoTools, EkoMaps and EkoSocial. For example, you can review junk at the vendor while keeping your favorite bag addon.
+Choose any combination of EkoBags, EkoMerchant, EkoTools, EkoMaps, EkoSocial and EkoMinimaps. For example, you can review junk at the vendor while keeping your favorite bag addon.
 
 ## Getting started
 
@@ -62,9 +62,17 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - With **Ask**, if a passing paladin gives you Blessing of Kings, preview *casts Blessing of Gratitude on Aldric.* Return a recognized buff and the prompt disappears.
 - Click **Send emote** or press your assigned key to share the preview in nearby chat. Closing or ignoring it sends nothing. Detection depends on which events and identities your client makes available.
 
+## EkoMinimaps
+
+- Every option starts with Blizzard’s look. Move and resize the minimap in Blizzard’s Edit Mode.
+- **Square minimap** shows the whole square with a thin silver edge. Addon buttons and EkoMaps icons follow the new outline. On Retail, type **/reload** after turning it off to fully restore Blizzard’s map.
+- **Zoom out after** returns to the widest view 5, 10 or 20 seconds after you last zoomed.
+- **Addon buttons** can stay visible, appear when you point at the minimap or move into Blizzard’s addon menu. This covers buttons made with the common LibDBIcon library.
+- Hide the zone bar, clock, calendar, tracking and addon menu until you point at the minimap. On Forever you can do the same with the day and night dial, on Retail with the expansion button. Clock alarms, calendar invites and expansion alerts bring their button back.
+
 ## EkoUI
 
-- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths, breath warnings, maps and social responses.
+- Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths, breath warnings, maps, the minimap and social responses.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Each report explains what happened and what you were doing, such as the bag item under your mouse and open windows. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
 - **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
