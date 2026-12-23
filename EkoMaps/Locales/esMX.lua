@@ -27,7 +27,6 @@ L.dungeonHint = "Muestra las entradas de calabozos y bandas en mapas de zonas y 
 L.travelHint = "Pasa el cursor sobre un icono plateado para ver su nombre. Los iconos varían según el mapa y la versión del juego."
 
 L.servicesGroup = "Servicios"
-L.trainersGroup = "Instructores y tiendas"
 L.trainers = "Instructores"
 L.vendors = "Vendedores"
 L.crafting = "Artesanía"
@@ -57,6 +56,8 @@ L.moonwell = "Poza de la Luna"
 L.alchemyLab = "Laboratorio de alquimia"
 L.servicesHint = "En mapas de zonas y ciudades para tu facción. Ubicaciones del equipo de Questie."
 L.classHint = "Instructores de tu clase, también de mascotas y demonios. Ubicaciones del equipo de Questie."
+L.knownProfessions = "Solo mis profesiones"
+L.knownProfessionsHint = "Con dos profesiones primarias, muestra solo instructores de tus profesiones y de equitación. Desactiva para verlos todos."
 
 L.world = "Mapa del mundo"
 L.resetFilters = "Restablecer filtros del mapa"

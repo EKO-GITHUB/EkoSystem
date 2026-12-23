@@ -38,9 +38,21 @@ return function(newClient, eq, forever)
     end
 
     local groups = M.subpage.groups
-    eq(#E.Pages(M), 4)
+    eq(#E.Pages(M), 5)
     eq(groups[1], M.subpage)
     eq(#M.serviceKinds, 18)
+    for _, kind in ipairs(M.serviceKinds) do eq(kind ~= "knownProfessions", true) end
+    for i, keys in ipairs({
+        "flight portal boat crossing dungeon book hideCollected minimapIcons",
+        "innkeeper mailbox banker auctioneer repair stable battlemaster spirithealer meetingstone",
+        "classtrainer professiontrainer knownProfessions weaponmaster station",
+        "reagents food ammo tradegoods supplies",
+    }) do
+        local list = {}
+        for _, option in ipairs(groups[i].options) do list[#list+1] = option.key end
+        eq(table.concat(list, " "), keys)
+    end
+    eq(#groups, 4)
     s.clickButton(f.pageTabs[2])
     local tabs = f.groupTabs.EkoMaps
     local function shown(index)
@@ -73,21 +85,32 @@ return function(newClient, eq, forever)
                 end
             end
         end
-        eq(sections, i == 2 and 1 or 3)
+        eq(sections, ({ 3, 1, 2, 1 })[i])
         local last = rows[#rows]
         eq(-last.point[3]+last:GetHeight() <= 636, true)
         eq(f.hint:GetStringHeight() <= f.hint:GetHeight(), true)
     end
+    -- Four labels stay readable beside the first heading at either size.
+    for _, size in ipairs({ 12, 20 }) do
+        W.ApplyFont(nil, size)
+        for i, b in ipairs(tabs.buttons) do
+            eq(b.label:GetUnboundedStringWidth() <= b.label:GetWidth(), true)
+            eq(select(2, b.label:GetFont()) >= math.min(size, 12), true)
+            eq(tabs.buttons[i+1] == nil or b.point[2]+b:GetWidth() < tabs.buttons[i+1].point[2], true)
+            local heading = f.rows[groups[i]][1].section
+            eq(heading.point[2]+heading.label.point[2]+heading.label:GetUnboundedStringWidth() <= tabs.point[2], true)
+        end
+    end
     -- Leaving the page and returning starts over. The other tab hides the groups.
     s.clickButton(f.pageTabs[2])
-    shown(3)
+    shown(4)
     s.clickButton(f.pageTabs[1])
     eq(tabs:IsVisible(), false)
     s.clickButton(f.pageTabs[2])
     shown(1)
 
     -- Search lands on the right group and highlights the row.
-    for index = 2, 3 do
+    for index = 2, 4 do
         for i, option in ipairs(groups[index].options) do
             eq(option.label ~= nil and option.help ~= nil, true)
             f.search:SetText("EkoMaps " .. option.label)
@@ -140,6 +163,50 @@ return function(newClient, eq, forever)
             eq(-row.point[3]+row:GetHeight() <= menu:GetHeight(), true)
         end
     end
+    -- The child switch follows its parent on both pages and keeps its value.
+    s.clickButton(tabs.buttons[3])
+    s.clickButton(button)
+    s.clickButton(menu.tabs.buttons[3])
+    local function get(scope, key) return E.Profiles.get(E.db, E.context, M.name, scope, key) end
+    local parent, child = menu.rows[2], menu.rows[3]
+    local row = f.rows[groups[3]][3]
+    eq(child.point[2]-parent.point[2], 20)
+    eq(row.icon.point[2]-f.rows[groups[3]][2].icon.point[2], 20)
+    eq(child:IsEnabled(), false)
+    eq(child.check:IsVisible(), true)
+    eq(row.toggle:IsEnabled(), false)
+    eq(row.value, true)
+    s.clickButton(parent)
+    eq(get("account", "professiontrainer"), true)
+    eq(child:IsEnabled(), true)
+    eq(row.toggle:IsEnabled(), true)
+    s.clickButton(child)
+    eq(get("account", "knownProfessions"), false)
+    eq(child.check:IsVisible(), false)
+    eq(row.value, false)
+    eq(M.knownProfessions, false)
+    E.Edit(M, "account", "professiontrainer", false)
+    eq(row.toggle:IsEnabled(), false)
+    eq(row.value, false)
+    eq(get("account", "knownProfessions"), false)
+    E.Undo()
+    E.Edit(M, "character", "knownProfessions", true)
+    eq(row.path:IsVisible(), true)
+    eq(M.knownProfessions, true)
+    s.clickButton(child)
+    eq(get("character", "knownProfessions"), false)
+    eq(get("account", "knownProfessions"), false)
+    s.clickButton(f.scopes[2])
+    s.clickButton(row.reset)
+    eq(get("character", "knownProfessions"), nil)
+    s.clickButton(f.scopes[1])
+    s.clickButton(row.reset)
+    eq(get("account", "knownProfessions"), nil)
+    eq(M.knownProfessions, true)
+    eq(menu:IsVisible(), false)
+    s.clickButton(button)
+    eq(child.check:IsVisible(), true)
+    E.Edit(M, "account", "professiontrainer", false)
     s.clickButton(menu.tabs.buttons[2])
     eq(menu.rows[2].check:IsVisible(), true)
     s.clickButton(menu.rows[1])

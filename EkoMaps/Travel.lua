@@ -187,19 +187,22 @@ function M.bookName(p, list)
 end
 
 -- The world map and the minimap each hold their own snapshot, which carries
--- its book progress and unnamed titles. They share one set of listeners.
+-- its book progress, unnamed titles and the professions that filtered its
+-- trainers. They share one set of listeners.
 local watched = {}
 local bookEvents = { "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "BANKFRAME_OPENED" }
 function M.bookEvents()
-    local quests, pending
+    local quests, pending, professions
     for _, watch in pairs(watched) do
         quests, pending = quests or watch.list.quests, pending or watch.list.pending
+        professions = professions or watch.list.professions
     end
     local function listen(event, wanted)
         if wanted then EkoSystem.Listen(M.events, event) else M.events:UnregisterEvent(event) end
     end
     for _, event in ipairs(bookEvents) do listen(event, quests) end
     listen("GET_ITEM_INFO_RECEIVED", pending)
+    listen("SKILL_LINES_CHANGED", professions)
 end
 
 -- Pass no list to stop. Only an owner whose own books changed is refreshed.
@@ -213,6 +216,14 @@ function M.checkBookCounts()
         for item, previous in pairs(watch.list.owned or {}) do
             if ownership(item) ~= previous then watch.refresh() break end
         end
+    end
+end
+
+-- Every skill point sends the same event. Refresh for a new set only.
+function M.checkProfessions()
+    for _, watch in pairs(watched) do
+        local previous = watch.list.professions
+        if previous and select(2, M.professions()) ~= previous then watch.refresh() end
     end
 end
 

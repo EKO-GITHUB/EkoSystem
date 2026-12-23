@@ -27,7 +27,6 @@ L.dungeonHint = "Mostra as entradas de masmorras e raides nos mapas de zonas e c
 L.travelHint = "Passa o cursor sobre um ícone prateado para ver o nome. Os ícones variam consoante o mapa e a versão do jogo."
 
 L.servicesGroup = "Serviços"
-L.trainersGroup = "Instrutores e lojas"
 L.trainers = "Instrutores"
 L.vendors = "Vendedores"
 L.crafting = "Criação"
@@ -57,6 +56,8 @@ L.moonwell = "Poço Lunar"
 L.alchemyLab = "Laboratório de alquimia"
 L.servicesHint = "Nos mapas de zonas e cidades para a tua fação. Localizações da equipa do Questie."
 L.classHint = "Instrutores da tua classe, incluindo de ajudantes e demónios. Localizações da equipa do Questie."
+L.knownProfessions = "Só as minhas profissões"
+L.knownProfessionsHint = "Com duas profissões primárias, mostra só os instrutores das tuas profissões e de montaria. Desativa para os veres todos."
 
 L.world = "Mapa-múndi"
 L.resetFilters = "Repor filtros do mapa"

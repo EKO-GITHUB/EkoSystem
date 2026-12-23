@@ -48,6 +48,11 @@ if M.services then
                 options[#options+1] = { key = key, rowSymbol = key, label = L[key], default = false,
                     section = i == 1 and section.label or nil, symbol = section.symbol,
                     help = key == "classtrainer" and L.classHint or L.servicesHint, keywords = L.worldIcons }
+                if key == "professiontrainer" then
+                    local parent = options[#options]
+                    options[#options+1] = { key = "knownProfessions", parent = parent, rowSymbol = key,
+                        label = L.knownProfessions, default = true, help = L.knownProfessionsHint, keywords = L[key] }
+                end
             end
         end
         return { pageLabel = L.icons, groupLabel = label, groupSymbol = symbol, guidance = L.servicesHint, options = options }
@@ -59,15 +64,19 @@ if M.services then
             { label = L.servicesGroup, symbol = "innkeeper", keys = { "innkeeper", "mailbox", "banker", "auctioneer", "repair",
                 "stable", "battlemaster", "spirithealer", "meetingstone" } },
         }),
-        page(L.trainersGroup, "classtrainer", {
+        page(L.trainers, "classtrainer", {
             { label = L.trainers, symbol = "classtrainer", keys = { "classtrainer", "professiontrainer", "weaponmaster" } },
-            { label = L.vendors, symbol = "EkoMerchant", keys = { "reagents", "food", "ammo", "tradegoods", "supplies" } },
             { label = L.crafting, symbol = "station", keys = { "station" } },
+        }),
+        page(L.vendors, "EkoMerchant", {
+            { label = L.vendors, symbol = "EkoMerchant", keys = { "reagents", "food", "ammo", "tradegoods", "supplies" } },
         }),
     }
     M.serviceKinds = {}
-    for i = 2, 3 do
-        for _, option in ipairs(M.subpage.groups[i].options) do table.insert(M.serviceKinds, option.key) end
+    for i = 2, #M.subpage.groups do
+        for _, option in ipairs(M.subpage.groups[i].options) do
+            if not option.parent then table.insert(M.serviceKinds, option.key) end
+        end
     end
 end
 M.guidance = L.hint
@@ -193,6 +202,8 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         M.refreshIcons()
     elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" or event == "BANKFRAME_OPENED" then
         M.checkBookCounts()
+    elseif event == "SKILL_LINES_CHANGED" then
+        M.checkProfessions()
     elseif event == "QUEST_TURNED_IN" or event == "GET_ITEM_INFO_RECEIVED" then
         M.bookUpdate(event, first, action)
     elseif event == "MAP_EXPLORATION_UPDATED" or event == "CRITERIA_UPDATE" then
@@ -215,6 +226,9 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
             travel()
         elseif event ~= "ADDON_LOADED" or M.available(WorldMapFrame) then
             M.refresh()
+            -- The minimap can hold an earlier drawing from before the
+            -- professions arrived at login.
+            if event == "PLAYER_ENTERING_WORLD" then M.checkProfessions() end
         end
     end
 end))
@@ -231,6 +245,7 @@ function M:Apply(settings)
     M.terrain = settings.terrain == true
     M.travel = nil
     M.hideCollected = settings.hideCollected ~= false
+    M.knownProfessions = settings.knownProfessions ~= false
     M.minimapIcons = settings.minimapIcons ~= false
     for i, page in ipairs(E.Pages(M)) do
         for _, option in ipairs(i > 1 and page.options or {}) do

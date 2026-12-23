@@ -27,7 +27,6 @@ L.dungeonHint = "在 WoW Forever 的区域和城市地图上显示地下城和�
 L.travelHint = "将鼠标悬停在银色图标上可查看名称。可用图标因地图和游戏版本而异。"
 
 L.servicesGroup = "服务"
-L.trainersGroup = "训练师与商人"
 L.trainers = "训练师"
 L.vendors = "商人"
 L.crafting = "制造"
@@ -57,6 +56,8 @@ L.moonwell = "月亮井"
 L.alchemyLab = "炼金实验室"
 L.servicesHint = "在区域和城市地图上显示你的阵营可用的地点。位置数据来自Questie团队。"
 L.classHint = "显示你的职业训练师，包括宠物和恶魔训练师。位置数据来自Questie团队。"
+L.knownProfessions = "仅显示我的专业"
+L.knownProfessionsHint = "学会两项主要专业后，仅显示你已学专业的训练师和骑术训练师。关闭后显示所有训练师。"
 
 L.world = "世界地图"
 L.resetFilters = "重置地图筛选条件"

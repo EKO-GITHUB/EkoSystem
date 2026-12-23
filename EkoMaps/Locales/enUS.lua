@@ -26,7 +26,6 @@ L.dungeonHint = "Show dungeon and raid entrances on zone and city maps in WoW Fo
 L.travelHint = "Hover over a silver icon to see its name. Available icons vary by map and game version."
 
 L.servicesGroup = "Services"
-L.trainersGroup = "Trainers and vendors"
 L.trainers = "Trainers"
 L.vendors = "Vendors"
 L.crafting = "Crafting"
@@ -56,6 +55,8 @@ L.moonwell = "Moonwell"
 L.alchemyLab = "Alchemy lab"
 L.servicesHint = "Shown on zone and city maps for your faction. Locations from the Questie team."
 L.classHint = "Trainers for your own class, including pet and demon trainers. Locations from the Questie team."
+L.knownProfessions = "Only my professions"
+L.knownProfessionsHint = "Once you know two primary professions, show only trainers for your professions and riding. Turn off to see them all."
 
 L.world = "World map"
 L.resetFilters = "Reset map filters"

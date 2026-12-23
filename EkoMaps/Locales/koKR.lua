@@ -27,7 +27,6 @@ L.dungeonHint = "WoW Forever 지역 및 도시 지도에 던전과 공격대 입
 L.travelHint = "은색 아이콘 위에 마우스를 올리면 이름이 보입니다. 표시되는 아이콘은 지도와 게임 버전에 따라 다릅니다."
 
 L.servicesGroup = "편의 시설"
-L.trainersGroup = "전문가와 상인"
 L.trainers = "전문가"
 L.vendors = "상인"
 L.crafting = "제작"
@@ -57,6 +56,8 @@ L.moonwell = "달샘"
 L.alchemyLab = "연금술 실험실"
 L.servicesHint = "지역 및 도시 지도에 내 진영에 맞는 위치를 표시합니다. 위치 정보: Questie 팀."
 L.classHint = "야수와 악마 조련사를 포함한 내 직업의 전문가를 표시합니다. 위치 정보: Questie 팀."
+L.knownProfessions = "내 전문 기술만"
+L.knownProfessionsHint = "주요 전문 기술을 두 개 배우면 내 전문 기술과 탈것 타기 전문가만 표시합니다. 끄면 모두 표시됩니다."
 
 L.world = "세계 지도"
 L.resetFilters = "지도 필터 초기화"

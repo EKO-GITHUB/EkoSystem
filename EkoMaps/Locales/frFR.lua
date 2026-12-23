@@ -27,7 +27,6 @@ L.dungeonHint = "Affiche les entrées des donjons et des raids sur les cartes de
 L.travelHint = "Survolez une icône argentée pour voir son nom. Les icônes varient selon la carte et la version du jeu."
 
 L.servicesGroup = "Services"
-L.trainersGroup = "Maîtres et marchands"
 L.trainers = "Maîtres"
 L.vendors = "Marchands"
 L.crafting = "Artisanat"
@@ -57,6 +56,8 @@ L.moonwell = "Puits de lune"
 L.alchemyLab = "Laboratoire d’alchimie"
 L.servicesHint = "Sur les cartes des zones et des villes pour votre faction. Emplacements fournis par l’équipe de Questie."
 L.classHint = "Maîtres de votre classe, y compris pour les familiers et les démons. Emplacements fournis par l’équipe de Questie."
+L.knownProfessions = "Seulement mes métiers"
+L.knownProfessionsHint = "Avec deux métiers principaux, affiche uniquement les maîtres de vos métiers et de monte. Désactivez pour les voir tous."
 
 L.world = "Carte du monde"
 L.resetFilters = "Réinitialiser les filtres de la carte"
