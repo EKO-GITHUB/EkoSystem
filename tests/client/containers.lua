@@ -1,12 +1,34 @@
 return function(s, forever)
     local env = s.env
+    local generating
+
+    -- Everything an addon calls runs as that addon, including nested Blizzard
+    -- code. A post-hook or script returns to clean execution afterwards.
+    s.addonCalls = {}
+    local function native(name)
+        local level = 2
+        local info = debug.getinfo(level, "S")
+        while info do
+            if info.source:find("Eko%a+/%a+%.lua$") then
+                s.addonCalls[#s.addonCalls+1] = name
+                return
+            end
+            level = level+1
+            info = debug.getinfo(level, "S")
+        end
+    end
+    local function anchor()
+        local nested = generating
+        generating = true
+        env.UpdateContainerFrameAnchors()
+        generating = nested
+    end
     local function container(frame, id)
         frame.buttons = {}
         frame.Bg = env.CreateFrame("Frame", nil, frame)
         frame.CloseButton = env.CreateFrame("Button", nil, frame)
         frame:EnableMouse(true)
         function frame:GetBagID() return id end
-        function frame:CanUseForBagID(bag) return bag ~= 5 or id == 5 end
         function frame:EnumerateValidItems() return ipairs(self.buttons) end
         function frame:UpdateItems()
             for _, button in self:EnumerateValidItems() do button.icon:Show() end
@@ -21,6 +43,7 @@ return function(s, forever)
         function frame:UpdateAddSlots()
             if self.AddSlotsButton then self.AddSlotsButton:Show() end
         end
+        frame:HookScript("OnHide", anchor)
         return frame
     end
 
@@ -33,7 +56,6 @@ return function(s, forever)
         coin:SetScript("OnEnter", function() s.coinEntered = coin end)
     end
 
-    local generating
     function env.UpdateContainerFrameAnchors()
         assert(not s.combat or generating, "global container layout during combat")
         if host:IsShown() then
@@ -75,11 +97,6 @@ return function(s, forever)
         table.insert(stack.ContainerFrames, frame)
         return frame
     end
-    function env.ContainerFrameUtil_EnumerateContainerFrames()
-        local frames = { host }
-        for _, frame in ipairs(stack.ContainerFrames) do frames[#frames+1] = frame end
-        return ipairs(frames)
-    end
     function s.reagentBag()
         container(env.CreateFrame("Frame", "ContainerFrame6", stack), 5):Hide()
         table.insert(stack.ContainerFrames, env.ContainerFrame6)
@@ -94,6 +111,8 @@ return function(s, forever)
         box:SetSize(330, box:GetHeight())
     end
     function env.ContainerFrame_GenerateFrame(frame)
+        native("ContainerFrame_GenerateFrame")
+        for _, button in frame:EnumerateValidItems() do button:Show() end
         frame:Show()
         frame:UpdateFrameSize()
         frame:UpdateItemLayout()
@@ -101,9 +120,7 @@ return function(s, forever)
             frame:UpdateSearchBox()
             frame:UpdateItems()
         end
-        generating = true
-        env.UpdateContainerFrameAnchors()
-        generating = nil
+        anchor()
     end
     box:SetSize(330, 18)
     host:SetSearchBoxPoint(box)
@@ -114,16 +131,70 @@ return function(s, forever)
     env.BagItemAutoSortButton = env.CreateFrame("Button", nil, host)
     env.BagItemAutoSortButton:EnableMouse(true)
 
+    -- The combined paths through Blizzard's ContainerFrame.lua. The backpack
+    -- includes the ordinary bags. Reagents and keys use their own containers.
     s.opens = {}
+    local function frameFor(id)
+        if id == -1 then return env.ContainerFrame2 end
+        if id == 5 then return env.ContainerFrame6 end
+        return host
+    end
+    local function size(id)
+        return id == -1 and env.GetKeyRingSize and env.GetKeyRingSize() or env.C_Container.GetContainerNumSlots(id)
+    end
+    function env.IsBagOpen(id)
+        local frame = frameFor(id)
+        return frame ~= nil and frame:IsShown()
+    end
     function env.OpenBag(id)
+        native("OpenBag")
         s.opens[id] = (s.opens[id] or 0) + 1
-        local frame = id == -1 and env.ContainerFrame2 or env.ContainerFrame6
-        if not frame:IsShown() then env.ContainerFrame_GenerateFrame(frame) end
+        local frame = frameFor(id)
+        if frame and size(id) > 0 and not frame:IsShown() then env.ContainerFrame_GenerateFrame(frame) end
     end
     function env.CloseBag(id)
-        (id == -1 and env.ContainerFrame2 or env.ContainerFrame6):Hide()
+        local frame = frameFor(id)
+        if frame then frame:Hide() end
+    end
+    function env.OpenBackpack()
+        native("OpenBackpack")
+        env.OpenBag(0)
+    end
+    function env.CloseBackpack() host:Hide() end
+    function env.ToggleBackpack()
+        native("ToggleBackpack")
+        if host:IsShown() then host:Hide() else env.OpenBackpack() end
+    end
+    function env.ToggleBag(id)
+        native("ToggleBag")
+        if id >= 0 and id < 5 then return env.ToggleBackpack() end
+        if id == -1 and not s.showKeys then return end
+        local frame = frameFor(id)
+        if frame:IsShown() then frame:Hide() else env.ContainerFrame_GenerateFrame(frame) end
+    end
+    local function openAll()
+        env.OpenBackpack()
+        env.OpenBag(5)
+    end
+    function env.OpenAllBags()
+        native("OpenAllBags")
+        if host:IsShown() or env.IsBagOpen(-1) or env.IsBagOpen(5) then return end
+        openAll()
+    end
+    function env.ToggleAllBags()
+        native("ToggleAllBags")
+        local open, total = 0, size(5) > 0 and 2 or 1
+        for _, id in ipairs({ 0, -1, 5 }) do
+            if env.IsBagOpen(id) then
+                open = open+1
+                if id == 0 then env.CloseBackpack() else env.CloseBag(id) end
+            end
+        end
+        if open < total then openAll() end
     end
     function env.CloseAllBags()
+        -- This also resets a marker that the next OpenAllBags reads.
+        native("CloseAllBags")
         host:Hide()
         for _, frame in ipairs(stack.ContainerFrames) do frame:Hide() end
     end
@@ -140,8 +211,6 @@ return function(s, forever)
             if key == "showKeyring" then return s.showKeys end
             return get(key)
         end
-        env.OpenBackpack = function() host:Show() end
-        env.CloseBackpack = function() host:Hide() end
         return ring
     end
 end

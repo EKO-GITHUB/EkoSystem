@@ -42,7 +42,7 @@ return function(newClient, eq, forever)
     eq(bags.settings.order:sub(1, 2), "10")
     s.click(bags.L.reverse)
 
-    host:Show()
+    g.OpenAllBags()
     s.tick()
     eq(s.sorts, 0)
     eq(host.Bg:IsShown(), false)

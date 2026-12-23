@@ -7,7 +7,7 @@ return function(newClient, eq)
     local E, B = s.load(false, "EkoMerchant")
     s.fire("PLAYER_LOGIN")
     reopen(1)
-    eq(ring:IsShown(), true)
+    eq(ring:IsShown(), false) -- Sorting never needs the keyring to be open.
     keys[1].itemID = 102
     s.fire("BAG_UPDATE_DELAYED")
     s.tick()

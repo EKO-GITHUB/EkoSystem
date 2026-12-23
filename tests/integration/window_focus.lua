@@ -13,6 +13,7 @@ return function(newClient, eq, forever)
     s.fire("PLAYER_LOGIN")
     E.Edit(M, "account", "junk", true)
     host:Show()
+    g.OpenBag(forever and -1 or 5)
     s.tick()
     local cover = B.View.panel
     local function listening()

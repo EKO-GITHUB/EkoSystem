@@ -9,7 +9,8 @@ return function(newClient, eq, forever)
     if not forever then s.addBag(5, 2) end
     local _, bags = s.load(false, "EkoMerchant")
     s.fire("PLAYER_LOGIN")
-    host:Show()
+    g.OpenAllBags()
+    g.ToggleBag(-1)
     s.tick()
     local flashes = 0
     for _, frame in ipairs({ host, ring, g.ContainerFrame6 }) do
@@ -33,7 +34,8 @@ return function(newClient, eq, forever)
     eq(ring.Bg:IsShown(), true)
     eq(host.Bg:IsShown(), true)
     eq(flashes, 0)
-    host:Show()
+    g.OpenAllBags()
+    g.ToggleBag(-1)
     s.tick()
     flashes = 0
     bags.View.panel.close.handlers.OnClick(bags.View.panel.close)

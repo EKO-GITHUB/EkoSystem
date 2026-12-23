@@ -25,7 +25,7 @@ return function(newClient, eq, forever)
     core.Edit(bags, "account", "sort", false)
     core.Edit(bags, "account", "order", "52103")
     core.Edit(bags, "account", "mode", "regular")
-    host:Show()
+    g.OpenAllBags()
     s.tick()
     local view = bags.View.panel
     eq(pack[1].point[4], 18)

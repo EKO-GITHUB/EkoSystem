@@ -12,7 +12,7 @@ return function(newClient, eq, forever)
     local view = bags.View.panel
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    g.ContainerFrame_GenerateFrame(host)
+    g.OpenAllBags()
     eq(view:IsVisible(), true)
     eq(host:GetWidth(), 284)
     s.tick()
