@@ -37,8 +37,11 @@ if M.books then
     table.insert(M.subpage.options, { key = "hideCollected", parent = book, rowSymbol = "book",
         label = L.hideCollected, default = true, help = L.hideCollectedHint, keywords = L.book })
 end
-table.insert(M.subpage.options, { key = "minimapIcons", section = L.minimapSection, symbol = "EkoMaps", rowSymbol = "eye",
+table.insert(M.subpage.options, { key = "minimapIcons", section = L.display, symbol = "EkoMaps", rowSymbol = "eye",
     label = L.minimapIcons, default = true, help = L.minimapIconsHint, keywords = L.worldIcons })
+local iconRange = { min = 75, max = 200, step = 5, suffix = "%" }
+table.insert(M.subpage.options, { key = "iconSize", rowSymbol = "sliders", label = L.iconSize, default = 100,
+    slider = iconRange, help = L.iconSizeHint, keywords = L.worldIcons })
 if M.services then
     -- The first group is the original page. Retail keeps just that page.
     local function page(label, symbol, sections)
@@ -243,13 +246,15 @@ function M:Apply(settings)
     M.fade, M.coords, M.explore = settings.fade == true, settings.coords == true, settings.explore == true
     M.pins, M.navigation, M.minimap = settings.pins == true, settings.navigation == true, settings.minimap == true
     M.terrain = settings.terrain == true
+    -- The size alone changes nothing, so it never turns the map features on.
+    M.iconScale = percent(settings.iconSize, iconRange.min, iconRange.max)/100
     M.travel = nil
     M.hideCollected = settings.hideCollected ~= false
     M.knownProfessions = settings.knownProfessions ~= false
     M.minimapIcons = settings.minimapIcons ~= false
     for i, page in ipairs(E.Pages(M)) do
         for _, option in ipairs(i > 1 and page.options or {}) do
-            -- Symbols start off. The options that filter or place them start on.
+            -- Symbols start off. The other options filter, place or size them.
             if option.default == false and settings[option.key] == true then
                 M.travel = M.travel or {}
                 M.travel[option.key] = true

@@ -52,7 +52,12 @@ function M.travelMenu(root, gear)
     end
 
     -- Build a group on first use. Each keeps its rows for the next opening.
-    local function build(options)
+    -- The menu only holds switches. Sliders stay in settings.
+    local function build(group)
+        local options = {}
+        for _, option in ipairs(group) do
+            if not option.slider then options[#options+1] = option end
+        end
         local page = { rows = {}, sections = {}, options = options }
         local y = top
         for i, option in ipairs(options) do

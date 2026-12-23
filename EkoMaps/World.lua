@@ -97,7 +97,7 @@ local function pin(canvas, index, active, kind, level)
         frame = W.MapMarker(canvas)
         view.pool[index] = frame
     end
-    frame:SetDestination(active, kind, view.travel and view.travel.continent)
+    frame:SetDestination(active, kind, view.travel and view.travel.continent, M.iconScale)
     if positive(level) then frame:SetFrameLevel(level + (active and 1 or 0)) end
     return frame
 end
@@ -164,30 +164,32 @@ end
 -- Cities can hold more services than fit side by side. Look for a free spot
 -- within two marker widths and otherwise leave the marker in place. The grid
 -- limits each lookup to nearby markers, so a zoom step stays inexpensive.
+-- Its cells follow the icon size. All symbols on one map share that size.
 local around = { {0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1},
     {2, 0}, {-2, 0}, {0, 2}, {0, -2} }
 local nothing = {}
-local function cell(grid, x, y)
-    return grid[math.floor(x/18)*8192 + math.floor(y/18)] or nothing
+local function cell(grid, pitch, x, y)
+    return grid[math.floor(x/pitch)*8192 + math.floor(y/pitch)] or nothing
 end
 
-local function occupy(grid, x, y)
-    local key = math.floor(x/18)*8192 + math.floor(y/18)
+local function occupy(grid, pitch, x, y)
+    local key = math.floor(x/pitch)*8192 + math.floor(y/pitch)
     grid[key] = grid[key] or {}
     table.insert(grid[key], { x, y })
 end
 
 local function serviceOffset(frame, grid, width, height)
     local p, radius = frame.position, frame.radius
+    local size, pitch = radius*2, radius*2+2
     local x, y = p.x*width, p.y*height
     for _, step in ipairs(around) do
-        local sx, sy = step[1]*18, step[2]*18
+        local sx, sy = step[1]*pitch, step[2]*pitch
         local px, py = x+sx, y+sy
         local free = px >= radius and px <= width-radius and py >= radius and py <= height-radius
         for i = -1, 1 do
             for j = -1, 1 do
-                for _, q in ipairs(free and cell(grid, px+i*18, py+j*18) or nothing) do
-                    if math.abs(q[1]-px) < 16 and math.abs(q[2]-py) < 16 then free = false break end
+                for _, q in ipairs(free and cell(grid, pitch, px+i*pitch, py+j*pitch) or nothing) do
+                    if math.abs(q[1]-px) < size and math.abs(q[2]-py) < size then free = false break end
                 end
             end
         end
@@ -216,7 +218,9 @@ local function positionPins()
             else
                 frame.shiftX, frame.shiftY = harborOffset(frame, width*zoom, height*zoom)
             end
-            if frame.kind then occupy(grid, width*p.x*zoom + frame.shiftX, height*p.y*zoom + frame.shiftY) end
+            if frame.kind then
+                occupy(grid, frame.radius*2+2, width*p.x*zoom + frame.shiftX, height*p.y*zoom + frame.shiftY)
+            end
             frame:SetPoint("CENTER", canvas, "TOPLEFT", width*p.x*zoom + frame.shiftX, -height*p.y*zoom - frame.shiftY)
             frame:Show()
         else
