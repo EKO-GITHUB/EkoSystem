@@ -1019,6 +1019,14 @@ function W.ShowTooltip(owner, title, hint)
     GameTooltip:Show()
 end
 
+-- Continue the visible tooltip, whether ours or the game's own.
+function W.AddTooltipLines(lines, first)
+    for i = first or 1, #lines do
+        GameTooltip:AddLine(lines[i], W.white[1], W.white[2], W.white[3], true)
+    end
+    GameTooltip:Show()
+end
+
 function W.HideTooltip(owner)
     if GameTooltip and GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
 end

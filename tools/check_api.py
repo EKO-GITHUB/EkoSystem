@@ -88,7 +88,7 @@ SYSTEMS = {
     # lack generated declarations. Watch their native callers below.
     "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
     "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo GetBackpackCurrencyInfo BackpackCurrencyInfo",
-    "TooltipInfo": "GetMerchantItem GetMerchantCostItem",
+    "TooltipInfo": "GetMerchantItem GetMerchantCostItem GetMinimapMouseover",
     "InputInterfaceStyle": "GetCurrentStyle",
     "InputConstants": "InputDeviceInterfaceType",
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
@@ -100,6 +100,8 @@ SYSTEMS = {
     "Map": "GetMapWorldSize GetWorldPosFromMapPos GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
            "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
     "MapConstants": "UIMapType",
+    # Yards shown by the minimap and the hybrid minimap's fixed north.
+    "Minimap": "GetViewRadius IsRotateMinimapIgnored",
     # Localized instance names for Forever entrance markers, by Map.db2 ID.
     "ZoneScript": "GetRealZoneText",
     # Localized profession names for Forever trainer markers, by skill line.
@@ -161,6 +163,10 @@ FRAME_FILES = [
     "Blizzard_SharedXML/Shared/Scroll/MinimalScrollBar.lua",
     "Blizzard_SharedXML/Shared/Scroll/MinimalScrollBar.xml",
     "Blizzard_Minimap/Mainline/Minimap.lua",
+    # Native yards-to-pixels math, and the blip tooltip that Minimap_OnUpdate
+    # reopens on every hovered frame.
+    "Blizzard_HybridMinimap/Blizzard_HybridMinimap.lua",
+    "Blizzard_SharedXMLGame/Tooltip/TooltipDataHandler.lua",
     # World map and bank anchoring, drawer transitions and outer quest tabs.
     "Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua",
     "Blizzard_UIPanels_Game/Camelot/QuestMapFrameOverrides.lua",

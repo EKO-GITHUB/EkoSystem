@@ -258,6 +258,14 @@ Hover over a silver marker to see its symbol and its name or destination near th
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
 
+### Icons on the minimap
+
+The icons you turn on also appear around you on the minimap, with the same symbols and names. You don’t need to open the world map. Hover over an icon for its name. When several icons overlap, you see all their names. If the game has its own tooltip there, the names appear below it. Clicks, pings and zoom work as usual, also in combat.
+
+The minimap shows icons from the zone or city you are in, within the range of your current zoom. An icon turns faint when you stand on it so you can still see your arrow. In dungeons and other places where the game hides your position, the icons disappear until you leave. Saved pins and the waypoint stay on the world map.
+
+To keep the icons on the world map only, turn off **/eko → EkoMaps → Icons → Show icons on the minimap**. It starts on and is also in the compass menu.
+
 ### Dungeon and raid entrances
 
 On WoW Forever, turn on **/eko → EkoMaps → Icons → Dungeons and raids**, or use the compass menu. It starts off. Open a zone or city map and look for a silver gate. Hover over it for the gate symbol and the name. A shared entrance such as Blackrock Mountain lists each dungeon inside.
@@ -283,7 +291,7 @@ On WoW Forever, open **/eko → EkoMaps → Icons** and turn on **Collectibles �
 
 Look for an open book on Kalimdor or Eastern Kingdoms. Hover over any book for directions to the pickup, even while the title is loading. Open the zone or city map for local coordinates. A book symbol can move slightly to clear a nearby marker. Its coordinates stay accurate. In the Barrens, the marker at **46.0, 36.3** leads to Wailing Caverns. Look opposite the instance portal inside the cave, before entering the instance.
 
-**Hide collected books** starts on under **Library books**. Picking up a book hides its markers on both the full and windowed world map. The book stays hidden in your personal bank and after you turn it in. If you lose your last copy before handing it in, its marker returns.
+**Hide collected books** starts on under **Library books**. Picking up a book hides its markers on the minimap and on both the full and windowed world map. The book stays hidden in your personal bank and after you turn it in. If you lose your last copy before handing it in, its marker returns.
 
 Turn off **Hide collected books** in settings or the compass menu to see all locations. Hover to check this character’s progress.
 

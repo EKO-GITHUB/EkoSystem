@@ -37,6 +37,8 @@ if M.books then
     table.insert(M.subpage.options, { key = "hideCollected", parent = book, rowSymbol = "book",
         label = L.hideCollected, default = true, help = L.hideCollectedHint, keywords = L.book })
 end
+table.insert(M.subpage.options, { key = "minimapIcons", section = L.minimapSection, symbol = "EkoMaps", rowSymbol = "eye",
+    label = L.minimapIcons, default = true, help = L.minimapIconsHint, keywords = L.worldIcons })
 if M.services then
     -- The first group is the original page. Retail keeps just that page.
     local function page(label, symbol, sections)
@@ -163,6 +165,7 @@ function M.refresh()
     end
     M.moving = M.active and M.read(IsPlayerMoving) == true
     M.worldChanged()
+    M.bookEvents()
     if M.navigation then E.Listen(events, "ADDON_LOADED")
     elseif M.view then events:UnregisterEvent("ADDON_LOADED") end
     M.refreshPanel()
@@ -187,6 +190,7 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
         end
     elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
         M.refreshTravel()
+        M.refreshIcons()
     elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" or event == "BANKFRAME_OPENED" then
         M.checkBookCounts()
     elseif event == "QUEST_TURNED_IN" or event == "GET_ITEM_INFO_RECEIVED" then
@@ -227,9 +231,11 @@ function M:Apply(settings)
     M.terrain = settings.terrain == true
     M.travel = nil
     M.hideCollected = settings.hideCollected ~= false
+    M.minimapIcons = settings.minimapIcons ~= false
     for i, page in ipairs(E.Pages(M)) do
         for _, option in ipairs(i > 1 and page.options or {}) do
-            if not option.parent and settings[option.key] == true then
+            -- Symbols start off. The options that filter or place them start on.
+            if option.default == false and settings[option.key] == true then
                 M.travel = M.travel or {}
                 M.travel[option.key] = true
             end
@@ -243,6 +249,7 @@ function M:Apply(settings)
     end
     M.updateCommands()
     M.refresh()
+    M.refreshIcons()
 end
 
 function M:Disable()

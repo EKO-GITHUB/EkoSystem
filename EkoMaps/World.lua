@@ -231,7 +231,7 @@ local function pinLevel(name)
 end
 
 local function refreshPins()
-    M.bookEvents(view.travel)
+    M.watchBooks("world", view.travel, M.refreshTravel, M.updateMapText)
     local index = 0
     local function add(p, level, active, kind)
         if p and p.id == view.id then
@@ -375,7 +375,7 @@ local function updateText(force)
     local region, marker, kind = nearPin(p)
     local status, symbol
     if kind == "book" then
-        if marker.item then region = M.bookName(marker) end
+        if marker.item then region = M.bookName(marker, view.travel) end
         status, symbol = marker.status, marker.symbol
     end
     region = region or ((M.explore or terrain) and M.region(p, terrain))
@@ -620,7 +620,7 @@ function M.worldChanged(resized)
         refreshPins()
     else
         view.travel = nil
-        M.bookEvents(nil)
+        M.watchBooks("world")
         for _, frame in ipairs(view.pool) do
             frame.position = nil
             frame:Hide()
