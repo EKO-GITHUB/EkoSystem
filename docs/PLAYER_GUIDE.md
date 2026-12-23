@@ -123,6 +123,8 @@ Changing the layout leaves every item in its original slot. EkoBags never transf
 
 **Auto-repair equipment** starts on under **/eko → EkoMerchant → Repairs**. At a merchant who offers repairs, EkoMerchant requests Blizzard’s **Repair All** once when you open the shop. It spends your character’s money without confirmation and never uses guild funds. To use the guild repair button yourself, turn off automatic repairs for the account or character.
 
+After an automatic repair, a chat line that only you can see shows the exact cost. If you close the shop before the game confirms the repair, the line is skipped. Repairs you make yourself aren’t announced.
+
 If your character cannot afford the full cost, the game blocks repairs or you open the shop in combat, use Blizzard’s repair controls when available. Selling items and changing settings during a visit do not trigger another attempt. Undo restores the setting only. It cannot refund money.
 
 When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.

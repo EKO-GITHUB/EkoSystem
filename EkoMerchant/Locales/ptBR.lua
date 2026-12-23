@@ -5,6 +5,7 @@ local L = B.L
 L.repairs = "Reparos"
 L.repair = "Reparo automático"
 L.repairHint = "Repara todo o equipamento ao abrir uma loja que oferece reparos. Usa apenas o dinheiro deste personagem."
+L.repaired = "Equipamento reparado por %s."
 
 L.vendorSearch = "Buscar itens"
 L.vendorEmpty = "Este comerciante não tem itens."

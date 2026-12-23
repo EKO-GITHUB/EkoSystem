@@ -10,7 +10,158 @@ local function setup(newClient, settings)
     return s, g, E, B
 end
 
+-- Only the client's reply to the automatic request earns a chat line.
+local function receipts(newClient, eq)
+    local hidden = {}
+    local function start(settings)
+        local s, g, E, B = setup(newClient, settings)
+        s.cost = 100
+        g.issecretvalue = function(value) return value == hidden end
+        g.GetRepairAllCost = function() return s.cost, s.cost ~= 0 end
+        function s.reply(event)
+            s.cost = 0
+            s.fire(event or "UPDATE_INVENTORY_DURABILITY")
+        end
+        return s, g, E, B
+    end
+    -- Quick sell and blocked actions have chat lines of their own.
+    local function costs(s, B)
+        local found, prefix = {}, B.L.repaired:match("^(.-)%%s")
+        for _, line in ipairs(s.messages) do
+            if line:find(prefix, 1, true) then found[#found+1] = line end
+        end
+        return found
+    end
+    local function told(s, B, amount)
+        local lines = costs(s, B)
+        eq(#lines, 1)
+        eq(lines[1]:find(B.L.repaired:format(amount), 1, true) ~= nil, true)
+        eq(#s.errors, 0)
+    end
+
+    -- Any of the three events can carry the reply.
+    for _, event in ipairs({ "UPDATE_INVENTORY_DURABILITY", "PLAYER_MONEY", "BAG_UPDATE_DELAYED" }) do
+        local s, _, _, B = start()
+        s.fire("MERCHANT_SHOW")
+        s.fire(event)
+        s.tick()
+        eq(#costs(s, B), 0)
+        s.reply(event)
+        s.reply(event)
+        told(s, B, "100")
+        -- The next visit has its own quote and its own line.
+        s.fire("MERCHANT_CLOSED")
+        s.cost = 45
+        s.fire("MERCHANT_SHOW")
+        s.reply()
+        eq(#costs(s, B), 2)
+        eq(costs(s, B)[2]:find(B.L.repaired:format("45"), 1, true) ~= nil, true)
+    end
+
+    -- The reply can precede the return of the request.
+    local s, g, E, B = start()
+    g.RepairAllItems = function()
+        s.reply()
+        s.reply("PLAYER_MONEY")
+        eq(#costs(s, B), 0)
+    end
+    s.fire("MERCHANT_SHOW")
+    told(s, B, "100")
+
+    -- Junk sold in the same visit changes the balance, never the amount.
+    s, g, E, B = start({ quick = true })
+    s.item(1, 10, 1, 20)
+    s.fire("MERCHANT_SHOW")
+    eq(#s.sold, 1)
+    s.money = 120
+    s.fire("PLAYER_MONEY")
+    eq(#costs(s, B), 0)
+    s.money = 20
+    s.reply("PLAYER_MONEY")
+    told(s, B, "100")
+
+    -- A restricted quote says nothing. Wait for the next readable one.
+    s, g, E, B = start()
+    s.fire("MERCHANT_SHOW")
+    s.cost = hidden
+    s.fire("UPDATE_INVENTORY_DURABILITY")
+    eq(#costs(s, B), 0)
+    s.reply()
+    told(s, B, "100")
+
+    for _, interrupt in ipairs({
+        function(s) s.fire("MERCHANT_CLOSED") end,
+        function(s) s.merchant = false end,
+        function(_, _, E, B) E.Edit(B, "account", "repair", false) end,
+        function(_, _, _, B) B:Disable() end,
+        function(s, _, _, B) s.fire("ADDON_ACTION_BLOCKED", B.name, "RepairAllItems()") end,
+        -- The player's own repairs, from either purse or item by item.
+        function(_, g) g.RepairAllItems() end,
+        function(_, g) g.RepairAllItems(true) end,
+        function(_, g) g.InRepairMode = function() return true end end,
+        function(_, g) g.InRepairMode = function() return hidden end end,
+        function(s, g)
+            local quote = g.GetRepairAllCost
+            g.GetRepairAllCost = function() error("unavailable") end
+            s.fire("UPDATE_INVENTORY_DURABILITY")
+            g.GetRepairAllCost = quote
+        end,
+    }) do
+        local s, g, E, B = start()
+        s.fire("MERCHANT_SHOW")
+        eq(s.calls, 1)
+        interrupt(s, g, E, B)
+        s.reply()
+        s.reply("PLAYER_MONEY")
+        s.reply("BAG_UPDATE_DELAYED")
+        s.tick()
+        eq(#costs(s, B), 0)
+        eq(#s.errors, 0)
+    end
+
+    -- A refused or failed request stays silent even if the quote then clears.
+    for _, refuse in ipairs({
+        function(s, B) s.fire("ADDON_ACTION_FORBIDDEN", B.name, "RepairAllItems()") end,
+        function(s) s.fire("ADDON_ACTION_BLOCKED", hidden, hidden) end,
+        function(s) s.fire("MERCHANT_CLOSED") end,
+        function() error("blocked") end,
+    }) do
+        local s, g, _, B = start()
+        g.RepairAllItems = function()
+            s.reply()
+            refuse(s, B)
+        end
+        s.fire("MERCHANT_SHOW")
+        s.reply()
+        eq(#costs(s, B), 0)
+    end
+
+    -- Too little money or nothing to repair never expects a reply.
+    for _, set in ipairs({ function(s) s.money = 99 end, function(s) s.cost = 0 end }) do
+        local s, _, _, B = start()
+        set(s)
+        s.fire("MERCHANT_SHOW")
+        s.reply()
+        eq(s.calls, 0)
+        eq(#costs(s, B), 0)
+    end
+
+    -- A missing formatter or hook must not cost the player the repair.
+    s, g, E, B = start()
+    g.GetMoneyString = nil
+    s.fire("MERCHANT_SHOW")
+    s.reply()
+    eq(s.calls, 1)
+    eq(#costs(s, B), 0)
+    s, g, E, B = start()
+    g.hooksecurefunc = nil
+    s.fire("MERCHANT_SHOW")
+    s.reply()
+    told(s, B, "100")
+end
+
 return function(newClient, eq)
+    receipts(newClient, eq)
     local hidden = {}
     for _, unsafe in ipairs({
         function(s) s.merchant = false end,

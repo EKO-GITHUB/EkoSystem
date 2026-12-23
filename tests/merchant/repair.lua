@@ -1,9 +1,9 @@
 return function(newClient, eq)
     local s = newClient()
     local g = s.env
-    local calls = 0
+    local calls, damage = 0, 100
     g.CanMerchantRepair = function() return true end
-    g.GetRepairAllCost = function() return 100, true end
+    g.GetRepairAllCost = function() return damage, damage > 0 end
     g.RepairAllItems = function(...)
         calls = calls + 1
         s.guild = select("#", ...) > 0
@@ -33,8 +33,19 @@ return function(newClient, eq)
     s.fire("MERCHANT_SHOW")
     g.MerchantFrame:Show()
     s.fire("MERCHANT_SHOW")
+    -- Money and bags can change before the repair itself is known.
     s.fire("PLAYER_MONEY")
     s.fire("BAG_UPDATE_DELAYED")
+    eq(#s.messages, 0)
+    damage, s.money = 0, 7
+    s.fire("UPDATE_INVENTORY_DURABILITY")
+    eq(#s.messages, 1)
+    eq(s.messages[1]:find(B.L.repaired:format("100"), 1, true) ~= nil, true)
+    eq(s.messages[1]:find(B.name, 1, true) ~= nil, true)
+    s.fire("UPDATE_INVENTORY_DURABILITY")
+    s.fire("PLAYER_MONEY")
+    s.fire("BAG_UPDATE_DELAYED")
+    damage, s.money = 100, 100
     E.Refresh()
     s.tick()
     eq(calls, 1)
@@ -58,12 +69,17 @@ return function(newClient, eq)
     s.fire("MERCHANT_CLOSED")
     s.fire("MERCHANT_SHOW")
     eq(calls, 2)
+    eq(#s.messages, 1)
     B:Disable()
+    damage = 0
+    s.fire("UPDATE_INVENTORY_DURABILITY")
+    damage = 100
     eq(next(B.Repair.events), nil)
     s.fire("MERCHANT_CLOSED")
     s.fire("MERCHANT_SHOW")
     E.Refresh()
     s.fire("MERCHANT_SHOW")
     eq(calls, 2)
+    eq(#s.messages, 1)
     eq(#E.Diagnostics.List(), 0)
 end
