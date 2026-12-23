@@ -69,15 +69,16 @@ SYSTEMS = {
     "SimpleFontAPI": "GetFont",
     "Input": "GetCursorPosition GetMouseFoci IsMouseButtonDown IsShiftKeyDown IsModifierKeyDown",
     "KeyBindings": "GetSearchTagsForAction",
+    "UIMacros": "RunMacroText",
     "SimpleObjectAPI": "GetParent",
     "SimpleFrameAPI": "IsClampedToScreen SetClampedToScreen SetMovable StartMoving StopMovingOrSizing GetScale SetScale GetEffectiveScale RegisterForDrag SetFrameLevel GetFrameLevel GetChildren "
                       "IsToplevel SetToplevel CreateLine GetFrameStrata SetFrameStrata "
-                      "CreateTexture CreateFontString GetRegions GetAlpha SetAlpha GetID SetID IsShown SetShown IsVisible",
+                      "CreateTexture CreateFontString SetAttribute GetRegions GetAlpha SetAlpha GetID SetID IsShown SetShown IsVisible",
     "SimpleLineAPI": "SetThickness SetStartPoint SetEndPoint",
     "SimpleFrameScriptObjectAPI": "IsForbidden",
     "SimpleSliderAPI": "SetOrientation SetMinMaxValues SetValueStep SetObeyStepOnDrag SetThumbTexture "
                        "GetValue SetValue SetEnabled IsEnabled",
-    "SimpleButtonAPI": "RegisterForClicks IsEnabled SetEnabled SetMotionScriptsWhileDisabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
+    "SimpleButtonAPI": "Click RegisterForClicks IsEnabled SetEnabled SetMotionScriptsWhileDisabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsRectValid IsMouseEnabled EnableMouseWheel "
                              "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus IsMouseOver SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
@@ -254,6 +255,16 @@ FRAME_FILES = [
     "Blizzard_MainMenuBarBagButtons/Mainline/MainMenuBarBagButtonTemplates.xml",
     "Blizzard_MainMenuBarBagButtons/Camelot/MainMenuBarBagButtons.lua",
     "Blizzard_MainMenuBarBagButtons/Shared/MainMenuBarBagButtons.lua",
+    # The bag shortcut presses those buttons through a secure macro. Watch the
+    # native bag commands, /click, the click timing and the override callers.
+    # GetBindingKey, GetBindingAction and the overrides lack generated signatures.
+    "Blizzard_FrameXML/Bindings_Camelot.xml",
+    "Blizzard_FrameXML/Bindings_Standard.xml",
+    "Blizzard_FrameXML/SecureTemplates.lua",
+    "Blizzard_FrameXML/SecureTemplates.xml",
+    "Blizzard_ChatFrameBase/Shared/SlashCommands.lua",
+    "Blizzard_RestrictedAddOnEnvironment/RestrictedFrames.lua",
+    "Blizzard_GamepadSharedUtility/InputBindingStack/InputBindingManager.lua",
     "Blizzard_FrameXMLUtil/ItemUtil.lua",
     "Blizzard_FrameXMLUtil/Camelot/NameUtil.lua",
     "Blizzard_FrameXMLUtil/NameUtil.lua",

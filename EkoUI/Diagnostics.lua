@@ -133,6 +133,7 @@ local actions = {
     SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     PerformEmote = true, InChatMessagingLockdown = true, CanSendChat = true, IsGUIDInGroup = true,
     SetTempCVar = true, RemoveTempCVar = true,
+    SetOverrideBinding = true, SetOverrideBindingClick = true, ClearOverrideBindings = true, SetAttribute = true,
     SetMaskTexture = true, SetZoom = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }

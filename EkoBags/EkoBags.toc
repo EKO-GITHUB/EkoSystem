@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoBags\Media\EkoBags.tga
 ## Author: EKO
-## Version: 0.42.0
+## Version: 0.42.1
 ## Notes: Inventory layout, search and sorting. Open /eko.
 ## Notes-deDE: Inventar, Suche und Sortierung. Öffnen mit /eko.
 ## Notes-esES: Inventario, búsqueda y orden. Abre con /eko.
@@ -42,6 +42,7 @@ Assignments.lua
 BankHistory.lua
 BankBrowser.lua
 View.lua
+Shortcut.lua
 BankLayout.lua
 BankWindow.lua
 BankStyle.lua
