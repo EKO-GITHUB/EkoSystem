@@ -18,7 +18,8 @@ return function(newClient, eq, forever)
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "sort", false)
     core.OpenModule(bags)
-    host:Show()
+    g.OpenAllBags()
+    g.ToggleBag(-1)
     s.tick()
     local row = g.EkoSystemOptions.rows.EkoBags[3]
     local slider, view = row.slider, bags.View.panel

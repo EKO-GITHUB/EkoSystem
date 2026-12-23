@@ -13,8 +13,7 @@ local reagent = last > regular and last
 local keyring = Enum and Enum.BagIndex and Enum.BagIndex.Keyring
 local host, cover, observer, activeDB
 local extras = {}
-local original, pending, opening, closing, joining, dragging, drawing
-local deferOpen, openBlocked
+local original, pending, opening, closing, dragging, drawing
 
 local function secret(value)
     return issecretvalue and issecretvalue(value)
@@ -69,7 +68,6 @@ end
 
 local function slotReady(button)
     if not unrestricted(button) or not button then return false end
-    if not button.GetBagID then return true end -- Other children of a pooled frame.
     local count = button.Count
     if secret(count) then return false end
     if count and (B.settings.slotSize ~= 100 or (original and original.scaled[button])) then
@@ -155,7 +153,7 @@ end
 
 -- Individual container frames come from a pool. A frame number does not identify a keyring.
 local function hasKeysBag()
-    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring or not GetKeyRingSize then return false end
+    if not keyring or not C_ActionBar or not C_ActionBar.ShouldShowKeyring then return false end
     local enabled = C_ActionBar.ShouldShowKeyring()
     if secret(enabled) or not enabled then return false end
     local visible = C_CVar.GetCVarBool("showKeyring")
@@ -218,57 +216,6 @@ local function focusedBag(slot, id)
         local focused = slot:IsMouseMotionFocus()
         if not secret(focused) and focused then return id end
     end
-end
-
-local function shownExtra(id)
-    for _, frame in ipairs(extras) do
-        if frame:IsShown() and frame:GetBagID() == id then return frame end
-    end
-end
-
--- Match Blizzard's first compatible free frame without calling GetOpenFrame.
--- That function hides the last container if the pool is exhausted.
-local function combatCandidate(id)
-    if not ContainerFrameUtil_EnumerateContainerFrames or not unrestricted(ContainerFrameContainer)
-        or not ContainerFrameContainer then return end
-    for _, frame in ContainerFrameUtil_EnumerateContainerFrames() do
-        local visible = visibility(frame)
-        if visible == nil then return end
-        if not visible then
-            if not frame.CanUseForBagID then return end
-            local eligible = frame:CanUseForBagID(id)
-            if secret(eligible) then return end
-            if eligible then
-                if not unrestricted(frame) or not frame.GetChildren or not frame.EnumerateValidItems then return end
-                -- Generation reuses released buttons outside EnumerateValidItems.
-                -- Enumerating a never-opened bag can also initialize its size.
-                for _, child in ipairs({ frame:GetChildren() }) do
-                    if not slotReady(child) then return end
-                end
-                -- Only a watched container can be paired and closed again.
-                for _, watched in ipairs(extras) do
-                    if watched == frame then return frame end
-                end
-                return
-            end
-        end
-    end
-end
-
-local function joinExtra(id, size, combat)
-    if openBlocked or deferOpen or secret(size) or type(size) ~= "number" or size <= 0 or shownExtra(id) then return true end
-    if combat then
-        local ok, candidate = pcall(combatCandidate, id)
-        if not ok or not candidate then return true end
-    end
-    joining = true
-    local ok = pcall(OpenBag, id)
-    joining = nil
-    -- OpenBag generates and anchors synchronously. Its hooks can replace the
-    -- buttons, change protection or even close the combined bag.
-    if not B.active or gamepad() or not visibility(host) or (combat and not combatReady()) then return false end
-    if combat and (not ok or not shownExtra(id)) then deferOpen = true end
-    return true
 end
 
 local function indexButtons(frame, bags)
@@ -551,12 +498,16 @@ local function scaleSlot(button, factor)
     return factor
 end
 
+local function releaseSlot(button, state)
+    button:SetScale(state.scale)
+    if state.count then button.Count:SetScale(state.count) end
+    original.scaled[button] = nil
+end
+
 local function releaseSlots(all)
     for button, state in pairs(original.scaled) do
         if all or not state.used then
-            button:SetScale(state.scale)
-            if state.count then button.Count:SetScale(state.count) end
-            original.scaled[button] = nil
+            releaseSlot(button, state)
         else
             state.used = nil
         end
@@ -777,7 +728,7 @@ local function makeCover()
     f.sort:HookScript("OnEnter", function(self) W.ShowTooltip(self, L.sortNow, L.hint) end)
     f.sort:HookScript("OnLeave", W.HideTooltip)
     f.sort:HookScript("OnHide", W.HideTooltip)
-    f.close = W.Close(f, 0, 0, function() CloseAllBags() end)
+    f.close = W.Close(f, 0, 0, function() V.close() end)
     f.close:ClearAllPoints()
     f.close:SetPoint("TOPRIGHT", -16, -6)
     f.settings = headerAction(f, f.close, "general", E.L.edit .. " " .. B.name, function() E.OpenModule(B) end)
@@ -861,10 +812,6 @@ local function draw(fromNative)
     original = original or { hidden = {}, extras = {}, empty = {}, scaled = {} }
     for frame, state in pairs(original.extras) do
         if not frame:IsShown() or extraID(frame) ~= state.id then releaseExtra(frame, state) end
-    end
-    if not fromNative and #extras > 0 and OpenBag and CloseBag then
-        if reagent and not joinExtra(reagent, C.GetContainerNumSlots(reagent), combat) then return end
-        if hasKeysBag() and not joinExtra(keyring, GetKeyRingSize(), combat) then return end
     end
     skin(host)
     for _, frame in ipairs(extras) do
@@ -968,7 +915,9 @@ local function draw(fromNative)
     local oldWidth, oldHeight = host:GetWidth(), host:GetHeight()
     if secret(oldWidth) or secret(oldHeight) then return end
     if original.refit or oldHeight ~= height or oldWidth ~= width then
-        original.refit = nil
+        -- Blizzard measured any special bag at its full size before we paired it.
+        -- Keep the request until the queued pass can position the result.
+        if combat or not fromNative then original.refit = nil end
         restoreScale(host, original)
         for frame, state in pairs(original.extras) do restoreScale(frame, state) end
         resize(host, width, height)
@@ -993,7 +942,6 @@ local function safeDraw(update, arg)
     local ok = E.Diagnostics.Call(B.name, "layout", "Draw", update, arg)
     drawing = nil
     if not ok then
-        joining = nil
         V.unavailable = true
         E.Diagnostics.Fail(B)
         E.Redraw()
@@ -1044,14 +992,19 @@ local function opened()
     end))
 end
 
+local function closePaired(ids)
+    for frame, id in pairs(ids) do
+        local bag = visibility(frame) and (not InCombatLockdown() or unrestricted(frame)) and frame:GetBagID()
+        if not secret(bag) and bag == id then CloseBag(id) end
+    end
+end
+
 local function finishClose()
     if not closing or InCombatLockdown() then return end
     local ids = closing
     closing = nil
     if not B.active or host:IsShown() then return end
-    for frame, id in pairs(ids) do
-        if frame:IsShown() and frame:GetBagID() == id then CloseBag(id) end
-    end
+    closePaired(ids)
     -- Restore only after the native parents are hidden. Releasing a visible
     -- special bag would rebuild its Blizzard window for one frame.
     if not host:IsShown() then restore() end
@@ -1084,6 +1037,31 @@ local function closed()
     if not InCombatLockdown() then C_Timer.After(0, finishClose) end
 end
 
+-- CloseAllBags also clears Blizzard's record of the window that opened the
+-- bags. OpenAllBags reads it before generating slots at a merchant or mailbox,
+-- so only Blizzard may write it.
+function V.close()
+    CloseBackpack()
+    if closing then closePaired(closing) end
+    finishClose()
+end
+
+-- The player can reopen a special bag on its own while combat still delays
+-- the cleanup of the last close. Give that window back to Blizzard first.
+local function releaseAlone(frame)
+    local state = original and original.extras[frame]
+    if not state or (InCombatLockdown() and not canLayout(frame)) then return end
+    for button, empty in pairs(original.empty) do
+        if button:GetParent() == frame then clearSlot(button, empty) end
+    end
+    for button, scaled in pairs(original.scaled) do
+        if button:GetParent() == frame then releaseSlot(button, scaled) end
+    end
+    releaseExtra(frame, state)
+end
+
+-- Only Blizzard opens a bag. Generating item buttons from an addon can leave
+-- them unable to use an item, even for a click the player makes later.
 local function watchExtra(frame)
     if not frame.GetBagID or not frame.EnumerateValidItems then return end
     extras[#extras+1] = frame
@@ -1092,31 +1070,17 @@ local function watchExtra(frame)
     watcher:Hide()
     watcher:SetScript("OnShow", function()
         if closing then closing[frame] = nil end
-        if not B.active or joining or not accessible(frame) or not extraID(frame) or gamepad() then return end
-        if host:IsShown() then schedule() return end
-        if not OpenBackpack or InCombatLockdown() then return end
-        -- Opening the backpack can itself queue a sort. Cancel both stages together.
-        opening = opening or {}
-        local token = opening
-        C_Timer.After(0, function()
-            if opening == token and B.active and frame:IsShown() and extraID(frame) and not host:IsShown()
-                and not InCombatLockdown() and not gamepad() then OpenBackpack() end
-        end)
+        if not B.active or not accessible(frame) or not extraID(frame) or gamepad() then return end
+        if not visibility(host) then releaseAlone(frame) return end
+        if original then original.refit = true end
+        schedule()
     end)
     watcher:SetScript("OnHide", function()
-        if not B.active or joining or not host:IsShown() then return end
-        local state = original and original.extras[frame]
-        if not state then return end
-        clearIndicators(state.id)
-        C_Timer.After(0, function()
-            if not B.active or not host:IsShown() or InCombatLockdown() then return end
-            if not shownExtra(state.id) and CloseBackpack and
-                ((state.id == keyring and hasKeysBag()) or C.GetContainerNumSlots(state.id) > 0) then
-                CloseBackpack()
-            else
-                schedule()
-            end
-        end)
+        if not B.active or not visibility(host) or not original then return end
+        local state = original.extras[frame]
+        if state then clearIndicators(state.id) end
+        original.refit = true
+        schedule()
     end)
 end
 
@@ -1147,7 +1111,7 @@ local function watchNative()
     if CloseAllBags then hooksecurefunc("CloseAllBags", finishClose) end
     if ToggleAllBags then hooksecurefunc("ToggleAllBags", finishClose) end
     -- OnShow runs in the middle of generation. Apply the finished grid now,
-    -- leaving any additional bag opens and sorting to the normal opening pass.
+    -- leaving sorting to the normal opening pass.
     if ContainerFrame_GenerateFrame then
         hooksecurefunc("ContainerFrame_GenerateFrame", function(frame)
             if frame == host and B.active and not gamepad() then safeDraw(draw, true) end
@@ -1185,14 +1149,7 @@ local function setup()
     observer:Hide()
     observer:SetScript("OnShow", E.Diagnostics.Guard(B, "layout", "OnShow", opened))
     observer:SetScript("OnHide", E.Diagnostics.Guard(B, "layout", "OnHide", closed))
-    observer:SetScript("OnEvent", E.Diagnostics.Guard(B, "layout", nil, function(_, event, source, action)
-        if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
-            if not secret(source) and source == B.name and (joining or
-                (not secret(action) and type(action) == "string" and action:find("OpenBag", 1, true))) then
-                openBlocked = true
-            end
-            return
-        end
+    observer:SetScript("OnEvent", E.Diagnostics.Guard(B, "layout", nil, function(_, event)
         if event == "BAG_SLOT_FLAGS_UPDATED" and B.settings.mode ~= "separate" then return end
         I.observe(event)
         if event == "PLAYER_MONEY" then B.Money.update() return end
@@ -1203,7 +1160,6 @@ local function setup()
             return
         end
         if event == "PLAYER_REGEN_ENABLED" then
-            deferOpen = nil
             if not host:IsShown() then finishClose() return end
             if original and original.refitAfterCombat then
                 original.refit, original.refitAfterCombat = true, nil
@@ -1254,7 +1210,6 @@ function V.enable()
     if B.settings.mode ~= "separate" then A.close() end
     if not B.active then
         for _, event in ipairs({ "PLAYER_MONEY", "BAG_UPDATE_DELAYED", "CURSOR_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
-            "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN",
             "BAG_CONTAINER_UPDATE", "BAG_SLOT_FLAGS_UPDATED", "INVENTORY_SEARCH_UPDATE", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }) do E.Listen(observer, event) end
         -- Enabling the view over an open bag must never request a sort.
         observer:Show()
@@ -1267,7 +1222,7 @@ end
 
 function V.disable()
     B.Keyring.cancel()
-    activeDB, deferOpen = nil, nil
+    activeDB = nil
     B.active, pending, opening, closing = false, nil, nil, nil
     if not observer then return end
     observer:UnregisterAllEvents()

@@ -24,7 +24,7 @@ return function(newClient, eq, forever)
     local E, B, M = s.load()
     local R = M.Rules
     s.fire("PLAYER_LOGIN")
-    g.ContainerFrame_GenerateFrame(host)
+    g.OpenAllBags()
     s.tick()
     if extra then g.ContainerFrame6:UpdateItems() end
     eq(B.active, true)

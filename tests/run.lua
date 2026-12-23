@@ -76,6 +76,7 @@ local perClient = {
     "tests/bags/refresh.lua",
     "tests/bags/close.lua",
     "tests/bags/combat.lua",
+    "tests/bags/native_opens.lua",
     "tests/bags/combat_special_bags.lua",
     "tests/bags/bag_hover.lua",
     "tests/bags/combat_restrictions.lua",
@@ -146,12 +147,18 @@ local function eq(got, expected)
 end
 
 local function run(files, forever, locale)
+    local clients
     local function newClient(otherLocale)
-        return makeClient(forever, otherLocale or locale)
+        local s = makeClient(forever, otherLocale or locale)
+        clients[#clients+1] = s
+        return s
     end
     for _, file in ipairs(files) do
         local test = dofile(file)
+        clients = {}
         test(newClient, eq, forever)
+        -- Opening a bag from an addon can leave its slots unable to use items.
+        for _, s in ipairs(clients) do eq(table.concat(s.addonCalls, ","), "") end
     end
 end
 
