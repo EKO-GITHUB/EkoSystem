@@ -235,7 +235,7 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 - **Drag the middle of the title bar** to move the window. All characters on this account share its position. **Right-click the title bar** to reset the position.
 - **Hold the left mouse button on the bottom-right triangle** and drag. The map resizes as you move, keeping the top left fixed. Release to save **Window size** in 5% steps from 75% to 130%. The tooltip shows which setting changes. The grip updates Account unless you already have a Character override.
 - Move the window inward to leave room for a larger size. If the screen or quest log leaves too little room for the normal map, 100% means the size that fits. You can still drag inward to shrink it. A larger saved size returns when there’s room.
-- **Undo** in settings reverses the last move, resize or position reset. Turning off all world map features and returning both sliders to 100% restores the native window. EkoMaps remembers your position for next time.
+- **Undo** in settings reverses the last move, resize or position reset. Turning off all world map features and returning **Window size** and **Window opacity** to 100% restores the native window. EkoMaps remembers your position for next time.
 - **Fade when moving** lowers **Window opacity** to at most 45% while you move.
 - **Player and cursor coordinates** uses the map you’re viewing. A dash means the client has no position there. **Minimap coordinates** independently shows your current zone position.
 - Click the **eye** at the top left to make unexplored areas blink blue. Dotted outlines mark the places to visit. Hover over an area to see its name near the bottom of the map. Some boundaries are approximate where [terrain data](research/map-art.md) is missing. Click again to turn highlighting off. The map remembers either choice when you reopen it during the same session.
@@ -250,13 +250,17 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 
 Open **/eko → EkoMaps → Icons**. Under **Travel**, turn on **Flight paths**, **Portals**, **Boats** or **Zone crossings** separately. All four start off. WoW Forever adds [**Dungeons and raids**](#dungeon-and-raid-entrances). Choose **Maps** to return to the other map options.
 
-Once a world map feature is on, click the **compass beside the gear** on the map. The menu matches the **Icons** tab. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
+Once a world map feature is on, click the **compass beside the gear** on the map. The menu has the same switches as the **Icons** tab. Click a row to show or hide that category. A check means it is on. Hover to see which setting changes. The menu edits **Character** when you already have an override for that category and **Account** otherwise. Click outside to close the menu. If all world map features are off, the map returns to its original appearance.
 
 On continent maps, hover over a boat to see the sailings from that harbor. Open the zone or city to find individual docks. On Forever, the three-stop loop lists the next two stops in sailing order. At Menethil Harbor, it reads “Southshore, then Auberdine”.
 
 Hover over a silver marker to see its symbol and its name or destination near the bottom of the map. Travel symbols appear beneath quest objectives and shrink on continent maps. Flight points include neutral stops and those for your faction. A crossing marks a road, bridge or tunnel toward another zone. Selecting a crossing opens the neighboring map without changing your waypoint or tracking. Zoom in to separate nearby markers. Your pins and active waypoint take priority at the same spot.
 
 [Coverage](research/map-travel.md) varies by map and game version. A marker shows where to look. Check in game whether you can use the route. Other travel markers are for reference. Drag to pan and right-click as usual.
+
+### Icon size
+
+Drag **/eko → EkoMaps → Icons → World map icon size** to make the icons smaller or larger, from 75% to 200%. It starts at 100%. An open map changes when you release the slider. The size applies to every icon you turn on, including services and books. Icons on continent maps grow and shrink too, but stay smaller than those on zone maps. Larger icons take more room, so they can move further to clear one another in a crowded city. Minimap icons, saved pins and the waypoint keep their size.
 
 ### Icons on the minimap
 

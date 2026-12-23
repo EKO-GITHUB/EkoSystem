@@ -497,10 +497,11 @@ function W.MapMarker(canvas)
         edge[#edge+1] = W.Glyph(f, offset[1], offset[2], 24, "EkoMaps", W.ink)
     end
     f.glyph = W.Glyph(f, 1, 1, 24, "EkoMaps")
-    function f:SetDestination(active, kind, continent)
+    function f:SetDestination(active, kind, continent, scale)
         -- Resize the glyph and keep the ink contour one unit wide. A
-        -- pooled marker can change size without changing its symbol.
-        local radius = kind and (continent and 6 or 8) or 12
+        -- pooled marker can change size without changing its symbol. The
+        -- optional scale applies to symbols, never to a pin or the waypoint.
+        local radius = kind and (continent and 6 or 8)*(scale or 1) or 12
         if self.radius ~= radius then
             self.radius = radius
             local size = radius*2

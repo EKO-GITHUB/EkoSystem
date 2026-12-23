@@ -43,7 +43,7 @@ return function(newClient, eq, forever)
     eq(#M.serviceKinds, 18)
     for _, kind in ipairs(M.serviceKinds) do eq(kind ~= "knownProfessions", true) end
     for i, keys in ipairs({
-        "flight portal boat crossing dungeon book hideCollected minimapIcons",
+        "flight portal boat crossing dungeon book hideCollected minimapIcons iconSize",
         "innkeeper mailbox banker auctioneer repair stable battlemaster spirithealer meetingstone",
         "classtrainer professiontrainer knownProfessions weaponmaster station",
         "reagents food ammo tradegoods supplies",
@@ -90,6 +90,11 @@ return function(newClient, eq, forever)
         eq(-last.point[3]+last:GetHeight() <= 636, true)
         eq(f.hint:GetStringHeight() <= f.hint:GetHeight(), true)
     end
+    -- The first page holds nine rows in three sections, the most that fit.
+    local size = f.rows[groups[1]][9]
+    eq(size.slider:IsVisible(), false)
+    eq(f.rows[groups[1]][8].section.label.text, L.display)
+    eq(size.section, nil)
     -- Four labels stay readable beside the first heading at either size.
     for _, size in ipairs({ 12, 20 }) do
         W.ApplyFont(nil, size)
@@ -154,7 +159,8 @@ return function(newClient, eq, forever)
         s.clickButton(tab)
         eq(menu:IsVisible(), true)
         eq(tab.selected, true)
-        eq(#menu.rows, #page.options)
+        -- The first group's size slider stays in settings.
+        eq(#menu.rows, #page.options - (i == 1 and 1 or 0))
         eq(menu:GetHeight() <= 700, true)
         for j, row in ipairs(menu.rows) do
             eq(row:IsVisible(), true)
