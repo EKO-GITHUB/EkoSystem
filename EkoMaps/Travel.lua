@@ -50,7 +50,10 @@ local function flights(id, list, faction, seen)
             local side = node.faction
             if M.number(side) and (side == groups.Neutral or faction == "Alliance" and side == groups.Alliance
                 or faction == "Horde" and side == groups.Horde) then
-                add(list, "flight", M.landmark(id, node))
+                local p = M.landmark(id, node)
+                -- Blizzard leaves retired stations on top of working ones. Translated
+                -- names keep this prefix. See docs/research/map-travel.md.
+                if p and p.name:sub(1, 5) ~= "zzOLD" then add(list, "flight", p) end
             end
         end
     end
