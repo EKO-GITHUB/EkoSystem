@@ -142,6 +142,25 @@ return function(newClient, eq)
     s.fire("PLAYER_REGEN_ENABLED")
     eq(settings.diagnostics:IsEnabled(), true)
     command("errors")
+    -- Every localized line of a blocked action is shown and copied as text.
+    s.item(2, 8952, 5, 10)
+    s.mouseFocus, s.cursor = s.addBag(0, 4)[2], "item"
+    g.ContainerFrameCombinedBags:Show()
+    g.SpellIsTargeting = function() return true end
+    g.debugstack = function() return "[C]: in function 'UseContainerItem'" end
+    D.Call("EkoSystem", "test", "OnShow", function() end)
+    s.fire("ADDON_ACTION_FORBIDDEN", "EkoSystem", "UNKNOWN()")
+    f.selected = D.List()[1]
+    D.Refresh()
+    report = box:GetText()
+    for _, line in ipairs({ L.reportBlocked:format("EkoSystem"), L.reportFunction:format("UseContainerItem"),
+        L.reportItem:format(8952), L.reportTargeting, L.reportCursor, L.reportOpen:format("Bags"), L.reportNoCombat,
+        L.occurrences:format(1), L.reportDetails, L.reportActivity, "EkoSystem / UseContainerItem / ADDON_ACTION_FORBIDDEN" }) do
+        eq(report:find(line, 1, true) ~= nil, true)
+    end
+    eq(report:find("%%[ds]"), nil)
+    s.click(L.copyReport)
+    eq(box.selectedText, report)
     command("errors clear")
     eq(f.empty:IsVisible(), true)
     eq(#s.errors, 0)

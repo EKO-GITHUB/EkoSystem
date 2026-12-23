@@ -51,6 +51,7 @@ local perClient = {
     "tests/core/components.lua",
     "tests/core/motion.lua",
     "tests/core/diagnostics.lua",
+    "tests/core/reports.lua",
     "tests/integration/diagnostics.lua",
     "tests/core/character_name.lua",
     "tests/core/updates.lua",
