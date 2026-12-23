@@ -20,12 +20,17 @@ return function(s)
 
     env.GameTooltip = env.CreateFrame("GameTooltip")
     env.GameTooltip:Hide()
-    function env.GameTooltip:SetOwner(owner) self.owner = owner end
+    function env.GameTooltip:SetOwner(owner, anchor)
+        self.owner, self.anchor = owner, anchor
+        self.text, self.hint, self.link, self.itemID = nil, nil, nil, nil
+    end
     function env.GameTooltip:GetOwner() return self.owner end
     function env.GameTooltip:IsOwned(owner) return self.owner == owner end
     function env.GameTooltip:ClearLines() self.lines, self.hint = {}, nil end
     function env.GameTooltip:AddDoubleLine(left, right) self.lines[#self.lines+1] = { left, right } end
     function env.GameTooltip:AddLine(text) self.hint = text end
+    function env.GameTooltip:SetHyperlink(link) self.link = link self:Show() end
+    function env.GameTooltip:SetItemByID(id) self.itemID = id self:Show() end
 
     env.Minimap = env.CreateFrame("Frame", nil, env.UIParent)
     env.Minimap:SetSize(200, 200)
