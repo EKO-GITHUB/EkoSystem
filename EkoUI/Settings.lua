@@ -5,6 +5,7 @@ local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
     { "EkoBags", true }, { "EkoMerchant", true }, { "EkoTools", true }, { "EkoMaps", true }, { "EkoSocial", true },
+    { "EkoMinimaps", true },
     { "EkoFrames" }, { "EkoPlates" }, { "EkoBars" }, { "EkoAuras" },
     { "EkoCooldowns" }, { "EkoChat" },
 }
@@ -520,7 +521,7 @@ local function build()
     W.Block(f, 225, 72, 1, 612, W.raised)
     f.generalTab = W.Nav(f, 72, L.general, "general", nil, function() selectTab(nil) end)
     f.entries, f.tabs, f.scopes, f.rows, f.results = {}, {}, {}, {}, {}
-    -- Eleven children fit with 52-unit active rows, 36-unit inactive rows
+    -- Twelve children fit with 52-unit active rows, 32-unit inactive rows
     -- and up to three headings (unloaded, missing and planned).
     local known, top = {}, 128
     local function add(name, module, status)

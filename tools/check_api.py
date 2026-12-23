@@ -115,6 +115,10 @@ SYSTEMS = {
     "CVar": "GetCVarBool GetCVarInfo SetTempCVar RemoveTempCVar "
             "RequiresValidAndPublicCVar RequiresNonReadOnlyCVar RequiresNonSecureCVar",
     "EventUtils": "IsEventValid",
+    # EkoMinimaps swaps the mask, zooms out and reveals hidden controls.
+    "MinimapFrameAPI": "GetZoom SetZoom SetMaskTexture",
+    "Calendar": "GetNumPendingInvites",
+    "SimpleAnimGroupAPI": "IsPlaying",
     "AddOns": "DoesAddOnExist IsAddOnLoaded GetAddOnMetadata",
     "Build": "GetBuildInfo",
 }
@@ -282,6 +286,22 @@ FRAME_FILES = [
     "Blizzard_SharedXML/Camelot/SharedUIPanelTemplates.lua",
     "Blizzard_Minimap/Mainline/Minimap.xml",
     "Blizzard_Minimap/Camelot/Minimap.lua",
+    # The hybrid minimap has its own mask. The addon menu has no call to
+    # remove an entry, so watch registeredAddons and its click arguments.
+    "Blizzard_HybridMinimap/Blizzard_HybridMinimap.xml",
+    "Blizzard_Minimap/Mainline/AddonCompartment.lua",
+    # Controls that hide until hover, their mouse targets and their alerts.
+    "Blizzard_Minimap/Camelot/Diel.lua",
+    "Blizzard_Minimap/Camelot/AddonCompartment.xml",
+    "Blizzard_Minimap/Mainline/AddonCompartment.xml",
+    "Blizzard_Minimap/Camelot/MinimapTrackingButton.xml",
+    "Blizzard_Minimap/Mainline/MinimapTrackingButton.xml",
+    "Blizzard_Minimap/Camelot/MinimapZoneTextButton.xml",
+    "Blizzard_Minimap/Mainline/MinimapZoneTextButton.xml",
+    "Blizzard_Minimap/Mainline/GameTime.lua",
+    "Blizzard_TimeManager/Camelot/Blizzard_TimeManagerOverrides.lua",
+    "Blizzard_TimeManager/Mainline/Blizzard_TimeManager.xml",
+    "Blizzard_SharedXMLBase/ButtonStateBehavior.lua",
     "Blizzard_MoneyFrame/Mainline/MoneyFrame.lua",
     "Blizzard_MoneyFrame/Mainline/MoneyFrame.xml",
     "Blizzard_MoneyFrame/Shared/MoneyFrame.lua",

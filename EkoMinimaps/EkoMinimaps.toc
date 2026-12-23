@@ -1,0 +1,39 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoMinimaps|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoMinimaps\Media\EkoMinimaps.tga
+## Author: EKO
+## Version: 0.41.0
+## Notes: Make the minimap square and tidy its buttons with /eko.
+## Notes-deDE: Mit /eko die Minikarte quadratisch machen und Schaltflächen aufräumen.
+## Notes-esES: Usa /eko para tener un minimapa cuadrado y ordenar sus botones.
+## Notes-esMX: Usa /eko para tener un minimapa cuadrado y ordenar sus botones.
+## Notes-frFR: Rendez la minicarte carrée et rangez ses boutons avec /eko.
+## Notes-itIT: Rendi quadrata la minimappa e riordina i pulsanti con /eko.
+## Notes-koKR: /eko에서 미니맵을 사각형으로 바꾸고 버튼을 정리하세요.
+## Notes-ptBR: Deixe o minimapa quadrado e organize os botões com /eko.
+## Notes-ptPT: Torne o minimapa quadrado e organize os botões com /eko.
+## Notes-ruRU: Сделайте миникарту квадратной и уберите лишние кнопки с помощью /eko.
+## Notes-zhCN: 使用 /eko 将小地图设为方形并整理按钮。
+## Notes-zhTW: 使用 /eko 將小地圖設為方形並整理按鈕。
+## Notes-enGB: Make the minimap square and tidy its buttons with /eko.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Shape.lua
+Zoom.lua
+Buttons.lua
+Hover.lua
+Settings.lua

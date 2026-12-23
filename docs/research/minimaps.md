@@ -1,6 +1,6 @@
 # Minimap research
 
-Reviewed 23 December 2026 for a proposed EkoMinimaps module. Nothing here is implemented. Popularity positions come from the [16 December snapshot](popular.csv). Downloads, versions and dates come from the public [curse.tools mirror](https://api.curse.tools/v1/mods/446096) on the review date. No code, art, translations or data were copied from another addon.
+Reviewed 23 December 2026 for [EkoMinimaps](../../EkoMinimaps/Settings.lua), first shipped in 0.41.0. Popularity positions come from the [16 December snapshot](popular.csv). Downloads, versions and dates come from the public [curse.tools mirror](https://api.curse.tools/v1/mods/446096) on the review date. No code, art, translations or data were copied from another addon.
 
 ## What players use
 
@@ -41,7 +41,7 @@ These are small, self-selected samples. Reddit could not be read with the tools 
 
 ## Client evidence
 
-Compared the archived Forever and Retail sources with the [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Minimap) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_Minimap) revisions. Ten minimap, clock, Edit Mode and declaration files were identical. They also matched the mirrors on the review date, at Forever 1.60.1 (71619) and Retail 12.1.7 (71586). Nothing was tested in a running client.
+Compared the archived Forever and Retail sources with the [Forever](https://github.com/Gethe/wow-ui-source/tree/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_Minimap) and [Retail](https://github.com/Gethe/wow-ui-source/tree/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_Minimap) revisions. Ten minimap, clock, Edit Mode and declaration files were identical. They also matched the mirrors on the review date, at Forever 1.60.1 (71619) and Retail 12.1.7 (71586). This is source evidence. Nothing was tested in a running client.
 
 Both clients load `Mainline/Minimap.lua`. Forever then applies the `Camelot` overrides.
 
@@ -56,35 +56,37 @@ Both clients load `Mainline/Minimap.lua`. Forever then applies the `Camelot` ove
 ### Shape
 
 - `SetMaskTexture` exists on both and has no protected flag in the generated declarations. There is no getter, so the previous mask cannot be read back.
-- On Forever, restore the known mask atlas. Reapply the square after `UpdateMinimapConfig`. On Retail the default is set by the engine and appears nowhere in the Lua or XML. **An exact Retail restore without a reload is unproven.** Establish the right asset in the client, or say that a reload completes the change.
+- On Forever, restore the known mask atlas and reapply the square when `UpdateMinimapConfig` sets it again. On Retail the default is set by the engine and appears nowhere in the Lua or XML. EkoMinimaps puts back `TempPortraitAlphaMask`, the round mask Blizzard uses for the hybrid minimap. **That may differ from Retail's own mask, so the help text and player guide ask for a reload.**
 - Mute the ring with alpha only. Keep Blizzard's sizes, anchors and Edit Mode values. `SetAlpha` is unprotected on both.
-- `HybridMinimap` loads on demand and has its own `CircleMask` from `TempPortraitAlphaMask`. Change and restore it separately after `ADDON_LOADED`.
+- `HybridMinimap` loads on demand and has its own `CircleMask` from `TempPortraitAlphaMask`. Change it after `ADDON_LOADED` and restore the exact asset and wrap mode from its XML.
 - Leatrix Plus gives up Rotate Minimap with a square map, and Mappy recorded [rotation glitches](https://github.com/Shushuda/Mappy-Continued/issues/2). Keep Blizzard's round map while rotation is on.
 - Quest and dig site rings have setters without getters. Leave them alone, even if a round ring shows on the square map.
 - The native click handler pings only inside the circle. Corners will not ping. The engine decides how far its own icons reach into the corners.
 
-`GetMinimapShape` is a global convention, not a Blizzard API. LibDBIcon reads it for each button position and treats a missing function as `ROUND`. Publish `SQUARE` only while the square is active and restore the previous value. If another addon already defines it, leave the shape alone and name the conflict. LibDBIcon reads the shape again on `SetButtonRadius` with the current radius.
+`GetMinimapShape` is a global convention, not a Blizzard API. LibDBIcon reads it for each button position and treats a missing function as `ROUND`. EkoMinimaps publishes `SQUARE` only while the square is active and removes it afterwards. If another addon defines the function or sets its own mask, before or after, EkoMinimaps steps back and names it. `issecurevariable` identifies the addon that set the global. LibDBIcon reads the shape again when `SetButtonToPosition` places a button.
 
 ### Addon buttons
 
-- LibDBIcon 1.0 minor 57 has public calls for listing, showing, hiding and [showing on hover](https://www.curseforge.com/wow/addons/libdbicon-1-0). `ShowOnEnter` changes alpha only. Record each button's earlier `showOnMouseover` value and restore it.
+- LibDBIcon 1.0 minor 57 has public calls for listing, showing, hiding and [showing on hover](https://www.curseforge.com/wow/addons/libdbicon-1-0). `ShowOnEnter` changes alpha only. EkoMinimaps skips buttons that already fade and restores the alpha of the others.
 - `AddonCompartmentFrame:RegisterAddon` accepts a name, icon, click and hover callbacks on both clients. There is no matching removal method. LibDBIcon removes its own entry from `registeredAddons` and calls `UpdateDisplay`.
-- `LibDBIcon:AddButtonToCompartment` writes `showInCompartment` into the other addon's saved settings. **Do not call it.** Register separate entries that forward to the button's own click and tooltip callbacks.
-- Limit collection to LibDBIcon. Never scan the children of `Minimap` or reparent frames. Buttons made another way stay where they are.
+- `LibDBIcon:AddButtonToCompartment` writes `showInCompartment` into the other addon's saved settings. **EkoMinimaps never calls it.** It registers separate entries that forward to the button's own click and tooltip callbacks, and skips names already in the menu.
+- Collection is limited to LibDBIcon. EkoMinimaps never scans the children of `Minimap` or reparents frames. Buttons made another way stay where they are.
 
 ### Hover, zoom and combat
 
-- `Minimap` and `MinimapCluster` accept the mouse. Hooks on entry and exit plus one short timer cover hover without polling. Hooks cannot be removed, so they must do nothing while the option is off.
+- `Minimap` and `MinimapCluster` accept the mouse. A hook on entry reveals the controls. Addon buttons cover the map without reporting when the pointer leaves, so a check runs three times a second only while the controls are revealed. Hooks cannot be removed and do nothing while the option is off.
+- FarmHud found that [hooking a mouse script enables input](https://github.com/HizurosWoWAddOns/FarmHud/issues/10) on frames that had none. Hook only frames that already accept the mouse.
+- Forever's tracking button is larger than its container. Check both for the pointer.
 - A hidden control keeps its mouse target. Pointing at it reveals it immediately, so there is no invisible click.
-- Mail, crafting orders, queues and instance difficulty stay visible. A clock alarm or an expansion button alert must reveal its control.
-- Both clients already zoom with the wheel and the hover buttons. `MINIMAP_UPDATE_ZOOM` reports a change and `SetZoom(0)` returns to the widest view. The event also deserves a check when moving between indoor and outdoor zoom.
-- `SetPoint`, `SetParent`, `SetScale`, `Show` and `Hide` are marked protected on frames. The proposal uses none of them on Blizzard's frames.
+- Mail, crafting orders, queues and instance difficulty stay visible. A clock alarm, an unanswered calendar invite or an expansion alert reveals its control.
+- Both clients already zoom with the wheel and the hover buttons. EkoMinimaps restarts its timer from a hook on `SetZoom` and from `MINIMAP_UPDATE_ZOOM`, which also covers indoor and outdoor views. The wheel clicks the native buttons, and Blizzard disables + at the closest view. After `SetZoom(0)`, apply the same enabled states or the wheel could not zoom in again.
+- `SetPoint`, `SetParent`, `SetScale`, `Show` and `Hide` are marked protected on frames. EkoMinimaps calls none of them on Blizzard's frames.
 
 ### Edit Mode
 
-`MinimapCluster` is an Edit Mode system on both clients with header position, rotation, size and icon scale. Position and size already belong to Blizzard. A size change calls `SetEditModeScale` and leaves the mask alone. EkoMinimaps should write no Edit Mode value.
+`MinimapCluster` is an Edit Mode system on both clients with header position, rotation, size and icon scale. Position and size already belong to Blizzard. A size change calls `SetEditModeScale` and leaves the mask alone. EkoMinimaps writes no Edit Mode value.
 
-## Features to leave out
+## Features left out
 
 - **Who pinged.** `MINIMAP_PING` has secret payloads and restrictions in both declarations. Blizzard's [Midnight notes](https://warcraft.wiki.gg/wiki/Patch_12.0.0/Planned_API_changes) say `PingLocation` is no longer accessible to addons. The generated declaration carries no protected flag for it, so a missing flag alone proves nothing.
 - **Right and middle-click shortcuts.** The native handler pings on every mouse button. Replacing it would lose the ping. Opening the tracking menu from an addon caused a [forbidden object error on Forever](https://github.com/funkydude/BasicMinimap/issues/160).
@@ -96,15 +98,18 @@ Both clients load `Mainline/Minimap.lua`. Forever then applies the `Camelot` ove
 
 ## Shared work
 
-- **EkoMaps** should read `GetMinimapShape` each time it places minimap icons, so either module can load first. Its coordinates sit four units below the map. Keep the square rim within two units.
-- **The suite launcher** places the E on a circle in [Minimap.lua](../../EkoUI/Minimap.lua). It needs the square edge as well, with the same saved direction. EkoUI should own that change.
-- **The settings sidebar** fits eleven modules. EkoMinimaps would be the twelfth. With one unloaded, one missing and six planned entries the list ends at 720 units in a 704-unit window. Reducing inactive rows from 36 to 32 units ends the same list at 688.
-- **Conflicts** to name in the hint include SexyMap, BasicMinimap, Leatrix Plus, HidingBar, MinimapButtonButton, OpenMap - MiniMap and the square minimap addons.
+- **EkoMaps** reads `GetMinimapShape` whenever it places its minimap icons, but only when something moves or refreshes them. The core refreshes every module once after the published shape changes, so the icons follow while the player stands still. Neither module refers to the other.
+- **The suite launcher** follows the straight edge of any shape published by any addon and keeps the saved direction. The change lives in [Minimap.lua](../../EkoUI/Minimap.lua) and needs no EkoMinimaps.
+- **The settings sidebar** holds twelve modules. Inactive rows shrank from 36 to 32 units. The fullest mix of loaded, unloaded and missing modules leaves the 16-unit margin free.
+- **Conflicts** named in the hint are SexyMap, BasicMinimap, Leatrix Plus, HidingBar, MinimapButtonButton, MinimapButtonBag, Minimap Button: Forever, the square minimap addons, OpenMap - MiniMap, EllesmereUI's standalone minimap and Mappy. The hint appears only once an option is on.
 
-## Client checks before release
+## Known limits
 
-1. Switch the square on and off without a reload on both clients. Compare the round edge with a fresh login.
-2. Toggle Rotate Minimap and change the Edit Mode size and header position with the square on.
-3. Enter a building, a dungeon and an area that uses the hybrid minimap.
-4. Open the addon menu in and out of combat, left-click and right-click an entry, then turn the option off and check that every button returns.
-5. Hover the hidden controls in combat. Trigger a clock alarm and new mail.
+- Clicking a corner of the square does not ping.
+- Quest and dig site rings stay round.
+- The north marker is part of the hidden ring. It is missing while the square is on.
+- A Retail player needs a reload for Blizzard's exact round mask.
+- Buttons made without LibDBIcon cannot be collected or hidden.
+- An entry in the addon menu keeps the icon the button had when it was collected.
+
+The [in-game checks](../VERIFY.md#optional-in-game-checks) list what only a running client can show.

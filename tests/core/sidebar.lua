@@ -8,6 +8,7 @@ return function(newClient, eq)
     s.loadAddon("EkoMerchant")
     s.loadAddon("EkoTools")
     s.loadAddon("EkoSocial")
+    s.loadAddon("EkoMinimaps")
     s.fire("PLAYER_LOGIN")
     E.Toggle()
     local f, W = s.env.EkoSystemOptions, E.Widgets
@@ -50,7 +51,7 @@ return function(newClient, eq)
         local bx, by, bw, bh = button:GetRect()
         eq(bx, left+16)
         eq(bw, 200)
-        eq(bh, button:IsEnabled() and 52 or 36)
+        eq(bh, button:IsEnabled() and 52 or 32)
         eq(button.label:IsVisible(), true)
         eq(button.label:GetText(), text)
         eq(button.marker:IsVisible(), selected)
@@ -143,7 +144,7 @@ return function(newClient, eq)
     for _, entry in ipairs(f.entries) do
         check(f.tabs[entry.name], entry.name, entry.module == B)
     end
-    for _, name in ipairs({ "EkoMaps", "EkoMerchant", "EkoTools", "EkoSocial" }) do
+    for _, name in ipairs({ "EkoMaps", "EkoMerchant", "EkoTools", "EkoSocial", "EkoMinimaps" }) do
         s.clickButton(f.tabs[name])
         check(f.tabs[name], name, true)
         check(bags, B.name, false)

@@ -35,7 +35,8 @@ local function integer(v, low, high)
     if not secret(v) and type(v) == "number" and v >= low and v <= high and v % 1 == 0 then return v end
 end
 
-local folders = { EkoUI = true, EkoBags = true, EkoMerchant = true, EkoTools = true, EkoMaps = true, EkoSocial = true }
+local folders = { EkoUI = true, EkoBags = true, EkoMerchant = true, EkoTools = true, EkoMaps = true, EkoSocial = true,
+    EkoMinimaps = true }
 
 -- Keep the addon folder, file and line for the suite and for Blizzard's own
 -- interface. Saved lines have the short form, live lines a path under AddOns.
@@ -132,6 +133,7 @@ local actions = {
     SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     PerformEmote = true, InChatMessagingLockdown = true, CanSendChat = true, IsGUIDInGroup = true,
     SetTempCVar = true, RemoveTempCVar = true,
+    SetMaskTexture = true, SetZoom = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
 }
 

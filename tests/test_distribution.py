@@ -42,10 +42,13 @@ class Distribution(unittest.TestCase):
 
     def test_tools_and_maps_are_standalone_children(self):
         names = {path.name for path in self.addons.iterdir()}
-        self.assertEqual(names, {"EkoSystem", "EkoBags", "EkoMerchant", "EkoTools", "EkoMaps", "EkoSocial"})
+        self.assertEqual(names, {"EkoSystem", "EkoBags", "EkoMerchant", "EkoTools", "EkoMaps", "EkoSocial", "EkoMinimaps"})
         social = self.addons / "EkoSocial"
         self.assertEqual(check_client.metadata(social / "EkoSocial.toc", "Dependencies"), "EkoSystem")
         self.assertTrue((social / "Media" / "EkoSocial.tga").is_file())
+        minimaps = self.addons / "EkoMinimaps"
+        self.assertEqual(check_client.metadata(minimaps / "EkoMinimaps.toc", "Dependencies"), "EkoSystem")
+        self.assertTrue((minimaps / "Media" / "EkoMinimaps.tga").is_file())
         self.assertEqual(check_client.metadata(self.addons / "EkoMaps" / "EkoMaps.toc", "Dependencies"), "EkoSystem")
         self.assertTrue((self.addons / "EkoMaps" / "Media" / "EkoMaps.tga").is_file())
         tools = self.addons / "EkoTools"

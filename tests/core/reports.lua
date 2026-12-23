@@ -117,6 +117,11 @@ return function(newClient, eq, forever)
         "2026-12-23 06:36:30  ·  out of combat  ·  Occurrences: 1" }, "\n"))
     has(report, "EkoTools / flightPaths / OnUpdate\nattempt to index (nil)\n")
     eq(latest().taint, nil)
+    -- Every shipped module keeps its own source line, and reports name its setting.
+    local minimaps = s.loadAddon("EkoMinimaps")
+    D.Capture("EkoMinimaps", "square", "CVAR_UPDATE", "EkoMinimaps/Shape.lua:42: attempt to index a nil value")
+    eq(latest().stack:match("^[^\n]+"), "EkoMinimaps/Shape.lua:42")
+    has(D.Report(latest()), "During: " .. minimaps.L.square .. " / CVAR_UPDATE")
 
     -- Read nothing from forbidden, secret or lookalike targets, and survive
     -- missing or failing APIs. The rest of the report stays intact.
