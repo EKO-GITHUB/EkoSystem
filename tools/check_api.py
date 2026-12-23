@@ -89,7 +89,7 @@ SYSTEMS = {
     # lack generated declarations. Watch their native callers below.
     "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
     "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo GetBackpackCurrencyInfo BackpackCurrencyInfo",
-    "TooltipInfo": "GetMerchantItem GetMerchantCostItem GetMinimapMouseover",
+    "TooltipInfo": "GetMerchantItem GetMerchantCostItem GetMinimapMouseover GetHyperlink GetItemByID",
     "InputInterfaceStyle": "GetCurrentStyle",
     "InputConstants": "InputDeviceInterfaceType",
     "PlayerInteractionManagerConstants": "PlayerInteractionType",
@@ -179,6 +179,12 @@ FRAME_FILES = [
     # reopens on every hovered frame.
     "Blizzard_HybridMinimap/Blizzard_HybridMinimap.lua",
     "Blizzard_SharedXMLGame/Tooltip/TooltipDataHandler.lua",
+    # Saved bank tiles show native item and caged pet tooltips. The rules pick
+    # the pet tooltip and read the compare key while filling an item tooltip.
+    "Blizzard_FrameXML/BattlePetTooltip.lua",
+    "Blizzard_GameTooltip/Mainline/GameTooltip.lua",
+    "Blizzard_SharedXMLGame/Tooltip/TooltipDataRules.lua",
+    "Blizzard_SharedXMLGame/Tooltip/TooltipUtil.lua",
     # World map and bank anchoring, drawer transitions and outer quest tabs.
     "Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua",
     "Blizzard_UIPanels_Game/Camelot/QuestMapFrameOverrides.lua",

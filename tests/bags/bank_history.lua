@@ -49,6 +49,7 @@ return function(newClient, eq, forever)
     eq(saved().items[1].bag, nil)
     eq(saved().items[1].slot, nil)
     eq(saved().items[1].hyperlink, nil)
+    eq(saved().items[1].link, "item:1")
     local before = saved()
     first[4].stackCount = 5
     eq(before.items[1].count, 7)

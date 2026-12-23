@@ -34,7 +34,8 @@ local function character()
 end
 
 -- Position is an ordinal across the entire display. Never retain a live
--- container ID, item location, button or link.
+-- container ID, item location or button. The link only feeds the tooltip,
+-- so a missing or unreadable one never rejects a stack.
 local function valid(item)
     return not secret(item) and type(item) == "table" and integer(item.id, 1)
         and integer(item.count, 1) and integer(item.icon, 1) and text(item.name)
@@ -115,7 +116,8 @@ local function readTab(session, items, id, index, offset, usesBags)
         if info ~= nil then
             if type(info) ~= "table" or not known(info.isLocked, false) or not known(info.itemID, itemID) then return end
             local item = { id = itemID, count = info.stackCount, icon = info.iconFileID, name = info.itemName,
-                position = offset + slot, quality = info.quality }
+                position = offset + slot, quality = info.quality,
+                link = text(info.hyperlink) and info.hyperlink or nil }
             if not valid(item) then
                 if integer(itemID, 1) then session.waiting = itemID end
                 return

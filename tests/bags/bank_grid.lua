@@ -149,7 +149,7 @@ return function(newClient, eq, forever)
     eq(endTile.searchOverlay:IsShown(), false)
     eq(endTile.count.text, "250")
     endTile.handlers.OnEnter(endTile)
-    eq(g.GameTooltip.text, "Final stack")
+    eq(g.GameTooltip.link, "item:6")
     s.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
     s.mouseFocus = endTile
     s.key("J")

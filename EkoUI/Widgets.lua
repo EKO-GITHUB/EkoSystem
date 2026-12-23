@@ -319,6 +319,40 @@ function W.Slot(button)
     end
 end
 
+local function hidePet(slot)
+    if not slot.pet then return end
+    slot.pet = nil
+    if BattlePetTooltip then BattlePetTooltip:Hide() end
+end
+
+-- Let the game describe a saved item. A link keeps enchants, gems and rolled
+-- stats. An ID shows the base item. A caged pet has its own native tooltip.
+local function showItem(slot, item)
+    local tip = GameTooltip
+    if not tip then return false end
+    local function native(method, value)
+        if not tip[method] then return false end
+        tip:SetOwner(slot, "ANCHOR_RIGHT")
+        return pcall(tip[method], tip, value) and tip:IsShown()
+    end
+    local link = item.link
+    if type(link) == "string" and link ~= "" then
+        if link:find("battlepet:", 1, true) then
+            if BattlePetToolTip_ShowLink then
+                -- The pet tooltip borrows the anchor of the empty item tooltip.
+                tip:Hide()
+                tip:SetOwner(slot, "ANCHOR_RIGHT")
+                local ok, shown = pcall(BattlePetToolTip_ShowLink, link)
+                slot.pet = ok and shown == true
+                if slot.pet then return true end
+            end
+        elseif native("SetHyperlink", link) then
+            return true
+        end
+    end
+    return item.id ~= nil and native("SetItemByID", item.id)
+end
+
 -- Display only. Mirror ItemButton's stack text, quality rim and search
 -- overlay on a plain frame with no item mixin, click or drag handlers.
 function W.ReadOnlySlot(parent)
@@ -334,8 +368,19 @@ function W.ReadOnlySlot(parent)
     f.searchOverlay = f:CreateTexture(nil, "OVERLAY", nil, 4)
     f.searchOverlay:SetAllPoints()
     f.searchOverlay:SetColorTexture(0, 0, 0, 0.8)
+    local function owned(self)
+        return self.pet or GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(self)
+    end
     local function describe(self)
-        if self.item and self:IsVisible() then W.ShowTooltip(self, self.item.name, self.hint) end
+        hidePet(self)
+        if self.item and self:IsVisible() and not showItem(self, self.item) then
+            W.ShowTooltip(self, self.item.name, self.hint)
+        end
+    end
+    local function dismiss(self)
+        self:UnregisterAllEvents()
+        hidePet(self)
+        W.HideTooltip(self)
     end
     function f:SetItem(item, hint)
         self.item, self.hint = item, hint
@@ -345,15 +390,22 @@ function W.ReadOnlySlot(parent)
         self.border:SetShown(color ~= nil)
         self.count:SetText(item and item.count > 1 and tostring(item.count) or "")
         self.searchOverlay:Hide()
-        if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(self) then
-            if item then describe(self) else W.HideTooltip(self) end
+        if owned(self) then
+            if item then describe(self) else dismiss(self) end
         end
     end
     f:SetItem(nil)
     f:EnableMouse(true)
-    f:SetScript("OnEnter", describe)
-    f:SetScript("OnLeave", W.HideTooltip)
-    f:SetScript("OnHide", W.HideTooltip)
+    -- The game checks the compare key only when it fills an item tooltip.
+    f:SetScript("OnEvent", function(self)
+        if not self.pet and owned(self) then describe(self) end
+    end)
+    f:SetScript("OnEnter", function(self)
+        describe(self)
+        if owned(self) then E.Listen(self, "MODIFIER_STATE_CHANGED") end
+    end)
+    f:SetScript("OnLeave", dismiss)
+    f:SetScript("OnHide", dismiss)
     return f
 end
 

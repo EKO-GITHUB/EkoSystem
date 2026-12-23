@@ -123,6 +123,28 @@ return function(newClient, eq, forever)
     invalid(b[2], "itemID", -1)
     eq(state.foreign, 0)
 
+    -- A link only feeds the tooltip. Without a readable one, keep the stack.
+    local link = b[2].hyperlink
+    for _, value in ipairs({ opaque, "", 7, false }) do
+        b[2].hyperlink = value
+        s.fire("BAG_UPDATE", 7)
+        eq(saved() ~= good, true)
+        eq(#saved().items, 2)
+        eq(saved().items[2].id, 4)
+        eq(saved().items[2].link, nil)
+        good = saved()
+    end
+    b[2].hyperlink = nil
+    s.fire("BAG_UPDATE", 7)
+    eq(saved().items[2].link, nil)
+    b[2].hyperlink = link
+    s.fire("BAG_UPDATE", 7)
+    eq(saved().items[2].link, link)
+    good = saved()
+    good.items[2].link = {}
+    eq(saved(), good)
+    good.items[2].link = link
+
     -- One bad tab invalidates the whole observation, including a reported
     -- reduction of purchased tabs. A later successful load can replace it.
     state.count, state.tabs[2] = 1, nil
