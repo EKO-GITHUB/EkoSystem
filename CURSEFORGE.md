@@ -65,7 +65,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 - Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, flight paths, breath warnings, maps and social responses.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
-- **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
+- **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Each report explains what happened and what you were doing, such as the bag item under your mouse and open windows. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
 - **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.

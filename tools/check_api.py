@@ -190,7 +190,8 @@ FRAME_FILES = [
     "Blizzard_SharedMapDataProviders/DungeonEntranceDataProvider.lua",
     "Blizzard_SharedMapDataProviders/AreaPOIDataProvider.lua",
     # Native stack capture, error dispatch, dates and selectable reports.
-    # debugstack, date and xpcall have no generated signatures.
+    # debugstack, date and xpcall have no generated signatures. Neither has
+    # issecurevariable, and no native Lua file calls it.
     "Blizzard_SharedXMLBase/FunctionUtil.lua",
     "Blizzard_ScriptErrors/Blizzard_ScriptErrors.lua",
     "Blizzard_ScriptErrorsFrame/Blizzard_ScriptErrorsFrame.lua",
@@ -273,6 +274,8 @@ FRAME_FILES = [
     "Blizzard_MoneyFrame/Shared/MoneyFrame.lua",
     "Blizzard_ObjectAPI/Mainline/ItemLocation.lua",
     "Blizzard_SharedXML/FormattingUtil.lua",
+    # SpellIsTargeting has no generated signature. The item buttons call it and
+    # define the GetBagID, bagID and OnClick fields that reports check for taint.
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/ContainerFrame.xml",
     # Watched backpack currencies, native pooled buttons and tooltip ownership.
@@ -322,6 +325,13 @@ FRAME_FILES = [
     "Blizzard_PlayerSpells/Camelot/ClassTalents/Blizzard_ClassTalentsFrame.lua",
     "Blizzard_PlayerSpells/ClassTalents/Blizzard_ClassTalentsFrame.lua",
 ]
+# Diagnostics reports name these open windows. Watch each frame's opening tag
+# instead of the whole file, and check that each label still has a native use.
+WINDOWS = ("ContainerFrameCombinedBags ContainerFrameContainer MerchantFrame BankFrame GuildBankFrame MailFrame TradeFrame "
+           "AuctionHouseFrame WorldMapFrame FlightMapFrame TaxiFrame CharacterFrame ProfessionsFrame ProfessionsBookFrame "
+           "PlayerSpellsFrame QuestFrame").split()
+LABELS = ("HUD_EDIT_MODE_BAGS_LABEL MERCHANT BANK GUILD_BANK INBOX TRADE BUTTON_LAG_AUCTIONHOUSE WORLD_MAP FLIGHT_MAP "
+          "CHARACTER_BUTTON TRADE_SKILLS PLAYERSPELLS_BUTTON QUESTS_LABEL BACKPACK_TOOLTIP KEYRING").split()
 
 
 def fingerprint(text):
@@ -333,7 +343,19 @@ def inspect(archive):
              if "/Interface/AddOns/" in p}
     facts = {}
     events = {}
+    tags = {}
     for path, full_name in paths.items():
+        if path.endswith((".lua", ".xml")) and not path.startswith("Blizzard_APIDocumentation"):
+            source = archive.read(full_name).decode("utf-8-sig", "replace")
+            if path.endswith(".xml"):
+                for tag, name in re.findall(r'(<\w+ name="(\w+)"[^>]*>)', source):
+                    if name in WINDOWS:
+                        tags.setdefault(name, []).append(path + tag)
+                used = re.findall(r'(?:text|value)="([A-Z_]+)"', source)
+            else:
+                used = re.findall(r'(?<![\w."])([A-Z_]+)(?=[,)\s])', source)
+            for name in set(used).intersection(LABELS):
+                facts["label." + name] = fingerprint(name)
         if path in FRAME_FILES:
             facts[path] = fingerprint(archive.read(full_name).decode("utf-8-sig"))
         if not path.startswith("Blizzard_APIDocumentationGenerated/") or not path.endswith("Documentation.lua"):
@@ -350,12 +372,18 @@ def inspect(archive):
                 name = re.search(r'Name = "([^"]+)"', block)
                 if name and name[1] in SYSTEMS[system].split():
                     facts[system + "." + name[1]] = fingerprint((namespace[1] if namespace else "") + block)
+    for name, found in tags.items():
+        facts["window." + name] = fingerprint("\n".join(sorted(found)))
     required = {family + "." + name for family, members in SYSTEMS.items() for name in members.split()}
     required.update(FRAME_FILES)
+    required.update("window." + name for name in WINDOWS)
+    required.update("label." + name for name in LABELS)
     for path in ROOT.glob("Eko*/*.lua"):
         for event in re.findall(r'"([A-Z]+_[A-Z_]+)"', path.read_text(encoding="utf-8")):
             # Tooltip anchors, map pin levels and purchase dialogs are FrameXML constants.
             if event in ("PIN_FRAME_LEVEL_FLIGHT_POINT", "PIN_FRAME_LEVEL_WAYPOINT_LOCATION"):
+                continue
+            if event in LABELS:
                 continue
             if event.startswith(("ANCHOR_", "CONFIRM_PURCHASE_")) or event == "CONFIRM_HIGH_COST_ITEM":
                 continue
