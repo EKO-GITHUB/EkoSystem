@@ -106,6 +106,8 @@ SYSTEMS = {
     "ZoneScript": "GetRealZoneText",
     # Localized profession names for Forever trainer markers, by skill line.
     "TradeSkillUI": "GetTradeSkillDisplayName",
+    # Resolves an unexpected skill line to its profession for the trainer filter.
+    "SkillInfo": "GetSkillLineInfoByID SkillLineAttributes",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
     "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",
@@ -133,6 +135,11 @@ FRAME_FILES = [
     # Localized book names on GET_ITEM_INFO_RECEIVED. The tutorial logic
     # below already watches IsQuestFlaggedCompleted and QUEST_TURNED_IN.
     "Blizzard_EncounterJournal/Mainline/Blizzard_LootJournalItems.lua",
+    # GetProfessions and GetProfessionInfo lack generated declarations. These
+    # Forever callers show the slot order, the skill line and its parent.
+    "Blizzard_ProfessionsBook/Camelot/Blizzard_ProfessionsBook.lua",
+    "Blizzard_Professions/Camelot/Blizzard_ProfessionsFrame.lua",
+    "Blizzard_UIPanels_Game/Camelot/SkillsFrame.lua",
     # Native map transitions, canvas transforms, movement fade and guide data.
     "Blizzard_WorldMap/Blizzard_WorldMap.lua",
     "Blizzard_WorldMap/Blizzard_WorldMap.xml",

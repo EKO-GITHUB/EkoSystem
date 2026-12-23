@@ -276,12 +276,15 @@ Retail already shows entrances. Open the filter on the world map and turn on Bli
 
 ### Services, trainers and vendors
 
-On WoW Forever, the **Icons** page has three groups at the top right: **Travel**, **Services** and **Trainers and vendors**. The compass menu on the map has the same three groups as symbols. Hover over a symbol for its name. Every category starts off and has its own switch.
+On WoW Forever, the **Icons** page has four groups at the top right: **Travel**, **Services**, **Trainers** and **Vendors**. The compass menu on the map has the same four groups as symbols. Hover over a symbol for its name. Every category starts off and has its own switch.
 
 - **Services** has innkeepers, mailboxes, bankers, auctioneers, repairs, stable masters, battlemasters, spirit healers and meeting stones.
-- **Trainers and vendors** has class trainers, profession trainers, weapon masters, five kinds of vendors and crafting stations. Class trainers covers your own class, including pet trainers for hunters and demon trainers for warlocks.
+- **Trainers** has class trainers, profession trainers, weapon masters and crafting stations. Class trainers covers your own class, including pet trainers for hunters and demon trainers for warlocks.
+- **Vendors** has reagents and poisons, food and drink, ammunition, trade goods, and bags and potions.
 
 Open a zone or city map and hover over a silver symbol for its category and position. Profession trainers show the profession instead of the category. Crafting stations show whether it’s an anvil, a forge, a moonwell or an alchemy lab. You see what your faction can use. Neighboring NPCs of the same kind share one marker. In a crowded city, a symbol can move slightly to clear another one. Turn on only what you need to keep the map readable.
+
+**Only my professions** starts on under **Profession trainers**. Once you know two primary professions, you see only the trainers for the professions you have. For example, a miner and blacksmith who hasn’t learned Cooking sees no cooking trainers. Riding trainers always show. With fewer than two primary professions, you see every trainer so you can still choose. The maps update when you learn or drop a profession. Turn the switch off in settings or the compass menu to see all trainers. If the game can’t tell which professions you have, EkoMaps shows them all.
 
 [Locations](research/map-services.md) come from the Questie team. If you also use Questie’s townsfolk icons, choose which addon should show them. A marker does not check your level, reputation or the vendor’s stock.
 

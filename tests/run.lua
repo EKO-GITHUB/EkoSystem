@@ -127,6 +127,7 @@ local perClient = {
     "tests/maps/minimap_books.lua",
     "tests/maps/guards.lua",
     "tests/maps/service_data.lua",
+    "tests/maps/known_trainers.lua",
     "tests/maps/window.lua",
     "tests/maps/resize.lua",
     "tests/maps/window_guards.lua",

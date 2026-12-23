@@ -27,7 +27,6 @@ L.dungeonHint = "Mostra gli ingressi di spedizioni e incursioni sulle mappe di z
 L.travelHint = "Passa il cursore su un’icona argentata per vederne il nome. Le icone variano in base alla mappa e alla versione del gioco."
 
 L.servicesGroup = "Servizi"
-L.trainersGroup = "Istruttori e mercanti"
 L.trainers = "Istruttori"
 L.vendors = "Mercanti"
 L.crafting = "Artigianato"
@@ -57,6 +56,8 @@ L.moonwell = "Pozza Lunare"
 L.alchemyLab = "Laboratorio alchemico"
 L.servicesHint = "Sulle mappe di zone e città per la tua fazione. Posizioni fornite dal team di Questie."
 L.classHint = "Istruttori della tua classe, anche per famigli e demoni. Posizioni fornite dal team di Questie."
+L.knownProfessions = "Solo le mie professioni"
+L.knownProfessionsHint = "Con due professioni primarie, mostra solo gli istruttori delle tue professioni e di equitazione. Disattiva per vederli tutti."
 
 L.world = "Mappa del mondo"
 L.resetFilters = "Ripristina i filtri della mappa"

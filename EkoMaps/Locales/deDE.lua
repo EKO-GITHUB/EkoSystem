@@ -27,7 +27,6 @@ L.dungeonHint = "Zeigt Eingänge zu Dungeons und Schlachtzügen auf Gebiets- und
 L.travelHint = "Zeige auf ein silbernes Symbol, um den Namen zu sehen. Die Symbole variieren je nach Karte und Spielversion."
 
 L.servicesGroup = "Dienste"
-L.trainersGroup = "Lehrer und Händler"
 L.trainers = "Lehrer"
 L.vendors = "Händler"
 L.crafting = "Handwerk"
@@ -57,6 +56,8 @@ L.moonwell = "Mondbrunnen"
 L.alchemyLab = "Alchemielabor"
 L.servicesHint = "Auf Gebiets- und Stadtkarten für deine Fraktion. Standorte vom Questie-Team."
 L.classHint = "Lehrer für deine Klasse, auch Tier- und Dämonenlehrer. Standorte vom Questie-Team."
+L.knownProfessions = "Nur meine Berufe"
+L.knownProfessionsHint = "Zeigt nur Lehrer für deine Berufe und fürs Reiten, sobald du zwei Hauptberufe hast. Aus zeigt alle Lehrer."
 
 L.world = "Weltkarte"
 L.resetFilters = "Kartenfilter zurücksetzen"
