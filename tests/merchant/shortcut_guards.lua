@@ -31,7 +31,7 @@ return function(newClient, eq, forever)
     eq(button.handlers.OnClick, click)
     eq(button.handlers.OnDragStart, drag)
     eq(button.handlers.OnKeyDown, nil)
-    s.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
+    s.bindings.J = "EKOMERCHANTS_TOGGLE_JUNK"
     eq(junkBadge(buttons[2]):IsVisible(), true)
     if extra then eq(junkBadge(extra):IsVisible(), true) end
 
@@ -112,7 +112,7 @@ return function(newClient, eq, forever)
     g.MerchantFrame:Show()
     s.fire("MERCHANT_SHOW")
     eq(M.Merchant.quick:IsEnabled(), false)
-    s.bindings.R = "EKOMERCHANT_REVIEW"
+    s.bindings.R = "EKOMERCHANTS_REVIEW"
     s.key("R")
     local review = g.EkoMerchantsReview
     eq(review.bags.selected, true)
@@ -168,7 +168,7 @@ return function(newClient, eq, forever)
         env.ContainerFrameCombinedBags:Show()
         env.ContainerFrameCombinedBags:UpdateItems()
         solo.mouseFocus = slot
-        solo.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
+        solo.bindings.J = "EKOMERCHANTS_TOGGLE_JUNK"
         solo.key("J")
         eq(merchant.Rules.get(200), nil)
         eq(#solo.messages, 0)

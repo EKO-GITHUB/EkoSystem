@@ -153,8 +153,6 @@ local perClient = {
     "tests/maps/style.lua",
     "tests/maps/quests.lua",
 
-    "tests/integration/leftover_merchant.lua",
-    "tests/integration/merchant_rename.lua",
     "tests/integration/minimap_shape.lua",
     "tests/integration/reset_guards.lua",
     "tests/integration/reset_modules.lua",

@@ -24,7 +24,7 @@ return function(newClient, eq, forever)
     eq(bags.settings.combined, nil)
     eq(bags.active, true)
     eq(g.EkoUIDB.values.account.account.EkoBags.combined, false)
-    eq(g.SlashCmdList.EKOMERCHANT, nil)
+    eq(g.SlashCmdList.EKOMERCHANTS, nil)
 
     core.Toggle()
     local window = g.EkoSystemOptions

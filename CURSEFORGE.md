@@ -24,7 +24,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoMerchants
 
-- This module was called EkoMerchant before 0.44.0. Your settings, keys and lists carry over. If you had turned it off for a character, turn EkoMerchants off there too. If you install by hand, delete the old EkoMerchant folder.
+- **Upgrading from before 0.44.0?** EkoMerchants replaces EkoMerchant and starts with its defaults, including automatic repairs with your character’s money. Your old settings aren’t imported, but your Keep and Sell lists and junk learning progress stay. Delete the old EkoMerchant folder, or both modules run. From any version before 0.47.0, assign your review and junk keys again.
 - **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched. A chat line only you can see shows what it cost.
 - See a merchant’s stock in a compact list with two columns and search everything in the current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
 - **Shop → Mark known items** starts off. Turn it on to see recipes, mounts, pets, toys, heirlooms and other learnable items in green with a check mark if you already know or own them.
@@ -34,7 +34,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Hover over a bag item and press your junk key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
 - When your regular bags are full, click the warning triangle to review the eligible gray item or stack with the lowest total vendor value, even with selling off. Check the name, quantity and total before choosing **Delete item** or **Delete stack**. This permanently deletes everything in that slot for no money. Keep entries, quest items and excluded bags are protected.
 - **Learn which items are junk** starts off. Pick up an item and sell every copy on five separate merchant visits to add it to the account Sell list automatically. Equipment can qualify. Keep protects items, and Quick sell never counts toward learning. Learning leaves your selling options unchanged.
-- **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. If you already have it enabled, this applies to your next visit after upgrading. The default limit is eight stacks per visit. Equipment is excluded by default.
+- **Quick sell** automatically sells eligible grays and marked items when you open a merchant, without confirmation. The default limit is eight stacks per visit. Equipment is excluded by default.
 - **Sell all eligible stacks** starts off. Turn it on to remove the Quick sell limit and offer one stack at a time. Hover over the yellow triangle for the risk. **Only the last 12 stacks can be bought back.**
 - With **Auto-sell junk** on, drag an item to the **bin** to mark it as junk or the **check mark** to keep it. The **circular arrow** resets its rule and learning progress. Hover over each icon beside Blizzard’s bags or EkoBags for details. These buttons never move or sell anything.
 

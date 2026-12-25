@@ -1,6 +1,6 @@
 local settings = "EKOSYSTEM_SETTINGS"
-local review = "EKOMERCHANT_REVIEW"
-local junk = "EKOMERCHANT_TOGGLE_JUNK"
+local review = "EKOMERCHANTS_REVIEW"
+local junk = "EKOMERCHANTS_TOGGLE_JUNK"
 
 return function(newClient, eq)
     local core = newClient()
@@ -10,8 +10,8 @@ return function(newClient, eq)
     eq(next(core.actions, settings), nil)
     eq(g.BINDING_HEADER_EKOSYSTEM, "EkoSystem")
     eq(g.BINDING_NAME_EKOSYSTEM_SETTINGS, E.L.bindSettings)
-    eq(g.BINDING_NAME_EKOMERCHANT_REVIEW, nil)
-    eq(g.BINDING_NAME_EKOMERCHANT_TOGGLE_JUNK, nil)
+    eq(g.BINDING_NAME_EKOMERCHANTS_REVIEW, nil)
+    eq(g.BINDING_NAME_EKOMERCHANTS_TOGGLE_JUNK, nil)
     eq(next(core.bindings), nil)
     core.bindings.K, core.bindings.R = settings, review
     core.key("K")

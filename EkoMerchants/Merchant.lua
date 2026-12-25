@@ -264,9 +264,7 @@ local function openRules()
     V.open(true)
 end
 
--- WoW saves the player's keys under the binding names in Bindings.xml. Keep the
--- names from before EkoMerchant became EkoMerchants.
-BINDING_NAME_EKOMERCHANT_REVIEW = L.bindReview
+BINDING_NAME_EKOMERCHANTS_REVIEW = L.bindReview
 E.Bindings.OpenReview = E.KeyBinding(openRules, B)
 
 B.scopes = { "account", "character" }
@@ -359,11 +357,8 @@ if E.db and not E.db.merchantImported then
     end
     E.db.merchantImported = true
 end
--- The older commands still work. Under the same key, this module also replaces
--- the commands of a leftover EkoMerchant folder.
-SLASH_EKOMERCHANT1 = "/ekomerchants"
-SLASH_EKOMERCHANT2 = "/ekomerchant"
-SLASH_EKOMERCHANT3 = "/ekobags"
-SlashCmdList.EKOMERCHANT = E.Diagnostics.Guard(B, "review", "Slash", M.Toggle, V.close)
-B.commands = { { SLASH_EKOMERCHANT1, L.helpReview } }
+SLASH_EKOMERCHANTS1 = "/ekomerchants"
+SLASH_EKOMERCHANTS2 = "/ekobags"
+SlashCmdList.EKOMERCHANTS = E.Diagnostics.Guard(B, "review", "Slash", M.Toggle, V.close)
+B.commands = { { SLASH_EKOMERCHANTS1, L.helpReview } }
 E.Register(B)

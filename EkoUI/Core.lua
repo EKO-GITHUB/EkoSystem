@@ -3,7 +3,7 @@ local addon, E = ...
 _G.EkoSystem = E
 local P, L = E.Profiles, E.L
 local events = CreateFrame("Frame")
-local queued, deferred, leftover
+local queued, deferred
 E.modules = {}
 
 local function showVersion(name)
@@ -71,9 +71,6 @@ end
 
 function E.Register(module)
     assert(type(module.name) == "string" and module.Apply and module.Disable and module.options)
-    -- A manual install can leave the retired folder in place. WoW loads it just
-    -- before its replacement. It stays idle until Apply, so never add it.
-    if module.name == P.retired then leftover = true return end
     for _, current in ipairs(E.modules) do assert(current.name ~= module.name) end
     P.configure(module)
     module.allOptions = module.options
@@ -215,7 +212,6 @@ local function onEvent(self, event, unit)
         run(addon, "settings", event, E.AddSettingsEntry)
         run(addon, "minimap", event, E.SetupMinimap)
         run(addon, "updates", event, E.SetupUpdates)
-        if leftover then E.Widgets.Message(addon, L.retiredFolder) end
     elseif event == "PLAYER_REGEN_DISABLED" then
         E.Widgets.FinishMotion()
         E.CancelPreview()

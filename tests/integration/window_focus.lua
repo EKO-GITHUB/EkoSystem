@@ -58,7 +58,7 @@ return function(newClient, eq, forever)
     cover.settings.handlers.OnClick(cover.settings)
     eq(options:GetFrameStrata(), "DIALOG")
     eq(options.tabs.EkoBags.selected, true)
-    g.SlashCmdList.EKOMERCHANT()
+    g.SlashCmdList.EKOMERCHANTS()
     local review = g.EkoMerchantsReview
     checkPanelEdge(options, eq)
     checkPanelEdge(cover, eq)
@@ -99,7 +99,7 @@ return function(newClient, eq, forever)
     solo.fire("PLAYER_LOGIN")
     core.Edit(merchant, "account", "junk", true)
     core.Toggle()
-    solo.env.SlashCmdList.EKOMERCHANT()
+    solo.env.SlashCmdList.EKOMERCHANTS()
     local first, second = solo.env.EkoSystemOptions, solo.env.EkoMerchantsReview
     local top = second:GetFrameLevel()
     for i = 1, 25 do

@@ -1,12 +1,15 @@
 return function(newClient, eq)
     local s = newClient()
     local g = s.env
-    g.EkoUIDB = { values = { account = { account = { EkoBags = { junk = true } } } } }
+    g.EkoUIDB = { values = { account = { account = { EkoBags = { junk = true } } },
+        character = { alt = { EkoBags = 7 }, number = 7 } } }
     g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
     local core, absent, merchant = s.load(false, "EkoBags")
     s.fire("PLAYER_LOGIN")
     eq(absent, nil)
     eq(merchant.settings.junk, true)
+    eq(g.EkoUIDB.values.character.alt.EkoMerchants, nil)
+    eq(g.EkoUIDB.values.character.number, 7)
     eq(merchant.settings.gear, false)
     eq(merchant.settings.limit, 8)
     eq(merchant.settings.sellAll, false)
@@ -30,9 +33,9 @@ return function(newClient, eq)
     core.Edit(merchant, "character", "junk", false)
     eq(review:IsVisible(), false)
     eq(button:IsVisible(), true)
-    g.SlashCmdList.EKOMERCHANT()
+    g.SlashCmdList.EKOMERCHANTS()
     eq(g.EkoMerchantsReview:IsVisible(), true)
-    g.SlashCmdList.EKOMERCHANT()
+    g.SlashCmdList.EKOMERCHANTS()
     core.Edit(merchant, "character", "junk", nil)
     eq(review:IsVisible(), true)
     eq(button.label.text, merchant.L.quickSell:format(2, "180"))

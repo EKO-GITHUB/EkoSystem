@@ -86,19 +86,6 @@ class Distribution(unittest.TestCase):
         (legacy / "Init.lua").touch()
         self.assertEqual(self.verify(), 1)
 
-    def test_leftover_merchant_folder(self):
-        old = self.addons / "EkoMerchant"
-        old.mkdir()
-        # WoW ignores a folder without its TOC.
-        self.assertEqual(self.verify(), 0)
-        (old / "EkoMerchant.toc").touch()
-        self.assertEqual(self.verify(), 1)
-        self.assertEqual(self.verify(strict=False), 0)
-        output = io.StringIO()
-        with redirect_stdout(output):
-            check_client.check(self.client, True)
-        self.assertIn("Leftover EkoMerchant detected", output.getvalue())
-
     def test_build_change(self):
         self.info.write_text(self.info.read_text().replace("1.60.1", "1.60.2"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "16002"):
