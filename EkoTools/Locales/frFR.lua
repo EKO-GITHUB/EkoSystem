@@ -17,11 +17,17 @@ L.speed = "%d yd/s"
 L.conflict = "%s affiche aussi la durée des vols. Désactivez %s ici pour éviter un second minuteur."
 L.credit = "Durées de vol fournies par InFlight."
 
-L.dialogue = "Dialogues"
+L.automation = "Automatisation"
 L.services = "Accès direct aux services"
 L.servicesHint = "Ouvre la boutique, la banque, le maître ou la carte de vol si c’est le seul choix. Maintenez Maj pour passer. Les réglages de réparation et vente auto s’appliquent."
 L.serviceKeywords = "PNJ discussion marchand vendeur banquier maître de vol"
 L.serviceConflict = "%s choisit aussi les dialogues. Désactivez %s ici pour éviter une double sélection."
+
+L.ranks = "Améliorer les rangs des sorts"
+L.ranksHint = "Passe les boutons de sort et les raccourcis de clic au plus haut rang que vous connaissez, hors combat. Pour garder un rang inférieur, utilisez une macro."
+L.ranksMoved = "Passage au rang le plus élevé : %s."
+L.rankKeywords = "barre d’action boutons incantation au clic maître nouveau rang"
+L.ranksConflict = "%s améliore aussi les rangs des sorts. Désactivez %s ici pour n’en utiliser qu’un."
 
 L.warnings = "Alertes"
 L.breath = "Alerte de souffle faible"

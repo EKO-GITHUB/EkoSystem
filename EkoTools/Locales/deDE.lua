@@ -17,11 +17,17 @@ L.speed = "%d yd/s"
 L.conflict = "%s zeigt ebenfalls Flugzeiten an. Deaktiviere %s hier, um einen zweiten Timer zu vermeiden."
 L.credit = "Flugzeitdaten von InFlight."
 
-L.dialogue = "Dialoge"
+L.automation = "Automatik"
 L.services = "Dienste automatisch öffnen"
 L.servicesHint = "Öffnet Händler, Bank, Lehrer oder Flugkarte als einzige Option. Zum Aussetzen Umschalt halten. Automatische Reparatur und Verkauf gelten weiter."
 L.serviceKeywords = "NSC Gespräch Verkäufer Bankier Flugmeister"
 L.serviceConflict = "%s wählt ebenfalls Dialogoptionen. Deaktiviere %s hier, um eine doppelte Auswahl zu vermeiden."
+
+L.ranks = "Zauberrang automatisch erhöhen"
+L.ranksHint = "Stellt Zauber auf Aktionsleisten und in Klickbelegungen außerhalb des Kampfes auf den höchsten bekannten Rang um. Um einen niedrigeren Rang zu behalten, nutze ein Makro."
+L.ranksMoved = "Auf den höchsten Rang umgestellt: %s."
+L.rankKeywords = "Aktionsleiste Tasten Klickzauber Lehrer neuer Rang"
+L.ranksConflict = "%s erhöht ebenfalls Zauberränge. Deaktiviere %s hier, um nur eine der Funktionen zu nutzen."
 
 L.warnings = "Warnungen"
 L.breath = "Warnung bei wenig Atem"

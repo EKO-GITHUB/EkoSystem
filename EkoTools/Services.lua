@@ -112,7 +112,8 @@ end
 
 local function onEvent(_, event, first, action)
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
-        if not secret(first) and first == T.name and (T.IsServiceAction(action) or secret(action) or not action) then
+        if not secret(first) and first == T.name and not T.RankAction(action)
+            and (T.IsServiceAction(action) or secret(action) or not action) then
             suspend()
         end
     elseif event == "GOSSIP_SHOW" then

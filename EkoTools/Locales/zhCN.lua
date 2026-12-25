@@ -17,11 +17,17 @@ L.speed = "%d 码/秒"
 L.conflict = "%s 也会显示飞行时间。在这里关闭“%s”即可避免重复计时。"
 L.credit = "飞行时间数据由 InFlight 提供。"
 
-L.dialogue = "对话"
+L.automation = "自动化"
 L.services = "自动打开NPC服务"
 L.servicesHint = "商店、银行、训练师或飞行地图是唯一选项时自动打开。按住Shift可跳过。自动修理和自动出售垃圾物品的设置仍然有效。"
 L.serviceKeywords = "交谈 商人 商贩 银行职员 飞行管理员"
 L.serviceConflict = "%s也会自动选择对话。请在此关闭“%s”以免重复选择。"
+
+L.ranks = "自动升级法术等级"
+L.ranksHint = "非战斗状态下，将法术按钮和点击施法绑定换成你已学会的最高等级。要保留较低等级，请使用宏。"
+L.ranksMoved = "已换成最高等级：%s。"
+L.rankKeywords = "动作条 按钮 点击施法 训练师 新等级"
+L.ranksConflict = "%s也会升级法术等级。请在此关闭“%s”，只使用其中一个。"
 
 L.warnings = "警告"
 L.breath = "呼吸不足警告"

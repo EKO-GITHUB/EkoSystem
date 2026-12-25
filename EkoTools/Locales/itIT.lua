@@ -17,11 +17,17 @@ L.speed = "%d yd/s"
 L.conflict = "Anche %s mostra la durata dei voli. Disattiva %s qui per evitare un secondo timer."
 L.credit = "Dati sulla durata dei voli forniti da InFlight."
 
-L.dialogue = "Dialoghi"
+L.automation = "Automazione"
 L.services = "Apri servizi dei PNG"
 L.servicesHint = "Apre negozio, banca, istruttore o mappa di volo se è l’unica scelta. Tieni premuto Maiusc per evitarlo. Restano valide riparazione e vendita automatiche."
 L.serviceKeywords = "conversazione mercante venditore banchiere maestro di volo"
 L.serviceConflict = "Anche %s sceglie i dialoghi. Disattiva %s qui per evitare una doppia selezione."
+
+L.ranks = "Aggiorna grado incantesimi"
+L.ranksHint = "Porta i pulsanti degli incantesimi e le associazioni dei clic al grado più alto che conosci, fuori dal combattimento. Per tenere un grado inferiore, usa una macro."
+L.ranksMoved = "Portato al grado più alto: %s."
+L.rankKeywords = "barra delle azioni pulsanti lancio con clic istruttore nuovo grado"
+L.ranksConflict = "Anche %s aggiorna il grado degli incantesimi. Disattiva %s qui per usarne solo uno."
 
 L.warnings = "Avvisi"
 L.breath = "Avviso fiato in esaurimento"

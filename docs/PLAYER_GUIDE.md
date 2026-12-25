@@ -202,11 +202,19 @@ You can turn learning off for the account or a character. This preserves existin
 
 ### Auto-open NPC services
 
-Turn on **/eko → EkoTools → Dialogue → Auto-open NPC services** for your account or character. It starts **Off**. Talk to Gunther Weller in Stormwind to go straight to his shop, or to a banker to see your bank. EkoTools also recognizes trainers and flight masters. It opens the service only when it’s the sole choice on the first page and there are no available or active quests.
+Turn on **/eko → EkoTools → Automation → Auto-open NPC services** for your account or character. It starts **Off**. Talk to Gunther Weller in Stormwind to go straight to his shop, or to a banker to see your bank. EkoTools also recognizes trainers and flight masters. It opens the service only when it’s the sole choice on the first page and there are no available or active quests.
 
 Hold **Shift** before talking to the NPC to keep EkoTools from choosing. WoW’s own shortcuts still work. EkoTools leaves other dialogue, confirmations and follow-up pages to you. It skips combat, instances and restricted interactions. If another addon also chooses dialogue, use only one of these features.
 
 You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchants. **With EkoMerchants loaded, the shop can spend personal funds on repairs and sell junk without confirmation.** Auto-repair starts on and Auto-sell junk starts off.
+
+### Auto-upgrade spell ranks
+
+On Forever, learning a new rank leaves the old one on your action bars. Turn on **/eko → EkoTools → Automation → Auto-upgrade spell ranks** for your account or character to move those buttons to the highest rank you know. It starts **Off**. It covers every bar, including hidden ones and gamepad layouts, and the spells in WoW’s **Click Casting** window. A chat line only you can see lists each spell with its new rank.
+
+**Lower ranks you placed on purpose move too.** To keep one, for example to save mana, cast it from a macro such as `/cast Frostbolt(Rank 1)`. EkoTools never changes macros, items or flyouts.
+
+EkoTools checks your buttons when you turn the switch on, log in or learn a spell. It waits until you’re out of combat and your cursor is empty. While the Click Casting window is open, its bindings stay as they are until the next check. Switching the option off or using **Undo** changes only the setting. Buttons that already moved keep their new rank. Few Retail spells have ranks, so there’s usually nothing to move. Auto Spell Ranks does the same job, so use only one of the two.
 
 ### Low breath warning
 

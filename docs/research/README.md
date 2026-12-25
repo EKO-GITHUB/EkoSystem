@@ -1,6 +1,6 @@
 # What players keep installed
 
-See the [flight timer comparison and data sources](flight-paths.md) and the [breath timer contract](breath.md) for EkoTools, and the [dungeon and raid entrances](map-dungeons.md) and [services](map-services.md) for EkoMaps. The [minimap comparison](minimaps.md) covers EkoMinimaps.
+See the [flight timer comparison and data sources](flight-paths.md), the [breath timer](breath.md) and [spell rank](spell-ranks.md) contracts for EkoTools, and the [dungeon and raid entrances](map-dungeons.md) and [services](map-services.md) for EkoMaps. The [minimap comparison](minimaps.md) covers EkoMinimaps.
 
 Snapshot taken 16 December 2026. **[Browse the 1,000 projects](popular.csv)** for individual purposes, categories, links, favorites, downloads and release tags. [The lifetime comparison](by-downloads.csv) has the same project IDs for joins. Both tables include libraries, historical projects, content packs and forks.
 
@@ -37,7 +37,7 @@ The remaining personal picks span several parts of play. Use the catalog links t
 - Mapster #315, TomTom #19, Library Books #239 and Forever Loot Sparkles #24 suggest separate map, route, checklist and object visibility controls. AtlasLoot Continued #31 supplies the gear reference use case.
 - OlympusMute #430 filters unwanted guild activity. Layer-Swap #13 coordinates transfers. Keep chat filters separate from group invitations and require a player choice before hosting.
 - TradeSkillMaster #51 spans auction pricing and crafting. Separate the value source, stale-data indicator and user-confirmed market actions.
-- Auto Spell Ranks #897 shows the value of a narrowly scoped Forever feature. Respect intentional lower ranks and never change action bars through a layout preset.
+- Auto Spell Ranks #897 shows the value of a narrowly scoped Forever feature. EkoTools offers it as an [opt-in](spell-ranks.md) that also moves lower ranks placed on purpose, so its help points to macros. Never change action bars through a layout preset.
 - BugGrabber #64 and BugSack #58 illustrate how a collector can work independently of its viewer. Keep error reporting compatible during development.
 
 Start with these user needs. Build original features and independently sourced data over time. Do not equate old downloads with permission to reuse a database or proof that the same feature is possible today.

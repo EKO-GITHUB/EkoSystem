@@ -17,11 +17,17 @@ L.speed = "%d yd/s"
 L.conflict = "%s también muestra los tiempos de vuelo. Desactiva %s aquí para evitar un segundo temporizador."
 L.credit = "Datos de tiempos de vuelo de InFlight."
 
-L.dialogue = "Diálogos"
+L.automation = "Automatización"
 L.services = "Abrir servicios de PNJ"
 L.servicesHint = "Abre la tienda, el banco, el instructor o el mapa de vuelo si es la única opción. Mantén Mayús para omitirlo. Se respetan la reparación y la venta automáticas."
 L.serviceKeywords = "conversación vendedor mercader banquero maestro de vuelo"
 L.serviceConflict = "%s también elige diálogos. Desactiva %s aquí para evitar elegir dos veces."
+
+L.ranks = "Subir rango de hechizos"
+L.ranksHint = "Cambia los botones de hechizo y las asignaciones de clic al rango más alto que conoces, fuera de combate. Para conservar un rango inferior, usa una macro."
+L.ranksMoved = "Cambiado al rango más alto: %s."
+L.rankKeywords = "barra de acción botones lanzar con clic instructor nuevo rango"
+L.ranksConflict = "%s también sube el rango de los hechizos. Desactiva %s aquí para usar solo uno."
 
 L.warnings = "Avisos"
 L.breath = "Aviso de poco aliento"
