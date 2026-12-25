@@ -48,7 +48,9 @@ return function(s)
         GetMapWorldSize = function() return 1000, 500 end,
         GetMapInfo = function(id) return { name = "Zone " .. id } end,
         GetMapLinksForMap = function(id) return { landmark("Portal " .. id, 0.25, 0.75) } end,
-        GetMapInfoAtPosition = function() return { name = "Forest" } end,
+        -- The displayed map itself, unless a test hovers over another zone.
+        GetMapInfoAtPosition = function(id) return { mapID = s.hovered or id, name = "Forest" } end,
+        GetMapLevels = function() return 0, 0, 0, 0 end,
         GetAreaInfo = function(area) if area == 81 then return "North" end end,
         SetUserWaypoint = forbidden, ClearUserWaypoint = forbidden,
     }

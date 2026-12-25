@@ -38,6 +38,13 @@ return function(newClient, eq)
         for i, value in ipairs({ left/w, right/w, top/h, bottom/h }) do eq(value, drawn.coords[i]) end
     end
     drawn:Hide()
+    -- One of the client's color tables tints a part of a line.
+    eq(W.ColorText("19–30", { r = 1, g = 0.82, b = 0, font = "Any" }), "|cffffd10019–30|r")
+    eq(W.ColorText("7", { r = 0, g = 0.5, b = 1 }), "|cff0080ff7|r")
+    for _, value in ipairs({ "red", 1, {}, { 1, 0.82, 0 }, { r = 1, g = 1 }, { r = 1, g = 1, b = 1.1 } }) do
+        eq(W.ColorText("19–30", value), "19–30")
+    end
+    eq(W.ColorText("19–30"), "19–30")
     local clicks = 0
     local b = W.Button(f, 2, 4, 120, 32, "Test", function() clicks = clicks + 1 end)
     local compact = W.Button(f, 2, 4, 120, 32, "Test", nil, nil, W.font.small)
