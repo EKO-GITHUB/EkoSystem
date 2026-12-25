@@ -25,6 +25,17 @@ Forever 1.60.1.71542 still returns retired TaxiNodes records from `C_TaxiMap.Get
 
 Skip any live node whose name starts with `zzOLD`. The prefix is identical in the German, French, Russian, Simplified Chinese and Korean exports, which translate the names of working stations. The working node still comes from the client or the static index. Retail 12.1.7.71586 has no such records.
 
+## Special flight points
+
+`GetTaxiNodesForMap` also returns working stations that a player can't normally use:
+
+| Nodes | Forever 1.60.1.71542 | Retail 12.1.7.71586 | Show |
+| --- | --- | --- | --- |
+| 84 Plaguewood, 85 Northpass, 86 Eastwall and 87 Crown Guard, the PvP towers in Eastern Plaguelands | `CharacterBitNumber` 0, so they can't be learned. The only paths run from 84 to 85, 86 and 87 at no cost, with none back | `CharacterBitNumber` 154, 153, 147 and 152, so they can be learned | Retail only |
+| 62 (Alliance) and 63 (Horde) Nighthaven, in Moonglade | `CharacterBitNumber` 0. The only paths are 62 to 27 Rut'theran Village and 63 to 22 Thunder Bluff, at no cost | The same, with `ConditionID` 62814 on node 62 | Druids of that faction only |
+
+The towers' `Flags` value of 1027 on Forever covers both factions, so the client reports them as Neutral. `MapTaxiNodeInfo` has only `nodeID`, `position`, `name`, `atlasName`, `faction`, `textureKit` and `isUndiscovered`. None of these tells the special stations apart and names are localized, so match them by node ID. Hide Nighthaven when the class can't be read. The static index has none of the six.
+
 ## Crossing destinations
 
 Store each road marker’s destination UI map ID separately from the area ID used to localize its name. For instance, the Thandol Span marker names area 45 on both clients. Its destination is UI map 1417 on Forever and 14 on Retail. A live map link supplies its own destination through `linkedUiMapID`. Check that both ends are zone maps before offering [left-click navigation](maps.md#travel-overlays).
