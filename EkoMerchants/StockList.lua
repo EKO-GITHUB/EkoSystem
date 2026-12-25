@@ -201,14 +201,16 @@ local function write(cell, item)
     local wrap = free[2] == room
     cell.label:SetWordWrap(wrap)
     cell.label:SetNonSpaceWrap(wrap)
-    cell.label:SetText(color and color .. item.name .. "|r" or item.name)
+    cell.title = color and color .. item.name .. "|r" or item.name
     seat(cell.label, left, 1, free.name, wrap and 2 or 1)
 end
 
--- A known item gets a green cell and a check in place of the warning.
+-- A known item gets a green cell and a check in place of the warning. Its
+-- name turns white, since rare and epic colors are hard to read on green.
 local function mark(cell, known)
     cell.check:SetShown(known)
     cell.warn:SetShown(cell.warning and not known)
+    cell.label:SetText(known and cell.name or cell.title)
     local variant = known and "known" or "secondary"
     if cell.variant ~= variant then cell:SetVariant(variant) end
 end
@@ -242,8 +244,8 @@ local function paint(cell, item)
     cell.count, cell.extendedCost = item.count, item.extended or nil
     cell.showNonrefundablePrompt = not item.refundable
     cell.price = (not item.extended or item.price > 0) and item.price or nil
-    status(cell, item)
     write(cell, item)
+    status(cell, item)
     cell:Show()
     if read(cell:IsMouseMotionFocus()) then describe(cell) end
     for _, part in ipairs(cell.parts) do

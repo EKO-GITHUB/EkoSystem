@@ -57,6 +57,7 @@ return function(newClient, eq)
     s.tips[33] = { known }
     mark(31, 32)
     s.stock[5].numAvailable = 0
+    s.stock[3].link, s.stock[4].link = "|cff0070dd|Hitem:103|h", "|cnIQ4:|Hitem:104|h"
 
     local E, _, M = s.load(false, "EkoBags")
     s.fire("PLAYER_LOGIN")
@@ -86,16 +87,18 @@ return function(newClient, eq)
     eq(before[5][3], M.L.soldOut)
     eq(before[9][1], true)
     eq(before[10][1], false)
+    eq(before[3][4], "|cff0070ddBlade 3|r")
+    eq(before[4][4], "|cnIQ4:Blade 4|r")
     eq(s.reads, 0)
     eq(next(M.Known.events), nil)
 
     E.Edit(M, "account", "known", true)
     each(function(cell, i)
         s.marked(f, i, expected[i] or false, not expected[i] and before[i][1])
-        -- Only the color, the check and the warning change.
+        -- Only the color, the check, the warning and a marked name change.
         eq(cell.icon.gray, before[i][2])
         eq(cell.stock:GetText(), before[i][3])
-        eq(cell.label:GetText(), before[i][4])
+        eq(cell.label:GetText(), expected[i] and s.stock[i].name or before[i][4])
         eq(cell.offer.known, nil)
     end)
     eq(s.reads > 0, true)
@@ -132,6 +135,16 @@ return function(newClient, eq)
     eq(s.actionsTaken[1].index, 7)
     eq(s.actionsTaken[2].index, 9)
     eq(s.actionsTaken[3].index, 3)
+    -- A name turns white with its mark and gets its color back without it.
+    s.mounts[104] = true
+    s.fire("NEW_MOUNT_ADDED", 5104)
+    s.tick()
+    eq(s.marked(f, 4, true).label:GetText(), "Blade 4")
+    E.Edit(M, "account", "known", false)
+    eq(s.marked(f, 3, false).label:GetText(), before[3][4])
+    eq(s.marked(f, 4, false).label:GetText(), before[4][4])
+    E.Edit(M, "account", "known", true)
+    s.marked(f, 4, true)
     -- Buyback shows Blizzard's own rows.
     g.MerchantFrame.selectedTab = 2
     g.MerchantFrame_UpdateBuybackInfo()
