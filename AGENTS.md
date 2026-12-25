@@ -23,6 +23,8 @@ Push, open or merge a pull request, publish or modify an installed client only w
 - Preserve Blizzard’s fresh-install layout and bindings. Gameplay features are opt-in. Suggest conflicts and let the player choose. Apply changes idempotently and restore native frames and listeners on disable. Prefer events to polling.
 - Use [shared widgets](EkoUI/Widgets.lua), the midnight and silver tokens and native localized font faces. Keep the left menu, General, searchable localized controls and disabled-module states consistent. Put every new phrase in every shipped locale with matching placeholders. Record asset sources and exports in [art](art/README.md).
 - Declare relevant scopes per module. Preserve explicit Off, automatic inheritance, override breadcrumbs, reset and Undo. EkoBags and EkoMerchants use Account and Character only. Preserve existing profiles and permanent keep entries during migration.
+- Keep quest features, quest data and quest icons, such as available quests, objectives and turn-ins, out of EkoMaps and every other module. They belong in the planned EkoQuests module.
+- QuestieDB IDs and locations may be copied with credit to Questie. EKO approved this source despite its license note, as an exception to the [data rule](CONTRIBUTING.md). Take only non-quest layers, such as services and crafting stations. Icons, code and text stay original. The approval covers no other addon, so ask EKO first.
 - Keep the physical sort separate from visual ordering. Quick sell defaults to Off. When enabled, automatically offer one eligible batch per merchant opening without confirmation. Require an explicit click for reviewed pages and any additional quick sale. Revalidate merchant, inventory, exclusions and keep list before each request. Never bypass protected actions or inspect restricted values. Stop the affected action when blocked.
 - Check both client implementations and generated API declarations when changing game interactions. Update the API watch list. Review any baseline difference before accepting it. Interface numbers and a successful Lua call alone cannot establish compatibility.
 
@@ -39,5 +41,12 @@ python3 tools/check_api.py
 ```
 
 The API comparison downloads the public UI mirrors. Use `--snapshots PATH` for reviewed offline archives. On Windows, `py tools/check_client.py` compares the installed Forever build and files read-only. Point `EKOSYSTEM_ADDONS_DIR` at the directory containing the extracted addon folders to repeat the Lua tests against the ZIP.
+
+On EKO’s PC, faster runners of the same checks lie in the ignored `.build/` of the primary checkout. Run them in Git Bash. If they are gone, use the commands above.
+
+- `bash /c/workspaces/EkoSystem/.build/breath-dungeons/suite.sh <checkout>` runs the Lua suite in 16 parallel shards. All 16 must pass.
+- `bash /c/workspaces/EkoSystem/.build/merchants-046/checks.sh <checkout> <version>` builds the ZIP, then runs every release check in parallel, the suite on the extracted ZIP included.
+- `py .build/merchants-046/find.py REGEX NAME_REGEX [CONTEXT]` searches both client source archives. `py .build/merchants-046/show.py forever@/File.lua@1@50` prints lines of one file.
+- Lua 5.1 is `.build/bag-check/lua5.1.exe`. The reviewed API archives for `--snapshots` are in `.build/bag-check`.
 
 For behavior changes, cover both clients, feature isolation and relevant failure paths. Report commands run and results. EKO handles in-game testing separately. Use automated checks for releases and do not request manual test results as part of publishing. Keep archives, account files, client snapshots and credentials out of Git. No release license has been selected.
