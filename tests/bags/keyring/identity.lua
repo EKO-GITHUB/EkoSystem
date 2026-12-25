@@ -7,7 +7,7 @@ return function(newClient, eq)
     local key = { itemID = 101, stackCount = 1, hyperlink = "item:101" }
     keys[1] = key
     s.invalid = true
-    s.load(false, "EkoMerchant")
+    s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     reopen(1)
     eq(ring:IsShown(), false)

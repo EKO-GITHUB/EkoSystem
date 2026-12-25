@@ -49,7 +49,7 @@ return function(newClient, eq, slots)
             if not s.delayed then s.finish() end
         end
     end
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     return s, keys, reopen, E, B
 end

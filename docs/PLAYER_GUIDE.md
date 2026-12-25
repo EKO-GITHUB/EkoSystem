@@ -1,30 +1,35 @@
 # EkoSystem player guide
 
-[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchant](#ekomerchant) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [EkoSocial](#ekosocial) · [EkoMinimaps](#ekominimaps) · [Diagnostics](#diagnostics)
+[Quick start](../README.md#get-started) · [Upgrading](#upgrading) · [Settings](#settings) · [EkoBags](#ekobags) · [EkoMerchants](#ekomerchants) · [EkoTools](#ekotools) · [EkoMaps](#ekomaps) · [EkoSocial](#ekosocial) · [EkoMinimaps](#ekominimaps) · [Diagnostics](#diagnostics)
 
 ## Upgrading
 
-Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchant`, `EkoTools`, `EkoMaps`, `EkoSocial` and `EkoMinimaps` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
+Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchants`, `EkoTools`, `EkoMaps`, `EkoSocial` and `EkoMinimaps` folders out of `AddOns`. If you’re upgrading from a version before 0.44.0, move `EkoMerchant` too. From alpha.1, also move `EkoUI`. Leave your saved settings in `WTF`.
 
 Follow the [installation steps](../README.md#get-started). Check that all seven addon folders sit side by side directly inside `AddOns`.
 
+**EkoMerchant is now EkoMerchants.** The module has a new name and folder starting in 0.44.0. Your settings, assigned keys and Keep and Sell lists carry over. Open the review window with **/ekomerchants**. The older commands still work.
+
+- **Installing by hand?** Delete the old `EkoMerchant` folder from `AddOns`. If it’s still there, EkoSystem ignores the old module and reminds you in chat at each login.
+- **Turned EkoMerchant off for a character?** WoW lists EkoMerchants as a new addon and turns it on for everyone. Turn **EkoMerchants** off for that character in **AddOns** before you log in. Otherwise its automatic repairs can spend that character’s money.
+
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
-Starting in 0.22.0, **Auto-repair equipment** defaults to On for new and existing profiles. To pay for repairs manually, turn it off in **/eko → EkoMerchant → Repairs** before your next visit.
+Starting in 0.22.0, **Auto-repair equipment** defaults to On for new and existing profiles. To pay for repairs manually, turn it off in **/eko → EkoMerchants → Repairs** before your next visit.
 
-If you enabled **Quick sell**, your choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchant → Trash → Auto-sell junk** in **/eko** before your next visit.
+If you enabled **Quick sell**, your choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchants → Trash → Auto-sell junk** in **/eko** before your next visit.
 
 If you’re upgrading from **alpha.5 or earlier**, check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
 
 **From alpha.4** your existing profiles and keep list carry over. Replace the addon folders together so the shared symbol sheet is available.
 
-**From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchant imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
+**From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchants imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
 
 ## Settings
 
 Type `/eko`, click the silver **E** on the minimap or open **Settings → AddOns → EkoSystem**. Drag the **E** to reposition it. **General → Minimap icon** controls its visibility for the whole account in this client.
 
-When settings, EkoBags and the EkoMerchant review window overlap, click any visible part of a window to bring it to the front. The bag settings gear also brings an already open settings window forward.
+When settings, EkoBags and the EkoMerchants review window overlap, click any visible part of a window to bring it to the front. The bag settings gear also brings an already open settings window forward.
 
 **General → Switch animations** starts off. Turn it on to see the thumb slide when you click a switch anywhere in EkoSystem. You can click again to reverse it immediately. The setting takes effect on click. All characters on this client share the preference.
 
@@ -43,14 +48,14 @@ Open WoW’s **Settings → Key Bindings → EkoSystem** to assign or clear keys
 
 - **Toggle EkoSystem settings** opens or closes the same panel as **/eko**.
 - **Send emote** sends only the visible EkoSocial preview. It appears when EkoSocial is loaded.
-- **Open Keep / Sell review** opens EkoMerchant on the **Bags** tab, even away from a merchant.
+- **Open Keep / Sell review** opens EkoMerchants on the **Bags** tab, even away from a merchant.
 - **Toggle junk on hovered bag item** marks or unmarks the item under the pointer in Blizzard’s bags or EkoBags.
 
-The two inventory actions appear when EkoMerchant is loaded. They work with both selling options off and never sell items. WoW manages these keys, including conflicts. EkoSystem reset and Undo leave them alone.
+The two inventory actions appear when EkoMerchants is loaded. They work with both selling options off and never sell items. WoW manages these keys, including conflicts. EkoSystem reset and Undo leave them alone.
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, map pins, error history, junk learning progress and both EkoMerchant lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, map pins, error history, junk learning progress and both EkoMerchants lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -119,29 +124,29 @@ The guild bank still follows your bag settings. WoW controls access, withdrawal 
 
 Changing the layout leaves every item in its original slot. EkoBags never transfers or sorts bank items. **Sort on opening** skips carried bags during bank and guild bank visits.
 
-## EkoMerchant
+## EkoMerchants
 
-**Auto-repair equipment** starts on under **/eko → EkoMerchant → Repairs**. At a merchant who offers repairs, EkoMerchant requests Blizzard’s **Repair All** once when you open the shop. It spends your character’s money without confirmation and never uses guild funds. To use the guild repair button yourself, turn off automatic repairs for the account or character.
+**Auto-repair equipment** starts on under **/eko → EkoMerchants → Repairs**. At a merchant who offers repairs, EkoMerchants requests Blizzard’s **Repair All** once when you open the shop. It spends your character’s money without confirmation and never uses guild funds. To use the guild repair button yourself, turn off automatic repairs for the account or character.
 
 After an automatic repair, a chat line that only you can see shows the exact cost. If you close the shop before the game confirms the repair, the line is skipped. Repairs you make yourself aren’t announced.
 
 If your character cannot afford the full cost, the game blocks repairs or you open the shop in combat, use Blizzard’s repair controls when available. Selling items and changing settings during a visit do not trigger another attempt. Undo restores the setting only. It cannot refund money.
 
-When **EkoMerchant** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
+When **EkoMerchants** is enabled in **AddOns**, Blizzard’s shop and buyback tabs automatically use midnight backgrounds and a silver line below the title. This applies even if you previously turned styling off. Your selling preferences stay the same. Reset and Undo leave the styling in place.
 
 On the **Merchant** tab, type part of a name in **Search stock** to find offers from any page in Blizzard’s current filter. Use the wheel or drag the scrollbar. Enter leaves the search field. Escape or the **×** clears it. Each row shows the price per bundle, the quantity for bundles larger than one and any stock limit. Hover over the row for the full tooltip or an alternate cost for its details.
 
 Right-click a row to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **To sell** still uses pages so you can check each batch before selling.
 
-During combat, with gamepad controls or when EkoMerchant can’t verify the window or its offers, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchant** in **AddOns** and reload.
+During combat, with gamepad controls or when EkoMerchants can’t verify the window or its offers, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchants** in **AddOns** and reload.
 
-Open **/eko → EkoMerchant → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
+Open **/eko → EkoMerchants → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.
 
 All four Trash tabs list items alphabetically by name, ignoring capitalization. Items without a name appear at the end by ID. This order leaves your bag slots and Quick sell unchanged.
 
 Scroll **Bags**, **Keep list** and **Sell list** with the wheel or drag the scrollbar. Hover over an icon to see its action and the item it affects.
 
-**Mark junk** requires a positive vendor sell price. If any carried copy has no vendor value or its price is still loading, the bin is disabled and the shortcut and drop target will ignore it. For items you no longer carry, EkoMerchant checks the price by item ID. You can still protect an item, remove an old rule or reset it.
+**Mark junk** requires a positive vendor sell price. If any carried copy has no vendor value or its price is still loading, the bin is disabled and the shortcut and drop target will ignore it. For items you no longer carry, EkoMerchants checks the price by item ID. You can still protect an item, remove an old rule or reset it.
 
 - **Bags** shows each carried item ID once, even across several bags or stacks. The header counts item types. Prices are per item. A dash means there’s no single known positive vendor price.
 - **Keep list** and **Sell list** include items you no longer carry. On all three tabs, the **check mark** protects every copy and the **bin** marks an item of any quality as junk. Click a highlighted icon again to remove the rule. Rules apply to every character on this account in this client, even when you edit from the Character tab.
@@ -152,15 +157,15 @@ After assigning the [junk binding](#key-bindings), hover over a bag item of any 
 
 A tiny bin in the top right of a slot marks junk with a known vendor sell price, including gray items you haven’t protected. It works away from merchants and with no key assigned. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
 
-Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchant** and the legacy **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
+Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchants** toggles the same window, and so do the older **/ekomerchant** and **/ekobags**. With either selling option enabled, you can review and sell a page at the merchant.
 
 **Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment.
 
 **Stacks per visit** ranges from 1 to 12 and starts at 8. The limit covers quick-sale requests across automatic and clicked batches, including interrupted requests. Closing the merchant resets it.
 
-**Sell all eligible stacks** starts off, including after an upgrade. Turn it on under **/eko → EkoMerchant → Trash** to ignore the visit limit for Quick sell. You still need **Auto-sell junk** enabled. Hover over the yellow triangle beside the switch for the warning. **Buyback holds only the last 12 stacks. Each further sale can permanently displace an earlier one.**
+**Sell all eligible stacks** starts off, including after an upgrade. Turn it on under **/eko → EkoMerchants → Trash** to ignore the visit limit for Quick sell. You still need **Auto-sell junk** enabled. Hover over the yellow triangle beside the switch for the warning. **Buyback holds only the last 12 stacks. Each further sale can permanently displace an earlier one.**
 
-Leave the shop open while the button shows progress. EkoMerchant offers one stack at a time with a short pause between requests. Closing the shop, entering combat or changing a rule stops the remaining requests. New items and late prices need a click or another visit. Turning the switch off restores your saved limit. **Sell shown** always requires a click and covers only the displayed page.
+Leave the shop open while the button shows progress. EkoMerchants offers one stack at a time with a short pause between requests. Closing the shop, entering combat or changing a rule stops the remaining requests. New items and late prices need a click or another visit. Turning the switch off restores your saved limit. **Sell shown** always requires a click and covers only the displayed page.
 
 Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
 
@@ -168,11 +173,11 @@ Both paths respect Keep, quest flags, bag exclusions and item checks. They skip 
 
 When the backpack and all equipped general-purpose bags are full, look for the **warning triangle** beside your open bags outside combat. It works with Blizzard’s separate or combined bags and EkoBags, even with both selling options off. Excluded bags count toward fullness. Reagent bags, specialty bags, quivers, the keyring and bank do not.
 
-Click with an empty cursor away from a merchant to review the eligible gray item or stack with the lowest total vendor value. EkoMerchant compares each slot separately. Five Partially Digested Meat at 23 copper each are worth 1 silver and 15 copper together, so they come before a Light Hunting Bow worth 3 silver and 74 copper.
+Click with an empty cursor away from a merchant to review the eligible gray item or stack with the lowest total vendor value. EkoMerchants compares each slot separately. Five Partially Digested Meat at 23 copper each are worth 1 silver and 15 copper together, so they come before a Light Hunting Bow worth 3 silver and 74 copper.
 
-EkoMerchant skips Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchant can’t verify a choice, it leaves your bags alone.
+EkoMerchants skips Keep entries, excluded bags, quest items, locked or lootable items, refundable purchases and items without vendor value. Marking a higher-quality item as junk never makes it eligible. If EkoMerchants can’t verify a choice, it leaves your bags alone.
 
-Check the name, quantity and total vendor value, then choose **Cancel**, **Delete item** or **Delete stack**. **Deletion permanently removes everything in that slot. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchant checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
+Check the name, quantity and total vendor value, then choose **Cancel**, **Delete item** or **Delete stack**. **Deletion permanently removes everything in that slot. You get no money and cannot Undo or buy it back.** Each confirmation requests at most one deletion. EkoMerchants checks the bags and item again first. A changed selection needs a fresh review. Check your bags for the result and follow any prompts from WoW.
 
 ### Drag items to set junk rules
 
@@ -186,11 +191,11 @@ The item stays in its slot. Changing a rule never starts a sale. Repeating the s
 
 ### Learn which items are junk
 
-This **Trash** switch starts **Off**. It works with Blizzard’s bags and both selling options off. After you pick up an item and sell every carried copy on **five separate merchant visits**, EkoMerchant adds it to the account-wide **Sell list** and prints a local chat notice. Each visit needs a fresh pickup. Equipment and items of any quality can qualify. Keep always wins.
+This **Trash** switch starts **Off**. It works with Blizzard’s bags and both selling options off. After you pick up an item and sell every carried copy on **five separate merchant visits**, EkoMerchants adds it to the account-wide **Sell list** and prints a local chat notice. Each visit needs a fresh pickup. Equipment and items of any quality can qualify. Keep always wins.
 
 Learning never turns on selling. If **Auto-sell junk** is already on, Quick sell can sell learned items on future visits under the usual equipment, safety and stack limits. Choose **Keep** to protect an item. After **Reset**, learning that item again takes five new qualifying visits.
 
-Only confirmed sales count. Quick sell requests, partial sales, bag moves and purchases from the buyback list do not count. EkoMerchant checks the merchant’s buyback list and your bags through the end of the visit. It skips uncertain results. Disable competing sellers, since other addons’ sales can look like yours.
+Only confirmed sales count. Quick sell requests, partial sales, bag moves and purchases from the buyback list do not count. EkoMerchants checks the merchant’s buyback list and your bags through the end of the visit. It skips uncertain results. Disable competing sellers, since other addons’ sales can look like yours.
 
 You can turn learning off for the account or a character. This preserves existing rules and completed visit counts. Progress stays local to the account in this client across reloads. Pickups and unfinished visits are forgotten on reload.
 
@@ -202,7 +207,7 @@ Turn on **/eko → EkoTools → Dialogue → Auto-open NPC services** for your a
 
 Hold **Shift** before talking to the NPC to keep EkoTools from choosing. WoW’s own shortcuts still work. EkoTools leaves other dialogue, confirmations and follow-up pages to you. It skips combat, instances and restricted interactions. If another addon also chooses dialogue, use only one of these features.
 
-You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchant. **With EkoMerchant loaded, the shop can spend personal funds on repairs and sell junk without confirmation.** Auto-repair starts on and Auto-sell junk starts off.
+You still choose what to buy, learn or fly to. The shortcut works with flight timing off and without EkoBags or EkoMerchants. **With EkoMerchants loaded, the shop can spend personal funds on repairs and sell junk without confirmation.** Auto-repair starts on and Auto-sell junk starts off.
 
 ### Low breath warning
 

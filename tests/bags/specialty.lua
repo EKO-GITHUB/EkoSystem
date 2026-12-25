@@ -12,7 +12,7 @@ return function(newClient, eq, forever)
     g.C_Container.GetContainerNumFreeSlots = function(id)
         return free[id], families[id]
     end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "sort", false)
     core.Edit(bags, "account", "order", "532104")

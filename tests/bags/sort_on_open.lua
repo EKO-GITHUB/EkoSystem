@@ -7,7 +7,7 @@ return function(newClient, eq, forever)
     if not forever then s.addBag(5, 2) end
     s.item(1, 101, 2, 10)
     s.item(2, 102, 1, 10)
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local function open(expected)
         host:Show()
@@ -103,7 +103,7 @@ return function(newClient, eq, forever)
     local reload = newClient()
     reload.env.EkoUIDB = core.db
     reload.sizes, reload.contents = s.sizes, s.contents
-    reload.load(false, "EkoMerchant")
+    reload.load(false, "EkoMerchants")
     reload.fire("PLAYER_LOGIN")
     reload.env.ContainerFrameCombinedBags:Show()
     reload.tick()

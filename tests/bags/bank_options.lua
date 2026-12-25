@@ -4,7 +4,7 @@ return function(newClient, eq, forever)
     local s = newClient()
     local bank, panel = native(s, forever)
     local g = s.env
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local function click(button)
         eq(button:IsVisible() and button:IsEnabled(), true)

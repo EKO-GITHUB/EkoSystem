@@ -71,8 +71,8 @@ if M.services then
             { label = L.trainers, symbol = "classtrainer", keys = { "classtrainer", "professiontrainer", "weaponmaster" } },
             { label = L.crafting, symbol = "station", keys = { "station" } },
         }),
-        page(L.vendors, "EkoMerchant", {
-            { label = L.vendors, symbol = "EkoMerchant", keys = { "reagents", "food", "ammo", "tradegoods", "supplies" } },
+        page(L.vendors, "EkoMerchants", {
+            { label = L.vendors, symbol = "EkoMerchants", keys = { "reagents", "food", "ammo", "tradegoods", "supplies" } },
         }),
     }
     M.serviceKinds = {}

@@ -39,7 +39,7 @@ return function(newClient, eq, forever)
 
     g.SlashCmdList.EKOSYSTEM("status")
     eq(#s.messages, 4)
-    for i, name in ipairs({ "EkoSystem", "EkoBags", "EkoMerchant", "EkoTools" }) do
+    for i, name in ipairs({ "EkoSystem", "EkoBags", "EkoMerchants", "EkoTools" }) do
         local plain = s.messages[i]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub(" +", " ")
         eq(plain, name .. " " .. g.C_AddOns.GetAddOnMetadata(name, "Version"))
     end
@@ -48,7 +48,7 @@ return function(newClient, eq, forever)
     eq(#s.messages, 14)
     local help = table.concat(s.messages, "\n", 5)
     for _, token in ipairs({ "/eko", "/ekoui", "/eko help", "/eko status", "/eko font reset",
-        "/ekomerchant", "/ekobags", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
+        "/ekomerchants", E.L.helpSettings, E.L.helpCommands, E.L.helpStatus,
         "/eko bags reset", E.L.helpFont, B.L.helpReset, M.L.helpReview,
         "/eko errors", "/eko errors clear", "/eko debug", E.L.helpErrors, E.L.helpClearErrors, E.L.helpDebug,
         "/eko reset all", E.L.helpResetAll:format(E.L.undo) }) do

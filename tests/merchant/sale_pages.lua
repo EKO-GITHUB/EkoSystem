@@ -19,7 +19,7 @@ return function(newClient, eq)
     core.Edit(merchant, "account", "sellAll", true)
     eq(merchant.Merchant.active, false)
     g.SlashCmdList.EKOMERCHANT()
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     eq(panel.rows[1].item.id, 10)
     eq(panel.rows[8].item.slot, 3)
     eq(panel.total.text, L.itemTypes:format(10))

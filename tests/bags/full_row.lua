@@ -3,7 +3,7 @@ return function(newClient, eq)
     local host = s.env.ContainerFrameCombinedBags
     local items = s.addBag(0, 11)
     for i = 1, 10 do s.item(i, i, 1, 10) end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "empty", "summary")
     host:Show()

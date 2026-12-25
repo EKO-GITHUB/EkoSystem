@@ -16,18 +16,22 @@ return function(s)
         for attributes, code in xml:gmatch("<Binding%s+([^>]+)>(.-)</Binding>") do
             local name = assert(attributes:match('name="([^"]+)"'))
             local category = assert(attributes:match('category="([^"]+)"'))
-            assert(not s.actions[name] and not attributes:find("default="))
+            -- A leftover folder can only repeat an action of its replacement.
+            local known = s.actions[name]
+            assert((not known or known.code == code) and not attributes:find("default="))
             local run = assert(loadstring(code, "@" .. path))
-            s.actions[name] = { category = category, run = setfenv(run, env) }
+            s.actions[name] = { category = category, code = code, run = setfenv(run, env) }
         end
         return true
     end
 
     local versions = {}
-    local function loadAddon(name)
-        local dir = root and (root .. "/" .. name) or (name == "EkoSystem" and "." or name)
+    -- The optional folder supplies the files of an addon installed under another name.
+    local function loadAddon(name, folder)
+        folder = folder or name
+        local dir = root and (root .. "/" .. folder) or (folder == "EkoSystem" and "." or folder)
         local ns = {}
-        for path in io.lines(dir .. "/" .. name .. ".toc") do
+        for path in io.lines(dir .. "/" .. folder .. ".toc") do
             path = path:gsub("\r", ""):gsub("\\", "/")
             versions[name] = versions[name] or path:match("^## Version: (.+)")
             if path:match("%.lua$") then
@@ -47,14 +51,14 @@ return function(s)
         if coreOnly then return core end
         local bags, merchant
         if omit ~= "EkoBags" then bags = loadAddon("EkoBags") end
-        if omit ~= "EkoMerchant" then merchant = loadAddon("EkoMerchant") end
+        if omit ~= "EkoMerchants" then merchant = loadAddon("EkoMerchants") end
         return core, bags, merchant
     end
 
     env.C_AddOns = {
         DoesAddOnExist = function(name)
-            return name == "EkoBags" or name == "EkoMerchant" or name == "EkoTools" or name == "EkoMaps" or name == "EkoSocial"
-                or name == "EkoMinimaps"
+            return name == "EkoBags" or name == "EkoMerchants" or name == "EkoTools" or name == "EkoMaps"
+                or name == "EkoSocial" or name == "EkoMinimaps"
         end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
         GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,

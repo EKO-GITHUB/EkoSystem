@@ -6,7 +6,7 @@ end
 
 local function legacy(newClient, eq, forever)
     local s = newClient()
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local old = { time = 123456, tabs = 3, items = {} }
     if forever then old.copper = 45678 end

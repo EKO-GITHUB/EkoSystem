@@ -13,7 +13,7 @@ return function(newClient, eq, forever)
     s.bagNames[1], s.bagNames[2] = "Silk Pack", "Silk Pack"
     s.bagFlags[2] = { [2] = true, [32] = true, [1] = true, [256] = true }
     s.excluded[2] = true
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "order", "2103")
     host:Show()

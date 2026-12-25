@@ -4,7 +4,7 @@ EkoTools depends only on EkoSystem. Each utility has its own Account and Charact
 
 ## NPC services
 
-Enable **Dialogue → Auto-open NPC services** in **/eko** to open a single recognized service with no quests. Hold Shift to bypass it. A merchant visit still uses any separately enabled EkoMerchant selling preferences.
+Enable **Dialogue → Auto-open NPC services** in **/eko** to open a single recognized service with no quests. Hold Shift to bypass it. A merchant visit still uses any separately enabled EkoMerchants selling preferences.
 
 [Services.lua](Services.lua) listens for the first gossip page, checks it again after other listeners run and submits at most one ordinary selection. See the [API and addon comparisons](../docs/research/npc-services.md). [Settings.lua](Settings.lua) registers this switch independently of flight timing. Both start off.
 

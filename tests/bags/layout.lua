@@ -18,7 +18,7 @@ return function(newClient, eq, forever)
         class = { PRIEST = { EkoBags = { combined = false, sort = true } } },
         slot = { ["Player-1/group/1"] = { EkoBags = { combined = false } } },
     } }
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     eq(#core.modules, 1)
     eq(bags.settings.combined, nil)
@@ -28,7 +28,7 @@ return function(newClient, eq, forever)
 
     core.Toggle()
     local window = g.EkoSystemOptions
-    eq(window.tabs.EkoMerchant.icon.gray, true)
+    eq(window.tabs.EkoMerchants.icon.gray, true)
     eq(window.tabs.EkoBags.icon.gray, nil)
     eq(window.scale, 1.15)
     g.UIParent:SetSize(800, 600)

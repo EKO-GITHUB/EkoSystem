@@ -14,7 +14,7 @@ return function(newClient, eq, forever)
     if not forever then reagents = s.addBag(5, 2) end
     s.item(1, 100, 8, 20)
     slots[1].Count:SetScale(0.9)
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "sort", false)
     core.OpenModule(bags)

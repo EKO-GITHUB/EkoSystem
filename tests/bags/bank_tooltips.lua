@@ -23,7 +23,7 @@ return function(newClient, eq, forever)
     first[1].hyperlink, first[2].hyperlink = sword, cage
     second[1] = state.item(4)
     s.addBag(0, 3)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "sort", false)
     state.open()

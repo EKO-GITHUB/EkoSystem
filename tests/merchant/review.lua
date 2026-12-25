@@ -31,7 +31,7 @@ return function(s, eq, E, M)
 
     eq(s.button(M.L.review).icon.texture, M.icon)
     s.click(M.L.review)
-    local review = g.EkoMerchantReview
+    local review = g.EkoMerchantsReview
     eq(review.icon.texture, M.icon)
     eq(review.rows[1].icon.texture, 1101)
     review.rows[1].handlers.OnEnter(review.rows[1])
@@ -56,12 +56,12 @@ return function(s, eq, E, M)
     s.click(M.L.sale)
     eq(review.rows[1].icon.texture, 1102)
     s.click(M.L.sell:format("30"))
-    eq(g.EkoMerchantReview.sell:IsShown(), false)
+    eq(g.EkoMerchantsReview.sell:IsShown(), false)
     s.click(M.L.refresh)
     eq(#s.sold, 1)
     eq(s.sold[1], 102)
     s.fire("MERCHANT_CLOSED")
-    eq(g.EkoMerchantReview:IsShown(), false)
+    eq(g.EkoMerchantsReview:IsShown(), false)
 
     s.item(2, 202, 2, 10)
     s.item(3, 203, 2, 10)
@@ -74,7 +74,7 @@ return function(s, eq, E, M)
     s.merchant, s.afterSale = true, nil
     g.SlashCmdList.EKOMERCHANT()
     s.fire("BAG_UPDATE_DELAYED")
-    eq(g.EkoMerchantReview.sell:IsShown(), false)
+    eq(g.EkoMerchantsReview.sell:IsShown(), false)
     s.click(M.L.refresh)
-    eq(g.EkoMerchantReview.sell:IsShown(), true)
+    eq(g.EkoMerchantsReview.sell:IsShown(), true)
 end

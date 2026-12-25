@@ -15,7 +15,7 @@ return function(newClient, eq, forever)
     end
     s.item(2, 902, 1, 10)
     g.EkoUIDB = { values = { account = { account = {
-        EkoBags = { sort = false, empty = "summary" }, EkoMerchant = { quick = true },
+        EkoBags = { sort = false, empty = "summary" }, EkoMerchants = { quick = true },
     } } } }
     local E, B, M = s.load()
     s.fire("PLAYER_LOGIN")

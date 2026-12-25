@@ -3,7 +3,7 @@ return function(newClient, eq, forever)
     local g = s.env
     s.realm, s.money = "Moon", 45001
     g.UnitName = function() return "Iris", "Stone" end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local host, tip = g.ContainerFrameCombinedBags, g.GameTooltip
     local gold = host.MoneyFrame.GoldButton
@@ -41,7 +41,7 @@ return function(newClient, eq, forever)
     a.UnitName = g.UnitName
     a.UnitClass = function() return "Mage", "MAGE" end
     alt.money = 1901
-    local suite, mod = alt.load(false, "EkoMerchant")
+    local suite, mod = alt.load(false, "EkoMerchants")
     alt.fire("PLAYER_LOGIN")
     local panel = a.ContainerFrameCombinedBags
     tip = a.GameTooltip
@@ -123,7 +123,7 @@ return function(newClient, eq, forever)
 
     local restricted = newClient()
     restricted.env.issecretvalue = function(value) return value == "Player-1" end
-    local account = restricted.load(false, "EkoMerchant")
+    local account = restricted.load(false, "EkoMerchants")
     restricted.fire("PLAYER_LOGIN")
     eq(account.context.keys.character, nil)
     eq(account.db.bagMoney, nil)
@@ -131,7 +131,7 @@ return function(newClient, eq, forever)
 
     local anonymous = newClient()
     anonymous.env.UnitName = function() return nil end
-    local _, fallback = anonymous.load(false, "EkoMerchant")
+    local _, fallback = anonymous.load(false, "EkoMerchants")
     anonymous.fire("PLAYER_LOGIN")
     eq(fallback.View.panel.title.text, "EkoBags")
 end

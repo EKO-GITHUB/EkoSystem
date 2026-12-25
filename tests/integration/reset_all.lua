@@ -6,7 +6,7 @@ return function(newClient, eq)
         mapX = 1, mapY = 0, mapHidden = true, shareVersions = false,
         typeface = "AddOns/Aurora.ttf", fontSize = 18,
         bagMoney = { alt = { name = "Alt", copper = 900 } },
-        values = { character = { alt = { EkoBags = { junk = true }, EkoMerchant = { quick = true } } } },
+        values = { character = { alt = { EkoBags = { junk = true }, EkoMerchants = { quick = true } } } },
     }
     g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" }, sell = { [40] = "item:40" } }
     s.guild = true
@@ -86,7 +86,7 @@ return function(newClient, eq)
     eq(E.db.newerVersion, nil)
     eq(P.binding(E.db, ctx, "sample"), "TANK")
     eq(E.db.values.build[ctx.keys.build].sample.enabled, false)
-    eq(E.db.values.character.alt.EkoMerchant.quick, true)
+    eq(E.db.values.character.alt.EkoMerchants.quick, true)
     eq(E.db.values.account.account.EkoBags.sort, false)
     eq(E.db.bagMoney.alt.copper, 900)
     eq(g.EkoBagsDB.keep[30], "item:30")

@@ -20,7 +20,7 @@ return function(newClient, eq, forever)
         if id == 102 then return id, nil, nil, nil, nil, 11, 3 end
         return id, nil, nil, nil, nil, 1, 2
     end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "sort", false)
     core.Edit(bags, "account", "order", "52103")

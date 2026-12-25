@@ -5,7 +5,7 @@ return function(newClient, eq)
     s.addBag(1, 2)
     local setter = g.C_Container.SetBagSlotFlag
     g.C_Container.SetBagSlotFlag = nil
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "mode", "separate")
     g.ContainerFrameCombinedBags:Show()

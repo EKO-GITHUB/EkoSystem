@@ -112,7 +112,7 @@ return function(newClient, eq)
     -- Reset reverts to the normal rule for each quality, including all
     -- copies. The open merchant's new offer still needs an explicit click.
     s.click(L.review)
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     s.click(L.bags)
     local row = panel.rows[1]
     for _, pair in ipairs({ { row.keep, keep }, { row.reset, reset } }) do

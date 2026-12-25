@@ -10,7 +10,7 @@ return function(newClient, eq)
         sort()
         if s.sorts == 2 then keys[2], keys[4] = keys[4], nil end
     end
-    s.load(false, "EkoMerchant")
+    s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     reopen(1)
     -- A drop can arrive before result tracking expires without a cursor event.

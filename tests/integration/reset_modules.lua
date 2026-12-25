@@ -11,9 +11,9 @@ local function reset(newClient, eq, omit)
         values = {
             account = { account = {
                 EkoBags = { mode = "separate", sort = false, position = { x = 0.25, y = 0.25 } },
-                EkoMerchant = { skin = false, quick = true, junk = true, limit = 2 },
+                EkoMerchants = { skin = false, quick = true, junk = true, limit = 2 },
             } },
-            character = { ["Player-1"] = { EkoMerchant = { skin = false } } },
+            character = { ["Player-1"] = { EkoMerchants = { skin = false } } },
         },
     }
     g.EkoBagsDB = { version = 1, keep = { [30] = "item:30" } }
@@ -49,7 +49,7 @@ local function reset(newClient, eq, omit)
         s.fire("BAG_UPDATE_DELAYED")
         review, quick = s.button(M.L.review), M.Merchant.quick
         s.click(M.L.review)
-        panel = g.EkoMerchantReview
+        panel = g.EkoMerchantsReview
         eq(panel.sell:IsVisible(), true)
         eq(quick.label.text, M.L.quickSell:format(1, "10"))
     end
@@ -91,8 +91,8 @@ local function reset(newClient, eq, omit)
     eq(E.db.bagMoney.alt.copper, 900)
     eq(g.EkoBagsDB.keep[30], "item:30")
     eq(merchant.NineSlice:GetAlpha(), M and 0 or 0.7)
-    eq(E.db.values.account.account.EkoMerchant.skin, false)
-    eq(E.db.values.character["Player-1"].EkoMerchant.skin, false)
+    eq(E.db.values.account.account.EkoMerchants.skin, false)
+    eq(E.db.values.character["Player-1"].EkoMerchants.skin, false)
     if B then
         eq(B.settings.mode, "separate")
         eq(B.settings.sort, false)
@@ -114,5 +114,5 @@ end
 return function(newClient, eq)
     reset(newClient, eq)
     reset(newClient, eq, "EkoBags")
-    reset(newClient, eq, "EkoMerchant")
+    reset(newClient, eq, "EkoMerchants")
 end

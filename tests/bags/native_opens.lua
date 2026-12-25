@@ -11,7 +11,7 @@ return function(newClient, eq)
         local pouch = g.ContainerFrame6
         local slots, reagents, keys = s.addBag(0, 3), s.addBag(5, 2), s.addBag(-1, 4)
         s.contents[5][1], s.contents[-1][2] = { itemID = 301 }, { itemID = 200 }
-        local core, bags = s.load(false, "EkoMerchant")
+        local core, bags = s.load(false, "EkoMerchants")
         s.fire("PLAYER_LOGIN")
         local anchored = 0
         g.hooksecurefunc("UpdateContainerFrameAnchors", function() anchored = anchored+1 end)

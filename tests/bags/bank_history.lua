@@ -6,7 +6,7 @@ return function(newClient, eq, forever)
     local types = g.Enum.PlayerInteractionType
     local first, second = state.addTab(4), state.addTab(6)
     first[4], second[1] = state.item(1, 7), state.item(2)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local saved = B.BankHistory.saved
     -- Neither a visible frame nor a stray event is authority to read a bank.
@@ -139,7 +139,7 @@ return function(newClient, eq, forever)
     local reload = newClient()
     local r = reload.env
     r.EkoUIDB = E.db
-    local core, module = reload.load(false, "EkoMerchant")
+    local core, module = reload.load(false, "EkoMerchants")
     reload.fire("PLAYER_LOGIN")
     r.ContainerFrameCombinedBags:Show()
     reload.tick()
@@ -168,7 +168,7 @@ return function(newClient, eq, forever)
     other.env.EkoUIDB = E.db
     other.env.UnitGUID = r.UnitGUID
     alt.addTab(2)[1] = alt.item(555)
-    local account, addon = other.load(false, "EkoMerchant")
+    local account, addon = other.load(false, "EkoMerchants")
     other.fire("PLAYER_LOGIN")
     alt.open()
     eq(addon.BankHistory.saved().items[1].id, 555)

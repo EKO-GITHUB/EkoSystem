@@ -3,7 +3,7 @@ return function(newClient, eq)
     local g = s.env
     local host = g.ContainerFrameCombinedBags
     local slots = s.addBag(0, 10)
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     host:Show()
     s.tick()
@@ -51,7 +51,7 @@ return function(newClient, eq)
     other.env.EkoUIDB = g.EkoUIDB
     other.env.UnitGUID = function() return "Player-2" end
     other.addBag(0, 10)
-    other.load(false, "EkoMerchant")
+    other.load(false, "EkoMerchants")
     other.fire("PLAYER_LOGIN")
     other.env.ContainerFrameCombinedBags:Show()
     other.tick()

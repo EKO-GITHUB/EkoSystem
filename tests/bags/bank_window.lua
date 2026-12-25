@@ -8,7 +8,7 @@ return function(newClient, eq, forever)
     local originalWidth = bank:GetWidth()
     local carried = g.ContainerFrameCombinedBags
     local bags = s.addBag(0, 12)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local function change(key, value) E.Edit(B, "account", key, value) end
     local function position() return E.Profiles.get(E.db, E.context, B.name, "account", "bankPosition") end
@@ -222,7 +222,7 @@ return function(newClient, eq, forever)
     reload.env.EkoUIDB = g.EkoUIDB
     reload.env.UnitGUID = function() return "Player-2" end
     local reloaded = native(reload, forever)
-    reload.load(false, "EkoMerchant")
+    reload.load(false, "EkoMerchants")
     reload.fire("PLAYER_LOGIN")
     reloaded:Show()
     closeTo(reloaded:GetLeft(), 480)
@@ -241,7 +241,7 @@ return function(newClient, eq, forever)
         attempts = attempts+1
         other.fire("ADDON_ACTION_BLOCKED", "EkoBags", "Frame:SetPoint()")
     end
-    local core, module = other.load(false, "EkoMerchant")
+    local core, module = other.load(false, "EkoMerchants")
     other.fire("PLAYER_LOGIN")
     window:Show()
     eq(window.Background:GetAlpha(), 0.7)

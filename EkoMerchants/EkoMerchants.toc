@@ -1,0 +1,47 @@
+## Interface: 120107, 16001
+## Title: |cffcfdeefEkoMerchants|r
+## Group: EkoSystem
+## IconTexture: Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchants.tga
+## Author: EKO
+## Version: 0.44.0
+## Notes: Review junk and manage Keep and Sell rules with /ekomerchants.
+## Notes-deDE: Mit /ekomerchants Plunder prüfen und Schutz- und Verkaufsliste verwalten.
+## Notes-esES: Revisa la basura y gestiona las listas de protección y venta con /ekomerchants.
+## Notes-esMX: Revisa la basura y gestiona las listas de protección y venta con /ekomerchants.
+## Notes-frFR: Vérifiez la camelote et gérez les listes de protection et de vente avec /ekomerchants.
+## Notes-itIT: Controlla le cianfrusaglie e gestisci le regole di protezione e vendita con /ekomerchants.
+## Notes-koKR: /ekomerchants로 잡동사니를 검토하고 보관 및 판매 규칙을 관리하세요.
+## Notes-ptBR: Revise a sucata e gerencie as listas de proteção e venda com /ekomerchants.
+## Notes-ptPT: Revê a sucata e gere as listas de proteção e venda com /ekomerchants.
+## Notes-ruRU: Проверка хлама и настройка списков защиты и продажи — /ekomerchants.
+## Notes-zhCN: 使用 /ekomerchants 检查垃圾物品并管理保留和出售规则。
+## Notes-zhTW: 使用 /ekomerchants 檢查垃圾物品並管理保留和販售規則。
+## Notes-enGB: Review junk and manage Keep and Sell rules with /ekomerchants.
+## Dependencies: EkoSystem
+
+Init.lua
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\itIT.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ptPT.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Rules.lua
+BagItems.lua
+Inventory.lua
+Repair.lua
+Discard.lua
+BagDrops.lua
+Learning.lua
+Review.lua
+Skin.lua
+Stock.lua
+StockList.lua
+Shop.lua
+Merchant.lua

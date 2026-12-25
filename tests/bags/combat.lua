@@ -6,7 +6,7 @@ return function(newClient, eq, forever)
     local reagents
     if not forever then reagents = s.addBag(5, 2) end
     s.item(1, 100, 1, 20)
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "columns", 6)
     local view = bags.View.panel

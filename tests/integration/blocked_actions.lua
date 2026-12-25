@@ -13,7 +13,7 @@ return function(s, eq, E, B, M)
     eq(not I.canSell(), true)
     eq(M:Hint(), M.L.merchantUnavailable)
     g.C_Container.UseContainerItem = function()
-        s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchant", "UseContainerItem()")
+        s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchants", "UseContainerItem()")
     end
     s.click(M.L.sell:format("20"))
     eq(I.saleBlocked, true)

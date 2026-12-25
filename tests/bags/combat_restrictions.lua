@@ -6,7 +6,7 @@ return function(newClient, eq)
         s.addBag(0, 3)
         local keys = s.addBag(-1, 4)
         s.contents[-1][2] = { itemID = 200 }
-        local _, bags = s.load(false, "EkoMerchant")
+        local _, bags = s.load(false, "EkoMerchants")
         s.fire("PLAYER_LOGIN")
         s.combat = true
         s.fire("PLAYER_REGEN_DISABLED")

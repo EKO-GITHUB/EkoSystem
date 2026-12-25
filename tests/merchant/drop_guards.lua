@@ -7,7 +7,7 @@ local function setup(newClient)
     local host = g.ContainerFrameCombinedBags
     local buttons = s.addBag(0, 3, 1)
     local item = s.item(1, 21, 2, 8)
-    g.EkoUIDB = { values = { account = { account = { EkoMerchant = { quick = true } } } } }
+    g.EkoUIDB = { values = { account = { account = { EkoMerchants = { quick = true } } } } }
     local E, _, M = s.load(false, "EkoBags")
     s.fire("PLAYER_LOGIN")
     g.ContainerFrame_GenerateFrame(host)

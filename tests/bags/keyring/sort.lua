@@ -4,7 +4,7 @@ return function(newClient, eq)
     local s, ring, keys, reopen = keyringClient(newClient, eq)
     s.sizes[-1] = 0 -- Fall back to GetKeyRingSize when only it reports slots.
     keys[1] = { itemID = 101, stackCount = 1, guid = "First" }
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     reopen(1)
     eq(ring:IsShown(), false) -- Sorting never needs the keyring to be open.
