@@ -47,6 +47,7 @@ L.quickHint = "빠른 판매를 켜면 상인 창을 열 때마다 확인 없이
 L.refresh = "새로 고침"
 L.junk = "상인에게 검토 버튼 표시"
 L.conflict = "%s 사용 중입니다. 기능이 겹치면 여기서 %s 설정을 끄세요."
+L.shopConflict = "%s도 상인 창을 변경합니다. 서로 충돌하면 애드온 목록에서 %s 애드온을 끄세요."
 L.review = "판매 확인"
 L.merchant = "EkoMerchants / 잡동사니"
 L.keep = "보관"

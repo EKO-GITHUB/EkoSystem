@@ -85,18 +85,21 @@ end
 M.guidance = L.hint
 M.deferDisable = true
 
+-- Folder names of other map addons, with the name to show if it differs.
+local others = { { "Leatrix_Maps", "Leatrix Maps" }, "Mapster", "OpenMap", "MapUtils", "BlizzMove", "Carbonite",
+    { "HighFidelityWorldMap", "High Fidelity World Map" }, "BetterMaps", "MapWise", "Wowdee", "FrameUnlocker",
+    "DeModal", "Offhand", { "WaypointTracker", "Waypoint Tracker" },
+    { "EllesmereUIForeverEssentials", "EllesmereUI Forever Essentials" }, "TomTom", "HandyNotes", "Questie" }
+if M.dungeons then table.insert(others, { "ForeverDungeonJournal", "DungeonJournal" }) end
+if M.books then table.insert(others, "Library Books") end
+
 function M:Hint()
-    local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
-    local addons = {}
-    for _, name in ipairs({ "Leatrix_Maps", "Mapster", "OpenMap", "TomTom", "HandyNotes", "Questie" }) do
-        if M.read(loaded, name) then addons[#addons+1] = name end
-    end
-    if M.dungeons and M.read(loaded, "ForeverDungeonJournal") then addons[#addons+1] = "DungeonJournal" end
-    if M.books and M.read(loaded, "Library Books") then addons[#addons+1] = "Library Books" end
     if next(M.blocked) or M.minimap and not M.available(Minimap) or M.world and not M.available(WorldMapFrame) then
         return E.L.unavailable
     end
-    if #addons > 0 then return L.conflict:format(table.concat(addons, ", ")) end
+    -- With every feature off, nothing of ours can overlap.
+    local names = (M.worldEnabled or M.minimap) and E.Competing(others) or {}
+    if #names > 0 then return L.conflict:format(E.NameList(names)), true end
     return L.hint
 end
 

@@ -3,7 +3,7 @@ local root = os.getenv("EKOSYSTEM_ADDONS_DIR")
 
 return function(s)
     local env = s.env
-    s.loaded, s.actions = {}, {}
+    s.loaded, s.titles, s.actions = {}, {}, {}
 
     -- Bindings.xml loads outside the TOC. Run the shipped Lua bodies in the
     -- client environment. The package checks validate the XML structure.
@@ -57,6 +57,10 @@ return function(s)
                 or name == "EkoSocial" or name == "EkoMinimaps"
         end,
         IsAddOnLoaded = function(name) return s.loaded[name] end,
-        GetAddOnMetadata = function(name, key) assert(key == "Version") return versions[name] end,
+        GetAddOnMetadata = function(name, key)
+            if key == "Title" then return s.titles[name] end
+            assert(key == "Version")
+            return versions[name]
+        end,
     }
 end

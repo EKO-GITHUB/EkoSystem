@@ -132,6 +132,9 @@ function S:Apply(settings)
     end
 end
 
+-- Folder names of addons that thank players for buffs, with the name to show if it differs.
+local others = { { "TFTB", "Thanks for the Buff" }, "BuffTap", "Manners" }
+
 function S:Hint()
     if self.blocked then return E.L.unavailable end
     for _, source in ipairs(sources) do
@@ -139,6 +142,8 @@ function S:Hint()
             return source.label .. "   /   " .. E.L.unavailable
         end
     end
+    local name = S.buffs.active and E.Competing(others)[1]
+    if name then return L.buffsConflict:format(name, L.buffs), true end
     return self.guidance
 end
 

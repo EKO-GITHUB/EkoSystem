@@ -47,6 +47,7 @@ L.quickHint = "Der Schnellverkauf startet bei jedem Händlerbesuch ohne Nachfrag
 L.refresh = "Aktualisieren"
 L.junk = "Prüftaste beim Händler anzeigen"
 L.conflict = "%s ist geladen. Schalte hier ggf. %s aus, um Überschneidungen zu vermeiden."
+L.shopConflict = "%s ändert ebenfalls das Händlerfenster. Bei Konflikten kannst du %s unter AddOns deaktivieren."
 L.review = "Verkauf prüfen"
 L.merchant = "EkoMerchants / Plunder"
 L.keep = "Behalten"

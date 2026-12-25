@@ -26,6 +26,34 @@ local function help()
     end
 end
 
+local function read(fn, ...)
+    if type(fn) ~= "function" then return end
+    local ok, value = pcall(fn, ...)
+    if ok and not (issecretvalue and issecretvalue(value)) then return value end
+end
+
+-- Name the loaded addons from a module's list, in list order. An entry is a
+-- folder name or { folder, label, title }. Unrelated addons can share a folder
+-- name, so a title has to match exactly. Nothing else about them is read.
+function E.Competing(list)
+    local names = {}
+    for _, entry in ipairs(list) do
+        local folder, label, title = entry, entry
+        if type(entry) == "table" then folder, label, title = unpack(entry, 1, 3) end
+        if read(C_AddOns and C_AddOns.IsAddOnLoaded, folder)
+            and (not title or read(C_AddOns.GetAddOnMetadata, folder, "Title") == title) then
+            names[#names+1] = label
+        end
+    end
+    return names
+end
+
+-- Three names and a count of the rest always fit the settings footer.
+function E.NameList(names)
+    local text = table.concat(names, ", ", 1, math.min(3, #names))
+    return #names > 3 and text .. " +" .. #names-3 or text
+end
+
 function E.Listen(frame, event)
     if C_EventUtils and C_EventUtils.IsEventValid and not C_EventUtils.IsEventValid(event) then return false end
     return pcall(frame.RegisterEvent, frame, event)

@@ -101,7 +101,7 @@ Both clients load `Mainline/Minimap.lua`. Forever then applies the `Camelot` ove
 - **EkoMaps** reads `GetMinimapShape` whenever it places its minimap icons, but only when something moves or refreshes them. The core refreshes every module once after the published shape changes, so the icons follow while the player stands still. Neither module refers to the other.
 - **The suite launcher** follows the straight edge of any shape published by any addon and keeps the saved direction. The change lives in [Minimap.lua](../../EkoUI/Minimap.lua) and needs no EkoMinimaps.
 - **The settings sidebar** holds twelve modules. Inactive rows shrank from 36 to 32 units. The fullest mix of loaded, unloaded and missing modules leaves the 16-unit margin free.
-- **Conflicts** named in the hint are SexyMap, BasicMinimap, Leatrix Plus, HidingBar, MinimapButtonButton, MinimapButtonBag, Minimap Button: Forever, the square minimap addons, OpenMap - MiniMap, EllesmereUI's standalone minimap and Mappy. The hint appears only once an option is on.
+- **Conflicts** named in the hint are SexyMap, BasicMinimap, Leatrix Plus, HidingBar, MinimapButtonButton, MinimapButtonBag, Minimap Button: Forever, the square minimap addons, OpenMap - MiniMap, EllesmereUI's standalone and suite minimaps, Mappy, Horizon Suite, LuckyoneUI, ElvUI WindTools, FarmHud and One For All. The hint appears only once an option is on. It names three and counts the rest.
 
 ## Known limits
 

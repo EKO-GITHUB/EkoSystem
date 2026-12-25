@@ -321,6 +321,28 @@ function B:Disable()
     M.Disable()
 end
 
+-- Folder names of other merchant addons, with the name to show if it differs.
+-- The first list both sells junk and repairs.
+local both = { { "Leatrix_Plus", "Leatrix Plus" }, { "EnhanceQoL", "Enhance QoL" }, "Scrap",
+    { "OneForAll", "OneForAll", "OneForAll" }, "Polestar", { "NaowhForever", "Naowh Forever" }, "FlowUp",
+    { "DugisGuideViewerZ", "Dugi Guides" }, { "LootAppraiserReloaded", "LootAppraiser" }, "GearMatic",
+    { "MagicEraser", "Magic Eraser" }, { "ControllerForever", "Controller Forever" } }
+local sellers = { "Dejunk", { "GoldCapped", "Gold Capped" }, { "HorizonSuite", "Horizon Suite" },
+    { "Auctionator_VendorSniper", "Auctionator: Profiteer" }, "ArkInventory", "BagSmith" }
+local repairers = { { "EllesmereUIQoL", "EllesmereUI" } }
+local shops = { { "Krowi_ExtendedVendorUI", "Krowi’s Extended Vendor UI" }, "TradeSkillMaster",
+    { "ElvUI_WindTools", "ElvUI WindTools" } }
+
+-- Selling is the riskier action, so name it first.
+local function overlap(settings)
+    local name = settings.quick and (E.Competing(both)[1] or E.Competing(sellers)[1])
+    if name then return L.conflict:format(name, L.quick) end
+    name = settings.repair and (E.Competing(both)[1] or E.Competing(repairers)[1])
+    if name then return L.conflict:format(name, L.repair) end
+    name = E.Competing(shops)[1]
+    return name and L.shopConflict:format(name, B.name)
+end
+
 B.guidance = L.quickHint
 function B:Hint()
     if self.settings and self.settings.repair and self.Repair.blocked then
@@ -336,11 +358,8 @@ function B:Hint()
         return L.sellAll .. "   /   " .. E.L.unavailable
     end
     if self.Skin.unavailable then return L.styleUnavailable end
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        for _, name in ipairs({ "Scrap", "Dejunk" }) do
-            if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.quick) end
-        end
-    end
+    local text = self.settings and overlap(self.settings)
+    if text then return text, true end
     return L.quickHint
 end
 

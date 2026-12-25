@@ -47,6 +47,7 @@ L.quickHint = "La vendita rapida parte senza conferma a ogni visita dal mercante
 L.refresh = "Aggiorna"
 L.junk = "Mostra pulsante di verifica dal mercante"
 L.conflict = "%s è attivo. Valuta di disattivare «%s» qui per evitare doppioni."
+L.shopConflict = "Anche %s modifica la finestra del mercante. In caso di conflitto, puoi disattivare %s nell’elenco degli add-on."
 L.review = "Verifica vendita"
 L.merchant = "EkoMerchants / Regole"
 L.keep = "Conserva"

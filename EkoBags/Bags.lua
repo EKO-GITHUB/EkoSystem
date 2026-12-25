@@ -73,19 +73,19 @@ if WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
     table.insert(B.subpage.options, { key = "bankBags", label = L.bankBags, default = true, help = L.bankBagsHint })
 end
 
+-- Folder names of other bag addons, with the name to show if it differs.
+local others = { "Bagnon", "Bagnonium", "Baganator", "BetterBags", "ArkInventory", "Baggins", "BagSmith",
+    { "EllesmereUIBags", "EllesmereUI" }, { "ControllerForever", "Controller Forever" },
+    { "ForeverBagMover", "Forever Bag Mover" } }
+
 B.guidance = L.hint
 function B:Hint()
     if self.settings and (not self.active or V.unavailable) then return L.unsupported end
     if self.active and (not C_Container.SortBags or I.sortBlocked) then
         return L.sortNow .. "  /  " .. E.L.unavailable
     end
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        for _, other in ipairs({ "Bagnon", "Baganator", "BetterBags", "ArkInventory", "EllesmereUIBags" }) do
-            if C_AddOns.IsAddOnLoaded(other) then
-                return L.conflict:format(other, B.name)
-            end
-        end
-    end
+    local other = self.active and E.Competing(others)[1]
+    if other then return L.conflict:format(other, B.name), true end
     return L.hint
 end
 
