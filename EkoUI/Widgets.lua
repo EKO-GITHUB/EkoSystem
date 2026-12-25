@@ -1003,11 +1003,11 @@ local function buttonBase(parent, width, height, ...)
     return b
 end
 
-function W.Button(parent, x, y, width, height, text, click, icon)
+function W.Button(parent, x, y, width, height, text, click, icon, font)
     local b = buttonBase(parent, width, height, "TOPLEFT", x, -y)
     if icon then b.icon = W.Icon(b, 6, (height-20)/2, 20, icon) end
     local inset = icon and 30 or 4
-    b.label = W.Label(b, inset, 0, width - inset - 4, height, W.font.body, W.theme.secondary.foreground, "CENTER")
+    b.label = W.Label(b, inset, 0, width - inset - 4, height, font or W.font.body, W.theme.secondary.foreground, "CENTER")
     b.label:SetText(text)
     return buttonBehavior(b, height, click)
 end
@@ -1647,18 +1647,24 @@ end
 
 -- Scroll whole rows, using the same offset for wheel input and thumb dragging.
 function W.Scrollbar(parent, rows, rowHeight, change)
-    local height = rows * rowHeight
+    local height
     local slider = CreateFrame("Slider", nil, parent)
     slider:SetPoint("TOPRIGHT", -2, -2)
-    slider:SetSize(18, height)
     slider:SetOrientation("VERTICAL")
     slider:SetValueStep(1)
     slider:SetObeyStepOnDrag(true)
     W.Fill(slider, W.ink)
-    W.Block(slider, 7, 0, 4, height, W.raised)
+    local track = W.Block(slider, 7, 0, 4, 0, W.raised)
     local thumb = slider:CreateTexture(nil, "OVERLAY")
     thumb:SetColorTexture(unpack(W.accent))
     slider:SetThumbTexture(thumb)
+    -- Lists whose rows grow with the font show fewer of them. Configure next.
+    function slider:SetRows(count, size)
+        rows, height = count, count*size
+        self:SetSize(18, height)
+        track:SetSize(4, height)
+    end
+    slider:SetRows(rows, rowHeight)
     function slider:Configure(total, offset)
         local limit = math.max(0, total-rows)
         self:SetShown(limit > 0)

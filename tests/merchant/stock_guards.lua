@@ -84,7 +84,7 @@ return function(newClient, eq)
     s.fire("MERCHANT_UPDATE")
     eq(f:IsVisible(), true)
     s.modified = "split"
-    s.use(f.rows[1])
+    s.use(f.cells[1])
     eq(g.StackSplitFrame:IsShown(), true)
     M:Disable()
     standard()
@@ -108,7 +108,7 @@ return function(newClient, eq)
         s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchants", "BuyMerchantItem()")
     end
     s.modified = nil
-    s.use(f.rows[3])
+    s.use(f.cells[3])
     standard()
     eq(next(M.Shop.events), nil)
     E.Refresh()

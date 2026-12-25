@@ -22,6 +22,7 @@ local localized = {
     "tests/merchant/shortcut.lua",
     "tests/merchant/rules.lua",
     "tests/merchant/stock_list.lua",
+    "tests/merchant/stock_grid.lua",
     "tests/tools/flight_paths.lua",
     "tests/tools/npc_services.lua",
     "tests/tools/breath.lua",

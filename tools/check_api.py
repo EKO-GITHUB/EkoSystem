@@ -63,7 +63,7 @@ SYSTEMS = {
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset "
                         "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
     "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
-    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetFontHeight SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
+    "SimpleFontStringAPI": "GetFont GetStringHeight GetLineHeight GetUnboundedStringWidth SetFont SetFontHeight SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetHeight SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",
@@ -80,7 +80,7 @@ SYSTEMS = {
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "Click RegisterForClicks IsEnabled SetEnabled SetMotionScriptsWhileDisabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsRectValid IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus IsMouseOver SetScript",
+                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse SetMouseClickEnabled IsMouseMotionFocus IsMouseOver SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "GossipInfo": "GetOptions GetNumAvailableQuests GetNumActiveQuests ForceGossip SelectOption "
                   "SelectOptionByIndex GossipOptionUIInfo GossipOptionStatus",
