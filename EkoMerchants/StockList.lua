@@ -55,6 +55,7 @@ local function makeCell(list, guard)
     cell.icon = dock(W.Icon(cell, 0, 0, 24), 4, 0)
     cell.quest = dock(W.Icon(cell, 0, 0, 24, TEXTURE_ITEM_QUEST_BANG), 4, 0)
     cell.warn = dock(W.Glyph(cell, 0, 0, 16, "warning", W.warning), 15, -9)
+    cell.check = dock(W.Glyph(cell, 0, 0, 16, "check", W.success), 15, -9)
     cell.label:SetJustifyH("LEFT")
     cell.quantity = W.Label(cell, 0, 0, 0, 0, W.font.small, W.accent)
     cell.stock = W.Label(cell, 0, 0, 0, 0, W.font.small, W.muted)
@@ -204,6 +205,14 @@ local function write(cell, item)
     seat(cell.label, left, 1, free.name, wrap and 2 or 1)
 end
 
+-- A known item gets a green cell and a check in place of the warning.
+local function mark(cell, known)
+    cell.check:SetShown(known)
+    cell.warn:SetShown(cell.warning and not known)
+    local variant = known and "known" or "secondary"
+    if cell.variant ~= variant then cell:SetVariant(variant) end
+end
+
 -- Show at a glance whether this character can buy or use the offer.
 local function status(cell, item)
     local heirloom = item.id and read(C_Heirloom.IsItemHeirloom(item.id))
@@ -212,8 +221,9 @@ local function status(cell, item)
     W.SetIcon(cell.icon, item.texture)
     cell.icon:SetDesaturated(not not unavailable)
     cell.quest:SetShown(item.quest)
-    cell.warn:SetShown(unavailable or not item.purchasable or (not item.usable and not heirloom)
-        or read(CanAffordMerchantItem(item.index)) == false)
+    cell.warning = unavailable or not item.purchasable or (not item.usable and not heirloom)
+        or read(CanAffordMerchantItem(item.index)) == false
+    mark(cell, B.Known.has(item))
 end
 
 local function paint(cell, item)
@@ -276,6 +286,12 @@ function B.StockList(host, guard)
         self.scroll:Configure(math.ceil(#self.matches/columns), reset and 0 or read(self.scroll:GetValue()) or 0)
         self.configuring = nil
         draw()
+    end
+    -- Offers, prices and pending clicks stay as they are.
+    function f:Mark()
+        for _, cell in ipairs(self.cells) do
+            if cell.offer then mark(cell, B.Known.has(cell.offer)) end
+        end
     end
     f.search = W.Search(f, 0, 0, 320, guard(function()
         if f:IsVisible() then B.Shop.refresh(true) end

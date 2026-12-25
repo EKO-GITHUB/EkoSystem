@@ -23,6 +23,7 @@ local localized = {
     "tests/merchant/rules.lua",
     "tests/merchant/stock_list.lua",
     "tests/merchant/stock_grid.lua",
+    "tests/merchant/known_settings.lua",
     "tests/tools/flight_paths.lua",
     "tests/tools/npc_services.lua",
     "tests/tools/breath.lua",
@@ -124,6 +125,9 @@ local perClient = {
     "tests/merchant/skin_fallback.lua",
     "tests/merchant/stock_actions.lua",
     "tests/merchant/stock_guards.lua",
+    "tests/merchant/known_items.lua",
+    "tests/merchant/known_updates.lua",
+    "tests/merchant/known_guards.lua",
     "tests/merchant/shortcut_guards.lua",
 
     "tests/tools/flight_guards.lua",

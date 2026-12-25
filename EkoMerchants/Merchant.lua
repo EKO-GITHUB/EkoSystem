@@ -279,6 +279,7 @@ B.options = {
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
+    { key = "known", section = L.shop, symbol = "check", label = L.known, default = false, help = L.knownHint },
 }
 
 function B:Apply(settings)
@@ -296,6 +297,7 @@ function B:Apply(settings)
     self.Discard.apply(true)
     self.BagDrops.Apply(true)
     self.Skin.Apply(true)
+    self.Known.Apply(settings.known == true)
     self.Shop.Apply(true)
     B.Learning.apply(settings.learn == true)
     local active = settings.junk or settings.quick
@@ -313,6 +315,7 @@ function B:Disable()
     self.Discard.apply(false)
     self.BagDrops.Apply(false)
     self.BagItems.Disable()
+    self.Known.Apply(false)
     self.Shop.Apply(false)
     self.Skin.Apply(false)
     B.Learning.apply(false)

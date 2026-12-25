@@ -67,8 +67,10 @@ return function(s, eq, E, B, M)
     eq(window.rows.EkoMerchants[1].section.label.text, M.L.trash)
     for i, opt in ipairs(M.options) do
         eq(opt.key == "skin", false)
-        if opt.key == "repair" then eq(window.rows.EkoMerchants[i].section.label.text, M.L.repairs)
-        elseif i > 1 then eq(window.rows.EkoMerchants[i].section, nil) end
+        local section = window.rows.EkoMerchants[i].section
+        if opt.key == "repair" then eq(section.label.text, M.L.repairs)
+        elseif opt.key == "known" then eq(section.label.text, M.L.shop)
+        elseif i > 1 then eq(section, nil) end
     end
     s.click(B.name)
 end

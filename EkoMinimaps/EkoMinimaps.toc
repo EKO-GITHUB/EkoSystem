@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoMinimaps\Media\EkoMinimaps.tga
 ## Author: EKO
-## Version: 0.45.0
+## Version: 0.46.0
 ## Notes: Make the minimap square and tidy its buttons with /eko.
 ## Notes-deDE: Mit /eko die Minikarte quadratisch machen und Schaltflächen aufräumen.
 ## Notes-esES: Usa /eko para tener un minimapa cuadrado y ordenar sus botones.
