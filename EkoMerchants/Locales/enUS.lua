@@ -46,6 +46,7 @@ L.quickHint = "Quick sell runs automatically when you open a merchant, without c
 L.refresh = "Refresh"
 L.junk = "Show review button at merchants"
 L.conflict = "%s is loaded. Consider turning off %s here to avoid overlap."
+L.shopConflict = "%s also changes the shop window. If the two clash, consider disabling %s in AddOns."
 L.review = "Review junk"
 L.merchant = "EkoMerchants / Trash"
 L.keep = "Keep"

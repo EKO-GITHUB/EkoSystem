@@ -90,6 +90,16 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/d3c9f5a2632e742b0314bd
 
 The settings sidebar uses declared row heights while the dialog is hidden. Forever reported a shown, enabled EkoBags button with a size and anchor but no rectangle for mouse input. Both [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_GamepadSmartNavigation/SmartNavigation.lua#L1212) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_GamepadSmartNavigation/SmartNavigation.lua#L1233) check `IsRectValid()` separately from visibility. After opening or rescaling the panel, check each row and its foreground once on the next frame. Reanchor only unresolved regions. No row depends on a sibling’s rectangle.
 
+### Competing addons
+
+`EkoSystem.Competing(list)` in [Core.lua](../EkoUI/Core.lua) returns the names of the loaded addons from a list, in list order. An entry is a folder name, `{ folder, label }` or `{ folder, label, title }`. The label replaces the folder name on screen. With a title, the entry counts only if the addon’s TOC title is exactly the same. Use it when unrelated addons share a folder, as two do with `OneForAll`. A missing API, a failed call or a restricted value counts as not loaded. The helper reads nothing else about another addon and changes nothing.
+
+Each list stays in its module, next to `Hint()`. The core holds no addon names. Check a list only while the matching Eko feature is on. EkoBags, EkoMerchants, EkoTools and EkoSocial name the first match. EkoMerchants checks selling first, then repairs, then the shop window, which has no switch of its own. EkoMaps and EkoMinimaps join their matches with `EkoSystem.NameList`, which shows three names and counts the rest.
+
+`Hint()` returns the footer text. Return `true` as a second value only when the text suggests avoiding an overlap. The footer then shows it below hover help. A single text that differs from `module.guidance` reports a stopped feature or an option that cannot work and stays above help. Search uses the text alone.
+
+Before adding a folder name, confirm it in the addon’s own `.toc` or `.pkgmeta`, its install notes, an installed copy or another addon’s load check. A project title or download name is not enough. Confirm that the addon does the same job by default or with a common option. Add a title if another addon uses the same folder. Extend [the test](../tests/integration/competing_addons.lua) with the same entry.
+
 ### Window focus
 
 The shared widgets order visible suite windows by their last opening or click. While at least two are visible, follow the first mouse focus on GLOBAL_MOUSE_DOWN as both reviewed clients do in `Blizzard_Menu/Menu.lua`. Stop at a forbidden or secret region. EkoBags claims only the combined host and currently paired containers. This includes their children without adding scripts to native buttons.

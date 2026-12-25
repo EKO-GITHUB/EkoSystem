@@ -42,13 +42,17 @@ local function previewRole()
 end
 
 -- Keep help in the footer. Hovering a row must never obscure adjacent controls.
+-- A notice about a stopped feature stays. An overlap with another addon is only
+-- a suggestion and gives way to help.
 local function footer()
     local f = window
     if not f or not f.content:IsVisible() then return end
-    local text = f.notice or (f.hoverHint and f.hoverHint(f.hoverOwner)) or f.guidance
+    local help = f.hoverHint and f.hoverHint(f.hoverOwner)
+    local warning = f.notice or not help and f.overlap
+    local text = warning or help or f.guidance
     f.hint:SetText(text or "")
     f.hintIcon:SetShown(text ~= nil and text ~= "")
-    W.SetGlyph(f.hintIcon, f.notice and "warning" or "info", f.notice and W.warning or W.muted)
+    W.SetGlyph(f.hintIcon, warning and "warning" or "info", warning and W.warning or W.muted)
 end
 
 local function inspect(button, hint)
@@ -767,9 +771,12 @@ function E.Redraw()
     end
     local rows = f.rows[group] or {}
     f.rows[group] = rows
-    local hint = selected.Hint and selected:Hint()
+    local hint, overlap
+    if selected.Hint then hint, overlap = selected:Hint() end
     local warning = hint ~= selected.guidance and hint or nil
-    f.notice = locked and L.locked or selected.failed and L.failed or not available and L.unavailable or warning
+    f.overlap = overlap and warning or nil
+    f.notice = locked and L.locked or selected.failed and L.failed or not available and L.unavailable
+        or not overlap and warning or nil
     f.guidance = subpage and subpage.guidance or hint
     local options = (subpage or selected).options
     local dense = #options > 8

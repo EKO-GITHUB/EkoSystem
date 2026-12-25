@@ -47,6 +47,7 @@ L.quickHint = "Vente rapide sans confirmation à chaque visite chez un marchand.
 L.refresh = "Actualiser"
 L.junk = "Afficher le bouton chez le marchand"
 L.conflict = "%s est chargé. Désactivez éventuellement « %s » ici pour éviter un doublon."
+L.shopConflict = "%s modifie aussi la fenêtre du marchand. En cas de conflit, vous pouvez désactiver %s dans la liste des addons."
 L.review = "Vérifier la vente"
 L.merchant = "EkoMerchants / Camelote"
 L.keep = "Garder"

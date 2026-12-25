@@ -47,6 +47,7 @@ L.quickHint = "A venda rápida ocorre sem confirmação ao abrir a janela do com
 L.refresh = "Atualizar"
 L.junk = "Mostrar botão de revisão no vendedor"
 L.conflict = "%s está ativo. Considere desativar “%s” aqui para evitar duplicação."
+L.shopConflict = "%s também altera a janela do comerciante. Em caso de conflito, considere desativar %s na lista de addons."
 L.review = "Revisar venda"
 L.merchant = "EkoMerchants / Sucata"
 L.keep = "Manter"

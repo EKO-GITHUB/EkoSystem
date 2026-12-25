@@ -1,6 +1,5 @@
 local _, M = ...
 local E, L = EkoSystem, M.L
-local read = M.read
 
 M.guidance = L.guidance
 M.options = {
@@ -19,9 +18,13 @@ else
     table.insert(M.options, { key = "expansion", label = L.expansion, help = L.expansionHint, default = false })
 end
 
--- Folder names of addons that change the same parts of the minimap.
-local others = { "SexyMap", "BasicMinimap", "Leatrix_Plus", "HidingBar", "MinimapButtonButton", "MBB", "MinimapButtonForever",
-    "ForeverSquareMinimap", "ForeverMinimap", "OpenMap_MiniMap", "EUIStandaloneMinimap", "Mappy" }
+-- Folder names of addons that change the same parts of the minimap, with the
+-- name to show if it differs.
+local others = { "SexyMap", "BasicMinimap", { "Leatrix_Plus", "Leatrix Plus" }, "HidingBar", "MinimapButtonButton",
+    { "MBB", "MinimapButtonBag" }, { "MinimapButtonForever", "Minimap Button: Forever" }, "ForeverSquareMinimap",
+    "ForeverMinimap", { "OpenMap_MiniMap", "OpenMap - MiniMap" }, { "EUIStandaloneMinimap", "EllesmereUI Minimap" },
+    "Mappy", { "EllesmereUIMinimap", "EllesmereUI" }, { "HorizonSuite", "Horizon Suite" }, "LuckyoneUI",
+    { "ElvUI_WindTools", "ElvUI WindTools" }, "FarmHud", { "OneForAll", "One For All", "One For All" } }
 
 local blocked = CreateFrame("Frame")
 blocked:SetScript("OnEvent", E.Diagnostics.Guard(M, "module", nil, function(_, _, source)
@@ -76,11 +79,8 @@ function M:Hint()
         if owner then return L.shapeConflict:format(owner == true and L.other or owner) end
         if self.shape.rotating() then return L.rotating end
     end
-    local loaded = {}
-    for _, name in ipairs(using and others or {}) do
-        if read(C_AddOns and C_AddOns.IsAddOnLoaded, name) then loaded[#loaded+1] = name end
-    end
-    if #loaded > 0 then return L.conflict:format(table.concat(loaded, ", ")) end
+    local names = using and E.Competing(others) or {}
+    if #names > 0 then return L.conflict:format(E.NameList(names)), true end
     return self.guidance
 end
 

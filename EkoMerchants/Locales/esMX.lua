@@ -47,6 +47,7 @@ L.quickHint = "La venta rápida se activa sin confirmación al abrir cada tienda
 L.refresh = "Actualizar"
 L.junk = "Mostrar botón de revisión al comerciar"
 L.conflict = "%s está activo. Puedes desactivar «%s» aquí para evitar duplicados."
+L.shopConflict = "%s también cambia la ventana del vendedor. Si hay conflictos, puedes desactivar %s en Accesorios."
 L.review = "Revisar venta"
 L.merchant = "EkoMerchants / Basura"
 L.keep = "Guardar"

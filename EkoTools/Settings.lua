@@ -16,30 +16,26 @@ T.options = {
 }
 T.guidance = L.credit
 
+-- Folder names of addons that do the same job, with the name to show if it differs.
+local overlaps = {
+    { active = "servicesActive", label = L.services, text = L.serviceConflict, addons = { "AutoGossip", "AutoGossip-Core" } },
+    { active = "ranksActive", label = L.ranks, text = L.ranksConflict,
+        addons = { { "AutoSpellRanks", "Auto Spell Ranks" }, "Polestar" } },
+    { active = "breathActive", label = L.breath, text = L.breathConflict, addons = { "RXPGuides", "EllesmereUIResourceBars" } },
+    { active = "active", label = L.paths, text = L.conflict,
+        addons = { "InFlight", "InFlight_Load", "TaxiTimer", "ForeverFlightPath", "FlyTravelTimes",
+            { "STBU_OpenMapFlightmap", "OpenMap Flightmap" },
+            { "EllesmereUIForeverEssentials", "EllesmereUI Forever Essentials" } } },
+}
+
 function T:Hint()
     if self.servicesEnabled and not self.servicesActive then return L.services .. "   /   " .. E.L.unavailable end
     if self.ranksEnabled and (self.ranksStopped or not self.ranksActive) then return L.ranks .. "   /   " .. E.L.unavailable end
     if self.breathEnabled and not self.breathActive then return L.breath .. "   /   " .. E.L.unavailable end
     if self.enabled and not self.active then return L.paths .. "   /   " .. E.L.unavailable end
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        if self.servicesActive then
-            for _, name in ipairs({ "AutoGossip", "AutoGossip-Core" }) do
-                if C_AddOns.IsAddOnLoaded(name) then return L.serviceConflict:format(name, L.services) end
-            end
-        end
-        if self.ranksActive and C_AddOns.IsAddOnLoaded("AutoSpellRanks") then
-            return L.ranksConflict:format("AutoSpellRanks", L.ranks)
-        end
-        if self.breathActive then
-            for _, name in ipairs({ "RXPGuides", "EllesmereUIResourceBars" }) do
-                if C_AddOns.IsAddOnLoaded(name) then return L.breathConflict:format(name, L.breath) end
-            end
-        end
-        if self.active then
-            for _, name in ipairs({ "InFlight", "InFlight_Load", "TaxiTimer", "ForeverFlightPath" }) do
-                if C_AddOns.IsAddOnLoaded(name) then return L.conflict:format(name, L.paths) end
-            end
-        end
+    for _, overlap in ipairs(overlaps) do
+        local name = self[overlap.active] and E.Competing(overlap.addons)[1]
+        if name then return overlap.text:format(name, overlap.label), true end
     end
     return L.credit
 end

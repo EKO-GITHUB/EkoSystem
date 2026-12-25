@@ -47,6 +47,7 @@ L.quickHint = "开启快速出售后，每次打开商人窗口时都会自动�
 L.refresh = "刷新"
 L.junk = "在商人处显示检查按钮"
 L.conflict = "已加载 %s。如功能重复，可在这里关闭“%s”。"
+L.shopConflict = "%s 也会更改商人窗口。如有冲突，可在插件列表中禁用 %s。"
 L.review = "检查出售列表"
 L.merchant = "EkoMerchants / 垃圾物品"
 L.keep = "保留"

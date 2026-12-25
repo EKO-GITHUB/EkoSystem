@@ -30,6 +30,12 @@ When settings, EkoBags and the EkoMerchants review window overlap, click any vis
 
 Search across modules in your current language. Use one or more words from a label, choice, scope or hint. Select a result or press Enter to jump to the first match. Escape clears the search. Gray sidebar icons distinguish modules that are planned, missing or unloaded. Related settings share an illustrated heading. Hover a row or a control to read its explanation in the footer.
 
+### When another addon does the same job
+
+An amber notice at the bottom of a module’s settings names another loaded addon that does the same job as an EkoSystem feature you have on. It’s only a suggestion. Keep the feature in one of the two addons to avoid double sales, timers or map changes. Where one EkoSystem switch or module is enough to avoid the overlap, the notice names it.
+
+If several map or minimap addons are loaded, the notice names the first three and counts the rest, such as **+2**. Hover a setting to read its explanation instead. EkoSystem never changes or disables the other addon, and never reads its settings.
+
 ### Account and character settings
 
 - **Account** sets the baseline. **Character** overrides it for the current character, even when you choose Off. Unchanged settings inherit the account value.
@@ -236,7 +242,7 @@ Choose **Move bar** to see a sample even with flight timing off. Drag the sample
 
 ## EkoMaps
 
-Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Character** for the switches and sliders. If you use Leatrix Maps, Mapster, OpenMap, HandyNotes or TomTom, choose which addon should provide each feature. EkoMaps leaves their settings alone.
+Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Character** for the switches and sliders. If you also use another map addon such as Leatrix Maps, Mapster or TomTom, choose which one should provide each feature. EkoMaps leaves its settings alone.
 
 Type **/ekomap** to open the tools you’ve enabled. With only **Waypoints** on, the window shows a compact coordinate form. In **Saved pins** and **Map guide**, a silver bar marks the selected row. Hover a row to read the full name, map and coordinates.
 

@@ -59,8 +59,7 @@ return function(newClient, eq)
     map:Show()
     near(map:GetAlpha(), 0.56)
     s.loaded.Leatrix_Maps, s.loaded.TomTom = true, true
-    eq(M:Hint():find("Leatrix_Maps", 1, true) ~= nil, true)
-    eq(M:Hint():find("TomTom", 1, true) ~= nil, true)
+    eq(M:Hint(), M.L.conflict:format("Leatrix Maps, TomTom"))
     local secret = {}
     g.issecretvalue = function(value) return value == secret end
     g.issecrettable = function(t) return t.restricted end

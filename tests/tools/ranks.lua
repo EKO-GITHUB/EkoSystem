@@ -179,7 +179,7 @@ return function(newClient, eq)
     eq(book.at(1), 111)
     eq(T:Hint(), T.L.credit)
     s.loaded.AutoSpellRanks = true
-    eq(T:Hint(), T.L.ranksConflict:format("AutoSpellRanks", T.L.ranks))
+    eq(T:Hint(), T.L.ranksConflict:format("Auto Spell Ranks", T.L.ranks))
     g.SlashCmdList.EKOSYSTEM("reset all")
     eq(T.ranksActive, false)
     eq(T:Hint(), T.L.credit)
