@@ -2,14 +2,19 @@ local spellbook = dofile("tests/tools/spellbook.lua")
 local fixtures = { dofile("tests/tools/gossip.lua"), dofile("tests/tools/diving.lua"), dofile("tests/tools/flights.lua") }
 
 return function(newClient, eq)
-    -- Frostbolt up to Rank 3 and one button on Rank 1.
+    -- Frostbolt up to Rank 3 and one button on Rank 1, the previous highest.
     local function client(prepare, idle)
         local s = newClient()
         local book = spellbook(s)
         for n = 1, 3 do book.learn(100+n, "Frostbolt", "Rank " .. n) end
         book.put(1, 101)
         if prepare then prepare(s.env, book, s) end
-        local E, T = book.load(not idle)
+        local E, T = book.load()
+        if not idle then
+            E.Edit(T, "account", "spellRanks", true)
+            book.before(101, 102)
+            book.advance(0)
+        end
         return s, book, E, T
     end
     local function listens(T, event) return T.rankEvents.events[event] == true end
@@ -30,11 +35,14 @@ return function(newClient, eq)
     book.learn(404, "Seal", "Rank 2")
     for _, unknown in ipairs({ false, 402 }) do
         book.byName.Seal = unknown or nil
+        book.before(401, 402)
         book.changed()
         eq(book.at(20), 401)
+        eq(book.saved("buttons"):find("403,404", 1, true) ~= nil, true)
     end
     eq(#s.messages, count)
     book.byName.Seal = 404
+    book.before(401, 402)
     book.changed()
     eq(book.at(20), 404)
     eq(book.at(21), 404)
@@ -50,7 +58,7 @@ return function(newClient, eq)
     book.put(22, 510)
     book.put(23, 511)
     book.put(24, 999)
-    book.changed()
+    T.UpgradeRanks()
     eq(book.at(1), 103)
     eq(book.at(22), 510)
     eq(book.at(23), 511)
@@ -61,35 +69,43 @@ return function(newClient, eq)
     book.put(181, 101)
     book.put(208, 101)
     book.put(209, 101)
+    book.before(101)
     book.changed()
     eq(book.at(181), 101)
     book.gamepad = 28
+    book.before(101)
     book.changed()
     eq(book.at(181), 103)
     eq(book.at(208), 103)
     eq(book.at(209), 101)
     book.gamepad = math.huge
+    book.before(101)
     book.changed()
     eq(book.at(209), 103)
 
-    -- A refused slot is skipped. So is one that changes during the pickup.
+    -- A refused slot is skipped and does not hold back the check. So is one
+    -- that changes during the pickup.
     count = #s.messages
     book.put(30, 101)
     book.locked = 30
+    book.before(101)
     book.changed()
     eq(book.at(30), 101)
+    eq(book.saved("buttons"):find("101", 1, true), nil)
     eq(book.cursor, nil)
     eq(#s.messages, count)
     book.locked = nil
     local pickup, placed = g.C_Spell.PickupSpell, #book.placed
     for _, other in ipairs({ function() end, function() book.hold("spell", 1, 0, 102, 102) end }) do
         g.C_Spell.PickupSpell = other
+        book.before(101)
         book.changed()
         eq(#book.placed, placed)
         eq(book.cursor, nil)
     end
     g.C_Spell.PickupSpell = pickup
     book.onPickup = function() book.put(30, 7, "macro") end
+    book.before(101)
     book.changed()
     eq(book.at(30), 7)
     eq(book.cursor, nil)
@@ -117,6 +133,7 @@ return function(newClient, eq)
     -- Wait for the end of combat, including combat that starts mid-scan.
     book.put(1, 101)
     book.put(2, 102)
+    book.before(101, 102)
     s.combat = true
     book.changed()
     eq(book.at(1), 101)
@@ -137,6 +154,7 @@ return function(newClient, eq)
     eq(book.at(1), 103)
     eq(book.at(2), 102)
     eq(book.saves, 0)
+    for _, half in ipairs({ "buttons", "clicks" }) do eq(book.saved(half), "101,102") end
     eq(#s.messages, count+1)
     book.onPlace, s.combat = nil, false
     s.fire("PLAYER_REGEN_ENABLED")
@@ -145,9 +163,11 @@ return function(newClient, eq)
     eq(book.profile[1].actionID, 103)
     eq(#s.messages, count+2)
     eq(listens(T, "PLAYER_REGEN_ENABLED"), false)
+    for _, half in ipairs({ "buttons", "clicks" }) do eq(book.saved(half):find("10[12]"), nil) end
 
     -- Never touch what the player carries, and never poll for it.
     book.put(1, 101)
+    book.before(101)
     book.hold("item", 6948, "item:6948")
     book.changed()
     eq(book.at(1), 101)
@@ -169,6 +189,7 @@ return function(newClient, eq)
     book.spells[600].loaded = false
     book.put(1, 102)
     book.put(40, 600)
+    book.before(102)
     book.changed()
     book.changed()
     eq(book.at(1), 102)
@@ -185,6 +206,7 @@ return function(newClient, eq)
     book.learn(610, "Frostbolt")
     book.spells[610].loaded = false
     book.put(1, 101)
+    book.before(101)
     book.changed()
     eq(book.at(1), 101)
     scans = book.scans
@@ -202,18 +224,31 @@ return function(newClient, eq)
     book.bind(101, "LeftButton", 3)
     g.ClickBindingFrame = g.CreateFrame("Frame", nil, g.UIParent)
     book.put(1, 101)
+    book.before(101)
     book.changed()
     eq(book.at(1), 104)
     eq(book.profile[1].actionID, 101)
+    eq(book.saved("buttons"):find("101", 1, true), nil)
+    eq(book.saved("clicks"), "101")
+    -- The next check after closing it catches up with the bindings alone.
     g.ClickBindingFrame:Hide()
+    book.put(1, 101)
     count = #s.messages
+    book.changed()
+    eq(book.at(1), 101)
+    eq(book.profile[1].actionID, 104)
+    eq(book.saved("clicks"), book.saved("buttons"))
+    eq(#s.messages, count+1)
+    book.profile[1].actionID = 101
+    book.before(101)
     book.ignoreSave = true
     book.changed()
-    eq(#s.messages, count) -- Report only what the client kept.
-    book.ignoreSave = nil
+    eq(book.at(1), 104)
+    eq(#s.messages, count+2) -- Report only what the client kept.
+    book.before(101)
     book.changed()
-    eq(book.profile[1].actionID, 104)
-    eq(#s.messages, count+1)
+    eq(#s.messages, count+2)
+    book.ignoreSave = nil
 
     -- Skip anything restricted without comparing it.
     book.secret = {}
@@ -228,7 +263,7 @@ return function(newClient, eq)
         book.learn(800, "Frostbolt", "Rank 50")
         book.items[#book.items] = { spellID = 800, [key] = book.secret }
         if key == "spellID" then book.spells[book.secret] = book.spells[800] end
-        book.changed()
+        T.UpgradeRanks()
         table.remove(book.items)
     end
     local saves = book.saves
@@ -237,13 +272,17 @@ return function(newClient, eq)
         book.bind(101, "LeftButton")
         book.bind(101, "RightButton")
         book.profile[2][key] = book.secret
+        T.UpgradeRanks()
+        book.before(101)
         book.changed()
+        eq(book.saved("clicks"), "101") -- An unreadable profile is not a complete check.
     end
     eq(book.saves, saves)
     eq(book.profile[1].actionID, 101)
     for slot = 52, 54 do eq(book.at(slot) == 104, false) end
     book.profile = {}
     book.put(1, 101)
+    book.before(101)
     book.hold(book.secret)
     book.changed()
     eq(book.at(1), 101)
@@ -262,8 +301,10 @@ return function(newClient, eq)
     for _, wait in ipairs({ function() s.combat = true book.changed() s.combat = false end,
         function() s.fire("SPELLS_CHANGED") end, function() book.hold("money", 5) book.changed() end }) do
         book.put(1, 101)
+        book.before(101)
         wait()
         E.Edit(T, "account", "spellRanks", false)
+        eq(E.db.spellRanks["Player-1"], nil)
         eq(next(T.rankEvents.events), nil)
         eq(book.pending(), 0)
         s.fire("PLAYER_REGEN_ENABLED")
@@ -272,7 +313,8 @@ return function(newClient, eq)
         eq(book.at(1), 101)
         E.Edit(T, "account", "spellRanks", true)
         book.advance(0)
-        eq(book.at(1), 104)
+        eq(book.at(1), 101) -- It starts afresh.
+        eq(book.saved("buttons"):find("101", 1, true), nil)
     end
 
     -- A failed operation stops its own half. Everything else keeps running.
@@ -288,6 +330,7 @@ return function(newClient, eq)
             prepare(env, record, state)
         end, true)
         for _, key in ipairs({ "flightPaths", "npcServices", "breath", "spellRanks" }) do core.Edit(tools, "account", key, true) end
+        record.before(101, 102)
         record.advance(0)
         eq(tools.active, true)
         eq(tools.servicesActive, true)
@@ -318,7 +361,11 @@ return function(newClient, eq)
             eq(#core.Diagnostics.List(), 1)
             eq(core.Diagnostics.List()[1].feature, signal == "error" and "spellRanks"
                 or (action == "UNKNOWN" or action == "unnamed") and "action" or action)
+            -- The failed half keeps its ranks for the next session.
+            eq(record.saved(clicks and "clicks" or "buttons"), "101,102")
+            eq(record.saved(clicks and "buttons" or "clicks"), "103")
             record.put(1, 101)
+            record.before(101)
             core.Refresh()
             record.changed()
             eq(record.at(1), clicks and 103 or 101)
@@ -336,10 +383,13 @@ return function(newClient, eq)
     eq(next(tools.rankEvents.events), nil)
     eq(tools:Hint(), unavailable)
     eq(both.pending(), 0)
+    eq(both.saved("buttons"), "101,102")
+    eq(both.saved("clicks"), "101,102")
     local broken, record, core, module = client(nil, true)
     module.L.ranksMoved = nil
     core.Edit(module, "account", "spellRanks", true)
     core.Edit(module, "account", "breath", false)
+    record.before(101, 102)
     record.advance(0)
     eq(module.ranksActive, false)
     eq(module.failed, nil)

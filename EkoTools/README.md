@@ -10,9 +10,9 @@ Enable **Automation → Auto-open NPC services** in **/eko** to open a single re
 
 ## Spell ranks
 
-Enable **Automation → Auto-upgrade spell ranks** in **/eko** to move action buttons and click bindings to the highest known rank outside combat. Macros keep their rank. The switch starts off.
+Enable **Automation → Auto-upgrade spell ranks** in **/eko** to move action buttons and click bindings from the previous highest rank to a newly learned one, outside combat. Other ranks and macros stay. **Upgrade all now** moves every lower rank once. The switch starts off.
 
-[Ranks.lua](Ranks.lua) compares the ranks printed in the spellbook, scans once after spells change and confirms every placement. See the [API and addon comparison](../docs/research/spell-ranks.md).
+[Ranks.lua](Ranks.lua) compares the ranks printed in the spellbook, scans once after spells change and confirms every placement. It saves the highest ranks of each character to recognize a new one. See the [API and addon comparison](../docs/research/spell-ranks.md).
 
 ## Flight paths
 

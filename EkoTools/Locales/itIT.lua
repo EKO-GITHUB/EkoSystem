@@ -24,8 +24,12 @@ L.serviceKeywords = "conversazione mercante venditore banchiere maestro di volo"
 L.serviceConflict = "Anche %s sceglie i dialoghi. Disattiva %s qui per evitare una doppia selezione."
 
 L.ranks = "Aggiorna grado incantesimi"
-L.ranksHint = "Porta i pulsanti degli incantesimi e le associazioni dei clic al grado più alto che conosci, fuori dal combattimento. Per tenere un grado inferiore, usa una macro."
+L.ranksHint = "Quando impari un nuovo grado, sostituisce fuori dal combattimento il tuo precedente grado più alto nei pulsanti e nelle associazioni dei clic. Gli altri gradi restano."
+L.ranksLower = "Incantesimi di grado inferiore"
+L.ranksUpgrade = "Aggiorna tutti ora"
+L.ranksUpgradeHint = "Porta una sola volta tutti i pulsanti degli incantesimi e le associazioni dei clic al grado più alto che conosci, compresi i gradi inferiori scelti di proposito."
 L.ranksMoved = "Portato al grado più alto: %s."
+L.ranksNone = "Nessun incantesimo di grado inferiore da aggiornare."
 L.rankKeywords = "barra delle azioni pulsanti lancio con clic istruttore nuovo grado"
 L.ranksConflict = "Anche %s aggiorna il grado degli incantesimi. Disattiva %s qui per usarne solo uno."
 

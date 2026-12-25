@@ -50,7 +50,7 @@ The two inventory actions appear when EkoMerchants is loaded. They work with bot
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, map pins, error history, junk learning progress and both EkoMerchants lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, map pins, error history, junk learning progress and both EkoMerchants lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
 The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
@@ -210,11 +210,13 @@ You still choose what to buy, learn or fly to. The shortcut works with flight ti
 
 ### Auto-upgrade spell ranks
 
-On Forever, learning a new rank leaves the old one on your action bars. Turn on **/eko → EkoTools → Automation → Auto-upgrade spell ranks** for your account or character to move those buttons to the highest rank you know. It starts **Off**. It covers every bar, including hidden ones and gamepad layouts, and the spells in WoW’s **Click Casting** window. A chat line only you can see lists each spell with its new rank.
+On Forever, learning a new rank leaves the old one on your action bars. Turn on **/eko → EkoTools → Automation → Auto-upgrade spell ranks** for your account or character. Each new rank then replaces your previous highest rank on every button that held it. The switch starts **Off**. It covers every bar, including hidden ones and gamepad layouts, and the spells in WoW’s **Click Casting** window. A chat line only you can see lists each spell with its new rank.
 
-**Lower ranks you placed on purpose move too.** To keep one, for example to save mana, cast it from a macro such as `/cast Frostbolt(Rank 1)`. EkoTools never changes macros, items or flyouts.
+**Lower ranks you placed on purpose stay.** With Rank 1 and Rank 6 on your bars, learning Rank 7 changes only the Rank 6 button. If you put Rank 6 or Rank 3 back on a button afterwards, it stays there too. **A second button with your previous highest rank moves as well.** Put the old rank back once to keep it there. EkoTools never changes macros, items or flyouts.
 
-EkoTools checks your buttons when you turn the switch on, log in or learn a spell. It waits until you’re out of combat and your cursor is empty. While the Click Casting window is open, its bindings stay as they are until the next check. Switching the option off or using **Undo** changes only the setting. Buttons that already moved keep their new rank. Few Retail spells have ranks, so there’s usually nothing to move. Auto Spell Ranks does the same job, so use only one of the two.
+Turning the switch on moves nothing, because outdated ranks and those you placed on purpose look the same. To catch up, choose **Upgrade all now** below the switch. It moves every spell button and click binding of your current character to the highest rank you know once, **including lower ranks you placed on purpose**. Undo can’t reverse these moves. The button works only while the switch is on for that character. Close the Click Casting window first.
+
+EkoTools checks your buttons when you turn the switch on, when you log in, after loading screens and when your spells change. It waits until you’re out of combat and your cursor is empty. While the Click Casting window is open, its bindings stay as they are until the next check. Switching the option off or using **Undo** never moves buttons back. Switching it off also forgets which ranks were your highest on the current character, so the next time starts afresh. Few Retail spells have ranks, so there’s usually nothing to move. Auto Spell Ranks also upgrades ranks, including those you placed on purpose, so use only one of the two.
 
 ### Low breath warning
 

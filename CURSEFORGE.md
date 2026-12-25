@@ -41,7 +41,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 ## EkoTools
 
 - Turn on **Automation → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop uses EkoMerchants’ auto-repair and auto-sell settings.
-- On Forever, turn on **Automation → Auto-upgrade spell ranks** to move your spell buttons and click bindings to the highest rank you know, outside combat. This includes lower ranks you placed on purpose. To keep one, use a macro. A chat line only you can see lists what moved.
+- On Forever, turn on **Automation → Auto-upgrade spell ranks**. When you learn a new rank, every spell button and click binding that held your previous highest rank moves to the new one, outside combat. Lower ranks you placed on purpose stay. Turning it on moves nothing. Choose **Upgrade all now** to move every lower rank once, including those you placed on purpose. A chat line only you can see lists what moved.
 - Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available. The bar returns if you reload the UI during the flight.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 - Turn on **Warnings → Low breath warning** to hear a sound and see a flashing warning beside your breath bar when it drops to 25% underwater. It stops once you surface.
@@ -80,7 +80,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Search settings, choose a font and set account defaults with per-character overrides for bags, merchant tools, NPC services, spell ranks, flight paths, breath warnings, maps, the minimap and social responses.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Each report explains what happened and what you were doing, such as the bag item under your mouse and open windows. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

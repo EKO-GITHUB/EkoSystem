@@ -23,8 +23,12 @@ L.serviceKeywords = "gossip merchant vendor banker flight master"
 L.serviceConflict = "%s also selects dialogue. Turn off %s here to avoid selecting twice."
 
 L.ranks = "Auto-upgrade spell ranks"
-L.ranksHint = "Move spell buttons and click bindings to the highest rank you know, outside combat. To keep a lower rank, use a macro."
+L.ranksHint = "When you learn a new rank, move the buttons and click bindings that held your previous highest rank, outside combat. Other ranks stay."
+L.ranksLower = "Lower spell ranks"
+L.ranksUpgrade = "Upgrade all now"
+L.ranksUpgradeHint = "Move every spell button and click binding to the highest rank you know once, including lower ranks you placed on purpose."
 L.ranksMoved = "Moved to the highest rank: %s."
+L.ranksNone = "Found no lower spell ranks to upgrade."
 L.rankKeywords = "action bar buttons click casting trainer new rank"
 L.ranksConflict = "%s also upgrades spell ranks. Turn off %s here to use only one."
 
