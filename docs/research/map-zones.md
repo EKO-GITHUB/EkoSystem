@@ -49,10 +49,10 @@ The first number is the lowest skill that catches anything. The second is the sk
 | Source | What it lists |
 | --- | --- |
 | [neverFF](https://www.neverff.com/wow-forever/professions/fishing) | All 43 zones and cities, taken from a database of the original game |
-| [ByteTavern](https://bytetavern.com/wow-forever-fishing-guide/) | The same tiers from Blizzard Watch's Classic list, which is based on El's Extreme Anglin' |
+| [ByteTavern](https://bytetavern.com/wow-forever-fishing-guide/) | The tiers up to 205 and 300 from Blizzard Watch's Classic list, which is based on El's Extreme Anglin' |
 | [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk), table `skill_fishing_base_level` | A cross-check by area ID. Its base value plus 95 gives the second number. The bases -70 and -20 mean a start at 1. |
 
-All three agree on every zone in the index. None of them lists Badlands, Blasted Lands or Searing Gorge. Nobody has published values for Zephras Isle, Riverglades, Shen'dralas or Mount Hyjal. Leave these seven out until a source appears.
+All three agree on every zone up to 205 and 300. For Burning Steppes, Deadwind Pass, Eastern Plaguelands, Silithus and Winterspring, ByteTavern has no entry and the other two agree. None of them lists Badlands, Blasted Lands or Searing Gorge. Nobody has published values for Zephras Isle, Riverglades, Shen'dralas or Mount Hyjal. Leave these seven out until a source appears.
 
 Some spots need more than the rest of their zone. AzerothCore has 205 for Jaguero Isle in Stranglethorn Vale and 330 for parts of Feralas and Azshara. The index has one value per zone and leaves these out.
 
