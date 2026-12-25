@@ -174,10 +174,6 @@ Save the time, purchased tab count, total capacity and each stack’s item ID, n
 
 EkoMerchants remains independent of the bag UI. The parent owns `EkoBagsDB.keep[id] = name` and `EkoBagsDB.sell[id] = name` even with EkoBags absent. These account-wide maps use positive numeric item IDs. The first run copies only explicit account and character review preferences into EkoMerchants. The `junk` key still controls the merchant launcher. Cleared overrides remain cleared across restarts. No migration enables quick sell.
 
-EkoMerchants was named EkoMerchant before 0.44.0. On loading a supported database, `Profiles.new` moves each saved row and role binding to the new name, even with the module unloaded. An existing EkoMerchants row wins. Unknown keys and explicit false values move unchanged. Keep the binding names `EKOMERCHANT_REVIEW` and `EKOMERCHANT_TOGGLE_JUNK`, since WoW saves the player’s keys under them.
-
-A manual install can leave the old folder beside the new one. WoW loads addons alphabetically, so the old files run first. They only define idle frames, the review command and the two binding actions until the core applies the module. `E.Register` ignores the retired name and posts one local notice at login. EkoMerchants then replaces the binding actions and the handler under the same `SlashCmdList` key. Keep all module work behind Apply so this stays safe.
-
 The shared settings renderer accepts `{ key, label, button, help, action }` for a tool launcher. The key identifies a search destination. The core skips profile reads and writes for the action. Its callback opens the Bags tab without enabling sale listeners or spending a sale request. The review dialog listens for bag, data and combat events only while open.
 
 Within the EkoMerchants private table, use [B.Rules](../EkoMerchants/Rules.lua) for reads and edits. Read the current maps on demand because Reset and Undo replace the root.

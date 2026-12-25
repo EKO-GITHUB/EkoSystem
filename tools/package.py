@@ -8,7 +8,6 @@ from zipfile import ZipFile, ZipInfo, ZIP_STORED
 ROOT = Path(__file__).resolve().parents[1]
 ADDON = "EkoSystem"
 MODULES = ("EkoUI", "EkoBags", "EkoMerchants", "EkoTools", "EkoMaps", "EkoSocial", "EkoMinimaps")
-RETIRED = "EkoMerchant"  # Renamed to EkoMerchants in 0.44.0.
 # WoW discovers these at the addon roots, outside the TOC file lists.
 BINDINGS = {"EkoUI": "Bindings.xml", "EkoMerchants": "EkoMerchants/Bindings.xml",
             "EkoSocial": "EkoSocial/Bindings.xml"}

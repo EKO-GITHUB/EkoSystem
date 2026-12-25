@@ -15,7 +15,7 @@ return function(newClient, eq)
     local R, L = M.Rules, M.L
     s.fire("PLAYER_LOGIN")
     g.ContainerFrame_GenerateFrame(host)
-    s.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
+    s.bindings.J = "EKOMERCHANTS_TOGGLE_JUNK"
     s.mouseFocus = buttons[1]
     s.key("J")
     eq(g.EkoBagsDB, nil)

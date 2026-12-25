@@ -150,7 +150,7 @@ return function(newClient, eq, forever)
     eq(endTile.count.text, "250")
     endTile.handlers.OnEnter(endTile)
     eq(g.GameTooltip.link, "item:6")
-    s.bindings.J = "EKOMERCHANT_TOGGLE_JUNK"
+    s.bindings.J = "EKOMERCHANTS_TOGGLE_JUNK"
     s.mouseFocus = endTile
     s.key("J")
     eq(M.Rules.get(6), nil)

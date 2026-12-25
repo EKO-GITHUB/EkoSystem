@@ -95,7 +95,7 @@ local function toggle()
     end
 end
 
-BINDING_NAME_EKOMERCHANT_TOGGLE_JUNK = B.L.bindJunk
+BINDING_NAME_EKOMERCHANTS_TOGGLE_JUNK = B.L.bindJunk
 E.Bindings.ToggleJunk = E.KeyBinding(toggle, B)
 
 local function showBadge(button, show)

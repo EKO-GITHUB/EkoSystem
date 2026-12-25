@@ -16,22 +16,18 @@ return function(s)
         for attributes, code in xml:gmatch("<Binding%s+([^>]+)>(.-)</Binding>") do
             local name = assert(attributes:match('name="([^"]+)"'))
             local category = assert(attributes:match('category="([^"]+)"'))
-            -- A leftover folder can only repeat an action of its replacement.
-            local known = s.actions[name]
-            assert((not known or known.code == code) and not attributes:find("default="))
+            assert(not s.actions[name] and not attributes:find("default="))
             local run = assert(loadstring(code, "@" .. path))
-            s.actions[name] = { category = category, code = code, run = setfenv(run, env) }
+            s.actions[name] = { category = category, run = setfenv(run, env) }
         end
         return true
     end
 
     local versions = {}
-    -- The optional folder supplies the files of an addon installed under another name.
-    local function loadAddon(name, folder)
-        folder = folder or name
-        local dir = root and (root .. "/" .. folder) or (folder == "EkoSystem" and "." or folder)
+    local function loadAddon(name)
+        local dir = root and (root .. "/" .. name) or (name == "EkoSystem" and "." or name)
         local ns = {}
-        for path in io.lines(dir .. "/" .. folder .. ".toc") do
+        for path in io.lines(dir .. "/" .. name .. ".toc") do
             path = path:gsub("\r", ""):gsub("\\", "/")
             versions[name] = versions[name] or path:match("^## Version: (.+)")
             if path:match("%.lua$") then

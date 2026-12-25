@@ -161,7 +161,7 @@ return function(newClient, eq)
     core.Undo()
     eq(R.get(21), "keep")
     eq(R.get(101), "sell")
-    g.SlashCmdList.EKOMERCHANT()
+    g.SlashCmdList.EKOMERCHANTS()
     eq(panel.bags.selected, true)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")

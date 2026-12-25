@@ -4,24 +4,19 @@
 
 ## Upgrading
 
-Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchants`, `EkoTools`, `EkoMaps`, `EkoSocial` and `EkoMinimaps` folders out of `AddOns`. If you’re upgrading from a version before 0.44.0, move `EkoMerchant` too. From alpha.1, also move `EkoUI`. Leave your saved settings in `WTF`.
+Close WoW and back up `Interface` and `WTF`. Move the old `EkoSystem`, `EkoBags`, `EkoMerchants`, `EkoTools`, `EkoMaps`, `EkoSocial` and `EkoMinimaps` folders out of `AddOns`. If you’re upgrading from alpha.1, move `EkoUI` too. Leave your saved settings in `WTF`.
 
 Follow the [installation steps](../README.md#get-started). Check that all seven addon folders sit side by side directly inside `AddOns`.
 
-**EkoMerchant is now EkoMerchants.** The module has a new name and folder starting in 0.44.0. Your settings, assigned keys and Keep and Sell lists carry over. Open the review window with **/ekomerchants**. The older commands still work.
-
-- **Installing by hand?** Delete the old `EkoMerchant` folder from `AddOns`. If it’s still there, EkoSystem ignores the old module and reminds you in chat at each login.
-- **Turned EkoMerchant off for a character?** WoW lists EkoMerchants as a new addon and turns it on for everyone. Turn **EkoMerchants** off for that character in **AddOns** before you log in. Otherwise its automatic repairs can spend that character’s money.
+**From a version before 0.44.0**, EkoMerchants replaces EkoMerchant and starts with its defaults. Your old settings and assigned keys aren’t imported. **Auto-repair equipment** is on by default and spends your character’s money, even if you had turned EkoMerchant off in **AddOns**. Your Keep and Sell lists and junk learning progress stay. Delete the old `EkoMerchant` folder from `AddOns`. If it stays, both modules run. From any version before 0.47.0, assign your review and junk keys again under **Settings → Key Bindings → EkoSystem** in WoW.
 
 If you used the old **Junk shortcut**, assign it again under **Settings → Key Bindings → EkoSystem** in WoW. The old **Trash** shortcut and its character overrides no longer run. EkoSystem leaves the saved values in your profiles and never assigns a key for you.
 
 Starting in 0.22.0, **Auto-repair equipment** defaults to On for new and existing profiles. To pay for repairs manually, turn it off in **/eko → EkoMerchants → Repairs** before your next visit.
 
-If you enabled **Quick sell**, your choice carries over. Starting in 0.1.10, eligible items sell automatically when you open a merchant, without a click or confirmation. For manual sales only, turn off **EkoMerchants → Trash → Auto-sell junk** in **/eko** before your next visit.
+If you’re upgrading from **alpha.5 or earlier**, check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other EkoBags settings carry over, including **Sort on opening**, which defaults to On and moves items.
 
-If you’re upgrading from **alpha.5 or earlier**, check EkoBags in AddOns before opening your inventory. If enabled there, it now takes over your bags even if the old **Styled inventory** preference was Off. Your other settings carry over, including **Sort on opening**, which defaults to On and moves items.
-
-**From alpha.4** your existing profiles and keep list carry over. Replace the addon folders together so the shared symbol sheet is available.
+**From alpha.4** your EkoBags settings and keep list carry over. Replace the addon folders together so the shared symbol sheet is available.
 
 **From alpha.2 or alpha.3** the same parent still owns your profiles and keep list. EkoMerchants imports existing account and character review preferences once. Quick sell starts off. Previous role, class, specialization, talent slot and build overrides are ignored for bags and merchants. Check your active settings and keep list before sorting or selling. Alpha.1 used separate settings files and requires manual restoration.
 
@@ -161,7 +156,7 @@ After assigning the [junk binding](#key-bindings), hover over a bag item of any 
 
 A tiny bin in the top right of a slot marks junk with a known vendor sell price, including gray items you haven’t protected. It works away from merchants and with no key assigned. Sale checks still apply. Blizzard’s own coin in the top left follows the game’s rules independently.
 
-Both selling options start off. **Show review button at merchants** replaces **Review gray items** and keeps your preference. It adds **Review junk** beside the merchant. **/ekomerchants** toggles the same window, and so do the older **/ekomerchant** and **/ekobags**. With either selling option enabled, you can review and sell a page at the merchant.
+Both selling options start off. **Show review button at merchants** adds **Review junk** beside the merchant. **/ekomerchants** and **/ekobags** toggle the same window. With either selling option enabled, you can review and sell a page at the merchant.
 
 **Auto-sell junk** runs Quick sell once when a merchant opens, without confirmation. It sells eligible gray items and items on the Sell list. Unsafe openings, late prices, bag updates and settings edits never trigger a retry. The merchant button lets you offer the displayed count and total manually. **Include equipment in quick sell** defaults to Off and covers gray and marked equipment.
 

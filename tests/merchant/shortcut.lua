@@ -29,7 +29,7 @@ return function(newClient, eq)
     s.key("J")
     eq(g.EkoBagsDB, nil)
 
-    s.bindings["SHIFT-J"] = "EKOMERCHANT_TOGGLE_JUNK"
+    s.bindings["SHIFT-J"] = "EKOMERCHANTS_TOGGLE_JUNK"
     s.key("J")
     eq(R.get(22), nil)
     s.key("SHIFT-J")
@@ -43,7 +43,7 @@ return function(newClient, eq)
     eq(R.get(22), nil)
     eq(s.messages[#s.messages]:find(L.unsetJunk:format(rare.hyperlink), 1, true) ~= nil, true)
     eq(junkBadge(buttons[3]):IsVisible(), false)
-    s.bindings["SHIFT-J"], s.bindings.J = nil, "EKOMERCHANT_TOGGLE_JUNK"
+    s.bindings["SHIFT-J"], s.bindings.J = nil, "EKOMERCHANTS_TOGGLE_JUNK"
     s.mouseFocus = buttons[1]
     s.key("J")
     eq(R.get(21), "keep")
@@ -52,7 +52,7 @@ return function(newClient, eq)
     E.Undo()
     eq(badge:IsVisible(), true)
 
-    s.bindings.R = "EKOMERCHANT_REVIEW"
+    s.bindings.R = "EKOMERCHANTS_REVIEW"
     s.key("R")
     local panel = g.EkoMerchantsReview
     s.clickButton(panel.rows[2].mark)
@@ -66,11 +66,11 @@ return function(newClient, eq)
     eq(panel.rows[1].mark.selected, true)
     eq(badge:IsVisible(), true)
     g.SlashCmdList.EKOSYSTEM("reset all")
-    eq(s.bindings.J, "EKOMERCHANT_TOGGLE_JUNK")
+    eq(s.bindings.J, "EKOMERCHANTS_TOGGLE_JUNK")
     eq(junkBadge(buttons[2]):IsVisible(), false)
     eq(badge:IsVisible(), true)
     E.Undo()
-    eq(s.bindings.J, "EKOMERCHANT_TOGGLE_JUNK")
+    eq(s.bindings.J, "EKOMERCHANTS_TOGGLE_JUNK")
     eq(junkBadge(buttons[2]):IsVisible(), true)
     host:Hide()
     s.key("J")

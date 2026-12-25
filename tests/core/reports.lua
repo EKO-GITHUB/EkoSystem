@@ -196,11 +196,10 @@ return function(newClient, eq, forever)
         for key, value in pairs(changes) do to[key] = value end
         return to
     end
-    -- EkoMerchants was called EkoMerchant when this one was saved.
     local old = { module = "EkoBags", feature = "action", event = "ADDON_ACTION_FORBIDDEN", version = "0.37.1",
         client = "Forever", build = "1.60.1.71619", locale = "enUS", combat = false, first = 1, last = 1, count = 1,
-        message = "blocked", stack = "EkoMerchant/Merchant.lua:120\nEkoMerchants/Merchant.lua:130",
-        trail = "EkoBags/layout/A\nEkoMerchant/stock/B\nEkoBags/layout/A\nEkoMerchant/stock/B\nEkoMaps/events/C" }
+        message = "blocked", stack = "",
+        trail = "EkoBags/layout/A\nEkoMerchants/stock/B\nEkoBags/layout/A\nEkoMerchants/stock/B\nEkoMaps/events/C" }
     local tampered = copy(r, { targeting = "PRIVATE", cursor = 1, bag = 5, slot = 3, item = "PRIVATE", taint = "PRIVATE/GetBagID",
         open = "PRIVATE,worldMap,bags,PRIVATE", trail = "EkoBags/a/b xPRIVATE\nEkoBags/a/b x0\nEkoBags/a/c x2",
         stack = "Blizzard_X/PRIVATE me.lua:3\nInterface/AddOns/OtherAddon/PRIVATE.lua:3\nBlizzard_Menu/Menu.lua:5", private = "PRIVATE" })
@@ -214,8 +213,7 @@ return function(newClient, eq, forever)
     local list = saved.List()
     eq(#list, 4)
     for key, value in pairs(r) do eq(list[1][key], value) end
-    eq(list[2].trail, "EkoBags/layout/A x2\nEkoMerchant/stock/B x2\nEkoMaps/events/C")
-    eq(list[2].stack, old.stack)
+    eq(list[2].trail, "EkoBags/layout/A x2\nEkoMerchants/stock/B x2\nEkoMaps/events/C")
     report = saved.Report(list[2])
     eq(report:match("^WoW blocked an action from EkoBags\nWoW did not name a function EkoSystem knows\n[^\n]+\n\nDetails\n") ~= nil, true)
     lacks(report, "Slot taint")

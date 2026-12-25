@@ -4,10 +4,11 @@ import json
 import re
 import subprocess
 
-from package import ADDON, BINDINGS, MODULES, RETIRED, ROOT
+from package import ADDON, BINDINGS, MODULES, ROOT
 
 TOC = f"{ADDON}.toc"
 LEGACY_TOC = "EkoUI/EkoUI.toc"  # The suite manifest before 0.1.0-alpha.2.
+RETIRED = "EkoMerchant"  # The changelog covers all history, including this folder from before 0.44.0.
 SUFFIX_ORDER = {"alpha": 0, "beta": 1, None: 2}
 
 
@@ -50,7 +51,6 @@ def changelog(version):
 
     # Each bump closes the range since the previous bump. Include the push tail too.
     releases[version] = "HEAD"
-    # Earlier releases shipped the retired folder, so its commits still count.
     paths = [f":(glob){module}/**/*.{ext}" for module in (*MODULES, RETIRED) for ext in ("lua", "tga", "toc")]
     paths += [*BINDINGS.values(), f"{RETIRED}/Bindings.xml"]
     sections = []

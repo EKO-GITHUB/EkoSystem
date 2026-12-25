@@ -58,7 +58,7 @@ return function(newClient, eq)
     s, g, E, B = setup(newClient)
     g.MerchantFrame:Show()
     s.fire("MERCHANT_SHOW")
-    g.SlashCmdList.EKOMERCHANT()
+    g.SlashCmdList.EKOMERCHANTS()
     local review = g.EkoMerchantsReview
     eq(review.sell:IsEnabled(), false)
     local row = review.rows[1]
