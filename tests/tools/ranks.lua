@@ -58,6 +58,20 @@ return function(newClient, eq)
     eq(below.section, nil)
     eq(below.title.point[2], row.title.point[2]+20)
     eq(below.title.text, T.L.ranksLower)
+    -- A connector fills the indent of the child and no other row has one.
+    for _, other in ipairs(window.rows.EkoTools) do eq(other.child ~= nil, other == below) end
+    local mark = below.child
+    eq(mark:IsVisible() and mark.stem:IsVisible(), true)
+    eq(mark:IsMouseEnabled() or mark.stem:IsMouseEnabled() or false, false)
+    eq(table.concat({ mark.point[1], mark.point[3], mark.point[4], mark.point[5] }, " "), "RIGHT LEFT -6 0")
+    eq(mark.point[2], below.title)
+    eq(below.title.point[2]+mark.point[4]-mark:GetWidth(), row.title.point[2]+2)
+    eq(table.concat({ mark.stem.point[1], mark.stem.point[3], mark.stem.point[4], mark.stem.point[5] }, " "),
+        "BOTTOMLEFT BOTTOMLEFT 0 0")
+    eq(mark.stem.point[2], mark)
+    eq(mark.stem:GetHeight(), mark:GetWidth())
+    eq(mark.stem:GetWidth(), mark:GetHeight())
+    for i = 1, 4 do eq(mark.color[i] == E.Widgets.muted[i] and mark.stem.color[i] == mark.color[i], true) end
     eq(below.title:GetUnboundedStringWidth() <= below.title:GetWidth(), true)
     eq(below.action.label:GetUnboundedStringWidth() <= below.action.label:GetWidth(), true)
     window.search:SetText(T.L.ranksLower)

@@ -178,6 +178,9 @@ return function(newClient, eq, forever)
     local row = f.rows[groups[3]][3]
     eq(child.point[2]-parent.point[2], 20)
     eq(row.icon.point[2]-f.rows[groups[3]][2].icon.point[2], 20)
+    eq(f.rows[groups[3]][2].child, nil)
+    eq(row.child.point[2], row.icon)
+    eq(child.child, nil) -- The menu only indents.
     eq(child:IsEnabled(), false)
     eq(child.check:IsVisible(), true)
     eq(row.toggle:IsEnabled(), false)
