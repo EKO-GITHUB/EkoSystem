@@ -1,5 +1,6 @@
 /dist/
 /.worktrees/
+/roadmap.md
 .build/
 __pycache__/
 *.pyc
