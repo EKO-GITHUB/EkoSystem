@@ -47,12 +47,12 @@ end
 -- between position updates, including when turning in place.
 local function turn(bar, force)
     local facing
-    if bar.bearing and not bar.blocked and type(GetPlayerFacing) == "function" then
+    if bar.bearing and not M.stopped("Facing", bar) and type(GetPlayerFacing) == "function" then
         local ok, value = pcall(GetPlayerFacing)
         if ok then
             facing = value
         else
-            bar.blocked = true
+            M.block("Facing", bar)
             bar:SetScript("OnUpdate", nil)
         end
     end
@@ -65,18 +65,18 @@ local function turn(bar, force)
 end
 
 local rotate = E.Diagnostics.Guard(M, "navigation", "OnUpdate", function(bar)
-    if not InCombatLockdown() then turn(bar) end
+    turn(bar)
 end)
 
 function M.updateRoute()
     local p = M.destination
-    if p and not InCombatLockdown() and not (M.sample and M.sample:IsShown()) then
+    if p and M.drawable() and not (M.sample and M.sample:IsShown()) then
         M.route = M.route or W.Waypoint()
         local bar = M.route
         bar.name = M.destinationLabel
         bar.fallback, bar.bearing, bar.range = bearing(p, bar.name)
         turn(bar, true)
-        bar:SetScript("OnUpdate", bar.bearing and not bar.blocked and GetPlayerFacing and rotate or nil)
+        bar:SetScript("OnUpdate", bar.bearing and not M.stopped("Facing", bar) and GetPlayerFacing and rotate or nil)
     elseif M.route then
         M.route:SetScript("OnUpdate", nil)
         M.route:Hide()

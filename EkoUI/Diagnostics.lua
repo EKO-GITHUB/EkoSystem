@@ -514,6 +514,7 @@ function D.Fail(owner)
     owner.failed = true
     if owner.deferDisable and InCombatLockdown() then
         deferred[owner] = true
+        if owner.Suspend then D.Call(owner.name, "module", "Suspend", owner.Suspend, owner) end
     else
         D.Call(owner.name, "module", "Disable", owner.Disable, owner)
     end

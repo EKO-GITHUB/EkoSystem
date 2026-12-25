@@ -176,7 +176,7 @@ return function(newClient, eq, forever)
     end
 
     -- Parent visibility and gamepad transitions release the anchor. Combat
-    -- defers native edits, including a change to the Retail counter.
+    -- keeps it and follows a change to the Retail counter.
     map:Hide()
     eq(reset.point[3], "TOPRIGHT")
     map:Show()
@@ -188,13 +188,13 @@ return function(newClient, eq, forever)
     trim:Hide()
     s.fire("INPUT_DEVICE_INTERFACE_TRANSITION")
     layout(true)
-    local before = reset.point
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
     if not forever then filter.FilterCounter:Hide() end
     reset:Hide()
     reset:Show()
-    eq(reset.point, before)
+    eq(reset.point[4], forever and 12 or -28)
+    layout(true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(reset.point[4], forever and 12 or -28)

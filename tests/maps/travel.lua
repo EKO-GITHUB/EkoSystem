@@ -320,11 +320,11 @@ return function(newClient, eq, forever)
     eq(first:GetFrameLevel(), map.flightLevel)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(v.travel, nil)
-    eq(first:IsShown(), false)
+    eq(first:IsShown(), true)
     reads = taxiReads
     s.fire("TAXI_NODE_STATUS_CHANGED")
-    eq(taxiReads, reads)
+    eq(taxiReads > reads, true)
+    eq(first:IsShown(), true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     map:Hide()

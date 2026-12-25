@@ -152,13 +152,13 @@ return function(newClient, eq, forever)
     eq(draws, 6)
     expect(164, 393, 129, 762)
 
-    -- In combat the minimap follows. The world map waits for the end.
+    -- Both maps keep following in combat.
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(M.view.travel, nil)
+    expect(164, 393, 129, 762)
     eq(listening(), true)
     changed(164)
-    eq(select(2, t.icons())[1] ~= nil, true)
+    expect(unpack(all))
     local count = t.icons()
     eq(count, #all+2)
     s.combat = false

@@ -79,8 +79,8 @@ return function(newClient, eq, forever)
     set("minimapIcons", true)
     eq(events.QUEST_TURNED_IN, true)
 
-    -- Picking a copy up hides it on both, also while the world map is closed
-    -- for combat. Losing it brings it back.
+    -- Picking a copy up hides it on both, also in combat. Losing it brings
+    -- it back.
     carried = 1
     s.fire("BAG_UPDATE_DELAYED")
     eq(#v.travel, 0)
@@ -91,11 +91,12 @@ return function(newClient, eq, forever)
     eq(t.icons(), 1)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(v.travel, nil)
+    eq(#v.travel, 1)
     eq(events.BAG_UPDATE_DELAYED, true)
     carried = 1
     s.fire("BAG_UPDATE_DELAYED")
     eq(t.icons(), 0)
+    eq(#v.travel, 0)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(#v.travel, 0)

@@ -207,9 +207,11 @@ return function(newClient, eq, forever)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
     dismissed()
-    eq(button:IsVisible(), false)
+    eq(button:IsVisible(), true)
+    eq(button:IsEnabled(), false)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
+    eq(button:IsEnabled(), true)
     open()
     child(map, "GamepadMapTrimTexture")
     s.fire("INPUT_DEVICE_INTERFACE_TRANSITION")

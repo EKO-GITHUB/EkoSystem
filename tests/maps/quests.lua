@@ -125,9 +125,10 @@ return function(newClient, eq, forever)
     g.QuestLogQuests_Update("Westfall", false)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(section:IsShown(), false)
+    eq(section:IsShown(), true)
     g.QuestLogQuests_Update("Stranglethorn", true)
-    eq(section:IsShown(), false)
+    eq(section.label.text, "Stranglethorn")
+    eq(section:IsShown(), true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(section.label.text, "Stranglethorn")

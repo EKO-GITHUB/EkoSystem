@@ -248,7 +248,7 @@ The silver line marks the current map. Hover over a shortened name to see it in 
 
 The quest list follows the map style. Click a silver plus to open a zone or a minus to collapse it. Search, scrolling, quest tracking and right-click menus work as usual. The game keeps its quest colors, count warnings and detail pages.
 
-Turn on a world map feature or change **Window size** or **Window opacity** to use the window controls. They appear outside combat on the smaller map. Maximizing the map gives Blizzard control of the full screen.
+Turn on a world map feature or change **Window size** or **Window opacity** to use the window controls. They appear on the smaller map and hide during combat. Maximizing the map gives Blizzard control of the full screen.
 
 - **Drag the middle of the title bar** to move the window. All characters on this account share its position. **Right-click the title bar** to reset the position.
 - **Hold the left mouse button on the bottom-right triangle** and drag. The map resizes as you move, keeping the top left fixed. Release to save **Window size** in 5% steps from 75% to 130%. The tooltip shows which setting changes. The grip updates Account unless you already have a Character override.
@@ -263,6 +263,14 @@ Turn on a world map feature or change **Window size** or **Window opacity** to u
 - A dimmed **eye** means there are no confirmed missing areas to highlight or EkoMaps can’t show exploration data here. Hover to see why. If EkoMaps can’t read an objective, check the named area in your achievements. The game awards exploration credit. A completed checklist stays available. Return to a supported zone with unexplored areas to resume your previous setting.
 - **Reveal unexplored terrain** shows undiscovered areas in gray on [supported zone maps](research/map-art.md). Visit an area to reveal its normal colors and earn exploration credit. Other maps keep their original appearance.
 - **Exploration guide** shows names as you hover. **Explored** appears only for areas the game reports as explored. Open **Map guide** to search the current map’s landmarks, passages and dungeon entrances. Scroll through the results or search by name. The guide follows the displayed map. A point you’ve started editing keeps its original map. Available landmarks vary by map and client.
+
+### The map in combat
+
+The map looks the same in combat, whether it was already open or you open it during the fight. It keeps your style, window size, position and opacity. Icons, pins, coordinates, area names, the **eye** and the waypoint arrow keep working.
+
+Changes wait until combat ends. The pin, compass and gear buttons are dimmed, and hovering over them tells you why. You can’t move or resize the window, edit pins, set a destination or change settings. Clicking a zone crossing doesn’t open the neighboring map. Blizzard’s own map controls work as usual.
+
+If WoW blocks part of this in combat, only that part pauses during fights. It works again when combat ends.
 
 ### Travel
 
@@ -361,7 +369,7 @@ Coordinates run from 0 to 100. Both `42,5 61,2` and `42.5, 61.2` work. Use up to
 
 With Waypoints on, EkoMaps uses free shortcuts only. Type `/ekomap help` to see yours. It accepts TomTom’s `/way`, `/tway` and `/tomtomway` syntax for one destination. EkoMaps also accepts `/waypoint`, `/tomtom 42.5 61` and `/tomtom way 42.5 61`. Bare `/tomtom` opens EkoMaps settings and `/tomtom help` prints help when EkoMaps owns the command. If you use TomTom, its commands stay with TomTom. Use `/ekomap` for EkoMaps.
 
-Each destination replaces the last. Map tools pause during combat. Reloading or turning Waypoints off ends guidance. Clearing a destination leaves saved pins, tracked quests and Blizzard’s waypoint intact.
+Each destination replaces the last. The arrow keeps working in combat, but you can only set, change or clear a destination outside combat. Reloading or turning Waypoints off ends guidance. Clearing a destination leaves saved pins, tracked quests and Blizzard’s waypoint intact.
 
 ## EkoSocial
 
