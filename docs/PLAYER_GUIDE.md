@@ -136,7 +136,7 @@ When **EkoMerchants** is enabled in **AddOns**, Blizzard’s shop and buyback ta
 
 The **Merchant** tab shows the stock in a compact list with two columns. Use the wheel or drag the scrollbar. Up to twelve items fit at once, or eight at the largest font size. Type part of a name in **Search stock** to find offers from any page in Blizzard’s current filter. Enter leaves the search field. Escape or the **×** clears it. Each item shows the price per bundle, the quantity for bundles larger than one and any stock limit. Hover over an item for its full name and tooltip or over an alternate cost for its details.
 
-Right-click an item to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **To sell** still uses pages so you can check each batch before selling.
+Right-click anywhere on an item to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **To sell** still uses pages so you can check each batch before selling.
 
 During combat, with gamepad controls or when EkoMerchants can’t verify the window or its offers or fit a full price, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchants** in **AddOns** and reload.
 

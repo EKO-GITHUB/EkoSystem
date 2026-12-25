@@ -80,7 +80,7 @@ SYSTEMS = {
                        "GetValue SetValue SetEnabled IsEnabled",
     "SimpleButtonAPI": "Click RegisterForClicks IsEnabled SetEnabled SetMotionScriptsWhileDisabled GetNormalTexture GetPushedTexture GetHighlightTexture GetDisabledTexture",
     "SimpleScriptRegionAPI": "GetBottom GetRight GetLeft GetTop GetHeight GetWidth GetCenter IsRectValid IsMouseEnabled EnableMouseWheel "
-                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse IsMouseMotionFocus IsMouseOver SetScript",
+                             "IsProtected IsAnchoringRestricted HookScript Show Hide IsShown IsVisible EnableMouse SetMouseClickEnabled IsMouseMotionFocus IsMouseOver SetScript",
     "PlayerInteractionManager": "IsInteractingWithNpcOfType",
     "GossipInfo": "GetOptions GetNumAvailableQuests GetNumActiveQuests ForceGossip SelectOption "
                   "SelectOptionByIndex GossipOptionUIInfo GossipOptionStatus",

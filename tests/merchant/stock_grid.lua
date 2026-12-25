@@ -178,6 +178,21 @@ return function(newClient, eq)
     E.Widgets.ApplyFont(nil, nil)
     eq(f.scroll.max, 10)
     eq(cells[12]:IsVisible(), true)
+    -- Pixel rounding can add a fraction to the line height at some UI scales.
+    s.leading = 0.9
+    s.fire("MERCHANT_UPDATE")
+    eq(f.scroll.max, 10)
+    eq(cells[12]:IsVisible(), true)
+    eq(2*cells[1].label:GetLineHeight() <= cells[1].label:GetHeight(), true)
+    s.leading = nil
+    s.fire("MERCHANT_UPDATE")
+    -- A cost shows its own tooltip and leaves the click to its cell.
+    for _, cell in ipairs(cells) do
+        for _, part in ipairs(cell.parts) do
+            eq(part:IsMouseEnabled(), true)
+            eq(part.clicks, false)
+        end
+    end
 
     -- The last offer has no neighbor. Its cell and tooltip follow the scroll.
     s.hover(cells[12])

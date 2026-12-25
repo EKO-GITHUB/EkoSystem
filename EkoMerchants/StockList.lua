@@ -71,7 +71,9 @@ local function makeCell(list, guard)
         part.icon = W.Icon(part, 0, 0, 14)
         part.icon:ClearAllPoints()
         part.icon:SetPoint("RIGHT")
+        -- Show the cost's tooltip, but let the cell receive the click.
         part:EnableMouse(true)
+        part:SetMouseClickEnabled(false)
         tooltip(part, guard)
         cell.parts[i] = part
     end
@@ -79,8 +81,9 @@ local function makeCell(list, guard)
 end
 
 -- A cell always holds three lines of text. Larger fonts get fewer, taller rows.
+-- Ignore a fraction from pixel rounding. The spare units in seat cover it.
 local function arrange(f)
-    textHeight = math.floor(S.expect(ruler:GetLineHeight(), "number") + 0.5)
+    textHeight = math.floor(S.expect(ruler:GetLineHeight(), "number"))
     local count = math.min(rows, math.floor(area/(3*textHeight+2)))
     assert(textHeight > 0 and count > 0)
     if f.capacity == count*columns then return end
