@@ -845,6 +845,18 @@ function W.Breadcrumb(parent, x, y, width)
     return f
 end
 
+-- Connect a child setting to the row above. Anchor to its icon or label, since
+-- the label moves up when the breadcrumb shows.
+function W.ChildMark(row, target)
+    local mark = W.Block(row, 0, 0, 12, 2, W.muted)
+    mark:ClearAllPoints()
+    mark:SetPoint("RIGHT", target, "LEFT", -6, 0)
+    mark.stem = W.Block(row, 0, 0, 2, 12, W.muted)
+    mark.stem:ClearAllPoints()
+    mark.stem:SetPoint("BOTTOMLEFT", mark, "BOTTOMLEFT", 0, 0)
+    return mark
+end
+
 function W.Separator(parent, x, y, width)
     return W.Block(parent, x, y, width, 1, W.raised)
 end

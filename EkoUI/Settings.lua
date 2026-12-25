@@ -77,6 +77,7 @@ local function makeRow(parent, y, height, opt)
     row.titleWidth = 382-inset
     row.title = W.Label(row, inset, 0, row.titleWidth, height)
     if opt.parent then W.SetFittedText(row.title, opt.label) else row.title:SetText(opt.label) end
+    if opt.parent then row.child = W.ChildMark(row, row.icon or row.title) end
     row.path = W.Breadcrumb(row, inset, height-23, row.titleWidth)
     local function edit(value)
         if preview or InCombatLockdown() then return end
