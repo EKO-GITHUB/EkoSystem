@@ -16,7 +16,7 @@ return function(newClient, eq)
     E.OpenModule(T)
     local window = g.EkoSystemOptions
     local row = window.rows.EkoTools[3]
-    eq(row.section.label.text, T.L.dialogue)
+    eq(row.section.label.text, T.L.automation)
     eq(row.value, false)
     E.Widgets.ApplyFont(nil, 20)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)

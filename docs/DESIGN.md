@@ -14,13 +14,13 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, travel markers, Forever dungeon entrances, services and library books, their minimap icons, personal pins and one local waypoint |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
-| EkoBars | Action layout | Individual bars, visibility, paging and optional rank suggestions |
+| EkoBars | Action layout | Individual bars, visibility and paging |
 | EkoAuras | Visible status effects | Player buffs, debuffs and permitted reminders |
 | EkoCooldowns | Available spell timing displays | Blizzard viewer styling, group information where accessible |
 | EkoSocial | Nearby public emotes | Separate switches for buffs, resurrections, gifts and nearby level-ups. One shared Ask or Automatic response mode. [Detection and restrictions](../EkoSocial/README.md) |
 | EkoMinimaps | Minimap outline, zoom, addon buttons and surrounding controls | Square shape, automatic zoom-out, addon buttons always, on hover or in Blizzard’s menu, and separate hover groups per client |
 | EkoChat | Conversations and filtering | Appearance, channels and guild filtering |
-| EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. Optional low breath warning. |
+| EkoTools | Travel and small utilities | Flight times, progress, ground speed and bar placement. Optional opening of single NPC services. Optional spell rank upgrades. Optional low breath warning. |
 
 EkoUI, EkoBags, EkoMerchants, EkoTools, EkoMaps, EkoSocial and EkoMinimaps ship together. The six feature modules allow only account and character scope. This restriction applies at resolution, edit and binding time. General is account-wide. The following role example applies to future role-aware modules. Future modules can register without modifying the framework. Navigation, quest databases, loot references, audio, encounters and market data can each have independent switches within the same download.
 
@@ -286,6 +286,12 @@ Save only item IDs and completed visit counts in `EkoBagsDB.junkVisits`, shared 
 [Services.lua](../EkoTools/Services.lua) handles one ordinary service on the first gossip page. See the [reviewed client and addon behavior](research/npc-services.md). The Account and Character switch starts Off, has its own listeners and never enables travel, selling or inventory features. An actual merchant opening still follows the separate EkoMerchants visit rules.
 
 Consume the opening even if Shift, quests, another option, combat or unavailable data prevent selection. Recheck a safe candidate once on the next frame, after other listeners have run. Compare the NPC GUID, base service icon, optional ID and order index. Require the visible standard frame and a live gossip interaction. Cancel on interruption, another selection, close or disable. Leave Blizzard’s automatic path and all confirmation handling intact. A denied or failed request stops service selection for the session.
+
+### Spell ranks
+
+[Ranks.lua](../EkoTools/Ranks.lua) moves plain spell buttons and click bindings to the highest known rank. See the [client contract and addon comparison](research/spell-ranks.md). The Account and Character switch starts Off and has its own listeners. Each scan reads the player’s spellbook once and compares the numbers printed on spells with the same name. Never rely on the client’s rank chains. Move only to a higher number. When two spells share the highest one, take the spell WoW casts by that name or leave the button alone. Wait for text that has not loaded and request it once. Macros, items, flyouts and the assisted combat button stay untouched.
+
+Scan on activation, after entering the world and one second after the last spell change. Nothing polls. Combat and a carried item each wait for their own event. Before each placement, check combat, the cursor and the slot again, then read the slot to confirm the move. Write the click bindings once, never while Blizzard’s window is open. Print one local chat line per scan with the moved spells. A denied or failed operation stops its half, buttons or click bindings, for the session. The other half, flights, NPC services and the breath warning keep running. Opting out cancels the wait and leaves moved buttons in place.
 
 ### Low breath warning
 

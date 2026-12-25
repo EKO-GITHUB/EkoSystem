@@ -112,7 +112,14 @@ SYSTEMS = {
     # Known marks at merchants. GetMerchantItem and IsCosmeticItem are under TooltipInfo
     # and Item. The toy, pet and heirloom lookups lack generated declarations.
     "MountJournal": "GetMountFromItem GetMountInfoByID",
-    "SpellBook": "IsSpellKnown",
+    "SpellBook": "IsSpellKnown GetNumSpellBookSkillLines GetSpellBookSkillLineInfo GetSpellBookItemInfo "
+                 "SpellBookItemInfo SpellBookSkillLineInfo",
+    # Known ranks, their printed text and click bindings for spell rank upgrades.
+    "SpellBookConstants": "SpellBookItemType SpellBookSpellBank",
+    "Spell": "GetSpellName GetSpellSubtext GetSpellIDForSpellIdentifier PickupSpell RequestLoadSpellData IsSpellDataCached",
+    "ClickBindings": "GetProfileInfo SetProfileByInfo",
+    "ClickBindingsConstants": "ClickBindingInfo ClickBindingType",
+    "GamepadUI": "GetFirstGamepadActionStorageSlotIndex IsValidGamepadActionStorageSlotIndex",
     "TransmogItems": "PlayerHasTransmogByItemInfo",
     "TooltipInfoShared": "TooltipDataLineType",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
@@ -242,6 +249,15 @@ FRAME_FILES = [
     "Blizzard_MirrorTimer/Mainline/MirrorTimer.lua",
     "Blizzard_MirrorTimer/Mainline/MirrorTimer.xml",
     "Blizzard_SharedXML/Mainline/SoundKitConstants.lua",
+    # GetActionInfo and PlaceAction lack generated declarations. These callers show
+    # the drop on a button, the assisted combat subtype, the gamepad storage slots,
+    # the fourth GetCursorInfo result and the profile the open window saves.
+    "Blizzard_ActionBar/Shared/ActionButton.lua",
+    "Blizzard_ActionBar/Mainline/AssistedCombatManager.lua",
+    "Blizzard_GamepadActionBars/ActionBindingUtil.lua",
+    "Blizzard_ClickBindingUI/Blizzard_ClickBindingUI.lua",
+    # ShowAllSpellRanks filters the spellbook window, not the entries it reads.
+    "Blizzard_PlayerSpells/SpellBook/Blizzard_SpellBookFrame.lua",
     # UnitPosition movement sampling and its fourth result (world map ID).
     "Blizzard_BoostTutorial/Blizzard_TutorialLogic.lua",
     "Blizzard_PTRFeedback/Blizzard_PTRFeedback.lua",

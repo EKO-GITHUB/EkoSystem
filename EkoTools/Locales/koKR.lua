@@ -17,11 +17,17 @@ L.speed = "%d야드/초"
 L.conflict = "%s에서도 비행 시간을 표시합니다. 타이머가 겹치면 여기에서 %s 기능을 끄세요."
 L.credit = "비행 시간 데이터 제공 · InFlight"
 
-L.dialogue = "대화"
+L.automation = "자동화"
 L.services = "NPC 서비스 자동 열기"
 L.servicesHint = "선택지가 하나뿐이면 상점, 은행, 상급자 또는 비행 지도를 엽니다. Shift를 누르고 있으면 건너뜁니다. 자동 수리와 자동 판매 설정은 그대로 적용됩니다."
 L.serviceKeywords = "대화 상인 은행원 직업 전문가 비행 조련사"
 L.serviceConflict = "%s에서도 대화를 선택합니다. 중복 선택을 막으려면 여기에서 %s 기능을 끄세요."
+
+L.ranks = "주문 레벨 자동 올리기"
+L.ranksHint = "전투 중이 아닐 때 주문 버튼과 클릭 시전 설정을 배운 가장 높은 레벨로 바꿉니다. 낮은 레벨을 유지하려면 매크로를 사용하세요."
+L.ranksMoved = "가장 높은 레벨로 바꿨습니다: %s."
+L.rankKeywords = "행동 단축바 버튼 클릭 시전 상급자 새 레벨"
+L.ranksConflict = "%s에서도 주문 레벨을 올립니다. 하나만 사용하려면 여기에서 %s 기능을 끄세요."
 
 L.warnings = "경고"
 L.breath = "숨 부족 경고"

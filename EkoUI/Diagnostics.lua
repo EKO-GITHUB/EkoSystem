@@ -136,6 +136,7 @@ local actions = {
     SetOverrideBinding = true, SetOverrideBindingClick = true, ClearOverrideBindings = true, SetAttribute = true,
     SetMaskTexture = true, SetZoom = true,
     TakeTaxiNode = true, TaxiRequestEarlyLanding = true, SelectOptionByIndex = true,
+    PickupSpell = true, PlaceAction = true, SetProfileByInfo = true,
 }
 
 local wrappers = { pcall = true, xpcall = true, securecall = true, securecallfunction = true,

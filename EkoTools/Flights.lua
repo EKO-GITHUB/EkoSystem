@@ -255,7 +255,7 @@ local function onEvent(_, event, name, action)
         session, recent = nil, nil
         stop()
     elseif (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN")
-        and not secret(name) and name == T.name and not T.IsServiceAction(action) then
+        and not secret(name) and name == T.name and not T.IsServiceAction(action) and not T.RankAction(action) then
         suspend()
     end
 end

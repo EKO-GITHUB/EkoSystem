@@ -16,11 +16,17 @@ L.speed = "%d yd/s"
 L.conflict = "%s also tracks flights. Turn off %s here to avoid a second timer."
 L.credit = "Flight time data from InFlight."
 
-L.dialogue = "Dialogue"
+L.automation = "Automation"
 L.services = "Auto-open NPC services"
 L.servicesHint = "Open a shop, bank, trainer or flight map only when it’s the sole choice. Hold Shift to bypass. Auto-repair and auto-sell settings still apply."
 L.serviceKeywords = "gossip merchant vendor banker flight master"
 L.serviceConflict = "%s also selects dialogue. Turn off %s here to avoid selecting twice."
+
+L.ranks = "Auto-upgrade spell ranks"
+L.ranksHint = "Move spell buttons and click bindings to the highest rank you know, outside combat. To keep a lower rank, use a macro."
+L.ranksMoved = "Moved to the highest rank: %s."
+L.rankKeywords = "action bar buttons click casting trainer new rank"
+L.ranksConflict = "%s also upgrades spell ranks. Turn off %s here to use only one."
 
 L.warnings = "Warnings"
 L.breath = "Low breath warning"

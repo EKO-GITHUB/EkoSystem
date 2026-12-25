@@ -17,11 +17,17 @@ L.speed = "%d yd/s"
 L.conflict = "%s também mostra a duração dos voos. Desative %s aqui para evitar um segundo cronômetro."
 L.credit = "Dados de duração dos voos fornecidos pelo InFlight."
 
-L.dialogue = "Diálogos"
+L.automation = "Automação"
 L.services = "Abrir serviços de PNJs"
 L.servicesHint = "Abre a loja, o banco, o instrutor ou o mapa de voo se for a única opção. Segure Shift para ignorar. As opções de reparo e venda automáticos continuam valendo."
 L.serviceKeywords = "conversa comerciante vendedor banqueiro mestre de voo"
 L.serviceConflict = "%s também escolhe diálogos. Desative %s aqui para evitar uma seleção dupla."
+
+L.ranks = "Elevar grau dos feitiços"
+L.ranksHint = "Troca os botões de feitiço e os atalhos de clique para o maior grau que você conhece, fora de combate. Para manter um grau menor, use uma macro."
+L.ranksMoved = "Trocado para o maior grau: %s."
+L.rankKeywords = "barra de ação botões lançar com clique instrutor novo grau"
+L.ranksConflict = "%s também eleva o grau dos feitiços. Desative %s aqui para usar apenas um."
 
 L.warnings = "Avisos"
 L.breath = "Aviso de pouco fôlego"
