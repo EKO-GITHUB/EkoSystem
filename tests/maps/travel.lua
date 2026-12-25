@@ -179,6 +179,36 @@ return function(newClient, eq, forever)
     s.fire("TAXI_NODE_STATUS_CHANGED")
     eq(#v.travel, forever and 1 or 0)
     if forever then eq(first.position.name, E.Widgets.GlyphText("flight") .. " · Area 271") end
+    local function stations(...)
+        map:OnMapChanged()
+        eq(#v.travel, select("#", ...))
+        for i, name in ipairs({ ... }) do
+            eq(v.travel[i].name, E.Widgets.GlyphText("flight") .. " · " .. name)
+        end
+    end
+    -- The Eastern Plaguelands towers can only be learned on Retail.
+    map.id = forever and 1423 or 23
+    nodes = { site("Plaguewood", 0.2, 0.3, 84, 0), site("Northpass", 0.5, 0.2, 85, 0),
+        site("Eastwall", 0.6, 0.4, 86, 0), site("Crown Guard", 0.35, 0.7, 87, 0),
+        site("Light's Hope", 0.71699, 0.49555, 67, 2) }
+    if forever then stations("Light's Hope")
+    else stations("Plaguewood", "Northpass", "Eastwall", "Crown Guard", "Light's Hope") end
+    -- Only druids can fly from Nighthaven, each from their own faction's stop.
+    map.id = forever and 1450 or 80
+    nodes = { site("Nighthaven A", 0.44, 0.45, 62, 2), site("Nighthaven H", 0.45, 0.46, 63, 1),
+        site("Moonglade A", 0.47912, 0.6711, 49, 2), site("Moonglade H", 0.3215, 0.66335, 69, 1) }
+    local unitClass, class = g.UnitClass, "PRIEST"
+    g.UnitClass = function() return "Class", class end
+    stations("Moonglade A")
+    class = "DRUID"
+    stations("Nighthaven A", "Moonglade A")
+    faction = "Horde"
+    stations("Nighthaven H", "Moonglade H")
+    class = secret
+    stations("Moonglade H")
+    g.UnitClass = nil
+    stations("Moonglade H")
+    g.UnitClass, faction = unitClass, "Alliance"
     map.id, nodes = wet, {}
     map:OnMapChanged()
     s.clickButton(options.scopes[2])

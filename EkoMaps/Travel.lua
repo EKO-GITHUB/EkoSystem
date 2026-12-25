@@ -40,6 +40,18 @@ local function links(id, list, pois, zone)
     end
 end
 
+-- The client also lists stations most players can never use. Only druids fly
+-- from Nighthaven, and on Forever nobody can learn the four PvP towers in the
+-- Eastern Plaguelands. See docs/research/map-travel.md.
+local forever = WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
+local function usable(node)
+    if node == 62 or node == 63 then
+        local _, class = read(UnitClass, "player")
+        return class == "DRUID"
+    end
+    return not forever or node < 84 or node > 87
+end
+
 local function flights(id, list, faction, seen)
     local groups = Enum and Enum.FlightPathFaction
     local nodes = read(C_TaxiMap and C_TaxiMap.GetTaxiNodesForMap, id)
@@ -49,7 +61,7 @@ local function flights(id, list, faction, seen)
             seen[node.nodeID] = true
             local side = node.faction
             if M.number(side) and (side == groups.Neutral or faction == "Alliance" and side == groups.Alliance
-                or faction == "Horde" and side == groups.Horde) then
+                or faction == "Horde" and side == groups.Horde) and usable(node.nodeID) then
                 local p = M.landmark(id, node)
                 -- Blizzard leaves retired stations on top of working ones. Translated
                 -- names keep this prefix. See docs/research/map-travel.md.
