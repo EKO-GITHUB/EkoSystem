@@ -29,14 +29,10 @@ function M.travelMenu(root, gear)
     button.glyph:SetPoint("TOPLEFT", 3, -2)
     button.arrow = W.Glyph(button, 23, 5, 14, "down")
     button.menu, button.nav = menu, true
-    button:HookScript("OnEnter", function(self)
-        if not menu:IsVisible() then W.ShowTooltip(self, L.worldIcons, L.travelHint) end
+    M.describeTool(button, function()
+        if not menu:IsVisible() then return L.worldIcons, L.travelHint end
     end)
-    button:HookScript("OnLeave", W.HideTooltip)
-    button:HookScript("OnHide", function(self)
-        W.HideTooltip(self)
-        menu:Hide()
-    end)
+    button:HookScript("OnHide", function() menu:Hide() end)
     menu:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, -2)
 
     local groups = M.subpage.groups
@@ -130,9 +126,9 @@ function M.travelMenu(root, gear)
     end)
     menu:SetScript("OnHide", function(self)
         self:UnregisterAllEvents()
-        button:SetState(false)
+        button:SetState(false, not M.locked())
         W.SetGlyph(button.arrow, "down")
-        if not M.worldEnabled and not InCombatLockdown() then M.refresh() end
+        if not M.worldEnabled then M.refresh() end
     end)
     return button
 end

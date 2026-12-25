@@ -87,7 +87,7 @@ return function(newClient, eq)
     command("50 50")
     eq(M.destination.x, 0.1)
     eq(f:IsVisible(), false)
-    eq(M.route:IsShown(), false)
+    eq(M.route:IsShown(), true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(M.route:IsShown(), true)

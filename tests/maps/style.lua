@@ -154,6 +154,10 @@ return function(newClient, eq, forever)
     E.Refresh()
     eq(#s.frames, frames)
     for i = 1, 3 do
+        if i == 2 then
+            s.combat = true
+            s.fire("PLAYER_REGEN_DISABLED")
+        end
         s.moving = true
         s.fire("PLAYER_STARTED_MOVING")
         if registered then map:SetAlpha(1) end
@@ -162,6 +166,8 @@ return function(newClient, eq, forever)
         s.fire("PLAYER_STOPPED_MOVING")
         eq(map:GetAlpha(), 1)
     end
+    s.combat = false
+    s.fire("PLAYER_REGEN_ENABLED")
     map.full = true
     expand:Hide()
     restore:Show()

@@ -100,12 +100,20 @@ return function(newClient, eq)
     M.panel:Hide()
     eq(bar:IsShown(), true)
     eq(type(bar.handlers.OnUpdate), "function")
+    -- The arrow keeps turning in combat. A refused heading there is not final.
+    local getFacing = g.GetPlayerFacing
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
+    eq(type(bar.handlers.OnUpdate), "function")
+    eq(bar:IsShown(), true)
+    g.GetPlayerFacing = function() error("blocked") end
+    turn(0)
     eq(bar.handlers.OnUpdate, nil)
-    eq(bar:IsShown(), false)
+    eq(bar.arrow:IsShown(), false)
+    g.GetPlayerFacing = getFacing
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
+    eq(bar.arrow:IsShown(), true)
     eq(type(bar.handlers.OnUpdate), "function")
     command("clear")
     eq(bar.handlers.OnUpdate, nil)

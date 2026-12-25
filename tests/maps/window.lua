@@ -191,6 +191,7 @@ return function(newClient, eq)
     release(grip)
     eq(get("account", "windowPosition"), saved)
     eq(M.scale, 100)
+    check(480, 270, 0.9)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     check(480, 270, 0.9)

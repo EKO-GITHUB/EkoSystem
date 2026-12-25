@@ -30,7 +30,7 @@ local function controls(shown)
 end
 
 local function writable()
-    return not InCombatLockdown() and M.available(map) and read(map.IsProtected, map) == false
+    return M.available(map) and read(map.IsProtected, map) == false
         and read(map.IsAnchoringRestricted, map) == false and read(map.GetParent, map) == UIParent
 end
 
@@ -48,14 +48,15 @@ end
 
 local function place(x, y)
     local left, top = anchor()
-    if not left or M.blocked.Point then return end
+    if not left then return end
     if close(left, x) and close(top, y) then return true end
+    if M.stopped("Point") then return end
     writing = true
     local ok = pcall(map.SetPoint, map, "TOPLEFT", UIParent, "TOPLEFT", x, -y)
     writing = nil
     left, top = anchor()
-    if not ok or M.blocked.Point or not left or not close(left, x) or not close(top, y) then
-        M.blocked.Point = true
+    if not ok or M.stopped("Point") or not left or not close(left, x) or not close(top, y) then
+        M.block("Point")
         return
     end
     return true
@@ -102,9 +103,10 @@ local function layout()
         writing = true
         property("Scale", 1)
         writing = nil
-        if original and x then place(original.x/original.base, original.y/original.base) end
-        original = nil
         if not view.visible then yielded = nil end
+        -- Keep the native position if combat refuses it, and finish afterwards.
+        local placed = original and x and place(original.x/original.base, original.y/original.base)
+        if placed or not M.paused("Point") then original = nil end
         return
     end
     if view.Scale == false then return end
@@ -143,7 +145,8 @@ function Window.update(resized)
     -- Keep the gesture only while the original bounds and ownership hold.
     if resized and drag and layout() then return end
     stop()
-    controls(layout() == true)
+    -- A saved size and position still apply in combat. Changing them waits.
+    controls(layout() == true and not M.locked())
 end
 
 local function mouse()
@@ -271,7 +274,7 @@ end
 local function reanchor(_, from, parent, to)
     if writing or not M.world then return end
     original = nil
-    if not view.visible or InCombatLockdown() then return end
+    if not view.visible then return end
     if M.secret(from) or M.secret(parent) or M.secret(to) then
         yielded = true
         controls(false)

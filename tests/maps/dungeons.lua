@@ -207,7 +207,7 @@ return function(newClient, eq, forever)
     eq(M:Hint(), L.conflict:format("DungeonJournal"))
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(gate:IsShown(), false)
+    eq(gate:IsShown(), true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(gate:IsShown(), true)

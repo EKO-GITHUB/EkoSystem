@@ -156,7 +156,8 @@ return function(newClient, eq, forever)
     absent()
     s.hiddenTable = nil
     s.combat = true
-    absent()
+    M.ShowTerrain(map)
+    eq(tile:IsShown(), true)
     s.combat = false
     M.ShowTerrain(map)
     eq(tile:IsShown(), true)
@@ -294,7 +295,7 @@ return function(newClient, eq, forever)
     eq(tile.texture, second)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(tile:IsShown(), false)
+    eq(tile.texture, second)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(tile.texture, second)
@@ -324,8 +325,14 @@ return function(newClient, eq, forever)
     eq(eye.selected, true)
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(clock.handlers.OnUpdate, nil)
+    eq(type(clock.handlers.OnUpdate), "function")
+    eq(tile.texture, second)
+    -- The eye only changes the drawing, so it stays usable.
+    eye.handlers.OnClick(eye)
+    eq(eye.selected, false)
     eq(tile.texture, nil)
+    eye.handlers.OnClick(eye)
+    eq(eye.selected, true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(eye.selected, true)
@@ -358,10 +365,33 @@ return function(newClient, eq, forever)
     eq(next(M.events.events), nil)
     eq(#E.Diagnostics.List(), 0)
 
-    -- A reported block must stop the pulse even when the call returns normally.
+    -- A block in combat pauses the preview for that fight and the next ones,
+    -- without another attempt. Outside combat it works as before.
     M:Apply({ terrain = true })
     eye.handlers.OnClick(eye)
     local attempts = 0
+    tile.SetAlpha = function(self, alpha)
+        if not s.combat then self.alpha = alpha return end
+        attempts = attempts + 1
+        s.fire("ADDON_ACTION_BLOCKED", "EkoMaps", "SetAlpha()")
+    end
+    for _ = 1, 2 do
+        s.combat = true
+        s.fire("PLAYER_REGEN_DISABLED")
+        eq(attempts, 1)
+        eq(clock.handlers.OnUpdate, nil)
+        eq(eye:IsEnabled(), false)
+        eq(tile.texture, nil)
+        s.combat = false
+        s.fire("PLAYER_REGEN_ENABLED")
+        eq(next(M.blocked), nil)
+        eq(eye:IsEnabled(), true)
+        eq(tile.texture, second)
+        step()
+    end
+
+    -- A reported block must stop the pulse even when the call returns normally.
+    attempts = 0
     tile.SetAlpha = function()
         attempts = attempts + 1
         s.fire("ADDON_ACTION_BLOCKED", "EkoMaps", "SetAlpha()")

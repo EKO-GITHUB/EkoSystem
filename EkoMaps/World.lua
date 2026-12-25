@@ -12,7 +12,7 @@ local function setProperty(key, factor)
     local map = view.map
     local state = view[key]
     if state == false or not state and factor == 1 then return end
-    if not M.available(map) or read(map.IsProtected, map) ~= false or M.blocked[key] then return end
+    if not M.available(map) or read(map.IsProtected, map) ~= false or M.stopped(key) then return end
     local get, set = map["Get" .. key], map["Set" .. key]
     local current = read(get, map)
     if not positive(current) then return end
@@ -23,10 +23,11 @@ local function setProperty(key, factor)
     local base = state and state.base or current
     local target = base * factor
     if math.abs(target-current) > 0.0001 then
-        if not pcall(set, map, target) then M.blocked[key] = true return end
+        if not pcall(set, map, target) then M.block(key) return end
         local actual = read(get, map)
         if not positive(actual) or math.abs(actual-target) > 0.001 then
-            view[key] = false
+            -- Keep an earlier change on record to finish it after combat.
+            if M.locked() then M.block(key) else view[key] = false end
             return
         end
         view[key] = { base = base, applied = actual }
@@ -39,7 +40,7 @@ end
 local function handOffFade(windowed)
     local map, driver = view.map, PlayerMovementFrameFader
     if not driver or not driver.RemoveFrame or not driver.AddDeferredFrame
-        or not M.available(map) or read(map.IsProtected, map) ~= false then return end
+        or not M.available(map) or read(map.IsProtected, map) ~= false or M.paused("Alpha") then return end
     local owns = windowed and (M.fade or M.opacity ~= 100) and not M.blocked.Alpha
         and view.Alpha ~= false
     if owns and not view.detached then
@@ -56,7 +57,7 @@ local function handOffFade(windowed)
 end
 
 function M.style()
-    if not view or InCombatLockdown() then return end
+    if not view then return end
     local map = view.map
     local windowed = view.visible and M.available(map) and read(map.IsMaximized, map) == false
     handOffFade(windowed)
@@ -201,7 +202,7 @@ end
 -- Blizzard scrolls and clips the canvas itself. Anchor the center in canvas
 -- units and cancel only its zoom so pins stay legible at every zoom level.
 local function positionPins()
-    if not view.visible or InCombatLockdown() then return end
+    if not view.visible then return end
     local canvas = view.canvas
     if not M.available(canvas) then return end
     local width, height, zoom = read(canvas.GetWidth, canvas), read(canvas.GetHeight, canvas), read(canvas.GetScale, canvas)
@@ -327,7 +328,7 @@ local function openCrossing(map, button, handler, x, y)
     if crossingHandler(p) ~= handler then return end
     local ok, carried = pcall(GetCursorInfo)
     if not ok or M.secret(carried) or carried ~= nil or not M.zoneMap(view.id) or not M.zoneMap(p.targetMap) then return end
-    if not pcall(map.SetMapID, map, p.targetMap) then M.blocked.MapID = true return end
+    if not pcall(map.SetMapID, map, p.targetMap) then M.block("MapID") return end
     -- A client can silently decline a switch. Leave the click unclaimed.
     return read(map.GetMapID, map) == p.targetMap
 end
@@ -346,9 +347,10 @@ end
 
 -- Run after Blizzard's waypoint and group handlers. Use the same callback
 -- and priority to unregister, even after navigating through several zones.
+-- Combat leaves the registration as it is. The handlers ignore every click.
 local function crossingClicks()
     local map = view.map
-    if InCombatLockdown() or not M.available(map) or read(map.IsProtected, map) ~= false then return end
+    if M.locked() or not M.available(map) or read(map.IsProtected, map) ~= false then return end
     local active = view.visible and M.travel and M.travel.crossing and not M.blocked.MapID
         and not M.secret(map.SetMapID) and type(map.SetMapID) == "function"
     local function listen(key, handler, add, remove, enabled)
@@ -415,7 +417,7 @@ end
 local elapsed = 0
 local tick = E.Diagnostics.Guard(M, "world", "OnUpdate", function(_, dt)
     elapsed = elapsed + dt
-    if elapsed < 0.1 or InCombatLockdown() then return end
+    if elapsed < 0.1 then return end
     elapsed = 0
     updateText()
 end)
@@ -433,11 +435,34 @@ function M.updateMapText()
 end
 
 function M.refreshTravel()
-    if not M.travel or not M.editable() or not view or not view.visible then return end
+    if not M.travel or not M.drawable() or not view or not view.visible then return end
     if not M.available(view.map) or not M.available(view.canvas) or not M.available(view.scroll) then return end
     view.travel = M.travelPoints(view.id)
     refreshPins()
     M.updateMapText()
+end
+
+-- A tool that waits for the end of combat stays in place and says why.
+function M.describeTool(button, text)
+    button:SetMotionScriptsWhileDisabled(true)
+    function button:Describe()
+        local title, hint = text()
+        if not self:IsEnabled() then hint = E.L.locked end
+        W.ShowTooltip(self, title, hint)
+    end
+    button:HookScript("OnEnter", button.Describe)
+    button:HookScript("OnLeave", W.HideTooltip)
+    button:HookScript("OnHide", W.HideTooltip)
+end
+
+local function pauseTools()
+    local ready = not M.locked()
+    for _, button in ipairs({ view.button, view.gear, view.travelButton }) do
+        if button:IsEnabled() ~= ready then
+            button:SetState(button.selected, ready)
+            if GameTooltip and GameTooltip:IsOwned(button) then button:Describe() end
+        end
+    end
 end
 
 local function layout()
@@ -502,6 +527,7 @@ local function layout()
             button:SetPoint("TOPLEFT", map, "TOPLEFT", full and 8 or 92, 0)
         end
     end
+    pauseTools()
     info.value = nil
     info:Hide()
 end
@@ -518,14 +544,10 @@ local function attach(map, scroll, canvas)
     view.root = root
     M.Window.attach(view, setProperty)
     local button = W.Action(root, 0, 0, 148, 28, "EkoMaps", M.name, function() M.open() end)
-    button:HookScript("OnEnter", function(self)
-        W.ShowTooltip(self, M.name, (M.pins or M.navigation) and L.hint or L.world)
-    end)
-    button:HookScript("OnHide", W.HideTooltip)
-    button:HookScript("OnLeave", W.HideTooltip)
+    M.describeTool(button, function() return M.name, (M.pins or M.navigation) and L.hint or L.world end)
     view.button = button
     local eye = W.Action(root, 0, 0, 40, 28, "eye", nil, function()
-        if not M.editable() or not view.visible or not view.missing or view.missing == 0 then return end
+        if not M.drawable() or not view.visible or not view.missing or view.missing == 0 then return end
         view.inspect = not view.inspect
         M.updateTerrain()
     end)
@@ -556,9 +578,7 @@ local function attach(map, scroll, canvas)
     view.numbers:SetPoint("TOPRIGHT", map, "TOPRIGHT", -130, 0)
     local gear = W.Action(root, 0, 0, 24, 24, "general", nil, M.settings, "ghost")
     gear:ClearAllPoints()
-    gear:HookScript("OnEnter", function(self) W.ShowTooltip(self, E.L.title) end)
-    gear:HookScript("OnLeave", W.HideTooltip)
-    gear:HookScript("OnHide", W.HideTooltip)
+    M.describeTool(gear, function() return E.L.title end)
     view.gear = gear
     view.travelButton = M.travelMenu(root, gear)
     local info = CreateFrame("Frame", nil, root)
@@ -575,7 +595,7 @@ local function attach(map, scroll, canvas)
     -- Post-hooks cannot be removed. They are installed once and inert when
     -- their feature is off. Crossing click handlers are removable.
     local function refresh(resized)
-        if M.world and not InCombatLockdown() then
+        if M.world then
             M.worldChanged(resized == true)
             M.refreshGuide()
         end
@@ -601,10 +621,25 @@ local function attach(map, scroll, canvas)
     end
 end
 
+-- Remove only what EkoMaps drew. The native frames are restored separately.
+function M.clearMap()
+    if not view then return end
+    view.root:Hide()
+    view.travel = nil
+    M.watchBooks("world")
+    for _, frame in ipairs(view.pool) do
+        frame.position = nil
+        frame:Hide()
+    end
+    M.ClearTerrain()
+end
+
+-- The same path draws the map before, during and after combat. In combat each
+-- native change still checks its own frame, and crossing clicks wait.
 function M.worldChanged(resized)
     local map = WorldMapFrame
-    local visible = M.world and not InCombatLockdown() and M.available(map) and read(map.IsVisible, map)
-    if M.world and not view and not InCombatLockdown() and M.available(map) then
+    local visible = M.world and M.available(map) and read(map.IsVisible, map)
+    if M.world and not view and M.available(map) then
         local scroll, canvas = map.ScrollContainer, read(map.GetCanvas, map)
         if M.available(scroll) and M.available(canvas) then attach(map, scroll, canvas) end
     end
@@ -623,12 +658,7 @@ function M.worldChanged(resized)
         view.id = id
         refreshPins()
     else
-        view.travel = nil
-        M.watchBooks("world")
-        for _, frame in ipairs(view.pool) do
-            frame.position = nil
-            frame:Hide()
-        end
+        M.clearMap()
     end
     M.updateTerrain(resized)
 end

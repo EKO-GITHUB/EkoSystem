@@ -191,7 +191,8 @@ return function(newClient, eq, forever)
     map:Show()
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    detached()
+    eq(M.events.events.BAG_UPDATE_DELAYED, true)
+    eq(#v.travel, 1)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     eq(M.events.events.BAG_UPDATE_DELAYED, true)

@@ -83,7 +83,6 @@ if M.services then
     end
 end
 M.guidance = L.hint
-M.blocked = {}
 M.deferDisable = true
 
 function M:Hint()
@@ -102,7 +101,7 @@ function M:Hint()
 end
 
 local function coordinates()
-    if not M.minimap or InCombatLockdown() or not M.available(Minimap) then
+    if not M.minimap or not M.available(Minimap) then
         M.minimapStyle(false)
         if M.mini then M.mini:Hide() end
         return
@@ -134,7 +133,7 @@ M.events = events
 local elapsed = 0
 local tick = E.Diagnostics.Guard(M, "position", "OnUpdate", function(_, dt)
     elapsed = elapsed + dt
-    if elapsed < 0.2 or InCombatLockdown() then return end
+    if elapsed < 0.2 then return end
     elapsed = 0
     coordinates()
     M.updateRoute()
@@ -143,19 +142,22 @@ end)
 local function travel()
     coordinates()
     M.updateRoute()
-    local live = M.editable() and (M.destination or M.minimap and M.available(Minimap))
+    local live = M.drawable() and (M.destination or M.minimap and M.available(Minimap))
         and (M.moving or M.read(UnitOnTaxi, "player"))
     events:SetScript("OnUpdate", live and tick or nil)
 end
 
 function M.refresh()
+    M.starting = nil -- A failed combat handler can leave it set.
     -- Keep the open picker available between switching the last layer off
     -- and selecting another one. Dismissal restores the native map.
     M.world = M.worldEnabled or (M.view ~= nil and M.view.travelButton.menu:IsVisible())
     M.active = M.world or M.minimap
     events:UnregisterAllEvents()
+    -- Combat can delay the last native changes even after the features are off.
+    if M.active or M.locked() then E.Listen(events, "PLAYER_REGEN_ENABLED") end
     if M.active then
-        for _, name in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD",
+        for _, name in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_ENTERING_WORLD",
             "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_MAP_CHANGED", "ZONE_CHANGED_NEW_AREA" }) do
             E.Listen(events, name)
         end
@@ -191,14 +193,14 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
     end
     if event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         if M.secret(first) or first ~= M.name or M.secret(action) or type(action) ~= "string" then return end
-        if action:find("SetMapID", 1, true) then M.blocked.MapID = true end
-        if action:find("SetTextColor", 1, true) then M.blocked.Skin = true end
+        if action:find("SetMapID", 1, true) then M.block("MapID") end
+        if action:find("SetTextColor", 1, true) then M.block("Skin") end
         if action:find("CreateTexture", 1, true) or action:find("SetAlpha", 1, true) then
-            M.blocked.Skin = true
+            M.block("Skin")
             M.stopTerrain()
         end
         for _, key in ipairs({ "Scale", "Alpha", "Point" }) do
-            if action:find("Set" .. key, 1, true) then M.blocked[key] = true end
+            if action:find("Set" .. key, 1, true) then M.block(key) end
         end
     elseif event == "TAXI_NODE_STATUS_CHANGED" or event == "AREA_POIS_UPDATED" then
         M.refreshTravel()
@@ -217,22 +219,21 @@ events:SetScript("OnEvent", E.Diagnostics.Guard(M, "events", nil, function(_, ev
     elseif event == "GLOBAL_MOUSE_DOWN" then
         M.pick(first)
     elseif event == "PLAYER_REGEN_DISABLED" then
+        -- Close every editor. The map stays drawn and a drag is discarded.
         if M.panel then M.panel:Hide() end
+        if M.view then M.view.travelButton.menu:Hide() end
+        M.starting = true
         M.worldChanged()
-        events:SetScript("OnUpdate", nil)
-        if M.mini then M.mini:Hide() end
-        M.updateRoute()
-    elseif not InCombatLockdown() then
-        if event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
-            M.moving = event == "PLAYER_STARTED_MOVING"
-            M.style()
-            travel()
-        elseif event ~= "ADDON_LOADED" or M.available(WorldMapFrame) then
-            M.refresh()
-            -- The minimap can hold an earlier drawing from before the
-            -- professions arrived at login.
-            if event == "PLAYER_ENTERING_WORLD" then M.checkProfessions() end
-        end
+        M.starting = nil
+    elseif event == "PLAYER_STARTED_MOVING" or event == "PLAYER_STOPPED_MOVING" then
+        M.moving = event == "PLAYER_STARTED_MOVING"
+        M.style()
+        travel()
+    elseif event ~= "ADDON_LOADED" or M.available(WorldMapFrame) then
+        M.refresh()
+        -- The minimap can hold an earlier drawing from before the
+        -- professions arrived at login.
+        if event == "PLAYER_ENTERING_WORLD" then M.checkProfessions() end
     end
 end))
 
@@ -270,6 +271,17 @@ function M:Apply(settings)
     M.updateCommands()
     M.refresh()
     M.refreshIcons()
+end
+
+-- After a failure in combat, Disable restores the native frames at the end of
+-- combat. Remove our own drawings now, because nothing updates them anymore.
+function M:Suspend()
+    events:SetScript("OnUpdate", nil)
+    if M.mini then M.mini:Hide() end
+    M.updateRoute()
+    M.refreshIcons()
+    M.clearMap()
+    if M.view and M.view.skin then M.freezeStyle(M.view) end
 end
 
 function M:Disable()

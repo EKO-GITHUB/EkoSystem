@@ -14,30 +14,37 @@ local function mute(s, parent, region)
     s.keep[region] = true
     if s.original[region] then return end
     local alpha = read(region.GetAlpha, region)
-    if M.blocked.Skin or not M.number(alpha) or alpha == 0 then return end
+    if M.stopped("Skin") or not M.number(alpha) or alpha == 0 then return end
     s.original[region] = { parent = parent, alpha = alpha }
     region:SetAlpha(0)
+    -- A block report doesn't always name the call. Check the result in combat.
+    if M.locked() and read(region.GetAlpha, region) ~= 0 then
+        s.original[region] = nil
+        M.block("Skin")
+    end
 end
 
 local function tint(s, parent, region, color)
-    if M.blocked.Skin or not safe(region, parent) then return end
+    if M.stopped("Skin") or not safe(region, parent) then return end
     s.keep[region] = true
     if not s.original[region] then
         local undo = W.TintText(region, color)
-        if undo then s.original[region] = { parent = parent, undo = undo } end
+        if undo and not M.paused("Skin") then s.original[region] = { parent = parent, undo = undo } end
     end
 end
 
 local function restore(s)
     for region, saved in pairs(s.original) do
+        if M.paused("Skin") then return end
         if not s.keep[region] and safe(region, saved.parent) then
             if saved.undo then
-                if saved.undo() then s.original[region] = nil end
+                if saved.undo() and not M.paused("Skin") then s.original[region] = nil end
             else
                 local alpha = read(region.GetAlpha, region)
                 if alpha == 0 then
                     pcall(region.SetAlpha, region, saved.alpha)
                     alpha = read(region.GetAlpha, region)
+                    if alpha == 0 and M.locked() then M.block("Skin") end
                 end
                 if M.number(alpha) and alpha ~= 0 then s.original[region] = nil end
             end
@@ -47,12 +54,11 @@ end
 
 local minimap = { original = {} }
 function M.minimapStyle(active)
-    if InCombatLockdown() then return end
     if not active and not next(minimap.original) then return end
     minimap.keep = {}
     local container = M.available(MinimapCluster) and MinimapCluster.MinimapContainer
     local native = M.available(container) and container.PlayerCoords
-    if active and not M.blocked.Skin and safe(native, container) then mute(minimap, container, native) end
+    if active and not M.stopped("Skin") and safe(native, container) then mute(minimap, container, native) end
     restore(minimap)
 end
 
@@ -68,7 +74,7 @@ local function surface(s, host, color, inset)
 end
 
 local function face(s, parent, button, symbol, kind, text, width)
-    if M.blocked.Skin or not safe(button, parent) then return end
+    if M.stopped("Skin") or not safe(button, parent) then return end
     local f = s.faces[button] or W.ButtonSkin(button, symbol, kind or "toolbar")
     s.faces[button], s.show[f] = f, true
     f:Apply(text, width)
@@ -125,7 +131,7 @@ local function resetAt(button, filter, edge, x, y)
 end
 
 local function moveReset(s, filter, button, counter)
-    if M.blocked.Point or s.resetBlocked or InCombatLockdown() then return end
+    if M.blocked.Point or s.Reset then return end
     local saved = s.original[button]
     if saved then
         if not resetAt(button, filter, "CENTER", saved.x, saved.y) then return end
@@ -140,20 +146,22 @@ local function moveReset(s, filter, button, counter)
         x, y = counted and -50 or -28, 0
     end
     if not saved or saved.x ~= x then
+        if M.paused("Point") or M.paused("Reset") then return end
         if not pcall(button.SetPoint, button, "CENTER", filter, "CENTER", x, y)
             or not resetAt(button, filter, "CENTER", x, y) then
-            s.resetBlocked = true
+            M.block("Reset", s)
             return
         end
         if not saved then
             saved = { parent = filter }
             s.original[button] = saved
             function saved.undo()
-                if M.blocked.Point or not safe(filter) then return end
+                if M.stopped("Point") or M.paused("Reset") or not safe(filter) then return end
                 local ours = resetAt(button, filter, "CENTER", saved.x, saved.y)
                 if ours ~= true then return ours == false end
-                return pcall(button.SetPoint, button, "CENTER", filter, "TOPRIGHT", -5, -7)
-                    and resetAt(button, filter, "TOPRIGHT", -5, -7)
+                if pcall(button.SetPoint, button, "CENTER", filter, "TOPRIGHT", -5, -7)
+                    and resetAt(button, filter, "TOPRIGHT", -5, -7) then return true end
+                if M.locked() then M.block("Reset", s) end
             end
         end
         saved.x, saved.y = x, y
@@ -300,7 +308,7 @@ local function sections(s)
     local scroll = s.questScroll
     if not safe(scroll) or not safe(scroll.Contents, scroll) or not M.table(scroll.headerFramePool) then return end
     for button in scroll.headerFramePool:EnumerateActive() do
-        if M.blocked.Skin or M.secret(button) then return end
+        if M.stopped("Skin") or M.secret(button) then return end
         section(s, scroll.Contents, button)
     end
 end
@@ -309,8 +317,8 @@ end
 -- expansion and quest updates. Retire old faces even on a failed refresh.
 local function updateSections(s)
     for _, f in pairs(s.sections) do f:Hide() end
-    if s.questScroll and not M.blocked.Skin and not InCombatLockdown() then
-        if not pcall(sections, s) or M.blocked.Skin then
+    if s.questScroll and not M.stopped("Skin") then
+        if not pcall(sections, s) or M.stopped("Skin") then
             for _, f in pairs(s.sections) do f:Hide() end
         end
     end
@@ -408,36 +416,47 @@ local function coordinates(s, map)
     end
 end
 
+-- Combat can keep the native art out of reach. Leave it and the faces that
+-- cover it as they are until combat ends. Only recycled names could go stale,
+-- so let Blizzard's own labels show instead.
+function M.freezeStyle(view)
+    local s = view.skin
+    for f in pairs(s.show) do s.shown[f] = true end
+    for _, f in pairs(s.faces) do if f.rule then f:Hide() end end
+    s.questScroll = nil
+    updateSections(s)
+    return view.styled == true
+end
+
+local function frozen(map)
+    return M.paused("Skin") or M.locked() and not safe(map)
+end
+
 function M.mapStyle(view)
     local map, s = view.map, view.skin
     if not s then
-        s = { original = {}, fills = {}, faces = {}, shown = {}, sections = {}, lenses = {} }
+        s = { original = {}, fills = {}, faces = {}, show = {}, shown = {}, sections = {}, lenses = {} }
         view.skin = s
     end
     s.questScroll = nil
-    if InCombatLockdown() then
-        -- Recycled breadcrumb text may change in combat. Let native labels
-        -- show immediately and defer writes to the native art until unlock.
-        for _, f in pairs(s.faces) do if f.rule then f:Hide() end end
-        updateSections(s)
-        return false
-    end
     s.keep, s.show = {}, {}
     local ok, styled
-    if view.visible and not M.blocked.Skin and safe(map)
+    if view.visible and not M.stopped("Skin") and safe(map)
         and not (M.available(map.GamepadMapTrimTexture) and read(map.GamepadMapTrimTexture.IsShown, map.GamepadMapTrimTexture)) then
         ok, styled = pcall(apply, s, map)
         if ok and M.coords then ok = pcall(coordinates, s, map) end
     end
+    if frozen(map) then return M.freezeStyle(view) end
     if not ok or M.blocked.Skin then
         s.questScroll = nil
         s.keep, styled = {}, false
         for f in pairs(s.show) do f:Hide() end
         s.show = {}
     end
+    restore(s)
+    if frozen(map) then return M.freezeStyle(view) end
     for f in pairs(s.shown) do if not s.show[f] then f:Hide() end end
     s.shown = s.show
-    restore(s)
     updateSections(s)
     return styled
 end

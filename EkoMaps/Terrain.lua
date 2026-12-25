@@ -42,8 +42,8 @@ end
 -- A block can be reported synchronously in the middle of drawing. Let the
 -- renderer release the partially drawn set as soon as the call returns.
 function M.stopTerrain()
-    if M.blocked.Terrain then return end
-    M.blocked.Terrain = true
+    if M.stopped("Terrain") then return end
+    M.block("Terrain")
     if not rendering then M.ClearTerrain() end
     local view = M.view
     if view then
@@ -60,7 +60,7 @@ local blink = EkoSystem.Diagnostics.Guard(M, "terrain", "OnUpdate", function(_, 
     local alpha = 0.65 + 0.35*math.cos(math.pi*phase)
     for i = 1, #blinking do
         blinking[i]:SetAlpha(alpha)
-        if M.blocked.Terrain then return end
+        if M.stopped("Terrain") then return end
     end
 end, M.stopTerrain)
 
@@ -122,7 +122,7 @@ local function borders(art, known, grid)
     local function place(x, y, layer)
         local index = layer.visibleDots+1
         local dot = layer.dots[index] or W.MapDot(owner, layer.foreground)
-        if not dot or M.blocked.Terrain then return false end
+        if not dot or M.stopped("Terrain") then return false end
         layer.visibleDots, layer.dots[index] = index, dot
         dot(x, y, scale)
         return true
@@ -238,7 +238,7 @@ local function draw(region, shade, optional)
             local tile = tiles[used+1] or W.MapTile(owner)
             used = used+1
             tiles[used] = tile
-            if M.blocked.Terrain or not W.SetMapTile(tile, region[index], region[1]+x, region[2]+y,
+            if M.stopped("Terrain") or not W.SetMapTile(tile, region[index], region[1]+x, region[2]+y,
                 math.min(256, width-x), math.min(256, height-y), shade, optional) then return false end
             if shade then blinking[#blinking+1] = tile end
             index = index + 1
@@ -249,8 +249,8 @@ end
 
 -- Reading the checklist must work without enabling the preview or drawing tiles.
 local function snapshot(map)
-    if M.blocked.Terrain or not M.available(map) or not issecretvalue or not issecrettable or not C_MapExplorationInfo
-        or not C_MapExplorationInfo.GetExploredMapTextures or InCombatLockdown() then return end
+    if M.stopped("Terrain") or not M.available(map) or not issecretvalue or not issecrettable or not C_MapExplorationInfo
+        or not C_MapExplorationInfo.GetExploredMapTextures then return end
     local id = map:GetMapID()
     if not M.id(id) then return end
     local artID = C_Map.GetMapArtID(id)
@@ -395,7 +395,7 @@ local function render(map, highlight, checkOnly)
         local layer = art[i].criterion and overlay or background
         local index = layer.visibleCells+1
         local cell = layer.cells[index] or W.MapCell(owner, layer.foreground)
-        if not cell or M.blocked.Terrain then return false end
+        if not cell or M.stopped("Terrain") then return false end
         layer.visibleCells, layer.cells[index] = index, cell
         W.SetMapCell(cell, rect, shades[i], data.optional[art[i]] ~= nil)
         blinking[#blinking+1] = cell
@@ -433,7 +433,7 @@ function M.ShowTerrain(map, highlight, checkOnly)
     rendering = true
     local ok, count, data = pcall(render, map, highlight, checkOnly)
     rendering = false
-    if ok and count and not M.blocked.Terrain then return count, data end
+    if ok and count and not M.stopped("Terrain") then return count, data end
     M.ClearTerrain()
 end
 

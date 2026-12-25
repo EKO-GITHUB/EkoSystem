@@ -170,8 +170,8 @@ return function(newClient, eq, forever)
     eq(M:Hint(), M.L.conflict:format("Library Books"))
     s.combat = true
     s.fire("PLAYER_REGEN_DISABLED")
-    eq(M.events.events.QUEST_TURNED_IN, nil)
-    eq(book:IsShown(), false)
+    eq(M.events.events.QUEST_TURNED_IN, true)
+    eq(book:IsShown(), true)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     E.Edit(M, "character", "book", false)
