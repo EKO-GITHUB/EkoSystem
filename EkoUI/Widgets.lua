@@ -138,6 +138,20 @@ function W.GlyphText(name, tint)
         x*64, (x+1)*64, y*64, (y+1)*64, byte(1), byte(2), byte(3))
 end
 
+-- Color part of a line with one of the client's own color tables, for display
+-- only. The text stays plain if the color is missing, restricted or malformed.
+local function channel(value)
+    if (issecretvalue and issecretvalue(value)) or type(value) ~= "number" then return end
+    if value >= 0 and value <= 1 then return math.floor(value*255 + 0.5) end
+end
+
+function W.ColorText(text, color)
+    if (issecretvalue and issecretvalue(color)) or type(color) ~= "table"
+        or (issecrettable and issecrettable(color)) then return text end
+    local r, g, b = channel(color.r), channel(color.g), channel(color.b)
+    return r and g and b and ("|cff%02x%02x%02x%s|r"):format(r, g, b, text) or text
+end
+
 function W.Glyph(parent, x, y, size, name, tint)
     local region = parent:CreateTexture(nil, "OVERLAY")
     region:SetPoint("TOPLEFT", x, -y)

@@ -1,6 +1,6 @@
 local _, M = ...
 local E, L = EkoSystem, M.L
-local read = M.read
+local W, read = E.Widgets, M.read
 
 -- Keep all positions normalized until formatting or reading a percentage field.
 local function unit(value)
@@ -56,6 +56,32 @@ function M.areaName(id)
     if M.id(id) then return text(read(C_Map and C_Map.GetAreaInfo, id)) end
 end
 
+-- The same choice as Blizzard's own zone label, which has no range to color
+-- on Forever. Without a color the numbers keep the normal text color.
+local function levelColor(low, high)
+    local level = read(UnitLevel, "player")
+    if not M.id(level) then return end
+    if level < low then return (read(GetQuestDifficultyColor, low)) end
+    if level > high then return (read(GetQuestDifficultyColor, high-2)) end
+    if M.table(QuestDifficultyColors) then return QuestDifficultyColors.difficult end
+end
+
+-- Add the level range and fishing skill of a Forever zone to its name. Leave
+-- out the levels once the client has its own, since its label shows them.
+local function zoneInfo(id, name)
+    local zone = M.zones and M.id(id) and M.zones[id]
+    if not zone then return name end
+    local low, high, start, sure = zone[1], zone[2], zone[3], zone[4]
+    if low then
+        local from, to = read(C_Map.GetMapLevels, id)
+        if not (M.number(from) and M.number(to) and from > 0 and to > 0) then
+            local range = low == high and low or low .. "–" .. high
+            name = L.zoneLevel:format(name, W.ColorText(range, levelColor(low, high)))
+        end
+    end
+    return start and name .. "\n" .. L.zoneFishing:format(start, sure) or name
+end
+
 function M.region(p, terrain)
     if not p then return end
     if terrain then
@@ -78,7 +104,8 @@ function M.region(p, terrain)
     end
     -- A missing area is inconclusive, including on maps without exploration.
     local info = read(C_Map and C_Map.GetMapInfoAtPosition, p.id, p.x, p.y)
-    if M.table(info) then return text(info.name) end
+    local name = M.table(info) and text(info.name)
+    return name and zoneInfo(info.mapID, name) or nil
 end
 
 function M.landmark(id, info)

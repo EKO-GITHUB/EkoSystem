@@ -99,7 +99,7 @@ SYSTEMS = {
     "LegacyConstants": "LegacyConsts",
     "TaxiMap": "GetAllTaxiNodes TaxiNodeInfo FlightPathState GetTaxiNodesForMap MapTaxiNodeInfo FlightPathFaction",
     "Map": "GetMapWorldSize GetWorldPosFromMapPos GetBestMapForUnit GetPlayerMapPosition GetMapInfo GetMapInfoAtPosition GetMapChildrenInfo GetFallbackWorldMapID "
-           "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo",
+           "GetAreaInfo UiMapDetails GetMapLinksForMap MapLinkInfo GetMapArtID GetMapArtLayers UiMapLayerInfo GetMapLevels",
     "MapConstants": "UIMapType",
     # Yards shown by the minimap and the hybrid minimap's fixed north.
     "Minimap": "GetViewRadius IsRotateMinimapIgnored",
@@ -221,6 +221,10 @@ FRAME_FILES = [
     "Blizzard_FrameXMLUtil/Mainline/MapUtil.lua",
     "Blizzard_SharedMapDataProviders/WaypointLocationDataProvider.lua",
     "Blizzard_SharedMapDataProviders/ZoneLabelDataProvider.lua",
+    # Native level range beside a zone name, and its difficulty colors. Both
+    # callers read QuestDifficultyColors, which has no generated declaration.
+    "Blizzard_SharedMapDataProviders/AreaLabelDataProvider.lua",
+    "Blizzard_FrameXMLUtil/Mainline/DifficultyUtil.lua",
     "Blizzard_SharedMapDataProviders/MapLinkDataProvider.lua",
     "Blizzard_SharedMapDataProviders/SharedMapPoiTemplates.lua",
     "Blizzard_SharedMapDataProviders/FlightPointDataProvider.lua",

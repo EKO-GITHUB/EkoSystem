@@ -149,6 +149,17 @@ return function(newClient, eq, forever)
         if type(t.texture) == "number" then eq(t:GetAlpha(), 0.55) end
     end
     E.Edit(M, "account", "terrain", false)
+    eq(hover(0.42, 0.52), nil)
+    -- With the guide on as well, the zone fills the gaps between those names.
+    E.Edit(M, "account", "explore", true)
+    eq(hover(0.23, 0.624), "West")
+    local zone = "Forest"
+    if forever then
+        zone = M.L.zoneLevel:format(zone, "1–10") .. "\n" .. M.L.zoneFishing:format(1, 25)
+    end
+    eq(hover(0.42, 0.52), zone)
+    E.Edit(M, "account", "explore", false)
+    eq(hover(0.42, 0.52), nil)
     -- Simulate a phase with no cells for the second discovery. Only its
     -- image should fall back. The other names still follow terrain cells.
     local originalCells = M.terrainCells
