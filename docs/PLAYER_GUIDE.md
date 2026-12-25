@@ -138,6 +138,10 @@ The **Merchant** tab shows the stock in a compact list with two columns. Use the
 
 Right-click anywhere on an item to buy, left-click or drag to pick it up, and use your usual modified clicks for links, previews or buying multiple items. Blizzard handles purchase confirmations. If an offer changes, you may need to select it again. Repair, currencies and Buyback stay in place. **To sell** still uses pages so you can check each batch before selling.
 
+**Mark known items** starts **Off**. Turn it on under **/eko → EkoMerchants → Shop** for your account or character to see recipes, mounts, pets, toys, heirlooms and other learnable items in green with a check mark if you already know or own them. One pet of a kind is enough. The check mark replaces the yellow warning triangle, the name turns white so you can read it, and **Sold out** stays visible. You can still buy a marked item.
+
+The marks follow what the game reports and update while the shop is open. An item without a mark can still be one you know. On Forever, the game recognizes a warlock’s grimoire only for the demon you have out, so summon the matching one. Ordinary gear stays unmarked even if you collected its appearance. Only purely cosmetic items count. Buyback and Blizzard’s stock pages have no marks.
+
 During combat, with gamepad controls or when EkoMerchants can’t verify the window or its offers or fit a full price, use Blizzard’s stock pages. To use Blizzard’s artwork or another merchant skin, disable **EkoMerchants** in **AddOns** and reload.
 
 Open **/eko → EkoMerchants → Trash → Manage items** anywhere outside combat. This works with Blizzard’s bags, EkoBags or another inventory addon, even with both selling options off. Opening the window and changing a rule never sell items.

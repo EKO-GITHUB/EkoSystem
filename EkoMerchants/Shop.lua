@@ -41,6 +41,7 @@ local function restore(frame)
 end
 
 local function release()
+    B.Known.release()
     if view then
         view:Hide()
         view.search:ClearFocus()
@@ -109,6 +110,7 @@ local function update(reset)
         end
     end
     view:Show()
+    B.Known.watch(view)
     return true
 end
 

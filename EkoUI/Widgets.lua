@@ -62,6 +62,7 @@ W.theme = {
     tab = { background = W.panel, foreground = W.muted },
     item = { background = W.panel, foreground = W.white },
     field = { background = W.ink, foreground = W.white },
+    known = { background = rgb("0F4026"), foreground = W.white },
     hover = { background = W.raised, foreground = W.white },
     pressed = { background = W.ink, foreground = W.accent },
     disabledAlpha = 0.72,

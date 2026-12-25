@@ -53,7 +53,7 @@ SYSTEMS = {
     # Junk marks and badges require ContainerItemInfo.hasNoValue and GetItemInfo sellPrice.
     # Full-bag deletion compares ContainerItemInfo.stackCount times GetItemInfo sellPrice
     # and submits the confirmed slot GUID via DeleteItem. Watch both systems together.
-    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem",
+    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem IsCosmeticItem",
     "ItemConstants": "ItemClass ItemContainerSubclass ItemQuiverSubclass BankType",
     "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
             "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",
@@ -109,6 +109,12 @@ SYSTEMS = {
     "TradeSkillUI": "GetTradeSkillDisplayName",
     # Resolves an unexpected skill line to its profession for the trainer filter.
     "SkillInfo": "GetSkillLineInfoByID SkillLineAttributes",
+    # Known marks at merchants. GetMerchantItem and IsCosmeticItem are under TooltipInfo
+    # and Item. The toy, pet and heirloom lookups lack generated declarations.
+    "MountJournal": "GetMountFromItem GetMountInfoByID",
+    "SpellBook": "IsSpellKnown",
+    "TransmogItems": "PlayerHasTransmogByItemInfo",
+    "TooltipInfoShared": "TooltipDataLineType",
     "MapExploration": "GetExploredAreaIDsAtPosition GetExploredMapTextures UiMapExplorationInfo",
     "QuestLog": "IsQuestFlaggedCompleted",
     "AreaPoiInfo": "GetAreaPOIForMap GetAreaPOIInfo AreaPOIInfo",
@@ -356,6 +362,11 @@ FRAME_FILES = [
     "Blizzard_APIDocumentationGenerated/MerchantFrameDocumentation.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua",
     "Blizzard_UIPanels_Game/Mainline/MerchantFrame.xml",
+    # Known marks: PlayerHasToy, the pet species in result 13 of GetPetInfoByItemID
+    # and the count from GetNumCollectedInfo. MerchantFrame.lua covers heirlooms.
+    "Blizzard_Collections/Mainline/Blizzard_ToyBox.lua",
+    "Blizzard_UIPanels_Game/Mainline/DressUpFrames.lua",
+    "Blizzard_PetBattleUI/Shared/Blizzard_PetBattleUI.lua",
     # Native split callback order, currency containers, gamepad transitions
     # and consumers of the merchant cursor and its original offer index.
     "Blizzard_FrameXML/Mainline/StackSplitFrame.lua",
@@ -380,8 +391,11 @@ FRAME_FILES = [
 WINDOWS = ("ContainerFrameCombinedBags ContainerFrameContainer MerchantFrame BankFrame GuildBankFrame MailFrame TradeFrame "
            "AuctionHouseFrame WorldMapFrame FlightMapFrame TaxiFrame CharacterFrame ProfessionsFrame ProfessionsBookFrame "
            "PlayerSpellsFrame QuestFrame").split()
+# EkoMerchants looks for "Already known" and for a pending item in tooltips. No native
+# file uses ERR_COSMETIC_KNOWN, so that one is optional and cannot be watched.
 LABELS = ("HUD_EDIT_MODE_BAGS_LABEL MERCHANT BANK GUILD_BANK INBOX TRADE BUTTON_LAG_AUCTIONHOUSE WORLD_MAP FLIGHT_MAP "
-          "CHARACTER_BUTTON TRADE_SKILLS PLAYERSPELLS_BUTTON QUESTS_LABEL BACKPACK_TOOLTIP KEYRING").split()
+          "CHARACTER_BUTTON TRADE_SKILLS PLAYERSPELLS_BUTTON QUESTS_LABEL BACKPACK_TOOLTIP KEYRING "
+          "ITEM_SPELL_KNOWN RETRIEVING_ITEM_INFO").split()
 
 
 def fingerprint(text):
@@ -403,7 +417,7 @@ def inspect(archive):
                         tags.setdefault(name, []).append(path + tag)
                 used = re.findall(r'(?:text|value)="([A-Z_]+)"', source)
             else:
-                used = re.findall(r'(?<![\w."])([A-Z_]+)(?=[,)\s])', source)
+                used = re.findall(r'(?<![\w."])([A-Z_]+)(?=[,;)\s])', source)
             for name in set(used).intersection(LABELS):
                 facts["label." + name] = fingerprint(name)
         if path in FRAME_FILES:
