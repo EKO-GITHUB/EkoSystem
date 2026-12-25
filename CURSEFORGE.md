@@ -1,12 +1,12 @@
 **EkoSystem** brings customizable bags, merchant tools, world map navigation, flight times and searchable settings to **WoW Forever and Retail** in one midnight-blue and silver interface.
 
-Choose any combination of EkoBags, EkoMerchant, EkoTools, EkoMaps, EkoSocial and EkoMinimaps. For example, you can review junk at the vendor while keeping your favorite bag addon.
+Choose any combination of EkoBags, EkoMerchants, EkoTools, EkoMaps, EkoSocial and EkoMinimaps. For example, you can review junk at the vendor while keeping your favorite bag addon.
 
 ## Getting started
 
 Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options, flight timing, the low breath warning and automatic NPC services are off by default.
 
-In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchant loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. With EkoSocial loaded, **Send emote** sends the visible preview. All actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
+In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchants loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. With EkoSocial loaded, **Send emote** sends the visible preview. All actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
 
 ## EkoBags
 
@@ -22,11 +22,12 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - Visit your character bank, then click **Bank** beside the bag settings gear. The read-only grid shows the last saved contents and time. Hover for the usual item tooltip. Search by name to dim other items or use the arrows to change pages. Click **Bank** again to close the grid. Guild and account storage are excluded.
 - **Sort on opening** uses Blizzard’s bag sort and moves keys to the first free keyring slots in their current order. Turn it off to keep your key placement and sort bags manually.
 
-## EkoMerchant
+## EkoMerchants
 
+- This module was called EkoMerchant before 0.44.0. Your settings, keys and lists carry over. If you had turned it off for a character, turn EkoMerchants off there too. If you install by hand, delete the old EkoMerchant folder.
 - **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched. A chat line only you can see shows what it cost.
 - Search all the stock in the merchant’s current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
-- Open **EkoMerchant → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
+- Open **EkoMerchants → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
 - Click the **check mark** to protect every copy or the **bin** to mark an item of any quality as junk. Scroll and edit both account-wide lists even when the items are out of your bags.
 - Click the **circular arrow** to reset one item’s rule and learning progress across the account. Gray items count as junk again and can auto-sell on your next visit. **Undo** restores the previous rule and completed visits.
 - Hover over a bag item and press your junk key to mark or unmark it. A small bin in the top right identifies junk in Blizzard’s bags and EkoBags, even away from a merchant.
@@ -38,7 +39,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 
 ## EkoTools
 
-- Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop uses EkoMerchant’s auto-repair and auto-sell settings.
+- Turn on **Dialogue → Auto-open NPC services** to go straight to a shop, bank, trainer or flight map when it’s the only choice and there are no quests. Hold **Shift** before talking to the NPC to skip this shortcut. Opening a shop uses EkoMerchants’ auto-repair and auto-sell settings.
 - Turn on **Travel → Flight paths** to see estimated flight times when hovering over destinations at a flight master. After takeoff, the progress bar shows the time left and your speed in yards per second when available. The bar returns if you reload the UI during the flight.
 - Estimates use flight data from InFlight, your completed trips and distances between stops. Choose **Move bar** to position the bar with a sample.
 - Turn on **Warnings → Low breath warning** to hear a sound and see a flashing warning beside your breath bar when it drops to 25% underwater. It stops once you surface.

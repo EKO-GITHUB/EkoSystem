@@ -7,7 +7,7 @@ return function(newClient, eq, forever)
     s.contents[-1][1] = { itemID = 800 }
     s.addBag(0, 4)
     if not forever then s.addBag(5, 2) end
-    local _, bags = s.load(false, "EkoMerchant")
+    local _, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     g.OpenAllBags()
     g.ToggleBag(-1)

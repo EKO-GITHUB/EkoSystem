@@ -5,7 +5,7 @@ return function(newClient, eq)
     local g = s.env
     local key = { itemID = 101, stackCount = 1, hyperlink = "item:101" }
     keys[3] = key
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     reopen(1)
     -- SortBags returned with the key still in slot 3. A later update shows

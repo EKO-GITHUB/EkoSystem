@@ -12,7 +12,7 @@ local function checkLiveLayout(newClient, eq, forever)
     panel.kind = s.env.Enum.BankType.Character
     panel:GenerateItemSlotsForSelectedTab(forever and 32 or 16)
     s.addBag(0, 3)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "bankReverse", true)
     E.Edit(B, "account", "bankEmpty", "summary")
@@ -109,7 +109,7 @@ return function(newClient, eq, forever)
     s.money = 123456
     g.BAG_ITEM_QUALITY_COLORS = { [3] = { r = 0.1, g = 0.4, b = 0.9 } }
     s.addBag(0, 3)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "sort", false)
     local host = g.ContainerFrameCombinedBags

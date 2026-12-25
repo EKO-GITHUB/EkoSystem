@@ -6,7 +6,7 @@ return function(newClient, eq, forever)
     local bank, panel, loadGuild = native(s, forever)
     local slots = panel.pool
     local carried = s.addBag(0, 3)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local function change(key, value)
         E.Edit(B, "account", key, value)

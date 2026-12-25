@@ -39,7 +39,7 @@ return function(newClient, eq)
             end
         end
     end
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     E.Edit(B, "account", "sort", false)
     hover(reagent)

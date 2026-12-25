@@ -66,7 +66,7 @@ return function(newClient, eq)
     eq(I.offer(rows, keep), false)
     eq(#s.sold, 0)
     s.click(L.review)
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     eq(panel.total.text, L.total:format(3, "506"))
     eq(panel.sell.label.text, L.sell:format("506"))
     core.Edit(merchant, "account", "quick", true)

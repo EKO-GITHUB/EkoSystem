@@ -26,7 +26,7 @@ return function(newClient, eq)
 
     E.Edit(M, "account", "quick", true)
     M.Review.open(true)
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     local first, second = panel.rows[1], panel.rows[2]
     eq(first.mark:IsEnabled(), false)
     eq(second.mark:IsEnabled(), false)

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import sys
 
-from package import ADDON, MODULES, installed_name, manifest, payload
+from package import ADDON, MODULES, RETIRED, installed_name, manifest, payload
 
 
 def build(client):
@@ -59,6 +59,9 @@ def check(client, require_current):
         current = current and missing == 0 and changed == 0
     if (addons / ADDON / "EkoBags" / "Init.lua").exists():
         print("Legacy nested EkoBags detected. See the alpha.2 upgrade notes.")
+        current = False
+    if (addons / RETIRED / f"{RETIRED}.toc").exists():
+        print(f"Leftover {RETIRED} detected. Delete the folder. See the upgrade notes in the player guide.")
         current = False
     return int(require_current and not current)
 

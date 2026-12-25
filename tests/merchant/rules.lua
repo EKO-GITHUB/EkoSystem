@@ -10,7 +10,7 @@ return function(newClient, eq)
     local rare = s.item(2, 22, 3, 5)
     rare.quality, s.quality[rare.hyperlink] = 3, 3
     local open = launch(s, eq, core, merchant)
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     eq(panel:IsVisible(), true)
     eq(panel.bags.selected, true)
     eq(panel.total.text, L.itemTypes:format(2))

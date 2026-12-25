@@ -20,7 +20,7 @@ return function(newClient, eq)
         return getItemInfo(link)
     end
     M.Review.open(true)
-    local f, tip = g.EkoMerchantReview, g.GameTooltip
+    local f, tip = g.EkoMerchantsReview, g.GameTooltip
     local first, last = f.rows[1], f.rows[8]
     eq(f.total.text, L.itemTypes:format(11))
     eq(first.itemName.text, "Fresh Water")

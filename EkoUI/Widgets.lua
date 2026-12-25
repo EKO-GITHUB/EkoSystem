@@ -22,7 +22,7 @@ W.roles = { HEALER = rgb("C8BFFF"), TANK = rgb("9CCAFF"), DAMAGER = rgb("FFB0BA"
 W.font = { title = "GameFontNormalLarge", body = "GameFontHighlight", small = "GameFontHighlightSmall",
     multilingual = "SystemFont_Med1" }
 W.logo = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoSystem.tga]]
-W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchant.tga]]
+W.merchant = [[Interface\AddOns\EkoSystem\EkoUI\Media\EkoMerchants.tga]]
 W.sheet = [[Interface\AddOns\EkoSystem\EkoUI\Media\Settings.tga]]
 W.socialGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\SocialGlyph.tga]]
 W.minimapGlyph = [[Interface\AddOns\EkoSystem\EkoUI\Media\MinimapGlyph.tga]]
@@ -38,7 +38,7 @@ local serviceCells = {
 }
 -- Row order matches art/Settings.svg. Each symbol is a white alpha mask.
 local glyphs = {
-    general = 0, EkoBags = 1, EkoMerchant = 2, EkoFrames = 3,
+    general = 0, EkoBags = 1, EkoMerchants = 2, EkoFrames = 3,
     EkoPlates = 4, EkoBars = 5, EkoAuras = 6, EkoCooldowns = 7,
     EkoChat = 8, EkoTools = 9, search = 10, reset = 11,
     undo = 12, account = 13, character = 14, layout = 15,

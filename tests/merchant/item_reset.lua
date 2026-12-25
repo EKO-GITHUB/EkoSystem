@@ -13,7 +13,7 @@ return function(newClient, eq)
     s.acquire(2, 102, 3)
     s.open()
     M.Review.open(true)
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     local reset = panel.rows[1].reset
     eq(M.Merchant.active, false)
     eq(M.settings.quick, false)

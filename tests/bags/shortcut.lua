@@ -18,7 +18,7 @@ return function(newClient, eq)
         s.bindings.B, s.bindings["SHIFT-B"] = "TOGGLEBACKPACK", "OPENALLBAGS"
         s.bindings.F12, s.bindings.M = "OPENALLBAGS", "TOGGLEWORLDMAP"
         if options.prepare then options.prepare(s, g) end
-        local core, bags = s.load(false, "EkoMerchant")
+        local core, bags = s.load(false, "EkoMerchants")
         if options.combat then s.combat = true end
         s.fire("PLAYER_LOGIN")
         if not options.combat then core.Edit(bags, "account", "sort", false) end

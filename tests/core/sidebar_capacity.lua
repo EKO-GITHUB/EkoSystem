@@ -1,6 +1,6 @@
 -- Twelve modules fit whatever mix of loaded, unloaded and missing ones.
 return function(newClient, eq)
-    local shipped = { "EkoBags", "EkoMerchant", "EkoTools", "EkoMaps", "EkoSocial", "EkoMinimaps" }
+    local shipped = { "EkoBags", "EkoMerchants", "EkoTools", "EkoMaps", "EkoSocial", "EkoMinimaps" }
     local lowest
     for active = 0, #shipped do
         for unloaded = 0, #shipped-active do

@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 
-from package import ADDON, BINDINGS, MODULES, ROOT
+from package import ADDON, BINDINGS, MODULES, RETIRED, ROOT
 
 TOC = f"{ADDON}.toc"
 LEGACY_TOC = "EkoUI/EkoUI.toc"  # The suite manifest before 0.1.0-alpha.2.
@@ -50,13 +50,15 @@ def changelog(version):
 
     # Each bump closes the range since the previous bump. Include the push tail too.
     releases[version] = "HEAD"
-    paths = [f":(glob){module}/**/*.{ext}" for module in MODULES for ext in ("lua", "tga", "toc")]
+    # Earlier releases shipped the retired folder, so its commits still count.
+    paths = [f":(glob){module}/**/*.{ext}" for module in (*MODULES, RETIRED) for ext in ("lua", "tga", "toc")]
+    paths += [*BINDINGS.values(), f"{RETIRED}/Bindings.xml"]
     sections = []
     base = None
     for name, tip in releases.items():
         revisions = f"{base}..{tip}" if base else tip
         notes = git("log", "--full-history", "--no-merges", "--format=- %s",
-                    revisions, "--", TOC, *BINDINGS.values(), *paths)
+                    revisions, "--", TOC, *paths)
         if not notes:
             raise ValueError(f"No addon commit titles found for {name} in the CurseForge changelog")
         sections.append(f"{ADDON} {name}\n{notes}")

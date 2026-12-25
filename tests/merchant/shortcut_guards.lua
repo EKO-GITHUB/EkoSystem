@@ -114,7 +114,7 @@ return function(newClient, eq, forever)
     eq(M.Merchant.quick:IsEnabled(), false)
     s.bindings.R = "EKOMERCHANT_REVIEW"
     s.key("R")
-    local review = g.EkoMerchantReview
+    local review = g.EkoMerchantsReview
     eq(review.bags.selected, true)
     eq(review.sell:IsVisible(), false)
     s.mouseFocus = buttons[2]

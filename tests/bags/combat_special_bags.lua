@@ -8,7 +8,7 @@ return function(newClient, eq)
         if not g.ContainerFrame6 then s.reagentBag() end
         local slots, reagents, keys = s.addBag(0, 3), s.addBag(5, 2), s.addBag(-1, 4)
         s.contents[5][1], s.contents[-1][2] = { itemID = 301 }, { itemID = 200 }
-        local core, bags = s.load(false, "EkoMerchant")
+        local core, bags = s.load(false, "EkoMerchants")
         s.fire("PLAYER_LOGIN")
         core.Edit(bags, "account", "mode", mode)
         local view = bags.View.panel

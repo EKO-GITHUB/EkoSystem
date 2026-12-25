@@ -64,14 +64,32 @@ class CurseForge(unittest.TestCase):
 
     def test_only_shipped_binding_files_count(self):
         self.commit("Bindings.xml", "Add settings binding")
-        self.commit("EkoMerchant/Bindings.xml", "Add review binding")
+        self.commit("EkoMerchants/Bindings.xml", "Add review binding")
         self.commit("EkoBags/Bindings.xml", "Unused bag bindings")
-        self.commit("EkoMerchant/Example.xml", "Unused XML")
+        self.commit("EkoMerchants/Example.xml", "Unused XML")
         self.bump("0.1.0")
         _, metadata = curseforge.prepare(self.before)
         self.assertIn("Add settings binding", metadata["changelog"])
         self.assertIn("Add review binding", metadata["changelog"])
         self.assertNotIn("Unused", metadata["changelog"])
+
+    def test_commits_under_the_retired_merchant_folder_count(self):
+        self.commit("EkoMerchant/Merchant.lua", "Fix totals")
+        self.commit("EkoMerchant/Bindings.xml", "Add review binding")
+        self.commit("EkoMerchant/Example.xml", "Unused XML")
+        self.bump("0.43.1")
+        before = self.git("rev-parse", "HEAD")
+        self.git("mv", "EkoMerchant", "EkoMerchants")
+        self.git("commit", "-qm", "Rename EkoMerchant to EkoMerchants")
+        self.bump("0.44.0")
+        _, metadata = curseforge.prepare(before)
+        self.assertEqual(metadata["changelog"].splitlines()[:8], [
+            "EkoSystem 0.44.0",
+            "- Prepare 0.44.0", "- Rename EkoMerchant to EkoMerchants",
+            "",
+            "EkoSystem 0.43.1",
+            "- Prepare 0.43.1", "- Add review binding", "- Fix totals",
+        ])
 
     def test_multi_commit_push_and_titles_from_earlier_pushes(self):
         self.commit("EkoTools/Flights.lua", "Show flight times")
@@ -98,7 +116,7 @@ class CurseForge(unittest.TestCase):
 
     def test_version_bumps_across_merges(self):
         self.git("switch", "-qc", "beta")
-        self.commit("EkoMerchant/Merchant.lua", "Fix totals")
+        self.commit("EkoMerchants/Merchant.lua", "Fix totals")
         self.bump("0.1.0-beta.1")
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "beta", "-m", "Merge beta")

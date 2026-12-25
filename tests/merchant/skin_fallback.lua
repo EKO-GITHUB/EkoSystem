@@ -62,7 +62,7 @@ return function(newClient, eq)
     E.Edit(M, "account", "junk", true)
     eq(M.Merchant.active, true)
     host.Bg:SetAlpha(0.2) -- Another addon has taken over this region.
-    s.fire("ADDON_ACTION_BLOCKED", "EkoMerchant", "Texture:SetAlpha()")
+    s.fire("ADDON_ACTION_BLOCKED", "EkoMerchants", "Texture:SetAlpha()")
     eq(host.Bg:GetAlpha(), 0.2)
     eq(host.NineSlice:GetAlpha(), 0.7)
     eq(next(M.Skin.events), nil)

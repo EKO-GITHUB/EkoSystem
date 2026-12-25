@@ -59,7 +59,7 @@ return function(newClient, eq)
     g.MerchantFrame:Show()
     s.fire("MERCHANT_SHOW")
     g.SlashCmdList.EKOMERCHANT()
-    local review = g.EkoMerchantReview
+    local review = g.EkoMerchantsReview
     eq(review.sell:IsEnabled(), false)
     local row = review.rows[1]
     local id = row.item.id
@@ -131,9 +131,9 @@ return function(newClient, eq)
         function(s, g, E, B) B:Disable() E.Refresh() end,
         function(s, g, E) g.SlashCmdList.EKOSYSTEM("reset all") E.Undo() end,
         function(s, g) g.C_Timer.After = nil end,
-        function(s) s.fire("ADDON_ACTION_BLOCKED", "EkoMerchant", "C_Container.UseContainerItem()") end,
+        function(s) s.fire("ADDON_ACTION_BLOCKED", "EkoMerchants", "C_Container.UseContainerItem()") end,
         function(s, g) g.C_Container.UseContainerItem = function()
-            s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchant", "C_Container.UseContainerItem()")
+            s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchants", "C_Container.UseContainerItem()")
         end end,
     }) do
         s, g, E, B = setup(newClient)

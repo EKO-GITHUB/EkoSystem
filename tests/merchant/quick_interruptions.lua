@@ -84,10 +84,10 @@ return function(newClient, eq)
             if event == "error" then error("blocked") end
             if event == "restricted" then
                 g.issecretvalue = function(value) return value == "hidden" end
-                s.fire("ADDON_ACTION_BLOCKED", "EkoMerchant", "hidden")
+                s.fire("ADDON_ACTION_BLOCKED", "EkoMerchants", "hidden")
                 return
             end
-            s.fire(event, "EkoMerchant", "C_Container.UseContainerItem()")
+            s.fire(event, "EkoMerchants", "C_Container.UseContainerItem()")
         end
         s.item(1, 1, 1, 10)
         s.item(2, 2, 1, 20)

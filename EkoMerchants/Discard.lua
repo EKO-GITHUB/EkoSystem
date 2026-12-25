@@ -175,7 +175,7 @@ local function canPress(self)
 end
 
 local function createDialog()
-    dialog = W.Panel("EkoMerchantDiscard", 536, 276, L.discard, B.icon)
+    dialog = W.Panel("EkoMerchantsDiscard", 536, 276, L.discard, B.icon)
     dialog.onClose = function() pending, pressed = nil, nil end
     dialog.itemName = W.Label(dialog, 16, 54, 504, 64, W.font.body, W.white, "CENTER")
     dialog.itemName:SetWordWrap(true)

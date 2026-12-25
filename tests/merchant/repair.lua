@@ -19,10 +19,10 @@ return function(newClient, eq)
     E.OpenModule(B)
     local f = g.EkoSystemOptions
     E.Widgets.ApplyFont(nil, 20)
-    f.search:SetText("EkoMerchant " .. B.L.repair)
+    f.search:SetText("EkoMerchants " .. B.L.repair)
     eq(f.results[1].result.key, "repair")
     f.search.handlers.OnEnterPressed(f.search)
-    local row = f.rows.EkoMerchant[8]
+    local row = f.rows.EkoMerchants[8]
     eq(row.focus:IsVisible(), true)
     eq(row.value, true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)

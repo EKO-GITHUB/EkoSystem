@@ -94,12 +94,28 @@ function Profiles.supported(db)
         (db.version == nil or (type(db.version) == "number" and db.version <= 1)))
 end
 
+-- EkoMerchant became EkoMerchants in 0.44.0. Move its rows even when the module
+-- is not loaded. An existing row under the new name wins.
+Profiles.retired = "EkoMerchant"
+local function rename(ids, kind)
+    if type(ids) ~= "table" then return end
+    for _, row in pairs(ids) do
+        if type(row) == "table" and type(row.EkoMerchant) == kind and row.EkoMerchants == nil then
+            row.EkoMerchants, row.EkoMerchant = row.EkoMerchant, nil
+        end
+    end
+end
+
 function Profiles.new(db)
     if not Profiles.supported(db) then return nil end
     db = db or {}
     db.version = 1
     db.values = db.values or {}
     db.roles = db.roles or {}
+    if type(db.values) == "table" then
+        for _, ids in pairs(db.values) do rename(ids, "table") end
+    end
+    rename(db.roles, "string")
     if db.shareVersions == nil then db.shareVersions = true end
     return db
 end

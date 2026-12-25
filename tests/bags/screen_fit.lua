@@ -9,7 +9,7 @@ return function(newClient, eq, forever)
     s.addBag(0, 24)
     for i = 1, 4 do s.addBag(i, 30) end
     if not forever then s.addBag(5, 28) end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "columns", 6)
     g.OpenAllBags()

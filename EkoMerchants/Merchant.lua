@@ -264,6 +264,8 @@ local function openRules()
     V.open(true)
 end
 
+-- WoW saves the player's keys under the binding names in Bindings.xml. Keep the
+-- names from before EkoMerchant became EkoMerchants.
 BINDING_NAME_EKOMERCHANT_REVIEW = L.bindReview
 E.Bindings.OpenReview = E.KeyBinding(openRules, B)
 
@@ -346,15 +348,19 @@ end
 if E.db and not E.db.merchantImported then
     for _, scope in ipairs(B.scopes) do
         for _, row in pairs(E.db.values[scope] or {}) do
-            if row.EkoBags and row.EkoBags.junk ~= nil and not row.EkoMerchant then
-                row.EkoMerchant = { junk = row.EkoBags.junk }
+            local bags = type(row) == "table" and row.EkoBags
+            if type(bags) == "table" and bags.junk ~= nil and not row.EkoMerchants then
+                row.EkoMerchants = { junk = bags.junk }
             end
         end
     end
     E.db.merchantImported = true
 end
-SLASH_EKOMERCHANT1 = "/ekomerchant"
-SLASH_EKOMERCHANT2 = "/ekobags"
+-- The older commands still work. Under the same key, this module also replaces
+-- the commands of a leftover EkoMerchant folder.
+SLASH_EKOMERCHANT1 = "/ekomerchants"
+SLASH_EKOMERCHANT2 = "/ekomerchant"
+SLASH_EKOMERCHANT3 = "/ekobags"
 SlashCmdList.EKOMERCHANT = E.Diagnostics.Guard(B, "review", "Slash", M.Toggle, V.close)
-B.commands = { { SLASH_EKOMERCHANT1 .. "  /  " .. SLASH_EKOMERCHANT2, L.helpReview } }
+B.commands = { { SLASH_EKOMERCHANT1, L.helpReview } }
 E.Register(B)

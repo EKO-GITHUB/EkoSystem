@@ -306,7 +306,7 @@ local function pageButton(parent, x, direction, label, step)
 end
 
 local function build()
-    local f = W.Panel("EkoMerchantReview", 784, 510, L.merchant, B.icon)
+    local f = W.Panel("EkoMerchantsReview", 784, 510, L.merchant, B.icon)
     f.title:SetSize(318, 32)
     f.total = W.Label(f, 382, 12, 344, 32, nil, W.accent, "RIGHT")
     f.sale = W.Button(f, 18, 54, 183, 32, L.sale, function() switch("sale") end):SetVariant("tab")

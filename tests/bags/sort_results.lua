@@ -17,7 +17,7 @@ return function(newClient, eq)
         if s.sorts == 1 then swap() end
         if s.sorts == 2 then s.slots[1].isLocked = true end
     end
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local function reopen(expected)
         host:Hide()

@@ -10,7 +10,7 @@ return function(newClient, eq)
         assert(bag >= 0 or (bag == -1 and slot >= 1 and slot <= 4))
         return getItem(bag, slot)
     end
-    s.load(false, "EkoMerchant")
+    s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     reopen(1)
     keys[4], keys[3] = key, nil

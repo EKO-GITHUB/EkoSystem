@@ -197,7 +197,7 @@ return function(newClient, eq)
     s.contents[1][1].hasLoot = true
     s.contents[1][2].refund = true
     s.preview()
-    eq(g.EkoMerchantDiscard, nil)
+    eq(g.EkoMerchantsDiscard, nil)
     eq(s.messages[1]:find(M.L.discardNone, 1, true) ~= nil, true)
     s.contents[1][2].refund = false
     s.prices["item:104"] = nil

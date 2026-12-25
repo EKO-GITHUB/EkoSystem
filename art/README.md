@@ -6,7 +6,7 @@ The silver E, satchel, coins, pin and wrench share a four-point star and midnigh
 | --- | --- | --- |
 | [<img src="EkoSystem.png" width="72" alt="Silver E and star">](EkoSystem.png) | AddOns parent, settings and minimap | [EkoSystem.tga](../EkoUI/Media/EkoSystem.tga) |
 | [<img src="EkoBags.png" width="72" alt="Satchel">](EkoBags.png) | AddOns child and inventory header | [EkoBags.tga](../EkoBags/Media/EkoBags.tga) |
-| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, merchant launcher and review panel | [EkoMerchant.tga](../EkoUI/Media/EkoMerchant.tga) |
+| [<img src="Merchant.png" width="72" alt="Stack of coins">](Merchant.png) | AddOns child, merchant launcher and review panel | [EkoMerchants.tga](../EkoUI/Media/EkoMerchants.tga) |
 | [<img src="EkoTools.svg" width="72" alt="Wrench and star">](EkoTools.svg) | EkoTools AddOns entry | [EkoTools.tga](../EkoTools/Media/EkoTools.tga) |
 | [<img src="EkoMaps.svg" width="72" alt="Pin with star cutout">](EkoMaps.svg) | EkoMaps AddOns entry and places panel | [EkoMaps.tga](../EkoMaps/Media/EkoMaps.tga) |
 | [<img src="EkoSocial.svg" width="72" alt="Heart and star">](EkoSocial.svg) | EkoSocial AddOns entry and emote preview | [EkoSocial.tga](../EkoSocial/Media/EkoSocial.tga) |
@@ -56,7 +56,7 @@ From the repository root with ImageMagick 7, repeat the following for the desire
 ```sh
 magick art/EkoSystem.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoSystem.tga
 magick art/EkoBags.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoBags/Media/EkoBags.tga
-magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchant.tga
+magick art/Merchant.png -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoUI/Media/EkoMerchants.tga
 magick -density 384 art/EkoTools.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoTools/Media/EkoTools.tga
 magick -density 384 art/EkoMaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMaps/Media/EkoMaps.tga
 magick -density 384 art/EkoMinimaps.svg -strip -resize 64x64 -alpha off -type TrueColor -depth 8 -compress None -flip -orient BottomLeft EkoMinimaps/Media/EkoMinimaps.tga

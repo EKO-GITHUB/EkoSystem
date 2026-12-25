@@ -6,7 +6,7 @@ return function(newClient, eq, forever)
     local api, c = g.C_Bank, g.C_Container
     local a, b = state.addTab(2), state.addTab(4)
     a[1], b[2] = state.item(3, 5), state.item(4, 17)
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     state.open()
     s.tick()

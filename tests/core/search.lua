@@ -20,15 +20,15 @@ return function(s, eq, E, B, M)
     eq(window.results[1].result.key, "columns")
     window.search:SetText("EkoBags " .. B.L.slotSize .. " 125%")
     eq(window.results[1].result.key, "slotSize")
-    window.search:SetText("EkoMerchant " .. M.L.limit)
+    window.search:SetText("EkoMerchants " .. M.L.limit)
     eq(window.results[1].result.key, "limit")
     eq(M.L.appearance, nil)
     eq(M.L.skin, nil)
     eq(M.L.skinHint, nil)
     eq(type(M.L.styleUnavailable), "string")
-    window.search:SetText("EkoMerchant Style merchant window")
+    window.search:SetText("EkoMerchants Style merchant window")
     eq(window.resultTitle.text, E.L.noResults)
-    window.search:SetText("EkoMerchant " .. M.L.learn)
+    window.search:SetText("EkoMerchants " .. M.L.learn)
     eq(window.results[1].result.key, "learn")
     window.search:SetText("a_nonexistent_string[")
     eq(window.resultTitle.text, E.L.noResults)
@@ -64,11 +64,11 @@ return function(s, eq, E, B, M)
 
     s.click(M.name)
     eq(rows[1].section:IsVisible(), false)
-    eq(window.rows.EkoMerchant[1].section.label.text, M.L.trash)
+    eq(window.rows.EkoMerchants[1].section.label.text, M.L.trash)
     for i, opt in ipairs(M.options) do
         eq(opt.key == "skin", false)
-        if opt.key == "repair" then eq(window.rows.EkoMerchant[i].section.label.text, M.L.repairs)
-        elseif i > 1 then eq(window.rows.EkoMerchant[i].section, nil) end
+        if opt.key == "repair" then eq(window.rows.EkoMerchants[i].section.label.text, M.L.repairs)
+        elseif i > 1 then eq(window.rows.EkoMerchants[i].section, nil) end
     end
     s.click(B.name)
 end

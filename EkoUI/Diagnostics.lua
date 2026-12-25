@@ -35,8 +35,9 @@ local function integer(v, low, high)
     if not secret(v) and type(v) == "number" and v >= low and v <= high and v % 1 == 0 then return v end
 end
 
-local folders = { EkoUI = true, EkoBags = true, EkoMerchant = true, EkoTools = true, EkoMaps = true, EkoSocial = true,
-    EkoMinimaps = true }
+-- Reports saved before 0.44.0 name the EkoMerchant folder.
+local folders = { EkoUI = true, EkoBags = true, EkoMerchants = true, EkoTools = true, EkoMaps = true, EkoSocial = true,
+    EkoMinimaps = true, EkoMerchant = true }
 
 -- Keep the addon folder, file and line for the suite and for Blizzard's own
 -- interface. Saved lines have the short form, live lines a path under AddOns.

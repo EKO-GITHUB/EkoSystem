@@ -5,7 +5,7 @@ return function(newClient, eq)
     local E = s.load(true)
     local B = s.loadAddon("EkoBags")
     s.loadAddon("EkoMaps")
-    s.loadAddon("EkoMerchant")
+    s.loadAddon("EkoMerchants")
     s.loadAddon("EkoTools")
     s.loadAddon("EkoSocial")
     s.loadAddon("EkoMinimaps")
@@ -144,7 +144,7 @@ return function(newClient, eq)
     for _, entry in ipairs(f.entries) do
         check(f.tabs[entry.name], entry.name, entry.module == B)
     end
-    for _, name in ipairs({ "EkoMaps", "EkoMerchant", "EkoTools", "EkoSocial", "EkoMinimaps" }) do
+    for _, name in ipairs({ "EkoMaps", "EkoMerchants", "EkoTools", "EkoSocial", "EkoMinimaps" }) do
         s.clickButton(f.tabs[name])
         check(f.tabs[name], name, true)
         check(bags, B.name, false)

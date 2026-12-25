@@ -12,7 +12,7 @@ return function(newClient, eq)
         db.keep[id], db.sell[id+100] = name, name
     end
     M.Review.open(true)
-    local f = g.EkoMerchantReview
+    local f = g.EkoMerchantsReview
     local function checkList(label, offset)
         s.click(label)
         for i, id in ipairs({ 11, 10, 9, 8, 7, 5, 6, 4 }) do

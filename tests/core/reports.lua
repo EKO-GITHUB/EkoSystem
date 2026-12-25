@@ -179,14 +179,14 @@ return function(newClient, eq, forever)
     g.issecretvalue = nil
     D.ToggleDebug()
     for _ = 1, 3 do
-        for _, module in ipairs({ "EkoBags", "EkoMerchant" }) do D.Call(module, "layout", "CURSOR_CHANGED", function() end) end
+        for _, module in ipairs({ "EkoBags", "EkoMerchants" }) do D.Call(module, "layout", "CURSOR_CHANGED", function() end) end
     end
     D.Call("EkoMaps", "events", "GLOBAL_MOUSE_DOWN", function() end)
     D.Call("EkoBags", "layout", "CURSOR_CHANGED", function() end)
     s.mouseFocus = slots[3]
     s.fire("ADDON_ACTION_FORBIDDEN", "EkoBags", "UNKNOWN()")
     r = latest()
-    eq(r.trail, "EkoMerchant/layout/CURSOR_CHANGED x3\nEkoMaps/events/GLOBAL_MOUSE_DOWN\nEkoBags/layout/CURSOR_CHANGED x4")
+    eq(r.trail, "EkoMerchants/layout/CURSOR_CHANGED x3\nEkoMaps/events/GLOBAL_MOUSE_DOWN\nEkoBags/layout/CURSOR_CHANGED x4")
     has(D.Report(r), "\n\n" .. L.reportActivity .. "\n" .. r.trail)
 
     -- Everything survives a reload. Older and edited records stay readable.
@@ -196,9 +196,10 @@ return function(newClient, eq, forever)
         for key, value in pairs(changes) do to[key] = value end
         return to
     end
+    -- EkoMerchants was called EkoMerchant when this one was saved.
     local old = { module = "EkoBags", feature = "action", event = "ADDON_ACTION_FORBIDDEN", version = "0.37.1",
         client = "Forever", build = "1.60.1.71619", locale = "enUS", combat = false, first = 1, last = 1, count = 1,
-        message = "blocked", stack = "",
+        message = "blocked", stack = "EkoMerchant/Merchant.lua:120\nEkoMerchants/Merchant.lua:130",
         trail = "EkoBags/layout/A\nEkoMerchant/stock/B\nEkoBags/layout/A\nEkoMerchant/stock/B\nEkoMaps/events/C" }
     local tampered = copy(r, { targeting = "PRIVATE", cursor = 1, bag = 5, slot = 3, item = "PRIVATE", taint = "PRIVATE/GetBagID",
         open = "PRIVATE,worldMap,bags,PRIVATE", trail = "EkoBags/a/b xPRIVATE\nEkoBags/a/b x0\nEkoBags/a/c x2",
@@ -214,6 +215,7 @@ return function(newClient, eq, forever)
     eq(#list, 4)
     for key, value in pairs(r) do eq(list[1][key], value) end
     eq(list[2].trail, "EkoBags/layout/A x2\nEkoMerchant/stock/B x2\nEkoMaps/events/C")
+    eq(list[2].stack, old.stack)
     report = saved.Report(list[2])
     eq(report:match("^WoW blocked an action from EkoBags\nWoW did not name a function EkoSystem knows\n[^\n]+\n\nDetails\n") ~= nil, true)
     lacks(report, "Slot taint")

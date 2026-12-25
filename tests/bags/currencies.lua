@@ -48,7 +48,7 @@ return function(newClient, eq)
     end
     tracker.Tokens = {}
     s.addBag(0, 6)
-    local core, bags = s.load(false, "EkoMerchant")
+    local core, bags = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     core.Edit(bags, "account", "columns", 6)
     core.Edit(bags, "account", "sort", false)

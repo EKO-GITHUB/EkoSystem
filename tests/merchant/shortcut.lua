@@ -54,7 +54,7 @@ return function(newClient, eq)
 
     s.bindings.R = "EKOMERCHANT_REVIEW"
     s.key("R")
-    local panel = g.EkoMerchantReview
+    local panel = g.EkoMerchantsReview
     s.clickButton(panel.rows[2].mark)
     eq(junkBadge(buttons[3]):IsVisible(), true)
     s.clickButton(panel.rows[1].keep)

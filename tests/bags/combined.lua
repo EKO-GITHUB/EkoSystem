@@ -18,7 +18,7 @@ return function(newClient, eq)
             eq(s.contents[bag][slot], recipe)
             uses = uses+1
         end
-        local E, B = s.load(false, "EkoMerchant")
+        local E, B = s.load(false, "EkoMerchants")
         s.fire("PLAYER_LOGIN")
         eq(s.managerWritten, nil)
         eq(B.active, true)

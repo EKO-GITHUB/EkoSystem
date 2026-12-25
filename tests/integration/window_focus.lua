@@ -59,7 +59,7 @@ return function(newClient, eq, forever)
     eq(options:GetFrameStrata(), "DIALOG")
     eq(options.tabs.EkoBags.selected, true)
     g.SlashCmdList.EKOMERCHANT()
-    local review = g.EkoMerchantReview
+    local review = g.EkoMerchantsReview
     checkPanelEdge(options, eq)
     checkPanelEdge(cover, eq)
     checkPanelEdge(review, eq)
@@ -100,7 +100,7 @@ return function(newClient, eq, forever)
     core.Edit(merchant, "account", "junk", true)
     core.Toggle()
     solo.env.SlashCmdList.EKOMERCHANT()
-    local first, second = solo.env.EkoSystemOptions, solo.env.EkoMerchantReview
+    local first, second = solo.env.EkoSystemOptions, solo.env.EkoMerchantsReview
     local top = second:GetFrameLevel()
     for i = 1, 25 do
         solo.mouseDown(first.mapToggle)
@@ -110,7 +110,7 @@ return function(newClient, eq, forever)
     end
     local missing = newClient()
     missing.env.GetMouseFoci = nil
-    local base = missing.load(false, "EkoMerchant")
+    local base = missing.load(false, "EkoMerchants")
     missing.fire("PLAYER_LOGIN")
     base.Toggle()
     missing.env.ContainerFrameCombinedBags:Show()

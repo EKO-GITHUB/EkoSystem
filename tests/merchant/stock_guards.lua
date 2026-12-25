@@ -105,7 +105,7 @@ return function(newClient, eq)
     s.fire("ADDON_ACTION_BLOCKED", "OtherAddon", "BuyMerchantItem()")
     eq(f:IsVisible(), true)
     g.MerchantItemButton_OnClick = function()
-        s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchant", "BuyMerchantItem()")
+        s.fire("ADDON_ACTION_FORBIDDEN", "EkoMerchants", "BuyMerchantItem()")
     end
     s.modified = nil
     s.use(f.rows[3])

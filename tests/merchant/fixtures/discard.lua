@@ -72,10 +72,10 @@ return function(newClient, mode, prepare)
         local button = M.Discard.button
         assert(button and button:IsVisible())
         button.handlers.OnClick(button, "LeftButton", false)
-        return g.EkoMerchantDiscard
+        return g.EkoMerchantsDiscard
     end
     function s.confirm()
-        local button = g.EkoMerchantDiscard.confirm
+        local button = g.EkoMerchantsDiscard.confirm
         s.down = true
         s.mouseDown(button)
         s.down = false

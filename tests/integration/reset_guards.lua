@@ -30,7 +30,7 @@ return function(newClient, eq)
     s.keysEnabled, s.showKeys = true, true
     s.addBag(0, 3)
     s.addBag(-1, 2)
-    local E = s.load(false, "EkoMerchant")
+    local E = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     ring:Show()
     g.SlashCmdList.EKOSYSTEM("reset all")

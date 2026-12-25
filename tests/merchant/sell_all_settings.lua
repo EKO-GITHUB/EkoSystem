@@ -7,10 +7,10 @@ return function(newClient, eq)
     E.OpenModule(B)
     E.Widgets.ApplyFont(nil, 20)
     local f = g.EkoSystemOptions
-    f.search:SetText("EkoMerchant " .. B.L.sellAll)
+    f.search:SetText("EkoMerchants " .. B.L.sellAll)
     eq(f.results[1].result.key, "sellAll")
     f.search.handlers.OnEnterPressed(f.search)
-    local row = f.rows.EkoMerchant[5]
+    local row = f.rows.EkoMerchants[5]
     local icon = row.warning
     eq(row.focus:IsVisible(), true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)

@@ -1,9 +1,9 @@
-# EkoSystem 0.43.1
+# EkoSystem 0.44.0
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
 - [**EkoBags**](docs/PLAYER_GUIDE.md#ekobags) combines bags, arranges bank and guild bank slots, and tracks gold across characters. Customize your bank separately and search the same grid from your bags in read-only mode.
-- [**EkoMerchant**](docs/PLAYER_GUIDE.md#ekomerchant) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
+- [**EkoMerchants**](docs/PLAYER_GUIDE.md#ekomerchants) repairs equipment, lets you search a merchant’s stock and helps you choose what to keep or sell.
 - [**EkoTools**](docs/PLAYER_GUIDE.md#ekotools) can open a merchant, bank, trainer or flight map when it’s the only choice. It also estimates flight times and shows your progress and speed in flight, even after a UI reload. An optional sound and flashing warning tell you when your breath runs low underwater.
 - [**EkoMaps**](docs/PLAYER_GUIDE.md#ekomaps) lets you move and resize the world map, preview unexplored terrain, see coordinates and find landmarks, travel routes and saved pins. On Forever, you can also find [dungeon and raid entrances](docs/PLAYER_GUIDE.md#dungeon-and-raid-entrances), [services, trainers and vendors](docs/PLAYER_GUIDE.md#services-trainers-and-vendors) with locations from the Questie team, and [library books](docs/PLAYER_GUIDE.md#library-books). The icons you choose also appear [on the minimap](docs/PLAYER_GUIDE.md#icons-on-the-minimap). Start in `/eko` or type `/ekomap`.
 - [**EkoSocial**](docs/PLAYER_GUIDE.md#ekosocial) has separate switches for buffs, resurrections, gifts and nearby level-ups. Choose one mode for all enabled responses. **Ask** previews a personalized reply. **Automatic** sends a built-in public emote without confirmation.
@@ -11,11 +11,11 @@ A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge]
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.43.1.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.44.0.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 
-**EkoMerchant → Repairs → Auto-repair equipment** starts on. Opening a shop that offers repairs spends your character’s money on Repair All, including when EkoTools opens the shop. The cost appears in your chat, visible only to you.
+**EkoMerchants → Repairs → Auto-repair equipment** starts on. Opening a shop that offers repairs spends your character’s money on Repair All, including when EkoTools opens the shop. The cost appears in your chat, visible only to you.
 
 EkoBags, social responses, map and minimap changes, selling, flight timers, the low breath warning and **Auto-open NPC services** are off by default. EkoBags starts with **Sort on opening** enabled, which moves items. If you enable **Auto-sell junk**, eligible items sell without confirmation whenever a merchant opens, including through EkoTools.
 

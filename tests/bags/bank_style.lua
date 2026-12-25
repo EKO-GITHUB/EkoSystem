@@ -11,7 +11,7 @@ return function(newClient, eq, forever)
     item.NormalTexture:SetAlpha(0.65)
     item.icon:SetDesaturated(true)
     panel.items[1] = true
-    local E, B = s.load(false, "EkoMerchant")
+    local E, B = s.load(false, "EkoMerchants")
     s.fire("PLAYER_LOGIN")
     local W = E.Widgets
     local function visibleText(parent, text)
@@ -201,7 +201,7 @@ return function(newClient, eq, forever)
     -- anchor and roll back any other controls already styled this pass.
     local other = newClient()
     local window = native(other, forever)
-    other.load(false, "EkoMerchant")
+    other.load(false, "EkoMerchants")
     other.fire("PLAYER_LOGIN")
     local attempts = 0
     function window.BankItemSearchBox:SetSize()
