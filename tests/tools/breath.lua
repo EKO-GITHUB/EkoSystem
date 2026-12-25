@@ -16,7 +16,7 @@ return function(newClient, eq)
 
     E.OpenModule(T)
     local window = g.EkoSystemOptions
-    local row = window.rows.EkoTools[5]
+    local row = window.rows.EkoTools[6]
     eq(row.section.label.text, T.L.warnings)
     eq(row.value, false)
     E.Widgets.ApplyFont(nil, 20)

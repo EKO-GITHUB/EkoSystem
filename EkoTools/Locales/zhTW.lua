@@ -24,8 +24,12 @@ L.serviceKeywords = "交談 商人 商販 銀行員 飛行管理員"
 L.serviceConflict = "%s 也會自動選擇對話。請在此關閉「%s」以免重複選擇。"
 
 L.ranks = "自動升級法術等級"
-L.ranksHint = "非戰鬥狀態下，將法術按鈕和點擊施法綁定換成你已學會的最高等級。要保留較低等級，請使用巨集。"
+L.ranksHint = "學會新等級後，在非戰鬥狀態下，將原本放有你先前最高等級的按鈕和點擊施法綁定換成新等級。其他等級保持不變。"
+L.ranksLower = "較低的法術等級"
+L.ranksUpgrade = "立即全部升級"
+L.ranksUpgradeHint = "將所有法術按鈕和點擊施法綁定一次換成你已學會的最高等級，包括你特意放置的較低等級。"
 L.ranksMoved = "已換成最高等級：%s。"
+L.ranksNone = "沒有需要升級的較低法術等級。"
 L.rankKeywords = "快捷列 按鈕 點擊施法 訓練師 新等級"
 L.ranksConflict = "%s 也會升級法術等級。請在此關閉「%s」，只使用其中一個。"
 

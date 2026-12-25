@@ -1,6 +1,6 @@
 -- A spellbook with printed ranks, action slots and one cursor. The client
 -- fires CURSOR_CHANGED for addon pickups too, and returns copies of a profile.
-return function(s)
+local function make(s)
     local g = s.env
     local book = { now = 0, timers = {}, scans = 0, spells = {}, items = {}, slots = {}, profile = {},
         requests = {}, placed = {}, saves = 0, gamepad = 0, byName = {} }
@@ -102,6 +102,13 @@ return function(s)
         for key, value in pairs(fields or {}) do item[key] = value end
         table.insert(book.items, item)
     end
+    function book.forget(...)
+        for _, id in ipairs({ ... }) do
+            for i = #book.items, 1, -1 do
+                if book.items[i].spellID == id then table.remove(book.items, i) end
+            end
+        end
+    end
     function book.put(slot, id, kind, subType) book.slots[slot] = { kind or "spell", id, subType or "spell" } end
     function book.bind(id, button, modifiers, kind)
         table.insert(book.profile, { type = kind or 1, actionID = id, button = button, modifiers = modifiers or 0 })
@@ -139,5 +146,35 @@ return function(s)
         end
         return E, T
     end
+    -- Everything above these ranks counts as learned since the last check.
+    function book.before(...)
+        local entry = { buttons = {}, clicks = {} }
+        for _, id in ipairs({ ... }) do entry.buttons[id], entry.clicks[id] = true, true end
+        g.EkoUIDB.spellRanks = { ["Player-1"] = entry }
+    end
+    function book.saved(half, guid)
+        local ids = {}
+        for id in pairs(g.EkoUIDB.spellRanks[guid or "Player-1"][half]) do ids[#ids+1] = id end
+        table.sort(ids)
+        return table.concat(ids, ",")
+    end
+    -- A fresh session with the saved settings, the same bars and spells.
+    function book.reload(newClient, prepare)
+        local function clone(value)
+            if type(value) ~= "table" then return value end
+            local result = {}
+            for key, field in pairs(value) do result[key] = clone(field) end
+            return result
+        end
+        local state = newClient()
+        local other = make(state)
+        for _, key in ipairs({ "spells", "items", "slots", "profile", "byName" }) do other[key] = clone(book[key]) end
+        state.env.EkoUIDB = clone(g.EkoUIDB)
+        if prepare then prepare(state.env, other, state) end
+        local E, T = other.load()
+        return state, other, E, T
+    end
     return book
 end
+
+return make

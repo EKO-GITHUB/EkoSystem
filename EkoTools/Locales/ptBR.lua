@@ -24,8 +24,12 @@ L.serviceKeywords = "conversa comerciante vendedor banqueiro mestre de voo"
 L.serviceConflict = "%s também escolhe diálogos. Desative %s aqui para evitar uma seleção dupla."
 
 L.ranks = "Elevar grau dos feitiços"
-L.ranksHint = "Troca os botões de feitiço e os atalhos de clique para o maior grau que você conhece, fora de combate. Para manter um grau menor, use uma macro."
+L.ranksHint = "Quando você aprende um novo grau, ele substitui fora de combate o seu maior grau anterior nos botões e atalhos de clique. Os outros graus não mudam."
+L.ranksLower = "Graus menores de feitiço"
+L.ranksUpgrade = "Elevar todos agora"
+L.ranksUpgradeHint = "Troca uma única vez todos os botões de feitiço e atalhos de clique para o maior grau que você conhece, incluindo graus menores colocados de propósito."
 L.ranksMoved = "Trocado para o maior grau: %s."
+L.ranksNone = "Nenhum grau menor de feitiço para elevar."
 L.rankKeywords = "barra de ação botões lançar com clique instrutor novo grau"
 L.ranksConflict = "%s também eleva o grau dos feitiços. Desative %s aqui para usar apenas um."
 

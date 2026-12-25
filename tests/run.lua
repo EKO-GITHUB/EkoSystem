@@ -138,6 +138,8 @@ local perClient = {
     "tests/tools/service_guards.lua",
     "tests/tools/breath_guards.lua",
     "tests/tools/ranks_guards.lua",
+    "tests/tools/rank_tracking.lua",
+    "tests/tools/rank_upgrades.lua",
     "tests/tools/community.lua",
     "tests/maps/minimap_icons.lua",
     "tests/maps/icon_size.lua",

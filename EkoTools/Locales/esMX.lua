@@ -24,8 +24,12 @@ L.serviceKeywords = "conversación vendedor mercader banquero maestro de vuelo"
 L.serviceConflict = "%s también elige diálogos. Desactiva %s aquí para evitar elegir dos veces."
 
 L.ranks = "Subir rango de hechizos"
-L.ranksHint = "Cambia los botones de hechizo y las asignaciones de clic al rango más alto que conoces, fuera de combate. Para conservar un rango inferior, usa una macro."
+L.ranksHint = "Cuando aprendes un nuevo rango, sustituye fuera de combate a tu anterior rango más alto en los botones y las asignaciones de clic. Los demás rangos no cambian."
+L.ranksLower = "Rangos de hechizo inferiores"
+L.ranksUpgrade = "Subir todos ahora"
+L.ranksUpgradeHint = "Cambia una sola vez todos los botones de hechizo y las asignaciones de clic al rango más alto que conoces, incluidos los rangos inferiores que colocaste a propósito."
 L.ranksMoved = "Cambiado al rango más alto: %s."
+L.ranksNone = "No hay rangos de hechizo inferiores que subir."
 L.rankKeywords = "barra de acción botones lanzar con clic instructor nuevo rango"
 L.ranksConflict = "%s también sube el rango de los hechizos. Desactiva %s aquí para usar solo uno."
 

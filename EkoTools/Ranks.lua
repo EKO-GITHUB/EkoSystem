@@ -9,7 +9,7 @@ local lastSlot, limit = 180, 1000
 -- Buttons and click bindings fail separately, each for the rest of the session.
 local operations = { PickupSpell = "buttons", PlaceAction = "buttons", ClearCursor = "buttons", SetProfileByInfo = "clicks" }
 local stopped, requested, answered, missing = {}, {}, {}, {}
-local timer, blocked, calling
+local timer, blocked, calling, upgrade
 
 local function plain(value)
     return type(value) == "table" and not (issecrettable and issecrettable(value))
@@ -32,7 +32,7 @@ end
 
 local function disable()
     T.ranksActive = false
-    missing = {}
+    missing, upgrade = {}, nil
     cancel()
     events:UnregisterAllEvents()
 end
@@ -120,29 +120,81 @@ end
 
 -- Forever links some rank chains wrongly, so compare only the printed numbers.
 -- Wait until every rank of the spell can be read.
-local function higher(known, id)
-    local name = read(C_Spell.GetSpellName, id)
-    local ranks = type(name) == "string" and known[name]
-    if not ranks or #ranks == 1 and ranks[1].id == id then return end
-    local current = printed(id)
-    local loading, top, best = current == false, current or 0, {}
+local function highest(ranks)
+    if ranks.best then return ranks.top, ranks.best, ranks.loading end
+    ranks.top, ranks.best = 0, {}
     for _, spell in ipairs(ranks) do
         local rank, text = printed(spell.id, spell.text)
         if rank == false then
-            loading = true
-        elseif rank and rank >= top then
-            if rank > top then top, best = rank, {} end
+            ranks.loading = true
+        elseif rank and rank >= ranks.top then
+            if rank > ranks.top then ranks.top, ranks.best = rank, {} end
             spell.text = text
-            best[#best+1] = spell
+            table.insert(ranks.best, spell)
         end
     end
-    if loading or not current or top == current then return end
-    if #best == 1 then return best[1] end
+    return ranks.top, ranks.best, ranks.loading
+end
+
+-- The highest known spells of that name if they outrank this one. The second
+-- result is true while a text is loading.
+local function above(known, id)
+    local name = read(C_Spell.GetSpellName, id)
+    local ranks = type(name) == "string" and known[name]
+    if not ranks or #ranks == 1 and (ranks[1].id == id or ranks[1].base == id) then return end
+    local current, top, best, loading = printed(id), highest(ranks)
+    if current == false or loading then return nil, true end
+    if current and current < top then return best end
+end
+
+local function higher(known, id)
+    local best, loading = above(known, id)
+    if not best or #best == 1 then return best and best[1], loading end
     -- Two spells can share a name and rank. Take the one WoW casts by name.
-    local preferred = read(C_Spell.GetSpellIDForSpellIdentifier, name)
+    local preferred = read(C_Spell.GetSpellIDForSpellIdentifier, best[1].name)
     for _, spell in ipairs(best) do
         if spell.id == preferred then return spell end
     end
+end
+
+-- The highest ranks at the last complete check, by character. Reset all and
+-- Undo swap E.db, so never keep a reference.
+local function character()
+    return E.context and E.context.keys.character
+end
+
+local function savedRanks()
+    local id = character()
+    if not id then return end
+    if type(E.db.spellRanks) ~= "table" then E.db.spellRanks = {} end
+    local all = E.db.spellRanks
+    if type(all[id]) ~= "table" then all[id] = {} end
+    return all[id]
+end
+
+function T.ForgetRanks()
+    local id, all = character(), E.db.spellRanks
+    if id and type(all) == "table" then all[id] = nil end
+end
+
+-- An older entry stays until a higher rank of it is known. Another
+-- specialization or a short spellbook at login must not forget it.
+local function remember(known, old)
+    local set = {}
+    local function keep(id)
+        if not set[id] and T.number(id) and not above(known, id) then set[id] = true end
+    end
+    for _, ranks in pairs(known) do
+        local best, loading = ranks, nil
+        if #ranks > 1 then _, best, loading = highest(ranks) end
+        for _, spell in ipairs(loading and {} or best) do
+            -- A button or binding can report either one.
+            set[spell.id] = true
+            keep(spell.base)
+        end
+    end
+    for id in pairs(old or {}) do keep(id) end
+    return set
 end
 
 -- Only plain spells. Macros, items, flyouts and the assisted combat button stay.
@@ -176,16 +228,20 @@ local function place(slot, id, spell)
     return spellIn(slot) == spell.id
 end
 
-local function moveButtons(known, report)
+-- Each half returns true after a complete check, false when it cannot check now
+-- and nil while combat or the cursor holds it up.
+local moves = {}
+function moves.buttons(find, report)
     for _, slot in ipairs(slots()) do
-        if stopped.buttons then return end
+        if stopped.buttons then return false end
         local id = spellIn(slot)
-        local spell = id and higher(known, id)
+        local spell = id and find(id)
         if spell then
             if not ready() then return end
             if place(slot, id, spell) then report(spell) end
         end
     end
+    return not stopped.buttons
 end
 
 local bindingKeys = { "type", "actionID", "button", "modifiers" }
@@ -202,40 +258,65 @@ local function click(binding)
     return tostring(binding.button) .. "/" .. tostring(binding.modifiers)
 end
 
-local function moveClicks(known, report)
-    if stopped.clicks or not C_ClickBindings or not C_ClickBindings.SetProfileByInfo or not Enum.ClickBindingType then return end
+function moves.clicks(find, report)
+    if not C_ClickBindings or not C_ClickBindings.SetProfileByInfo or not Enum.ClickBindingType then return true end
     -- The open Click Casting window has its own copy and would save over ours.
-    if ClickBindingFrame and read(ClickBindingFrame.IsShown, ClickBindingFrame) ~= false then return end
-    local profile, moved = clickProfile(), {}
-    for _, binding in ipairs(profile or {}) do
-        local spell = binding.type == Enum.ClickBindingType.Spell and T.number(binding.actionID)
-            and higher(known, binding.actionID)
+    local shown = ClickBindingFrame and read(ClickBindingFrame.IsShown, ClickBindingFrame) ~= false
+    local profile, moved = not stopped.clicks and not shown and clickProfile(), {}
+    if not profile then return false end
+    for _, binding in ipairs(profile) do
+        local spell = binding.type == Enum.ClickBindingType.Spell and T.number(binding.actionID) and find(binding.actionID)
         if spell then
             binding.actionID = spell.base
             moved[click(binding)] = spell
         end
     end
-    if next(moved) == nil or not ready() then return end
+    if next(moved) == nil then return true end
+    if not ready() then return end
     call("SetProfileByInfo", C_ClickBindings.SetProfileByInfo, profile)
     for _, binding in ipairs(clickProfile() or {}) do
         local spell = moved[click(binding)]
         if spell and binding.actionID == spell.base then report(spell) end
     end
+    return not stopped.clicks
 end
 
 local function scan()
     if not ready() then return end
+    local saved = savedRanks()
+    if not saved then upgrade = nil return end
     missing = {}
-    local known, names = knownSpells(), {}
+    local all, known, names = upgrade, knownSpells(), {}
     local function report(spell)
         if spell.moved then return end
         spell.moved = true
         names[#names+1] = spell.name .. " (" .. spell.text .. ")"
     end
-    moveButtons(known, report)
-    moveClicks(known, report)
+    for _, half in ipairs({ "buttons", "clicks" }) do
+        local set, asked, waiting = type(saved[half]) == "table" and saved[half] or nil, all and all[half], {}
+        local done = moves[half](function(id)
+            local any = asked == true or asked and asked[id]
+            if not any and not (set and set[id]) then return end
+            local spell, loading = higher(known, id)
+            if any and loading then waiting[id] = true end
+            -- A target in the set was known before. The last spellbook just
+            -- did not list it.
+            if spell and (any or not set[spell.id]) then return spell end
+        end, report)
+        if done then saved[half] = remember(known, set) end
+        if asked and done ~= nil then
+            -- Afterwards wait only for the spells whose text is still loading.
+            all[half] = done and next(waiting) and waiting or nil
+            all.skipped = all.skipped or not done
+        end
+    end
     if next(missing) == nil then events:UnregisterEvent("SPELL_TEXT_UPDATE") end
     if #names > 0 then W.Message(T.name, L.ranksMoved:format(table.concat(names, ", "))) end
+    if not all then return end
+    all.moved = all.moved or #names > 0
+    if all.buttons or all.clicks then return end
+    upgrade = nil
+    if not all.moved then W.Message(T.name, all.skipped and E.L.unavailable or L.ranksNone) end
 end
 
 local run = E.Diagnostics.Guard(T, "spellRanks", "Timer", function()
@@ -254,6 +335,7 @@ local function onEvent(_, event, first, action)
         local half = not secret(first) and first == T.name and T.RankAction(action)
         if half then stop(half) end
     elseif event == "PLAYER_LEAVING_WORLD" then
+        upgrade = nil
         cancel()
     elseif event == "SPELL_TEXT_UPDATE" then
         if secret(first) or not missing[first] then return end
@@ -284,4 +366,12 @@ function T.SetRanks(enabled)
     T.ranksActive = true
     -- The next frame. At login the events that follow push it back.
     schedule(0)
+end
+
+-- The settings button moves every lower rank once, even one placed on purpose.
+function T.UpgradeRanks()
+    if not T.ranksActive or not character() then return W.Message(T.name, E.L.unavailable) end
+    upgrade = { buttons = true, clicks = true }
+    cancel()
+    run()
 end

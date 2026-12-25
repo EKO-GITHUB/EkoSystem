@@ -24,8 +24,12 @@ L.serviceKeywords = "PNJ discussion marchand vendeur banquier maître de vol"
 L.serviceConflict = "%s choisit aussi les dialogues. Désactivez %s ici pour éviter une double sélection."
 
 L.ranks = "Améliorer les rangs des sorts"
-L.ranksHint = "Passe les boutons de sort et les raccourcis de clic au plus haut rang que vous connaissez, hors combat. Pour garder un rang inférieur, utilisez une macro."
+L.ranksHint = "Quand vous apprenez un nouveau rang, il remplace hors combat votre ancien rang le plus élevé sur les boutons et les raccourcis de clic. Les autres rangs restent en place."
+L.ranksLower = "Rangs de sort inférieurs"
+L.ranksUpgrade = "Tout améliorer maintenant"
+L.ranksUpgradeHint = "Passe une seule fois tous les boutons de sort et les raccourcis de clic au plus haut rang que vous connaissez, y compris les rangs inférieurs placés volontairement."
 L.ranksMoved = "Passage au rang le plus élevé : %s."
+L.ranksNone = "Aucun rang de sort inférieur à améliorer."
 L.rankKeywords = "barre d’action boutons incantation au clic maître nouveau rang"
 L.ranksConflict = "%s améliore aussi les rangs des sorts. Désactivez %s ici pour n’en utiliser qu’un."
 

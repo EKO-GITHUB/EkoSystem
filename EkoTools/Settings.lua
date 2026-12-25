@@ -2,12 +2,15 @@ local _, T = ...
 local E, L = EkoSystem, T.L
 
 T.scopes = { "account", "character" }
+local ranks = { key = "spellRanks", label = L.ranks, default = false, help = L.ranksHint, keywords = L.rankKeywords }
 T.options = {
     { key = "flightPaths", section = L.travel, symbol = "compass", label = L.paths, default = false, help = L.hint },
     { key = "placeBar", label = L.placement, button = L.move, help = L.moveHint, action = T.MoveBar },
     { key = "npcServices", section = L.automation, symbol = "sliders", label = L.services, default = false,
         help = L.servicesHint, keywords = L.serviceKeywords },
-    { key = "spellRanks", label = L.ranks, default = false, help = L.ranksHint, keywords = L.rankKeywords },
+    ranks,
+    { key = "upgradeRanks", parent = ranks, label = L.ranksLower, button = L.ranksUpgrade, help = L.ranksUpgradeHint,
+        action = T.UpgradeRanks },
     { key = "breath", section = L.warnings, symbol = "warning", label = L.breath, default = false,
         help = L.breathHint, keywords = L.breathKeywords },
 }
@@ -45,6 +48,8 @@ function T:Apply(settings)
     T.SetFlights(settings.flightPaths == true)
     T.SetServices(settings.npcServices == true)
     T.SetRanks(settings.spellRanks == true)
+    -- Off starts afresh next time. Disable and failures keep the saved ranks.
+    if settings.spellRanks ~= true then T.ForgetRanks() end
     T.SetBreath(settings.breath == true)
 end
 

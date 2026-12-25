@@ -24,8 +24,12 @@ L.serviceKeywords = "NSC Gespräch Verkäufer Bankier Flugmeister"
 L.serviceConflict = "%s wählt ebenfalls Dialogoptionen. Deaktiviere %s hier, um eine doppelte Auswahl zu vermeiden."
 
 L.ranks = "Zauberrang automatisch erhöhen"
-L.ranksHint = "Stellt Zauber auf Aktionsleisten und in Klickbelegungen außerhalb des Kampfes auf den höchsten bekannten Rang um. Um einen niedrigeren Rang zu behalten, nutze ein Makro."
+L.ranksHint = "Wenn du einen neuen Rang lernst, ersetzt er außerhalb des Kampfes deinen bisher höchsten Rang auf Aktionsleisten und in Klickbelegungen. Andere Ränge bleiben."
+L.ranksLower = "Niedrigere Zauberränge"
+L.ranksUpgrade = "Jetzt alle erhöhen"
+L.ranksUpgradeHint = "Stellt alle Zauber auf Aktionsleisten und in Klickbelegungen einmalig auf den höchsten bekannten Rang um, auch absichtlich platzierte niedrigere Ränge."
 L.ranksMoved = "Auf den höchsten Rang umgestellt: %s."
+L.ranksNone = "Keine niedrigeren Zauberränge zum Erhöhen gefunden."
 L.rankKeywords = "Aktionsleiste Tasten Klickzauber Lehrer neuer Rang"
 L.ranksConflict = "%s erhöht ebenfalls Zauberränge. Deaktiviere %s hier, um nur eine der Funktionen zu nutzen."
 

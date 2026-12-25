@@ -155,11 +155,12 @@ end
 
 local function updateRow(row, opt, editable)
     row.focus:SetShown(highlight == opt.key or (moveFrom ~= nil and opt.sequence ~= nil))
+    local name, ctx, db = selected.name, E.context, E.db
     if opt.action then
-        row.action:SetState(false, editable)
+        -- An action runs for the current character whichever scope is shown.
+        row.action:SetState(false, editable and (not opt.parent or P.option(db, ctx, name, opt.parent, preview) == true))
         return
     end
-    local name, ctx, db = selected.name, E.context, E.db
     local value, source, fallback = P.option(db, ctx, name, opt, preview, scope)
     local active, winner = P.option(db, ctx, name, opt, preview)
     if opt.inherit and source == "default" and winner == "default" and active ~= value then
