@@ -40,6 +40,10 @@ return function(newClient, eq)
     drawn:Hide()
     local clicks = 0
     local b = W.Button(f, 2, 4, 120, 32, "Test", function() clicks = clicks + 1 end)
+    local compact = W.Button(f, 2, 4, 120, 32, "Test", nil, nil, W.font.small)
+    eq(b.label.fontSize, 15)
+    eq(compact.label.fontSize, 14)
+    compact:Hide()
     color(b.bg.color, W.surface)
     color(b.label.fg, W.white)
     eq(b:SetVariant("ghost"), b)
@@ -109,6 +113,25 @@ return function(newClient, eq)
     eq(field.arrow.coords[3] ~= down, true)
     list:Hide()
     eq(field.arrow.coords[3], down)
+
+    -- Fewer, taller rows keep the offset and resize the bar and its range.
+    local host, moved = s.env.CreateFrame("Frame", nil, f), 0
+    local scroll = W.Scrollbar(host, 6, 44, function() moved = moved+1 end)
+    scroll:Configure(16, 8)
+    eq(scroll.max, 10)
+    eq(scroll:GetHeight(), 264)
+    eq(scroll.knob:GetHeight(), 99)
+    scroll:SetRows(4, 60)
+    scroll:Configure(16, scroll:GetValue())
+    eq(scroll.max, 12)
+    eq(scroll:GetValue(), 8)
+    eq(scroll:GetHeight(), 240)
+    eq(scroll.knob:GetHeight(), 60)
+    moved = 0
+    host.handlers.OnMouseWheel(host, -1)
+    eq(scroll:GetValue(), 9)
+    eq(moved, 1)
+    host:Hide()
 
     -- Removing an optional value restores all of the detail's space.
     local bar = W.ProgressBar()

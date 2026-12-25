@@ -47,8 +47,8 @@ local function release()
         view.search:SetText("")
         view.scroll:Configure(0, 0)
         filter = nil
-        for _, row in ipairs(view.rows) do
-            if row.offer and pcall(S.retire, row) then row.offer = nil end
+        for _, cell in ipairs(view.cells) do
+            if cell.offer and pcall(S.retire, cell) then cell.offer = nil end
         end
         view.matches = nil
     end
@@ -138,10 +138,10 @@ local function nativeUpdate()
     shop.refresh()
 end
 
-local function confirm(row)
+local function confirm(button)
     if enabled and not blocked and view then
-        for _, button in ipairs(view.rows) do
-            if button == row and button.offer then S.trackPrompt(button) end
+        for _, cell in ipairs(view.cells) do
+            if cell == button and cell.offer then S.trackPrompt(cell) end
         end
     end
 end

@@ -11,34 +11,34 @@ return function(newClient, eq)
     s.fire("PLAYER_LOGIN")
     s.open()
     local f, actions = M.Shop.view, s.actionsTaken
-    local row = f.rows[1]
+    local row, side = f.cells[1], f.cells[4]
     local split = g.StackSplitFrame
-    f.scroll:SetValue(21)
-    s.use(row)
+    f.scroll:SetValue(9)
+    s.use(side)
     eq(actions[1].index, 22)
     eq(actions[1].action, "RightButton")
     eq(actions[1].link, "item:122")
     -- A press cannot migrate to a different match or price before release.
-    s.mouseDown(row, "RightButton")
+    s.mouseDown(side, "RightButton")
     f.list.handlers.OnMouseWheel(f.list, -1)
-    row.handlers.OnClick(row, "RightButton")
-    s.mouseDown(row, "RightButton")
-    s.stock[23].price = 50
-    row.handlers.OnClick(row, "RightButton")
-    s.use(row)
+    side.handlers.OnClick(side, "RightButton")
+    s.mouseDown(side, "RightButton")
+    s.stock[24].price = 50
+    side.handlers.OnClick(side, "RightButton")
+    s.use(side)
     eq(#actions, 1)
     s.fire("MERCHANT_UPDATE")
     s.modified = "link"
-    s.use(row, "LeftButton")
-    eq(actions[2].index, 23)
+    s.use(side, "LeftButton")
+    eq(actions[2].index, 24)
     eq(actions[2].action, "modified")
     s.modified = "split"
-    s.use(row, "LeftButton")
-    eq(split.owner, row)
+    s.use(side, "LeftButton")
+    eq(split.owner, side)
     eq(split:IsShown(), true)
     f.search:SetText("Blade 27")
     eq(split:IsShown(), false)
-    row.SplitStack(row, 10)
+    side.SplitStack(side, 10)
     eq(#actions, 3)
     eq(row:GetID(), 27)
     eq(row.count, 5)
@@ -100,9 +100,9 @@ return function(newClient, eq)
     eq(s.popup, nil)
     s.stock[2].id, s.stock[2].link, s.stock[2].currencyID = nil, nil, 90
     s.fire("MERCHANT_UPDATE")
-    s.mouseDown(f.rows[2], "RightButton")
+    s.mouseDown(f.cells[2], "RightButton")
     s.stock[2].currencyID = 92
-    f.rows[2].handlers.OnClick(f.rows[2], "RightButton")
+    f.cells[2].handlers.OnClick(f.cells[2], "RightButton")
     eq(#actions, 9)
     target.hasExtendedCost = true
     s.fire("MERCHANT_UPDATE")
@@ -124,6 +124,26 @@ return function(newClient, eq)
     target.price = 77
     s.fire("MERCHANT_UPDATE")
     eq(s.popup, nil)
+    -- Reusing any of the twelve cells cancels its pickup and pending press.
+    f.search:SetText("")
+    s.fire("MERCHANT_UPDATE")
+    for i, cell in ipairs(f.cells) do
+        f.scroll:SetValue(0)
+        s.mouseDown(cell, "LeftButton")
+        cell.handlers.OnDragStart(cell)
+        eq(actions[11+i].index, i)
+        eq(s.cursor, "merchant")
+        eq(s.slot, i)
+        f.list.handlers.OnMouseWheel(f.list, -1)
+        eq(s.cursor, nil)
+        eq(cell:GetID(), i+2)
+        s.mouseDown(cell, "RightButton")
+        f.list.handlers.OnMouseWheel(f.list, -1)
+        cell.handlers.OnClick(cell, "RightButton")
+        cell.handlers.OnDragStart(cell)
+        eq(#actions, 11+i)
+    end
+    f.search:SetText("Blade 27")
     s.cursor, s.slot = "item", 1
     s.use(row, "LeftButton")
     f.search:SetText("")
@@ -134,7 +154,7 @@ return function(newClient, eq)
     s.repair = false
     s.merchant = false
     s.use(row)
-    eq(#actions, 11)
+    eq(#actions, 23)
     eq(#s.sold, 0)
     eq(#E.Diagnostics.List(), 0)
 end

@@ -63,7 +63,7 @@ SYSTEMS = {
     "SimpleEditBoxAPI": "SetAutoFocus SetTextInsets SetMaxLetters SetFontObject ClearFocus GetFont SetFont SetShadowOffset GetTextColor SetTextColor GetShadowOffset "
                         "SetMultiLine SetFocus HighlightText SetCursorPosition SetText GetText SetJustifyV",
     "SimpleScrollFrameAPI": "SetScrollChild SetVerticalScroll",
-    "SimpleFontStringAPI": "GetFont GetStringHeight GetUnboundedStringWidth SetFont SetFontHeight SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
+    "SimpleFontStringAPI": "GetFont GetStringHeight GetLineHeight GetUnboundedStringWidth SetFont SetFontHeight SetShadowOffset GetTextColor SetTextColor GetShadowOffset SetWordWrap SetNonSpaceWrap GetText IsTruncated",
     "SimpleScriptRegionResizingAPI": "SetSize SetHeight SetPoint SetAllPoints ClearAllPoints GetNumPoints GetPoint",
     "Font": "GetFonts GetFontInfo",
     "SimpleFontAPI": "GetFont",

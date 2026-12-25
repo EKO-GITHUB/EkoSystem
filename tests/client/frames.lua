@@ -134,6 +134,7 @@ return function(s)
     function Frame:SetEndPoint(...) self.endPoint = { ... } end
     function Frame:GetFont() return self.fontPath or "mock", self.fontSize or 12 end
     function Frame:SetFontHeight(size) self.fontSize = size end
+    function Frame:GetLineHeight() return self.fontSize or 12 end
     function Frame:GetUnboundedStringWidth()
         -- An inline texture takes its own width, whatever the font size.
         local icons = 0
