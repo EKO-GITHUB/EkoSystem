@@ -147,6 +147,7 @@ local function note(message, pending)
     if not B.Merchant.active then return L.disabled end
     if not I.saleAvailable() then return L.merchantUnavailable end
     if B.Merchant.selling then return B.Merchant.quick.label:GetText() end
+    if B.Restock.buying then return B.Restock.progress end
     return message or (pending and L.partial) or (I.canSell() and L.click or L.away)
 end
 

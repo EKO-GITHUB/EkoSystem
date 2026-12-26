@@ -90,6 +90,7 @@ local function prompt()
         if read(StaticPopup_Visible(key)) then return key end
     end
 end
+S.prompt = prompt
 
 function S.trackPrompt(row)
     -- Native bag and equipment drops can open the same prompts later.

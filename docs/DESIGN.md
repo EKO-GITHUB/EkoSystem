@@ -10,7 +10,7 @@ Ship one EkoSystem ZIP. EkoSystem.toc loads the EkoUI core, which exposes the sh
 | --- | --- | --- |
 | EkoUI | Profile resolution, module lifecycle, localized controls | Account defaults, overrides, role previews and undo |
 | EkoBags | Carried inventory, live bank windows and saved character banks | Style, grouping, display order and compact empty slots. Assignments, native sorting and keyring packing apply only to carried inventory. |
-| EkoMerchants | Merchant interactions, native window styling and confirmed deletion with full bags | Automatic repairs, review button, quick sell, equipment inclusion, stack cap, optional junk learning, optional marks for known shop items and persistent Keep and Sell rules |
+| EkoMerchants | Merchant interactions, native window styling and confirmed deletion with full bags | Automatic repairs, review button, quick sell, equipment inclusion, stack cap, optional junk learning, optional marks for known shop items, persistent Keep and Sell rules and an optional restock list per character |
 | EkoMaps | World map, minimap and navigation | Window scale, opacity and movement fade, map and minimap coordinates, terrain preview, exploration guide, travel markers, Forever dungeon entrances, services, library books, zone levels and fishing skill, minimap icons, personal pins, one local waypoint and the nearest service |
 | EkoFrames | Unit and group displays | Player, target, focus, pet, party and raid separately |
 | EkoPlates | World unit labels | Friendly, enemy, current target, cast emphasis |
@@ -100,7 +100,7 @@ The settings sidebar uses declared row heights while the dialog is hidden. Forev
 
 `EkoSystem.Competing(list)` in [Core.lua](../EkoUI/Core.lua) returns the names of the loaded addons from a list, in list order. An entry is a folder name, `{ folder, label }` or `{ folder, label, title }`. The label replaces the folder name on screen. With a title, the entry counts only if the addon’s TOC title is exactly the same. Use it when unrelated addons share a folder, as two do with `OneForAll`. A missing API, a failed call or a restricted value counts as not loaded. The helper reads nothing else about another addon and changes nothing.
 
-Each list stays in its module, next to `Hint()`. The core holds no addon names. Check a list only while the matching Eko feature is on. EkoBags, EkoMerchants, EkoTools and EkoSocial name the first match. EkoMerchants checks selling first, then repairs, then the shop window, which has no switch of its own. EkoMaps and EkoMinimaps join their matches with `EkoSystem.NameList`, which shows three names and counts the rest.
+Each list stays in its module, next to `Hint()`. The core holds no addon names. Check a list only while the matching Eko feature is on. EkoBags, EkoMerchants, EkoTools and EkoSocial name the first match. EkoMerchants checks selling first, then repairs, then restocking, then the shop window, which has no switch of its own. EkoMaps and EkoMinimaps join their matches with `EkoSystem.NameList`, which shows three names and counts the rest.
 
 `Hint()` returns the footer text. Return `true` as a second value only when the text suggests avoiding an overlap. The footer then shows it below hover help. A single text that differs from `module.guidance` reports a stopped feature or an option that cannot work and stays above help. Search uses the text alone.
 
@@ -291,6 +291,30 @@ Never add the answer to the offer. Learning an item must not look like a changed
 
 Some items stay unmarked because the client never reports them as known. Examples are recipe bundles such as the Lunar Festival rockets, soulshapes, garrison blueprints and Drakewatcher Manuscripts. Do not add ID lists for them. Housing decor can be bought repeatedly, so owning it is not the same as knowing it. On Forever, the client reports a grimoire as known only for the demon that is out.
 
+### Restock list
+
+[Restock.lua](../EkoMerchants/Restock.lua) buys the missing part of a saved list on one click. The opt-in `restock` setting has Account and Character scope and works without the sale options, repairs and EkoBags. Off releases the buttons and every listener. After a request it only waits for `MERCHANT_CLOSED`. [RestockList.lua](../EkoMerchants/RestockList.lua) edits the list and never buys.
+
+The list is the profile field `restockItems` in the character scope, written through `EkoSystem.Edit`. Copy it on every edit so one Undo and `/eko reset all` cover it. An entry holds `id`, `amount` and `name`. Check each entry on read, drop duplicates and stop at 40. A missing character identity means no list. Never fall back to the account.
+
+`B.Restock.evaluate()` reads the list, bags and offers again on every call. It returns the rows with a reason or a quantity, the requests, the total and a state. The button is enabled only in the state `ready`. The total is the sum of the requests.
+
+- Buy the difference between the amount and the carried count, rounded down to whole bundles. Count bags without the bank.
+- Accept only offers that Blizzard would sell without another prompt: stackable items for money, below `MERCHANT_HIGH_PRICE_COST` per bundle. Leave out extended costs, currencies, spells, quest starters and unpurchasable offers. Leave out anything `B.Rules.isJunk` would sell again.
+- Take the lower price per item from two offers. Prefer one in stock. If a slot of a listed item cannot be read, the whole plan waits, since that slot could be the cheaper one.
+- The sources do not show whether `numAvailable` counts items or bundles. Assume items and send at most one request per click for limited stock.
+- Fill partial stacks first, then special bags, then regular slots. The [drop rules on Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua) compare `C_Item.GetItemFamily` with the family of the bag. They also show that the reagent bag reports family zero but takes only items with `isCraftingReagent`. A bag without a known family adds no space.
+
+Freeze the plan on a left press and compare it with a new one on release. Compare every offer, price, quantity, amount and carried count, not only the total. A difference buys nothing. A missing press, another button or a scripted click does nothing.
+
+The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_UIPanels_Game/Mainline/MerchantFrame.lua) stack pickers pass `BuyMerchantItem(index, quantity)` a number of items, in multiples of the bundle and up to `GetMerchantItemMaxStack(index)`. Neither global has a generated declaration. Split larger amounts the same way and space requests by 0.1 seconds with `C_Timer.After`, like an uncapped sale.
+
+Before each request, recheck the batch, the switch, the list, the original offer and its limit, the junk rules, the money for the rest of the batch, the carried count and the merchant context. A purchase prompt, the stack picker or a running sale blocks a request. Any difference ends the batch without a retry. An edit, reset or Undo of the list ends it at once. A blocked action or a thrown call stops restocking for the session and leaves selling and the saved list alone.
+
+Bag counts lag behind requests. Charge each quantity before its call and use the larger of the live count and that figure until the shop closes, even for refused requests and after Off. A post-hook on `BuyMerchantItem` charges purchases made by hand in the same visit. The list shows the live count and marks such items as requested, never as stocked.
+
+`I.canSell()` is false during a restock and a restock never starts during a sale. Both buttons refresh when the other one finishes.
+
 ### Learning junk rules
 
 The Account or Character switch enables [Learning.lua](../EkoMerchants/Learning.lua) independently of selling and EkoBags. A positive change in the carried quantity outside a merchant starts an observation. At opening, check every copy with the normal vendor protections, regardless of quality or equipment. Any explicit rule excludes the ID. Quick sell discards observations for its entire selection before submitting any requests.
@@ -357,7 +381,7 @@ A report leads with a localized summary. **Details** keeps stable English identi
 
 ### Reset and Undo
 
-The parent handles `/eko reset all` outside combat. Check both SavedVariables versions before replacing either database. Keep both original tables in the single session Undo action so unloaded modules, other characters and older profile fields are covered. Cancel previews and reapply General and loaded modules on reset and Undo. The default merchant settings close review and discard sale selections. EkoBags cancels pending sorts and drags and samples the current balance on refresh. The reset never changes native preferences, bag assignments or module loading.
+The parent handles `/eko reset all` outside combat. Check both SavedVariables versions before replacing either database. Keep both original tables in the single session Undo action so unloaded modules, other characters and older profile fields are covered. Cancel previews and reapply General and loaded modules on reset and Undo. The default merchant settings close review and the restock list, discard sale selections and end a running restock. EkoBags cancels pending sorts and drags and samples the current balance on refresh. The reset never changes native preferences, bag assignments or module loading.
 
 ### Version checks
 

@@ -4,7 +4,7 @@ Choose any combination of EkoBags, EkoMerchants, EkoTools, EkoMaps, EkoSocial an
 
 ## Getting started
 
-Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options, flight timing, the low breath warning, spell rank upgrades and automatic NPC services are off by default.
+Choose your modules under **EkoSystem** in WoW’s **AddOns** list. Type **/eko** or click the silver **E** on the minimap to open settings. EkoBags, both selling options, restocking, flight timing, the low breath warning, spell rank upgrades and automatic NPC services are off by default.
 
 In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle settings. With EkoMerchants loaded, you can also open Keep / Sell review or toggle junk on a bag item under the pointer. With EkoSocial loaded, **Send emote** sends the visible preview. All actions start unassigned. They never sell items. If you used the old **Trash** shortcut, assign it again here.
 
@@ -28,6 +28,8 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - **Repairs → Auto-repair equipment** starts on, including after upgrading. When a merchant offers repairs, your character pays for Repair All on opening if they can afford it. Guild funds stay untouched. A chat line only you can see shows what it cost.
 - See a merchant’s stock in a compact list with two columns and search everything in the current filter by name. Scroll with the wheel or drag the scrollbar. Blizzard still handles purchases, confirmations, repairs and Buyback.
 - **Shop → Mark known items** starts off. Turn it on to see recipes, mounts, pets, toys, heirlooms and other learnable items in green with a check mark if you already know or own them.
+- **Restock → Restock at merchants** starts off. Turn it on and put the reagents, food, ammunition and other supplies you want to carry on your character’s list. At a merchant, a button shows the number of items to buy and the exact total. One click buys them in whole bundles, never above your amounts. Hover over it for each quantity and cost. Nothing is bought without a click.
+- Edit the restock list anywhere outside combat. At a merchant, add items with one click under **Sold here**.
 - Open **EkoMerchants → Trash → Manage items** even away from a merchant with selling off. Scroll through **Bags** with one row per item type. **To sell** shows each eligible stack separately for review before selling a page.
 - Click the **check mark** to protect every copy or the **bin** to mark an item of any quality as junk. Scroll and edit both account-wide lists even when the items are out of your bags.
 - Click the **circular arrow** to reset one item’s rule and learning progress across the account. Gray items count as junk again and can auto-sell on your next visit. **Undo** restores the previous rule and completed visits.
@@ -83,7 +85,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - If another loaded addon does the same job as a feature you turned on, the module’s settings name it and suggest how to avoid the overlap. EkoSystem never changes the other addon.
 - **General → Switch animations** adds a brief slide when you click a switch. It starts off. Changes always take effect immediately.
 - **General → Diagnostics** or **/eko errors** opens a local history of up to 50 distinct EkoSystem errors and blocked actions. Each report explains what happened and what you were doing, such as the bag item under your mouse and open windows. Review and copy a report to share it yourself. No extra addon is needed. **Debug mode** starts off.
-- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, saved map pins, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
+- **/eko reset all** restores all EkoSystem defaults for this client and clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, saved map pins, restock lists, error history, junk learning progress and both the Keep and Sell lists. Choose **Undo** in **/eko** before another edit, reload or logout to restore them.
 - Click an overlapping bag, settings or review window to bring it forward.
 - **Update notifications** are on by default. EkoSystem compares versions with other users in your guild, party or raid. You can turn this off in **General**. A small arrow beside **EkoSystem** in settings signals a newer version.
 

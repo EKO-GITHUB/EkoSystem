@@ -77,7 +77,8 @@ function I.merchantReady(opening)
 end
 
 function I.canSell()
-    if not B.Merchant.active or not (B.settings.junk or B.settings.quick) or not I.saleAvailable() then return false end
+    if not B.Merchant.active or not (B.settings.junk or B.settings.quick) or not I.saleAvailable()
+        or B.Restock.buying then return false end
     return I.merchantReady()
 end
 
