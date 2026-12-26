@@ -1,6 +1,6 @@
 local setup = dofile("tests/maps/map.lua")
 
-return function(newClient, eq)
+return function(newClient, eq, forever)
     local s = newClient()
     local map = setup(s)
     local g, E = s.env, s.load()
@@ -58,7 +58,7 @@ return function(newClient, eq)
     local f = M.panel
     eq(f.save:IsEnabled(), false)
     eq(f.list:IsShown(), false)
-    eq(f:GetHeight() < 350, true)
+    eq(f:GetHeight() < (forever and 460 or 420), true)
     eq(f.active:IsVisible(), true)
     eq(f.stop:IsVisible(), true)
     eq(-f.status.point[3]+f.status:GetHeight() <= f:GetHeight()-8, true)

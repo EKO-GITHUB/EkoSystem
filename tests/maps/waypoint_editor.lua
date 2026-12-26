@@ -1,6 +1,6 @@
 local setup = dofile("tests/maps/map.lua")
 
-return function(newClient, eq)
+return function(newClient, eq, forever)
     local s = newClient()
     local map = setup(s)
     local g, E, M = s.env, s.load(true), s.loadAddon("EkoMaps")
@@ -36,7 +36,7 @@ return function(newClient, eq)
         end
     end
     eq(f:GetWidth() < 700, true)
-    eq(f:GetHeight() < 300, true)
+    eq(f:GetHeight() < (forever and 400 or 360), true)
     eq(f.title.text, L.setWaypoint)
     eq(s.typing, f.pair)
     eq(f.pair.hint:IsVisible(), true)

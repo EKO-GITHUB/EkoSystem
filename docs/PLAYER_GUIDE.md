@@ -244,7 +244,7 @@ Choose **Move bar** to see a sample even with flight timing off. Drag the sample
 
 Open **/eko → EkoMaps**. Each feature starts off. Choose **Account** or **Character** for the switches and sliders. If you also use another map addon such as Leatrix Maps, Mapster or TomTom, choose which one should provide each feature. EkoMaps leaves its settings alone.
 
-Type **/ekomap** to open the tools you’ve enabled. With only **Waypoints** on, the window shows a compact coordinate form. In **Saved pins** and **Map guide**, a silver bar marks the selected row. Hover a row to read the full name, map and coordinates.
+Type **/ekomap** to open the tools you’ve enabled. With only **Waypoints** on, the window shows a compact coordinate form and the [**Find nearest**](#find-the-nearest-service) buttons. In **Saved pins** and **Map guide**, a silver bar marks the selected row. Hover a row to read the full name, map and coordinates.
 
 ### World map
 
@@ -321,7 +321,7 @@ On WoW Forever, the **Icons** page has four groups at the top right: **Travel**,
 
 Open a zone or city map and hover over a silver symbol for its category and position. Profession trainers show the profession instead of the category. Crafting stations show whether it’s an anvil, a forge, a moonwell or an alchemy lab. You see what your faction can use. Neighboring NPCs of the same kind share one marker. In a crowded city, a symbol can move slightly to clear another one. Turn on only what you need to keep the map readable.
 
-**Only my professions** starts on under **Profession trainers**. Once you know two primary professions, you see only the trainers for the professions you have. For example, a miner and blacksmith who hasn’t learned Cooking sees no cooking trainers. Riding trainers always show. With fewer than two primary professions, you see every trainer so you can still choose. The maps update when you learn or drop a profession. Turn the switch off in settings or the compass menu to see all trainers. If the game can’t tell which professions you have, EkoMaps shows them all.
+**Only my professions** starts on under **Profession trainers**. Once you know two primary professions, you see only the trainers for the professions you have. For example, a miner and blacksmith who hasn’t learned Cooking sees no cooking trainers. Riding trainers always show. With fewer than two primary professions, you see every trainer so you can still choose. The maps update when you learn or drop a profession. Turn the switch off in settings or the compass menu to see all trainers. If the game can’t tell which professions you have, EkoMaps shows them all. The switch also decides which trainers [**Find nearest**](#find-the-nearest-service) considers, even with **Profession trainers** off.
 
 [Locations](research/map-services.md) come from the Questie team. If you also use Questie’s townsfolk icons, choose which addon should show them. A marker does not check your level, reputation or the vendor’s stock.
 
@@ -359,7 +359,9 @@ Reopen **/ekomap** to see your current destination. Enter a new point and choose
 
 The silver arrow appears above your character and turns as you turn, even when standing still. Point it straight up to face the destination. The caption shows the name or coordinates and straight-line distance. The arrow cannot plan around obstacles. A compass marks the destination on the map.
 
-Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to restore the centered position for this account. If WoW withholds your heading, look for a compass direction beside the distance. If it cannot measure distance on that map, the display gives coordinates and either your position or the destination map.
+Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to restore the centered position for this account. If WoW withholds your heading, look for a compass direction beside the distance.
+
+The arrow also works for a destination in another zone of the same continent. The caption then names the zone. For a destination on another continent, or where WoW hides your position, the display gives the map name and coordinates instead.
 
 | Command | Result |
 | --- | --- |
@@ -367,6 +369,7 @@ Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to r
 | `/way 42.5 61 Camp` | Follow Camp in your current zone, even while viewing another map. The name is optional. |
 | `/way Elwynn Forest 42.5 61 Inn` | Choose a zone by its name in your game language. A unique partial name also works. |
 | `/way #37 42.5 61 Inn` | Choose a map by its numeric ID. Use the ID for your client, especially if several maps share a name. |
+| `/ekomap nearest flight` | Follow the [nearest flight master](#find-the-nearest-service). Forever also has `inn`, `repair`, `mailbox`, `trainer` and `profession`. |
 | `/wayb Return` or `/wayback Return` | Set your current location as the destination. |
 | `/way list` or `/way arrow` | Print your destination locally. `/way local` checks only your current zone. |
 | `/ekomap clear`, `/way arrow clear`, `/way arrow remove` or `/way reset all` | Stop guidance. You can also click **Stop guidance**. |
@@ -377,6 +380,25 @@ Coordinates run from 0 to 100. Both `42,5 61,2` and `42.5, 61.2` work. Use up to
 With Waypoints on, EkoMaps uses free shortcuts only. Type `/ekomap help` to see yours. It accepts TomTom’s `/way`, `/tway` and `/tomtomway` syntax for one destination. EkoMaps also accepts `/waypoint`, `/tomtom 42.5 61` and `/tomtom way 42.5 61`. Bare `/tomtom` opens EkoMaps settings and `/tomtom help` prints help when EkoMaps owns the command. If you use TomTom, its commands stay with TomTom. Use `/ekomap` for EkoMaps.
 
 Each destination replaces the last. The arrow keeps working in combat, but you can only set, change or clear a destination outside combat. Reloading or turning Waypoints off ends guidance. Clearing a destination leaves saved pins, tracked quests and Blizzard’s waypoint intact.
+
+### Find the nearest service
+
+With **Waypoints** on, open **/ekomap** and choose a button under **Find nearest**. The window closes and the arrow points to the closest place you can use on your continent, even in another zone. The caption then adds the zone. Every map icon can stay off.
+
+| Button | Command | Finds |
+| --- | --- | --- |
+| **Flight master** | `/ekomap nearest flight` | A neutral flight point or one for your faction, whether or not you’ve discovered it |
+| **Innkeeper** | `/ekomap nearest inn` | An innkeeper |
+| **Repair** | `/ekomap nearest repair` | A vendor who repairs |
+| **Mailbox** | `/ekomap nearest mailbox` | A mailbox |
+| **Class trainer** | `/ekomap nearest trainer` | A trainer for your class, without pet and demon trainers |
+| **Profession trainer** | `/ekomap nearest profession` | A profession trainer, without riding. Follows [**Only my professions**](#services-trainers-and-vendors). |
+
+Retail has the flight master only. The other five use the [service locations](research/map-services.md) for WoW Forever from the Questie team.
+
+**The distance is a straight line. It ignores mountains, water and roads**, so the closest place can take longer to reach than one farther away. Another continent is never searched, even if a boat goes there.
+
+The commands also work in a macro and with `/way` and the other shortcuts you have, except `/wayb` and `/wayback`. Type `/ekomap nearest` for the words your game version knows. EkoMaps searches only when you click or type, outside combat. If it finds nothing or the game hides your position, it tells you why and keeps your current destination.
 
 ## EkoSocial
 

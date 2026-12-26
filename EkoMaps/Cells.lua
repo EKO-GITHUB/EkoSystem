@@ -1,19 +1,6 @@
 local _, M = ...
 local floor, ceil = math.floor, math.ceil
 
--- A world spans 64 x 64 tiles of 16 x 16 terrain cells. World X points
--- north and world Y points west, both measured from the map's center.
-local function corner(id, n)
-    local point = M.read(CreateVector2D, n, n)
-    if not M.table(point) then return end
-    local world, pos = M.read(C_Map.GetWorldPosFromMapPos, id, point)
-    if not M.number(world) or not M.table(pos) then return end
-    local x, y = M.read(pos.GetXY, pos)
-    if type(x) == "number" and type(y) == "number" and math.abs(x) < 40000 and math.abs(y) < 40000 then
-        return world, 512-y*0.03, 512-x*0.03
-    end
-end
-
 -- Primary IDs win over alternate subareas shared by two images. For
 -- disjoint discoveries with the same primary ID, use the closer center.
 local function assign(grid, art, cells)
@@ -108,10 +95,11 @@ end
 -- conversion, edge generation or texture reads are needed on a cursor tick.
 local last
 function M.cellMap(id, art)
-    if not C_Map.GetWorldPosFromMapPos then return end
-    local world, left, top = corner(id, 0)
-    local other, right, bottom = corner(id, 1)
-    if not world or other ~= world or right <= left or bottom <= top then return end
+    local rect = M.worldRect(id)
+    if not rect then return end
+    -- A world spans 64 x 64 tiles of 16 x 16 terrain cells around its center.
+    local world, left, top = rect.world, 512-rect.west*0.03, 512-rect.north*0.03
+    local right, bottom = 512-rect.east*0.03, 512-rect.south*0.03
     if last and last.art == art and last.world == world and last.left == left and last.top == top
         and last.right == right and last.bottom == bottom then return last end
     local cells = M.terrainCells(world)

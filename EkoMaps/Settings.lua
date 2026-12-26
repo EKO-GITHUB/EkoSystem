@@ -15,7 +15,7 @@ M.options = {
     { key = "minimap", section = L.navigation, symbol = "compass", label = L.minimap, default = false },
     { key = "pins", label = L.pins, default = false, help = L.hint, keywords = L.search .. " " .. L.edit },
     { key = "navigation", label = L.navigation, default = false, help = L.usage,
-        keywords = L.place .. " " .. L.wayHelp .. " /waypoint /tomtom /tway /tomtomway" },
+        keywords = L.nearest .. " " .. L.place .. " " .. L.wayHelp .. " /waypoint /tomtom /tway /tomtomway" },
 }
 M.pageLabel = L.maps
 M.subpage = {
@@ -187,6 +187,7 @@ function M.refresh()
     if M.navigation then E.Listen(events, "ADDON_LOADED")
     elseif M.view then events:UnregisterEvent("ADDON_LOADED") end
     M.refreshPanel()
+    M.link = nil -- Give a refused projection another try.
     travel()
 end
 
