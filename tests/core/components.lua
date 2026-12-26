@@ -140,6 +140,27 @@ return function(newClient, eq)
     eq(moved, 1)
     host:Hide()
 
+    -- Content moves by whole steps and stops at its end. The scrollbar keeps
+    -- its own column and hides when everything fits.
+    local offset
+    local area = W.ScrollArea(f, 0, 300, 44, function(value) offset = value end)
+    local frame = area.content:GetParent()
+    area:Configure(0, 224, 324, 0)
+    eq(area.content:GetWidth(), 280)
+    eq(frame:GetWidth() <= 300-2-area.slider:GetWidth(), true)
+    eq(area.slider:GetHeight(), 220)
+    for _, value in ipairs({ 44, 88, 100, 100 }) do
+        area.handlers.OnMouseWheel(area, -1)
+        eq(offset, value)
+        eq(frame.offset, value)
+    end
+    area:Configure(0, 224, 324, 50)
+    eq(offset, 88)
+    area:Configure(0, 224, 200, 50)
+    eq(offset, 0)
+    eq(area.slider:IsShown(), false)
+    area:Hide()
+
     -- Removing an optional value restores all of the detail's space.
     local bar = W.ProgressBar()
     eq(bar:Layout("Title", "Detail", "123"), true)

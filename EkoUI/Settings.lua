@@ -1,6 +1,8 @@
 local _, E = ...
 local W, L, P = E.Widgets, E.L, E.Profiles
 local window, selected, subpage, preview, moveFrom, highlight
+-- The page whose scroll position is kept, and the row a search has to reveal.
+local scrolled, reveal
 local scope, query, page = "account", "", 1
 local width, height, left = 1032, 704, 236
 local catalog = {
@@ -16,6 +18,7 @@ end
 
 local function selectTab(module, key, destination)
     selected, highlight, subpage = module, key, destination
+    scrolled, reveal = nil, key
     if module then window.draft = nil end
     if not key or not module or not P.allows(module.name, scope) then scope = "account" end
     preview, moveFrom, page = nil, nil, 1
@@ -70,8 +73,8 @@ local function inspect(button, hint)
     button:HookScript("OnHide", clear)
 end
 
-local function makeRow(parent, y, height, opt)
-    local row = W.GroupRow(parent, left, y, 780, height, not opt.section)
+local function makeRow(parent, x, y, width, height, opt)
+    local row = W.GroupRow(parent, x, y, width, height, not opt.section)
     local top = (height-32)/2
     row.focus = W.Block(row, 0, 0, 3, height, W.accent)
     row.mark = W.Block(row, 0, 6, 3, height-12, W.override)
@@ -88,7 +91,7 @@ local function makeRow(parent, y, height, opt)
         highlight, moveFrom = opt.key, nil
         E.Edit(selected, scope, opt.key, value)
     end
-    row.reset = W.Action(row, 738, top, 32, 32, "reset", nil, function() edit(nil) end, "ghost", W.override)
+    row.reset = W.Action(row, math.min(738, width-32), top, 32, 32, "reset", nil, function() edit(nil) end, "ghost", W.override)
     inspect(row.reset, function() return row.resetHint end)
     local function details()
         return opt.help or (row.detail and (opt.label .. "   /   " .. row.detail)) or opt.label
@@ -156,6 +159,56 @@ local function makeRow(parent, y, height, opt)
     row:EnableMouse(true)
     inspect(row, details)
     return row
+end
+
+-- Stack a page's rows above the help strip or the role buttons. Options never
+-- change, so a page either always fits or always scrolls.
+local function layout(options, roles, dense)
+    local plan = { tops = {}, height = (roles or dense) and 44 or 48, limit = roles and 602 or 634 }
+    local y, gap = 116, dense and 6 or 8
+    for i, opt in ipairs(options) do
+        if opt.section then y = y + 36 + (i > 1 and gap or 0) end
+        plan.tops[i] = y
+        y = y + plan.height
+    end
+    if y > plan.limit and not dense then return layout(options, roles, true) end
+    plan.bottom, plan.scrolls = y, y > plan.limit
+    -- The first heading stays above the view.
+    plan.pinned = plan.scrolls and options[1].section ~= nil
+    plan.start = plan.pinned and 152 or 116
+    return plan
+end
+
+-- The fixed heading names the section at the top of the view. A section starts
+-- where the row before it ends, so the heading never lags behind.
+local function buildView(f)
+    f.pinned = W.Section(f.content, left, 116, 760, "sliders", "")
+    f.view = W.ScrollArea(f.content, left, 780, 44, function(offset)
+        local current
+        for _, section in ipairs(f.sections) do
+            if section.top <= offset then current = section.opt end
+        end
+        if not current then return end
+        W.SetGlyph(f.pinned.icon, current.symbol)
+        W.SetFittedText(f.pinned.label, current.section)
+    end)
+end
+
+-- Start at the top. A search moves just far enough to show its row at the
+-- bottom, which leaves room for the row's heading or parent above it.
+local function resetView(f, options, plan, tabs)
+    local offset = 0
+    f.sections = {}
+    for i, opt in ipairs(options) do
+        if opt.section then
+            local top = i > 1 and plan.tops[i-1]+plan.height-plan.start or 0
+            f.sections[#f.sections+1] = { opt = opt, top = top }
+        end
+        if reveal and opt.key == reveal then offset = math.max(0, plan.tops[i]+plan.height-plan.limit) end
+    end
+    -- Group tabs share the line of the fixed heading.
+    f.pinned.label:SetSize(tabs and 230 or 724, 36)
+    f.view:Configure(plan.start, plan.limit-plan.start, plan.bottom-plan.start, offset)
 end
 
 local function updateRow(row, opt, editable)
@@ -503,6 +556,7 @@ local function build()
     local f = W.Panel("EkoSystemOptions", width, height, L.title, nil, 1.15)
     f.onClose = function()
         E.CancelPreview()
+        scrolled = nil
         if selected and selected.subpage then subpage, highlight = nil, nil end
         f.draft = nil
         f.search:ClearFocus()
@@ -636,6 +690,7 @@ local function build()
             E.Redraw()
         end, "tab")
     end
+    buildView(f)
     f.hintBar = pane()
     W.Separator(f.hintBar, left, 634, 780)
     f.hintIcon = W.Glyph(f.hintBar, left+2, 659, 20, "info")
@@ -779,17 +834,22 @@ function E.Redraw()
         or not overlap and warning or nil
     f.guidance = subpage and subpage.guidance or hint
     local options = (subpage or selected).options
-    local dense = #options > 8
-    local y, height, gap = 116, (roles or dense) and 44 or 48, dense and 6 or 8
+    local plan = layout(options, roles, #options > 8)
+    local parent, x, origin, rowWidth = f.content, left, 0, 780
+    if plan.scrolls then parent, x, origin, rowWidth = f.view.content, 0, plan.start, 760 end
+    f.view:SetShown(plan.scrolls)
+    f.pinned:SetShown(plan.pinned)
     for i, opt in ipairs(options) do
-        local row = rows[i]
-        if opt.section then y = y + 36 + (i > 1 and gap or 0) end
+        local row, y = rows[i], plan.tops[i]-origin
         if not row then
-            row = makeRow(f.content, y, height, opt)
+            row = makeRow(parent, x, y, rowWidth, plan.height, opt)
             rows[i] = row
-            if opt.section then row.section = W.Section(f.content, left, y-36, 780, opt.symbol, opt.section) end
+            if opt.section and not (plan.pinned and i == 1) then
+                row.section = W.Section(parent, x, y-36, rowWidth, opt.symbol, opt.section)
+            end
+            -- The wheel must scroll the page here, never save a value.
+            if plan.scrolls and row.slider then row.slider:EnableMouseWheel(false) end
         end
-        y = y + height
         row:Show()
         if row.section then row.section:Show() end
         updateRow(row, opt, editable and available and not preview)
@@ -797,6 +857,8 @@ function E.Redraw()
             f.guidance = opt.help
         end
     end
+    if plan.scrolls and scrolled ~= group then resetView(f, options, plan, groups) end
+    scrolled, reveal = group, nil
     footer()
     if not roles then return end
     local binding = preview or P.binding(db, ctx, name)
