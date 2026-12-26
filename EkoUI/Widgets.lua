@@ -201,7 +201,7 @@ local function highlightColor(shade, optional)
     return palette[shade] or palette[1]
 end
 
-function W.SetMapTile(tile, fileID, x, y, width, height, shade, optional)
+function W.SetMapTile(tile, fileID, x, y, width, height, shade, optional, natural)
     tile:Hide()
     tile:ClearAllPoints()
     if not fileID then
@@ -210,7 +210,8 @@ function W.SetMapTile(tile, fileID, x, y, width, height, shade, optional)
     end
     -- Always reset the pooled tile when returning to the quiet gray preview.
     if shade then tile:SetVertexColor(unpack(highlightColor(shade, optional))) else tile:SetVertexColor(1, 1, 1, 1) end
-    tile:SetAlpha(shade and 1 or 0.55)
+    tile:SetDesaturated(not natural)
+    tile:SetAlpha((shade or natural) and 1 or 0.55)
     tile:SetSize(width, height)
     tile:SetPoint("TOPLEFT", x, -y)
     tile:SetTexCoord(0, edgeUV(width), 0, edgeUV(height))
@@ -225,16 +226,30 @@ function W.MapCell(parent, foreground)
     return t
 end
 
-function W.SetMapCell(cell, rect, shade, optional)
+-- With an image in place of a shade, draw its gray copy inside the cell. The
+-- cell has to lie within the first tile, which starts at image[1], image[2].
+function W.SetMapCell(cell, rect, shade, optional, image)
     cell:Hide()
     cell:ClearAllPoints()
+    cell:SetTexture(nil)
     if not rect then return end
-    local color = highlightColor(shade, optional)
-    cell:SetColorTexture(color[1], color[2], color[3], 0.65)
+    cell:SetDesaturated(image ~= nil)
+    if image then
+        local width, height = math.min(256, image[3]), math.min(256, image[4])
+        local u, v = edgeUV(width)/width, edgeUV(height)/height
+        local x, y = rect.x-image[1], rect.y-image[2]
+        cell:SetTexCoord(x*u, (x+rect.w)*u, y*v, (y+rect.h)*v)
+        if not cell:SetTexture(image[5], nil, nil, "TRILINEAR") then return false end
+    else
+        local color = highlightColor(shade, optional)
+        cell:SetTexCoord(0, 1, 0, 1)
+        cell:SetColorTexture(color[1], color[2], color[3], 0.65)
+    end
     cell:SetAlpha(1)
     cell:SetPoint("TOPLEFT", rect.x, -rect.y)
     cell:SetSize(rect.w, rect.h)
     cell:Show()
+    return true
 end
 
 -- Achievement objectives may still be missing over revealed artwork.

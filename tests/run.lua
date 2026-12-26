@@ -42,6 +42,7 @@ local localized = {
     "tests/maps/boats.lua",
     "tests/maps/areas.lua",
     "tests/maps/optional.lua",
+    "tests/maps/crossed.lua",
     "tests/maps/stranglethorn.lua",
     "tests/maps/panel.lua",
     "tests/maps/waypoint_editor.lua",
