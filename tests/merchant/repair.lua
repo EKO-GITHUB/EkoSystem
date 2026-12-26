@@ -22,7 +22,7 @@ return function(newClient, eq)
     f.search:SetText("EkoMerchants " .. B.L.repair)
     eq(f.results[1].result.key, "repair")
     f.search.handlers.OnEnterPressed(f.search)
-    local row = f.rows.EkoMerchants[8]
+    local row = s.settingRow(B, "repair")
     eq(row.focus:IsVisible(), true)
     eq(row.value, true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)

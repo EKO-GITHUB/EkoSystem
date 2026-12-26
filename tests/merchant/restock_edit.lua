@@ -17,8 +17,7 @@ return function(newClient, eq)
 
     -- Away from a merchant the list stays editable. Open it from settings.
     E.OpenModule(M)
-    local options = g.EkoSystemOptions
-    s.clickButton(options.rows.EkoMerchants[11].action)
+    s.clickButton(s.settingRow(M, "restockList").action)
     local f = g.EkoMerchantsRestock
     eq(f:IsVisible(), true)
     eq(f.list.selected, true)

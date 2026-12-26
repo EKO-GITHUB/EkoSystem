@@ -285,6 +285,11 @@ B.scopes = { "account", "character" }
 local supply = { key = "restock", section = L.restockPage, symbol = "supplies", label = L.restock, default = false,
     help = L.restockHint }
 B.options = {
+    { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
+    { key = "known", section = L.shop, symbol = "check", label = L.known, default = false, help = L.knownHint },
+    supply,
+    { key = "restockList", parent = supply, label = L.restockList, button = L.restockEdit, help = L.restockListHint,
+        action = B.RestockList.open },
     { key = "junk", section = L.trash, symbol = "review", label = L.junk, default = false, help = L.junkHint },
     { key = "quick", label = L.quick, default = false, help = L.quickHint },
     { key = "gear", label = L.gear, default = false, help = L.quickHint },
@@ -292,11 +297,6 @@ B.options = {
     { key = "sellAll", label = L.sellAll, default = false, help = L.sellAllHint, warning = L.sellAllHint },
     { key = "rules", label = L.manage, button = L.openRules, help = L.bagsHint, action = openRules },
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
-    { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
-    { key = "known", section = L.shop, symbol = "check", label = L.known, default = false, help = L.knownHint },
-    supply,
-    { key = "restockList", parent = supply, label = L.restockList, button = L.restockEdit, help = L.restockListHint,
-        action = B.RestockList.open },
 }
 
 function B:Apply(settings)
