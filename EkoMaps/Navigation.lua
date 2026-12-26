@@ -101,8 +101,12 @@ function M.updateRoute()
         local bar = M.route
         local outside
         bar.fallback, bar.bearing, bar.range, outside = bearing(p, M.destinationLabel)
-        -- Coordinates alone would not tell which zone the arrow points to.
-        bar.name = outside and p.name or M.destinationLabel
+        bar.name = M.destinationLabel
+        if outside then
+            -- Tell which zone the arrow points to, unless the name already does.
+            local map = M.mapName(p.id)
+            bar.name = p.name:find(map, 1, true) and p.name or p.name .. " · " .. map
+        end
         turn(bar, true)
         bar:SetScript("OnUpdate", bar.bearing and not M.stopped("Facing", bar) and GetPlayerFacing and rotate or nil)
     elseif M.route then

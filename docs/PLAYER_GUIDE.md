@@ -361,7 +361,7 @@ The silver arrow appears above your character and turns as you turn, even when s
 
 Use the layout icon in **/ekomap** to drag a sample. Right-click the sample to restore the centered position for this account. If WoW withholds your heading, look for a compass direction beside the distance.
 
-The arrow also works for a destination in another zone of the same continent. For a destination on another continent, or where WoW hides your position, the display gives the map name and coordinates instead.
+The arrow also works for a destination in another zone of the same continent. The caption then names the zone. For a destination on another continent, or where WoW hides your position, the display gives the map name and coordinates instead.
 
 | Command | Result |
 | --- | --- |

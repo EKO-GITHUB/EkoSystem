@@ -365,6 +365,14 @@ return function(newClient, eq, forever)
     eq(M.route.detail.text, L.distance:format("W", 900))
     command("list")
     eq(said("West   ·   90.0, 50.0"), true)
+    -- A name of its own gets the zone until the player arrives there.
+    command("90 50 Camp")
+    eq(M.route.title.text, "Camp · West")
+    eq(M.destination.name, "Camp")
+    s.zone, s.player = 104, { [104] = { 0.5, 0.5 } }
+    M.refresh()
+    eq(M.route.title.text, "Camp")
+    s.zone, s.player = 100, { [100] = { 0.5, 0.5 } }
     set("navigation", false)
     eq(M.destination, nil)
     eq(M.route:IsShown(), false)
