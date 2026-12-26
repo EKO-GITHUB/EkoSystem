@@ -1,4 +1,4 @@
-# EkoSystem 0.55.3
+# EkoSystem 0.55.4
 
 A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge](https://www.curseforge.com/wow/addons/ekosystem)
 
@@ -11,7 +11,7 @@ A modular addon for **WoW Forever** and **WoW Retail**. [Download on CurseForge]
 
 ## Get started
 
-1. Close WoW. Extract `EkoSystem-0.55.3.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
+1. Close WoW. Extract `EkoSystem-0.55.4.zip` into `_forever_/Interface/AddOns` or `_retail_/Interface/AddOns`.
 2. Start WoW. In **AddOns**, enable **EkoSystem** and choose your modules.
 3. Type `/eko` or click the silver **E** on the minimap to open settings.
 

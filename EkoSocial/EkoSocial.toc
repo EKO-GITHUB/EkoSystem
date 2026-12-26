@@ -3,7 +3,7 @@
 ## Group: EkoSystem
 ## IconTexture: Interface\AddOns\EkoSocial\Media\EkoSocial.tga
 ## Author: EKO
-## Version: 0.55.3
+## Version: 0.55.4
 ## Notes: Configure public thanks and congratulations with /eko.
 ## Notes-deDE: Mit /eko öffentliche Gesten für Dank und Glückwünsche einrichten.
 ## Notes-esES: Configura con /eko los gestos públicos de agradecimiento y felicitación.

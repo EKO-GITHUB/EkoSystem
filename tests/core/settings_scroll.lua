@@ -65,6 +65,7 @@ return function(newClient, eq)
     E.Toggle()
     local f = g.EkoSystemOptions
     local view = f.view
+    local arrow = view.arrow
     -- The top, bottom, left and right edges within the window.
     local function edges(frame)
         local x, y, w, h = frame:GetRect()
@@ -74,7 +75,11 @@ return function(newClient, eq)
     end
     local function top(frame) return (edges(frame)) end
     local function bottom(frame) return select(2, edges(frame)) end
-    local function at(offset) eq(view.slider:IsVisible() and top(view)-top(view.content), offset) end
+    -- At every position, the arrow shows exactly while content is left below.
+    local function at(offset)
+        eq(view.slider:IsVisible() and top(view)-top(view.content), offset)
+        eq(arrow:IsVisible(), bottom(view.content) > bottom(view))
+    end
     local function click(row) s.clickButton(row.toggle) end
 
     -- The heading always names the section of the first row still in view.
@@ -98,7 +103,7 @@ return function(newClient, eq)
         local module, last = unpack(case)
         E.OpenModule(module)
         local rows = f.rows[module.name]
-        eq(view:IsVisible() or view.slider:IsVisible() or f.pinned:IsVisible(), false)
+        eq(view:IsVisible() or view.slider:IsVisible() or arrow:IsVisible() or f.pinned:IsVisible(), false)
         eq(#rows, #module.options)
         eq(bottom(rows[#rows]), last)
         eq(top(rows[1]), 152)
@@ -133,6 +138,26 @@ return function(newClient, eq)
         eq(rows[1].section, nil)
         eq(bottom(rows[#rows]), limit+range)
         local first = named(rows, options)
+        -- The arrow has the scrollbar's column to itself, down to the help
+        -- strip or the role buttons.
+        local barTop, barBottom, barLeft, barRight = edges(view.slider)
+        local arrowTop, arrowBottom, arrowLeft, arrowRight = edges(arrow)
+        eq(arrow:IsVisible(), true)
+        eq(barTop, 154)
+        eq(barBottom, limit-30)
+        eq(arrowTop, limit-26)
+        eq(arrowBottom, limit-2)
+        eq(arrowLeft, barLeft)
+        eq(arrowRight, barRight)
+        eq(arrowRight <= 1016, true)
+        for _, row in ipairs(rows) do
+            eq(select(4, edges(row)) <= arrowLeft, true)
+            eq(select(4, edges(row.reset)) <= arrowLeft, true)
+            if row.slider then eq(select(4, edges(row.slider.amount)) <= arrowLeft, true) end
+        end
+        for _, below in ipairs({ f.hint, f.role, f.apply, f.cancel }) do
+            eq(not below:IsVisible() or arrowBottom <= top(below), true)
+        end
         for _, offset in ipairs(stops) do
             s.wheel(rows[3], -1)
             at(offset)
@@ -142,15 +167,34 @@ return function(newClient, eq)
         s.wheel(rows[3], -1)
         at(range)
         eq(named(rows, options) ~= first, stops.same == nil)
-        for _ = 1, #stops do s.wheel(rows[3], 1) named(rows, options) end
+        eq(arrow:IsVisible(), false)
+        eq(select(2, edges(view.slider)), barBottom)
+        for _ = 1, #stops do
+            s.wheel(rows[3], 1)
+            eq(arrow:IsVisible(), true)
+            named(rows, options)
+        end
         at(0)
         eq(named(rows, options), first)
         s.wheel(rows[3], 1)
         at(0)
+        -- A click on the arrow and the wheel over it take the same steps.
+        for _, move in ipairs({ function() s.clickButton(arrow) end, function() eq(s.wheel(arrow, -1), view) end }) do
+            for _, offset in ipairs(stops) do
+                eq(arrow:IsVisible(), true)
+                move()
+                at(offset)
+                named(rows, options)
+            end
+            eq(arrow:IsVisible(), false)
+            for _ = 1, #stops do s.wheel(view, 1) end
+        end
         -- The thumb and the wheel share the same steps.
         view.slider:SetValue(#stops)
         at(range)
+        eq(arrow:IsVisible(), false)
         view.slider:SetValue(0)
+        at(0)
         for i, row in ipairs(rows) do
             eq(row:GetParent(), view.content)
             eq(row:GetHeight(), 44)
@@ -225,6 +269,11 @@ return function(newClient, eq)
     eq(slider:GetValue(), value)
     eq(E.undo, undo)
     eq(E.db.values.account.account.Long.long2, 7)
+    s.wheel(slider, 1)
+    s.clickButton(arrow)
+    at(42)
+    eq(slider:GetValue(), value)
+    eq(E.undo, undo)
     slider:SetValue(3)
     slider.handlers.OnMouseUp(slider)
     eq(E.db.values.account.account.Long.long2, 3)
@@ -259,6 +308,10 @@ return function(newClient, eq)
     at(88)
     s.wheel(rows[2].slider, -1)
     at(128)
+    s.wheel(rows[2].slider, 1)
+    eq(arrow:IsEnabled(), true)
+    s.clickButton(arrow)
+    at(128)
     s.combat = false
     s.fire("PLAYER_REGEN_ENABLED")
     at(128)
@@ -267,10 +320,14 @@ return function(newClient, eq)
     eq(rows[10].toggle:IsEnabled(), false)
     s.wheel(rows[1], 1)
     at(88)
+    eq(arrow:IsEnabled(), true)
+    s.clickButton(arrow)
+    at(128)
+    s.wheel(rows[1], 1)
     eleven.failed = nil
     E.Redraw()
     f.search:SetText("eleven")
-    eq(view:IsVisible() or view.slider:IsVisible() or f.pinned:IsVisible(), false)
+    eq(view:IsVisible() or view.slider:IsVisible() or arrow:IsVisible() or f.pinned:IsVisible(), false)
     s.wheel(view, -1)
     f.search:SetText("")
     at(88)
@@ -279,14 +336,20 @@ return function(newClient, eq)
     for _, leave in ipairs({
         function() E.OpenModule(nine) E.OpenModule(eleven) end,
         function() E.OpenModule(tall) s.wheel(view, -1) E.OpenModule(eleven) end,
-        function() s.click(L.general) eq(view:IsVisible() or f.pinned:IsVisible(), false) s.click("Eleven") end,
+        function()
+            s.click(L.general)
+            eq(view:IsVisible() or arrow:IsVisible() or f.pinned:IsVisible(), false)
+            s.click("Eleven")
+        end,
         function() s.click("Eleven") end,
         function() click(rows[10]) s.clickButton(f.close) E.Toggle() end,
     }) do
-        s.wheel(view, -1)
-        eq(top(view.content) < top(view), true)
+        -- Leave from the end, where the arrow is hidden.
+        for _ = 1, 3 do s.wheel(view, -1) end
+        at(128)
         leave()
         at(0)
+        eq(arrow:IsVisible(), true)
         named(rows, eleven.options)
     end
 
@@ -326,7 +389,7 @@ return function(newClient, eq)
 
     -- Group tabs stay in place above a scrolling group.
     E.OpenModule(grouped)
-    eq(view:IsVisible(), false)
+    eq(view:IsVisible() or arrow:IsVisible(), false)
     s.clickButton(f.pageTabs[2])
     local tabs = f.groupTabs.Grouped
     eq(tabs:IsVisible(), true)
@@ -380,7 +443,7 @@ return function(newClient, eq)
         view.slider:SetValue(1)
     end
 
-    for _, frame in ipairs({ view, view.slider, view.content, view.content:GetParent() }) do
+    for _, frame in ipairs({ view, view.slider, arrow, view.content, view.content:GetParent() }) do
         eq(frame.handlers.OnUpdate, nil)
     end
     eq(#s.errors, 0)

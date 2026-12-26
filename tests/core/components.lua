@@ -141,24 +141,105 @@ return function(newClient, eq)
     host:Hide()
 
     -- Content moves by whole steps and stops at its end. The scrollbar keeps
-    -- its own column and hides when everything fits.
+    -- its own column and hides when everything fits. The arrow below it shows
+    -- until the end.
     local offset
     local area = W.ScrollArea(f, 0, 300, 44, function(value) offset = value end)
-    local frame = area.content:GetParent()
+    local frame, arrow = area.content:GetParent(), area.arrow
+    local function at(value, range)
+        eq(offset, value)
+        eq(frame.offset, value)
+        eq(area.slider:IsVisible(), range > 0)
+        eq(arrow:IsVisible(), value < range)
+        eq(area.slider:GetHeight(), 192)
+    end
     area:Configure(0, 224, 324, 0)
     eq(area.content:GetWidth(), 280)
     eq(frame:GetWidth() <= 300-2-area.slider:GetWidth(), true)
-    eq(area.slider:GetHeight(), 220)
+    at(0, 100)
     for _, value in ipairs({ 44, 88, 100, 100 }) do
         area.handlers.OnMouseWheel(area, -1)
-        eq(offset, value)
-        eq(frame.offset, value)
+        at(value, 100)
+    end
+    for _, value in ipairs({ 88, 44, 0, 0 }) do
+        area.handlers.OnMouseWheel(area, 1)
+        at(value, 100)
+    end
+    for _, value in ipairs({ 44, 88, 100 }) do
+        s.clickButton(arrow)
+        at(value, 100)
+    end
+    -- A click that arrives after the arrow has gone does nothing.
+    arrow.handlers.OnClick(arrow, "LeftButton")
+    at(100, 100)
+    for value, place in pairs({ [0] = 0, [2] = 88, [3] = 100 }) do
+        area.slider:SetValue(value)
+        at(place, 100)
     end
     area:Configure(0, 224, 324, 50)
-    eq(offset, 88)
+    at(88, 100)
     area:Configure(0, 224, 200, 50)
+    at(0, 0)
+    area:Configure(0, 224, 224, 0)
+    at(0, 0)
+
+    -- A silver chevron on the resting fill, inside the scrollbar's column.
+    area:Configure(0, 224, 324, 0)
+    local x, y, w, h = arrow:GetRect()
+    local areaX, areaY = area:GetRect()
+    local barX, barY, barWidth = area.slider:GetRect()
+    eq(w, 18)
+    eq(h, 24)
+    eq(x, barX)
+    eq(w, barWidth)
+    eq(x >= areaX+area.content:GetWidth(), true)
+    eq(y-areaY, 2)
+    eq(math.floor(barY-y-h+0.5), 4)
+    eq(arrow.glyph:GetWidth() <= w, true)
+    eq(arrow.label:GetText(), "")
+    local reference = W.Glyph(f, 0, 0, 16, "down")
+    eq(arrow.glyph.texture, reference.texture)
+    for i = 1, 4 do eq(arrow.glyph.coords[i], reference.coords[i]) end
+    reference:Hide()
+    local function rests()
+        eq(arrow.hover, nil)
+        eq(arrow.pressed, nil)
+        color(arrow.bg.color, W.surface)
+        color(arrow.glyph.vertex, W.accent)
+        eq(arrow.marker:IsShown(), false)
+        eq(arrow:GetAlpha(), 1)
+    end
+    rests()
+    arrow.handlers.OnEnter(arrow)
+    color(arrow.bg.color, W.raised)
+    color(arrow.glyph.vertex, W.accent)
+    eq(s.env.GameTooltip:IsShown(), false)
+    s.mouseDown(arrow, "RightButton")
+    eq(arrow.pressed, nil)
+    s.mouseDown(arrow)
+    color(arrow.bg.color, W.ink)
+    -- Holding the button never repeats. The wheel goes to the view.
     eq(offset, 0)
-    eq(area.slider:IsShown(), false)
+    eq(arrow.handlers.OnUpdate, nil)
+    eq(s.wheel(arrow, -1), area)
+    at(44, 100)
+    eq(arrow.pressed, true)
+    -- Hiding under the pointer leaves nothing for the next appearance.
+    area.slider:SetValue(3)
+    at(100, 100)
+    rests()
+    s.wheel(area, 1)
+    at(88, 100)
+    rests()
+    arrow.handlers.OnEnter(arrow)
+    s.clickButton(arrow)
+    at(100, 100)
+    s.wheel(area, 1)
+    rests()
+    arrow.handlers.OnEnter(arrow)
+    area:Hide()
+    area:Show()
+    rests()
     area:Hide()
 
     -- Removing an optional value restores all of the detail's space.
