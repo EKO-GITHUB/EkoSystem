@@ -15,7 +15,12 @@ return function(newClient, eq)
         local function round(n) return math.floor(n*100+0.5)/100 end
         return round(base+height-y-h), round(base+height-y)
     end
-    local function at(offset) eq(edges(view)-edges(view.content), offset) end
+    -- The arrow shows until the last rule is in view.
+    local function at(offset)
+        eq(edges(view)-edges(view.content), offset)
+        eq(view.slider:IsVisible(), true)
+        eq(view.arrow:IsVisible(), offset < 128)
+    end
     local function shown(frame)
         local top, bottom = edges(frame)
         return frame:IsVisible() and top >= 152 and bottom <= 634

@@ -1098,8 +1098,9 @@ end
 function W.Action(parent, x, y, width, height, symbol, label, action, variant, tint)
     local b = W.Button(parent, x, y, width, height, label or "", action)
     b.color = tint
-    local inset = label and 10 or (width-20)/2
-    b.glyph = W.Glyph(b, inset, (height-20)/2, 20, symbol, tint)
+    local size = math.min(20, width)
+    local inset = label and 10 or (width-size)/2
+    b.glyph = W.Glyph(b, inset, (height-size)/2, size, symbol, tint)
     if label then
         b.label:ClearAllPoints()
         b.label:SetPoint("TOPLEFT", 30, 0)
@@ -1726,7 +1727,8 @@ end
 
 -- Clip content that is taller than its view. The scrollbar keeps a 20-unit
 -- column of its own, so content ends before it. One wheel step moves the given
--- distance and the last one stops where the content ends.
+-- distance and the last one stops where the content ends. A down arrow below
+-- the scrollbar shows until then and moves one step per click.
 function W.ScrollArea(parent, x, width, step, change)
     local view = CreateFrame("Frame", nil, parent)
     local scroll = CreateFrame("ScrollFrame", nil, view)
@@ -1737,9 +1739,15 @@ function W.ScrollArea(parent, x, width, step, change)
     local function draw()
         local offset = math.min(range, math.floor(view.slider:GetValue()+0.5)*step)
         scroll:SetVerticalScroll(offset)
+        view.arrow:SetShown(offset < range)
         change(offset)
     end
     view.slider = W.Scrollbar(view, 1, step, draw)
+    view.arrow = W.Action(view, 0, 0, 18, 24, "down", nil, function()
+        view.slider:SetValue(view.slider:GetValue()+1)
+    end, "secondary", W.accent)
+    view.arrow:ClearAllPoints()
+    view.arrow:SetPoint("BOTTOMRIGHT", -2, 2)
     -- Call this for other content only. It moves the view to the given offset.
     function view:Configure(y, height, total, offset)
         self:ClearAllPoints()
@@ -1749,7 +1757,8 @@ function W.ScrollArea(parent, x, width, step, change)
         self.content:SetSize(width-20, total)
         range = math.max(0, total-height)
         local rows = math.floor(height/step)
-        self.slider:SetRows(rows, (height-4)/rows)
+        -- Leave room for the arrow and a 4-unit gap, even while it is hidden.
+        self.slider:SetRows(rows, (height-32)/rows)
         self.slider:Configure(rows+math.ceil(range/step), math.ceil(offset/step))
         draw()
     end

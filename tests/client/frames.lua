@@ -79,11 +79,11 @@ return function(s)
         if anchor == "CENTER" and self.parent == env.UIParent then
             return (self.parent:GetWidth()/self:GetScale()-w)/2, (self.parent:GetHeight()/self:GetScale()-h)/2, w, h
         end
-        local corner = anchor == "TOPRIGHT" and edge == anchor
+        local corner = (anchor == "TOPRIGHT" or anchor == "BOTTOMRIGHT") and edge == anchor
         if relative ~= self.parent or (edge ~= "TOPLEFT" and edge ~= "LEFT" and not corner) then return end
         local left, bottom, width, height = relative:GetRect()
         if not left then return end
-        if corner then return left+width+x-w, bottom+height+y-h, w, h end
+        if corner then return left+width+x-w, anchor == "TOPRIGHT" and bottom+height+y-h or bottom+y, w, h end
         x, y = left+x, bottom+(edge == "LEFT" and height/2 or height)+y
         if anchor == "TOPLEFT" then return x, y-h, w, h end
         if anchor == "LEFT" then return x, y-h/2, w, h end
