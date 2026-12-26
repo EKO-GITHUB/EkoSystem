@@ -90,7 +90,6 @@ L.bagsHint = "Garder protège tous les exemplaires. Marquer les ajoute à la lis
 L.prevPage = "Page précédente"
 L.nextPage = "Page suivante"
 
-L.merchantPage = "Marchand"
 L.restockPage = "Réassort"
 L.restock = "Réassort chez les marchands"
 L.restockHint = "Ajoute un bouton chez le marchand pour compléter composants, nourriture, munitions et autres provisions de votre liste. Le total s’affiche d’abord et rien n’est acheté sans clic."

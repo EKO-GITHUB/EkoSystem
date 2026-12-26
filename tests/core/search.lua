@@ -64,13 +64,13 @@ return function(s, eq, E, B, M)
 
     s.click(M.name)
     eq(rows[1].section:IsVisible(), false)
-    eq(window.rows.EkoMerchants[1].section.label.text, M.L.trash)
+    -- The first heading stays fixed above the scrolling rows.
+    eq(window.pinned.label.text, M.L.trash)
+    local headings = { repair = M.L.repairs, known = M.L.shop, restock = M.L.restockPage }
     for i, opt in ipairs(M.options) do
         eq(opt.key == "skin", false)
         local section = window.rows.EkoMerchants[i].section
-        if opt.key == "repair" then eq(section.label.text, M.L.repairs)
-        elseif opt.key == "known" then eq(section.label.text, M.L.shop)
-        elseif i > 1 then eq(section, nil) end
+        eq(section and section.label.text, headings[opt.key])
     end
     s.click(B.name)
 end

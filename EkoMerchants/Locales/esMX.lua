@@ -90,7 +90,6 @@ L.bagsHint = "Guardar protege todas las copias. Marcar las agrega a la lista de 
 L.prevPage = "Página anterior"
 L.nextPage = "Página siguiente"
 
-L.merchantPage = "Vendedor"
 L.restockPage = "Reponer"
 L.restock = "Reponer con vendedores"
 L.restockHint = "Agrega un botón en el vendedor para reponer componentes, comida, munición y otras provisiones de tu lista. Primero muestra el total y solo compra cuando haces clic."

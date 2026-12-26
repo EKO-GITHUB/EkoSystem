@@ -90,7 +90,6 @@ L.bagsHint = "保留可保護所有相同物品。標記販售會將其加入帳
 L.prevPage = "上一頁"
 L.nextPage = "下一頁"
 
-L.merchantPage = "商人"
 L.restockPage = "補貨"
 L.restock = "在商人處補貨"
 L.restockHint = "在商人視窗新增按鈕，為清單中的材料、食物、彈藥和其他補給品補貨。會先顯示總價，只有點擊時才會購買。"

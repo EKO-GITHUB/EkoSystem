@@ -1,7 +1,7 @@
 local shop = dofile("tests/merchant/fixtures/restock.lua")
 
 return function(newClient, eq)
-    local s, g, E, M = shop(newClient, eq, { settings = {}, vendor = {
+    local s, g, E, M = shop(newClient, eq, { settings = { restock = true }, vendor = {
         { id = 1, name = "Rune of Teleportation", price = 1000, stack = 200, bundle = 20 },
         { id = 2, name = "Rough Arrow", price = 9999, stack = 200, bundle = 200 },
         { id = 3, name = "Bread", price = 100 }, { id = 4, name = "Water", left = 0 },
@@ -10,76 +10,10 @@ return function(newClient, eq)
     } })
     local L, R, W = M.L, s.R, E.Widgets
 
-    -- The first page keeps its rows and headings. Restock has its own page.
-    E.OpenModule(M)
-    W.ApplyFont(nil, 20)
-    local f = g.EkoSystemOptions
-    local first, second = f.pageTabs[1], f.pageTabs[2]
-    local function fits(label, limit)
-        eq(label:GetUnboundedStringWidth() <= (limit or label:GetWidth()), true)
+    local function fits(label)
+        eq(label:GetUnboundedStringWidth() <= label:GetWidth(), true)
         eq(label.fontSize >= 12, true)
     end
-    eq(#f.rows.EkoMerchants, 9)
-    eq(f.scopeLabel:IsVisible(), false)
-    eq(first.selected, true)
-    for _, size in ipairs({ 12, 15, 20 }) do
-        W.ApplyFont(nil, size)
-        for i, tab in ipairs({ first, second }) do
-            eq(tab:IsVisible(), true)
-            eq(tab.label:GetText(), i == 1 and L.merchantPage or L.restockPage)
-            fits(tab.label)
-        end
-    end
-    s.clickButton(second)
-    local rows = f.rows[M.subpage]
-    eq(#rows, 2)
-    eq(f.rows.EkoMerchants[1]:IsVisible(), false)
-    eq(rows[1].section.label:GetText(), L.restockPage)
-    eq(f.hint:GetText(), L.restockHint)
-    for _, row in ipairs(rows) do
-        fits(row.title)
-        eq(row:IsVisible(), true)
-    end
-    for _, text in ipairs({ L.restockHint, L.restockListHint, L.conflict:format("OneForAll", L.restock) }) do
-        f.hint:SetText(text)
-        eq(f.hint:GetStringHeight() <= f.hint:GetHeight(), true)
-    end
-    -- The list needs the switch, on either scope and for this character.
-    local edit = rows[2].action
-    eq(rows[2].child ~= nil, true)
-    eq(edit.label:GetText(), L.restockEdit)
-    fits(edit.label)
-    eq(rows[1].value, false)
-    eq(edit:IsEnabled(), false)
-    s.clickButton(rows[1].toggle)
-    eq(M.settings.restock, true)
-    eq(edit:IsEnabled(), true)
-    s.click(E.L.character)
-    s.clickButton(rows[1].toggle)
-    eq(M.settings.restock, false)
-    eq(rows[1].path:IsVisible(), true)
-    eq(edit:IsEnabled(), false)
-    s.clickButton(rows[1].reset)
-    eq(M.settings.restock, true)
-    -- Search finds both rows on the second page and the old ones on the first.
-    for key, label in pairs({ restock = L.restock, restockList = L.restockEdit }) do
-        f.search:SetText("EkoMerchants " .. label)
-        local found
-        for _, button in ipairs(f.results) do
-            if button:IsVisible() and button.result.key == key then found = button end
-        end
-        eq(found.result.subpage, M.subpage)
-        eq(found.label:GetText():find(L.restockPage, 1, true) ~= nil, true)
-        s.clickButton(found)
-        eq(second.selected, true)
-        eq(rows[key == "restock" and 1 or 2].focus:IsVisible(), true)
-        eq(g.EkoMerchantsRestock, nil)
-    end
-    f.search:SetText("EkoMerchants " .. L.known)
-    f.search.handlers.OnEnterPressed(f.search)
-    eq(first.selected, true)
-    eq(f.rows.EkoMerchants[9].focus:IsVisible(), true)
-    s.clickButton(f.close)
 
     -- Fill the window with every kind of result, the longest amounts first.
     for id, amount in ipairs({ 9980, 9999, 20, 20, 20, 20, 20, 24 }) do

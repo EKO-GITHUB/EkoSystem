@@ -90,7 +90,6 @@ L.bagsHint = "Conserva protegge tutte le copie. Segna le aggiunge all’elenco d
 L.prevPage = "Pagina precedente"
 L.nextPage = "Pagina successiva"
 
-L.merchantPage = "Mercante"
 L.restockPage = "Scorte"
 L.restock = "Rifornisci dal mercante"
 L.restockHint = "Aggiunge un pulsante dal mercante per rifornire reagenti, cibo, munizioni e altre scorte della tua lista. Mostra prima il totale e compra solo quando fai clic."

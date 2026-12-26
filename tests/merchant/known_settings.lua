@@ -21,16 +21,17 @@ return function(newClient, eq)
     f.search.handlers.OnEnterPressed(f.search)
     local rows = f.rows.EkoMerchants
     local row = rows[9]
-    eq(#rows, 9)
+    eq(#rows, 11)
     eq(row.focus:IsVisible(), true)
     eq(row.section.label.text, M.L.shop)
     eq(row.section.label:GetUnboundedStringWidth() <= row.section.label:GetWidth(), true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)
     eq(f.hint.text, M.L.knownHint)
     eq(f.hint:GetStringHeight() <= f.hint:GetHeight(), true)
-    -- Nine rows and three headings stay above the footer.
-    local bottom = 110
-    for _, setting in ipairs(rows) do
+    -- Rows and headings stack without overlap down to the end of the page.
+    local bottom = 0
+    for i, setting in ipairs(rows) do
+        eq(setting.section ~= nil, i == 8 or i == 9 or i == 10)
         if setting.section then
             eq(-setting.section.point[3] >= bottom, true)
             bottom = -setting.section.point[3]+setting.section:GetHeight()
@@ -38,7 +39,7 @@ return function(newClient, eq)
         eq(-setting.point[3] >= bottom, true)
         bottom = -setting.point[3]+setting:GetHeight()
     end
-    eq(bottom <= 634, true)
+    eq(bottom, f.view.content:GetHeight())
 
     -- The open shop follows every edit.
     s.clickButton(row.toggle)

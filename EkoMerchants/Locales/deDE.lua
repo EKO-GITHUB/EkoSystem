@@ -90,7 +90,6 @@ L.bagsHint = "Behalten schützt alle Exemplare. „Als Plunder“ setzt sie auf 
 L.prevPage = "Vorherige Seite"
 L.nextPage = "Nächste Seite"
 
-L.merchantPage = "Händler"
 L.restockPage = "Auffüllen"
 L.restock = "Vorräte beim Händler auffüllen"
 L.restockHint = "Zeigt beim Händler eine Taste zum Auffüllen von Reagenzien, Nahrung, Munition und anderen Vorräten auf deiner Liste. Du siehst zuerst den Gesamtpreis. Gekauft wird nur per Klick."
