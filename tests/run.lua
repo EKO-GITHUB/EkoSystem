@@ -70,6 +70,7 @@ local perClient = {
     "tests/core/sidebar_capacity.lua",
     "tests/core/settings_scroll.lua",
     "tests/core/settings_pages.lua",
+    "tests/core/settings_reopen.lua",
     "tests/minimaps/shape.lua",
     "tests/minimaps/zoom.lua",
     "tests/minimaps/buttons.lua",

@@ -49,7 +49,7 @@ end
 -- a suggestion and gives way to help.
 local function footer()
     local f = window
-    if not f or not f.content:IsVisible() then return end
+    if not f or not f.content:IsShown() then return end
     local help = f.hoverHint and f.hoverHint(f.hoverOwner)
     local warning = f.notice or not help and f.overlap
     local text = warning or help or f.guidance
@@ -557,10 +557,12 @@ local function build()
     f.onClose = function()
         E.CancelPreview()
         scrolled = nil
-        if selected and selected.subpage then subpage, highlight = nil, nil end
+        subpage, highlight = nil, nil
         f.draft = nil
         f.search:ClearFocus()
         f.search:SetText("")
+        -- Hiding the whole interface leaves the window open, so redraw it here.
+        E.Redraw()
     end
     f.updateIcon = W.UpdateIcon(f, 0, 0)
     f.updateIcon:ClearAllPoints()
