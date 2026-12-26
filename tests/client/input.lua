@@ -34,6 +34,14 @@ return function(s)
         return frame
     end
 
+    -- Find a settings row by its key, so a new order leaves the tests alone.
+    function s.settingRow(module, key)
+        for i, opt in ipairs(module.options) do
+            if opt.key == key then return env.EkoSystemOptions.rows[module.name][i] end
+        end
+        error("Missing setting " .. key)
+    end
+
     function s.button(label)
         for _, f in ipairs(s.frames) do
             if f.kind == "Button" and f:IsVisible() and f.label and f.label.text == label then return f end

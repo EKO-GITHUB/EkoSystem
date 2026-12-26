@@ -20,7 +20,7 @@ return function(newClient, eq)
     eq(f.results[1].result.key, "known")
     f.search.handlers.OnEnterPressed(f.search)
     local rows = f.rows.EkoMerchants
-    local row = rows[9]
+    local row = s.settingRow(M, "known")
     eq(#rows, 11)
     eq(row.focus:IsVisible(), true)
     eq(row.section.label.text, M.L.shop)
@@ -31,7 +31,7 @@ return function(newClient, eq)
     -- Rows and headings stack without overlap down to the end of the page.
     local bottom = 0
     for i, setting in ipairs(rows) do
-        eq(setting.section ~= nil, i == 8 or i == 9 or i == 10)
+        eq(setting.section ~= nil, i > 1 and M.options[i].section ~= nil)
         if setting.section then
             eq(-setting.section.point[3] >= bottom, true)
             bottom = -setting.section.point[3]+setting.section:GetHeight()

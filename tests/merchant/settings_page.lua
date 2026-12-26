@@ -32,17 +32,32 @@ return function(newClient, eq)
     eq(L.merchantPage, nil)
     eq(#E.Pages(M), 1)
     eq(#rows, 11)
-    local order = { { 1, L.trash }, { 8, L.repairs }, { 9, L.shop }, { 10, L.restockPage } }
+    local keys = {}
+    for i, opt in ipairs(M.options) do keys[i] = opt.key end
+    eq(table.concat(keys, " "), "repair known restock restockList junk quick gear limit sellAll rules learn")
+    local order = { { 1, L.repairs }, { 2, L.shop }, { 3, L.restockPage }, { 5, L.trash } }
+    local below = { sellAll = true, rules = true, learn = true }
     for _, size in ipairs({ 12, 15, 20 }) do
         W.ApplyFont(nil, size)
         for _, tab in ipairs(f.pageTabs) do eq(tab:IsVisible(), false) end
         eq(f.scopeLabel:IsVisible(), true)
         eq(f.scopeLabel:GetText(), M.name)
         fits(f.scopeLabel)
+        -- Before scrolling, all four headings are in view. Only the last three
+        -- rows of Trash are not.
+        at(0)
+        eq(f.pinned:IsVisible(), true)
+        for i, row in ipairs(rows) do
+            if row.section then eq(shown(row.section), true) end
+            eq(shown(row), not below[keys[i]])
+        end
         -- The fixed heading names the section of the first row still in view.
+        -- Restock would only reach the top at 130.
         local reached, count = {}, 0
+        local headings = { L.repairs, L.shop, L.shop, L.shop, L.shop }
         for step, offset in ipairs({ 0, 44, 88, 128, 128 }) do
             at(offset)
+            eq(f.pinned.label:GetText(), headings[step])
             local first = 1
             while select(2, edges(rows[first])) <= 152 do first = first+1 end
             local section
@@ -78,9 +93,10 @@ return function(newClient, eq)
 
     -- The list needs the switch, on either scope and for this character.
     -- Edits, reset, scope changes and Undo keep the position.
-    local toggle, edit = rows[10].toggle, rows[11].action
-    eq(rows[10].child, nil)
-    eq(rows[11].child ~= nil, true)
+    local restock, list = s.settingRow(M, "restock"), s.settingRow(M, "restockList")
+    local toggle, edit = restock.toggle, list.action
+    eq(restock.child, nil)
+    eq(list.child ~= nil, true)
     eq(edit.label:GetText(), L.restockEdit)
     local function state(value, enabled)
         eq(toggle.value, value)
@@ -92,7 +108,7 @@ return function(newClient, eq)
     state(false, false)
     s.clickButton(toggle)
     state(true, true)
-    s.clickButton(rows[10].reset)
+    s.clickButton(restock.reset)
     state(false, false)
     E.Undo()
     state(true, true)
@@ -100,15 +116,15 @@ return function(newClient, eq)
     state(true, true)
     s.clickButton(toggle)
     state(false, false)
-    eq(rows[10].path:IsVisible(), true)
+    eq(restock.path:IsVisible(), true)
     s.click(E.L.account)
     state(true, false)
     s.click(E.L.character)
-    s.clickButton(rows[10].reset)
+    s.clickButton(restock.reset)
     state(true, true)
     s.clickButton(f.undo)
     state(false, false)
-    s.clickButton(rows[10].reset)
+    s.clickButton(restock.reset)
     g.SlashCmdList.EKOSYSTEM("reset all")
     state(false, false)
     E.Undo()
@@ -122,8 +138,8 @@ return function(newClient, eq)
         for _, button in ipairs(f.results) do
             if button:IsVisible() and button.result.key == key then found = button end
         end
-        local row, option
-        for i, item in ipairs(M.options) do if item.key == key then row, option = rows[i], item end end
+        local row, option = s.settingRow(M, key)
+        for _, item in ipairs(M.options) do if item.key == key then option = item end end
         eq(found.result.subpage, nil)
         eq(found.label:GetText(), M.name .. "   /   " .. option.label)
         s.clickButton(found)
@@ -134,17 +150,23 @@ return function(newClient, eq)
     end
     for _, text in ipairs({ M.name .. " " .. L.restock, L.restockPage .. " " .. L.restock }) do
         eq(shown(jump(text, "restock").section), true)
-        at(88)
+        at(0)
     end
     for _, text in ipairs({ M.name .. " " .. L.restockEdit, L.restockPage .. " " .. L.restockList }) do
         jump(text, "restockList")
-        eq(shown(rows[10]) and shown(rows[10].section), true)
-        at(128)
+        eq(shown(restock) and shown(restock.section), true)
+        at(0)
         eq(g.EkoMerchantsRestock, nil)
+    end
+    -- Rows below the view scroll by the fewest wheel steps that show them.
+    for key, offset in pairs({ sellAll = 44, rules = 88, learn = 128 }) do
+        jump(L.trash .. " " .. L[key == "rules" and "manage" or key], key)
+        at(offset)
     end
     jump(M.name .. " " .. L.known, "known")
     at(0)
     jump(M.name .. " " .. L.restockEdit, "restockList")
+    wheel(3, -1)
     s.clickButton(edit)
     eq(g.EkoMerchantsRestock:IsVisible(), true)
     at(128)
@@ -164,28 +186,28 @@ return function(newClient, eq)
     s.fire("PLAYER_LOGIN")
     E.OpenModule(M)
     f = s.env.EkoSystemOptions
-    rows = f.rows.EkoMerchants
+    restock, list = s.settingRow(M, "restock"), s.settingRow(M, "restockList")
     local saved = E.db.values.character["Player-1"].EkoMerchants
     local function check(value, enabled)
-        eq(rows[10].value, value)
+        eq(restock.value, value)
         eq(M.settings.restock, enabled)
-        eq(rows[11].action:IsEnabled(), enabled)
+        eq(list.action:IsEnabled(), enabled)
         eq(M.Restock.items()[1].amount, 20)
     end
     check(true, false)
-    eq(rows[10].path:IsVisible(), true)
+    eq(restock.path:IsVisible(), true)
     s.click(E.L.character)
     check(false, false)
-    s.clickButton(rows[10].reset)
+    s.clickButton(restock.reset)
     check(true, true)
     E.Undo()
     check(false, false)
     eq(saved.restock, false)
     s.click(E.L.account)
-    s.clickButton(rows[10].toggle)
+    s.clickButton(restock.toggle)
     check(false, false)
     s.click(E.L.character)
-    s.clickButton(rows[10].toggle)
+    s.clickButton(restock.toggle)
     check(true, true)
     eq(#s.errors, 0)
     eq(#E.Diagnostics.List(), 0)

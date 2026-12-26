@@ -10,7 +10,7 @@ return function(newClient, eq)
     f.search:SetText("EkoMerchants " .. B.L.sellAll)
     eq(f.results[1].result.key, "sellAll")
     f.search.handlers.OnEnterPressed(f.search)
-    local row = f.rows.EkoMerchants[5]
+    local row = s.settingRow(B, "sellAll")
     local icon = row.warning
     eq(row.focus:IsVisible(), true)
     eq(row.title:GetUnboundedStringWidth() <= row.title:GetWidth(), true)
