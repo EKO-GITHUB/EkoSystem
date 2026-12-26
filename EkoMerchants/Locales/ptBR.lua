@@ -90,7 +90,6 @@ L.bagsHint = "Manter protege todas as cópias. Marcar as adiciona à lista de ve
 L.prevPage = "Página anterior"
 L.nextPage = "Próxima página"
 
-L.merchantPage = "Vendedor"
 L.restockPage = "Reposição"
 L.restock = "Repor suprimentos no vendedor"
 L.restockHint = "Adiciona um botão no vendedor para repor reagentes, comida, munição e outros suprimentos da sua lista. Mostra o total primeiro e só compra quando você clica."

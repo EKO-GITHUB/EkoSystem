@@ -16,9 +16,9 @@ return function(newClient, eq)
     local function wheel(delta) g.EkoMerchantsRestock.view.handlers.OnMouseWheel(g.EkoMerchantsRestock.view, delta) end
 
     -- Away from a merchant the list stays editable. Open it from settings.
-    E.OpenModule(M, M.subpage)
+    E.OpenModule(M)
     local options = g.EkoSystemOptions
-    s.clickButton(options.rows[M.subpage][2].action)
+    s.clickButton(options.rows.EkoMerchants[11].action)
     local f = g.EkoMerchantsRestock
     eq(f:IsVisible(), true)
     eq(f.list.selected, true)

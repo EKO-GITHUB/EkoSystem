@@ -6,7 +6,7 @@ local setupMinimaps = dofile("tests/minimaps/client.lua")
 return function(newClient, eq, forever)
     local fixtures = { EkoMaps = setupMap, EkoSocial = setupSocial,
         EkoMinimaps = function(s) setupMinimaps(s, forever) end }
-    local pages = 0
+    local pages, scrolling = 0, {}
     for _, name in ipairs({ "EkoBags", "EkoMerchants", "EkoTools", "EkoMaps", "EkoSocial", "EkoMinimaps" }) do
         local s = newClient()
         if fixtures[name] then fixtures[name](s) end
@@ -31,10 +31,12 @@ return function(newClient, eq, forever)
             if f.view:IsVisible() then
                 for _ = 1, #rows do s.wheel(rows[1], -1) end
                 eq(bottom(), limit)
+                scrolling[#scrolling+1] = name
             end
             pages = pages+1
         end
         eq(#s.errors, 0)
     end
-    eq(pages >= 9, true)
+    eq(pages >= 8, true)
+    eq(table.concat(scrolling, " "), "EkoMerchants")
 end

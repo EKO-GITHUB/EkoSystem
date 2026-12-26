@@ -89,7 +89,6 @@ L.bagsHint = "Keep protects all copies. Mark junk adds them to the account Sell 
 L.prevPage = "Previous page"
 L.nextPage = "Next page"
 
-L.merchantPage = "Merchant"
 L.restockPage = "Restock"
 L.restock = "Restock at merchants"
 L.restockHint = "Adds a button at merchants that tops up reagents, food, ammunition and other supplies on your list. It shows the total first and buys only when you click."

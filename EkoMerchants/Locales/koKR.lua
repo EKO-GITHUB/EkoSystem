@@ -90,7 +90,6 @@ L.bagsHint = "보관은 같은 아이템을 모두 보호합니다. 판매 표�
 L.prevPage = "이전 페이지"
 L.nextPage = "다음 페이지"
 
-L.merchantPage = "상인"
 L.restockPage = "보충"
 L.restock = "상인에게서 소모품 보충"
 L.restockHint = "목록에 있는 시약, 음식, 탄약 등의 소모품을 보충하는 버튼을 상인 창에 추가합니다. 총액을 먼저 보여주며 클릭할 때만 구매합니다."

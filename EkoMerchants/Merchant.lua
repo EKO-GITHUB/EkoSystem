@@ -282,7 +282,8 @@ BINDING_NAME_EKOMERCHANTS_REVIEW = L.bindReview
 E.Bindings.OpenReview = E.KeyBinding(openRules, B)
 
 B.scopes = { "account", "character" }
-B.pageLabel = L.merchantPage
+local supply = { key = "restock", section = L.restockPage, symbol = "supplies", label = L.restock, default = false,
+    help = L.restockHint }
 B.options = {
     { key = "junk", section = L.trash, symbol = "review", label = L.junk, default = false, help = L.junkHint },
     { key = "quick", label = L.quick, default = false, help = L.quickHint },
@@ -293,13 +294,9 @@ B.options = {
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
     { key = "known", section = L.shop, symbol = "check", label = L.known, default = false, help = L.knownHint },
-}
-local supply = { key = "restock", section = L.restockPage, symbol = "supplies", label = L.restock, default = false,
-    help = L.restockHint }
-B.subpage = {
-    pageLabel = L.restockPage, guidance = L.restockHint,
-    options = { supply, { key = "restockList", parent = supply, label = L.restockList, button = L.restockEdit,
-        help = L.restockListHint, action = B.RestockList.open } },
+    supply,
+    { key = "restockList", parent = supply, label = L.restockList, button = L.restockEdit, help = L.restockListHint,
+        action = B.RestockList.open },
 }
 
 function B:Apply(settings)
