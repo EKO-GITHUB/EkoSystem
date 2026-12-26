@@ -53,7 +53,9 @@ SYSTEMS = {
     # Junk marks and badges require ContainerItemInfo.hasNoValue and GetItemInfo sellPrice.
     # Full-bag deletion compares ContainerItemInfo.stackCount times GetItemInfo sellPrice
     # and submits the confirmed slot GUID via DeleteItem. Watch both systems together.
-    "Item": "GetItemInfo GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem IsCosmeticItem",
+    # Restocking reads the stack size, quality and reagent flag from GetItemInfo and
+    # matches GetItemFamily with the family of a special bag.
+    "Item": "GetItemInfo GetItemFamily GetItemIconByID GetItemInfoInstant GetItemCount DoesItemExist GetItemGUID CanBeRefunded DeleteItem IsCosmeticItem",
     "ItemConstants": "ItemClass ItemContainerSubclass ItemQuiverSubclass BankType",
     "Bank": "CanViewBank CanUseBank FetchBankLockedReason FetchNumPurchasedBankTabs "
             "FetchPurchasedBankTabData ShouldUsePlayerBagsInBank BankTabData",
@@ -85,8 +87,8 @@ SYSTEMS = {
     "GossipInfo": "GetOptions GetNumAvailableQuests GetNumActiveQuests ForceGossip SelectOption "
                   "SelectOptionByIndex GossipOptionUIInfo GossipOptionStatus",
     "GossipConstants": "GossipOptionRecFlags",
-    # Counts, links, affordability, extended costs and the purchase globals
-    # lack generated declarations. Watch their native callers below.
+    # Counts, links, affordability, extended costs, GetMerchantItemMaxStack and
+    # the purchase globals lack generated declarations. Watch their native callers below.
     "MerchantFrame": "GetBuybackItemID GetItemInfo MerchantItemInfo IsMerchantItemRefundable",
     "CurrencyInfo": "GetCurrencyContainerInfo CurrencyDisplayInfo GetBackpackCurrencyInfo BackpackCurrencyInfo",
     "TooltipInfo": "GetMerchantItem GetMerchantCostItem GetMinimapMouseover GetHyperlink GetItemByID",
@@ -305,6 +307,7 @@ FRAME_FILES = [
     # all three item results (kind, ID and link) in both clients.
     "Blizzard_ArtifactUI/Blizzard_ArtifactPerks.lua",
     "Blizzard_SharedXML/Mainline/InputUtil.lua",
+    # Its drop rules on Retail show which items the reagent and special bags accept.
     "Blizzard_ItemButton/Mainline/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.lua",
     "Blizzard_ItemButton/Shared/ItemButtonTemplate.xml",
@@ -388,7 +391,8 @@ FRAME_FILES = [
     "Blizzard_UIPanels_Game/Mainline/DressUpFrames.lua",
     "Blizzard_PetBattleUI/Shared/Blizzard_PetBattleUI.lua",
     # Native split callback order, currency containers, gamepad transitions
-    # and consumers of the merchant cursor and its original offer index.
+    # and consumers of the merchant cursor and its original offer index. The split
+    # amount shows that BuyMerchantItem counts items, in multiples of the bundle.
     "Blizzard_FrameXML/Mainline/StackSplitFrame.lua",
     "Blizzard_FrameXML/Mainline/StackSplitFrame.xml",
     "Blizzard_FrameXMLUtil/CurrencyContainer.lua",

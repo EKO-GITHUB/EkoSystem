@@ -22,6 +22,7 @@ local vendors = { { "Leatrix_Plus", "Leatrix Plus" }, { "EnhanceQoL", "Enhance Q
     { "MagicEraser", "Magic Eraser" }, { "ControllerForever", "Controller Forever" } }
 local sellers = { "Dejunk", { "GoldCapped", "Gold Capped" }, { "HorizonSuite", "Horizon Suite" },
     { "Auctionator_VendorSniper", "Auctionator: Profiteer" }, "ArkInventory", "BagSmith" }
+local restockers = { { "OneForAll", "OneForAll", "OneForAll" }, "Polestar" }
 local shops = { { "Krowi_ExtendedVendorUI", "Krowi’s Extended Vendor UI" }, "TradeSkillMaster",
     { "ElvUI_WindTools", "ElvUI WindTools" } }
 local maps = { { "Leatrix_Maps", "Leatrix Maps" }, "Mapster", "OpenMap", "MapUtils", "BlizzMove", "Carbonite",
@@ -149,8 +150,32 @@ return function(newClient, eq, forever)
     hint(M, L.merchantUnavailable)
     M.Inventory.saleBlocked = nil
     hint(M, sells("Scrap"), true)
+    s.loaded.Scrap, s.loaded.EllesmereUIQoL = nil, nil
+    -- Restocking comes after selling and repairs, before the shop window.
+    local function restocks(name) return L.conflict:format(name, L.restock) end
+    change("quick", false)
+    change("repair", false)
+    hint(M, L.quickHint)
+    s.loaded.Polestar = true
+    hint(M, L.quickHint)
+    s.loaded.Polestar = nil
+    change("restock", true)
+    hint(M, L.restock .. "   /   " .. E.L.unavailable)
+    s.env.BuyMerchantItem = function() end
+    hint(M, L.quickHint)
+    first(s, M, restockers, restocks)
+    s.loaded.Scrap = true
+    hint(M, L.quickHint)
+    s.loaded.Scrap, s.loaded.TradeSkillMaster, s.loaded.Polestar = nil, true, true
+    hint(M, restocks("Polestar"), true)
+    change("repair", true)
+    hint(M, repairs("Polestar"), true)
+    change("quick", true)
+    hint(M, sells("Polestar"), true)
+    s.loaded.TradeSkillMaster, s.loaded.Polestar = nil, nil
     f = open(s, E, M)
-    for _, text in ipairs({ repairs(longest(vendors)[1]), sells(longest(sellers)[1]), changes(longest(shops)[1]) }) do
+    for _, text in ipairs({ repairs(longest(vendors)[1]), sells(longest(sellers)[1]), changes(longest(shops)[1]),
+        restocks("OneForAll") }) do
         fits(E, f, text)
     end
     M:Disable()

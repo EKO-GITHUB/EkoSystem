@@ -12,8 +12,9 @@ local function price(copper)
 end
 
 function M.SellPage(visible)
-    if not M.active or M.selling then return end
+    if not M.active or M.selling or B.Restock.buying then return end
     M.selling = true
+    B.Restock.Refresh()
     local current = visit
     local success, ok = E.Diagnostics.Call(B.name, "sale", "SellPage", I.offer, visible, keep,
         function() return M.active and visit == current end)
@@ -21,6 +22,7 @@ function M.SellPage(visible)
     if not success then
         I.saleBlocked = true
     end
+    B.Restock.Refresh()
     -- Require a new preview even after a partial request.
     V.invalidate(not I.saleAvailable() and L.merchantUnavailable or (ok and L.check or L.stale))
     M.UpdateQuick()
@@ -43,6 +45,7 @@ local function cancelQuick()
     if visit.batch then
         visit.batch, M.selling = nil, false
         V.invalidate(L.stale)
+        B.Restock.Refresh()
     end
 end
 
@@ -53,6 +56,7 @@ function M.RulesChanged()
     B.BagItems.Refresh()
     M.UpdateQuick()
     V.refresh()
+    B.Restock.Refresh()
 end
 
 local function budget()
@@ -93,6 +97,7 @@ function M.UpdateQuick()
     offered = {}
     cursor = E.InventoryCursor()
     if B.settings.quick ~= true then return end
+    if B.Restock.buying then return quick:SetState(false, false) end
     if quickAvailable() and I.canSell() then offered = quickSelection() end
     local caption = budget() <= 0 and L.limitReached or L.none
     if not quickAvailable() then caption = E.L.unavailable end
@@ -114,6 +119,7 @@ local function quickSell(selection)
     M.selling = true
     quick:SetState(false, false)
     current.batch = selection
+    B.Restock.Refresh()
     local function active()
         return M.active and visit == current and current.batch == selection and B.settings.quick == true
             and B.settings.gear == gear and B.settings.limit == limit and B.settings.sellAll == all
@@ -143,6 +149,7 @@ local function quickSell(selection)
         if not I.saleBlocked then W.Message(B.name, message) end
         V.invalidate(message)
         M.UpdateQuick()
+        B.Restock.Refresh()
     end, function()
         I.saleBlocked = true
         cancelQuick()
@@ -162,6 +169,12 @@ local function positionActions()
         quick:SetPoint("TOPLEFT", MerchantFrame, "TOPRIGHT", 6, 0)
     end
     quick:SetShown(B.settings.quick == true)
+    B.Restock.Place()
+end
+
+-- The restock controls continue the column below these buttons.
+function M.LastAction()
+    return quick and quick:IsShown() and quick or launcher and launcher:IsShown() and launcher or nil
 end
 
 local function suspend()
@@ -252,6 +265,7 @@ function M.Disable()
     if launcher then launcher:Hide() end
     V.close()
     if quick then quick:Hide() end
+    B.Restock.Place()
     offered, keep = {}, nil
     if visit then
         -- Cancel any pending or in-flight sale, preserving only the visit budget.
@@ -268,6 +282,7 @@ BINDING_NAME_EKOMERCHANTS_REVIEW = L.bindReview
 E.Bindings.OpenReview = E.KeyBinding(openRules, B)
 
 B.scopes = { "account", "character" }
+B.pageLabel = L.merchantPage
 B.options = {
     { key = "junk", section = L.trash, symbol = "review", label = L.junk, default = false, help = L.junkHint },
     { key = "quick", label = L.quick, default = false, help = L.quickHint },
@@ -278,6 +293,13 @@ B.options = {
     { key = "learn", label = L.learn, default = false, help = L.learnHint },
     { key = "repair", section = L.repairs, symbol = "EkoTools", label = L.repair, default = true, help = L.repairHint },
     { key = "known", section = L.shop, symbol = "check", label = L.known, default = false, help = L.knownHint },
+}
+local supply = { key = "restock", section = L.restockPage, symbol = "supplies", label = L.restock, default = false,
+    help = L.restockHint }
+B.subpage = {
+    pageLabel = L.restockPage, guidance = L.restockHint,
+    options = { supply, { key = "restockList", parent = supply, label = L.restockList, button = L.restockEdit,
+        help = L.restockListHint, action = B.RestockList.open } },
 }
 
 function B:Apply(settings)
@@ -305,6 +327,7 @@ function B:Apply(settings)
     elseif M.active then
         M.Disable()
     end
+    self.Restock.apply(settings.restock == true)
 end
 
 function B:Disable()
@@ -319,6 +342,7 @@ function B:Disable()
     B.Learning.apply(false)
     I.watch(false)
     M.Disable()
+    self.Restock.apply(false)
 end
 
 -- Folder names of other merchant addons, with the name to show if it differs.
@@ -330,6 +354,7 @@ local both = { { "Leatrix_Plus", "Leatrix Plus" }, { "EnhanceQoL", "Enhance QoL"
 local sellers = { "Dejunk", { "GoldCapped", "Gold Capped" }, { "HorizonSuite", "Horizon Suite" },
     { "Auctionator_VendorSniper", "Auctionator: Profiteer" }, "ArkInventory", "BagSmith" }
 local repairers = { { "EllesmereUIQoL", "EllesmereUI" } }
+local restockers = { { "OneForAll", "OneForAll", "OneForAll" }, "Polestar" }
 local shops = { { "Krowi_ExtendedVendorUI", "Krowi’s Extended Vendor UI" }, "TradeSkillMaster",
     { "ElvUI_WindTools", "ElvUI WindTools" } }
 
@@ -339,6 +364,8 @@ local function overlap(settings)
     if name then return L.conflict:format(name, L.quick) end
     name = settings.repair and (E.Competing(both)[1] or E.Competing(repairers)[1])
     if name then return L.conflict:format(name, L.repair) end
+    name = settings.restock and E.Competing(restockers)[1]
+    if name then return L.conflict:format(name, L.restock) end
     name = E.Competing(shops)[1]
     return name and L.shopConflict:format(name, B.name)
 end
@@ -356,6 +383,9 @@ function B:Hint()
     end
     if self.settings and self.settings.quick and not quickAvailable() then
         return L.sellAll .. "   /   " .. E.L.unavailable
+    end
+    if self.settings and self.settings.restock and not self.Restock.available() then
+        return L.restock .. "   /   " .. E.L.unavailable
     end
     if self.Skin.unavailable then return L.styleUnavailable end
     local text = self.settings and overlap(self.settings)

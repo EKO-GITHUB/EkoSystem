@@ -32,7 +32,7 @@ Search across modules in your current language. Use one or more words from a lab
 
 ### When another addon does the same job
 
-An amber notice at the bottom of a module’s settings names another loaded addon that does the same job as an EkoSystem feature you have on. It’s only a suggestion. Keep the feature in one of the two addons to avoid double sales, timers or map changes. Where one EkoSystem switch or module is enough to avoid the overlap, the notice names it.
+An amber notice at the bottom of a module’s settings names another loaded addon that does the same job as an EkoSystem feature you have on. It’s only a suggestion. Keep the feature in one of the two addons to avoid double sales, purchases, timers or map changes. Where one EkoSystem switch or module is enough to avoid the overlap, the notice names it.
 
 If several map or minimap addons are loaded, the notice names the first three and counts the rest, such as **+2**. Hover a setting to read its explanation instead. EkoSystem never changes or disables the other addon, and never reads its settings.
 
@@ -41,7 +41,7 @@ If several map or minimap addons are loaded, the notice names the first three an
 - **Account** sets the baseline. **Character** overrides it for the current character, even when you choose Off. Unchanged settings inherit the account value.
 - A blue marker and an **Account › Character** breadcrumb show overrides. The Account tab also shows the active character value. A saved override keeps its value when the account setting changes.
 - On **Character**, click the curved arrow beside a setting to follow **Account** again. The arrow appears for every override, even when both values match. On **Account**, the arrow restores the default.
-- **Undo** reverts your last settings change this session. It cannot reverse item movements or sales.
+- **Undo** reverts your last settings change this session. It cannot reverse item movements, sales or purchases.
 
 ### Key bindings
 
@@ -56,9 +56,9 @@ The two inventory actions appear when EkoMerchants is loaded. They work with bot
 
 ### Reset everything
 
-**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, map pins, error history, junk learning progress and both EkoMerchants lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
+**/eko reset all** immediately restores every EkoSystem setting in this client and **clears recorded balances, saved bank snapshots, recorded flight times, saved highest spell ranks, map pins, every character’s restock list, error history, junk learning progress and both EkoMerchants lists, Keep and Sell**. It covers General, saved positions, all profiles, characters and role bindings, including settings for unloaded modules. Run it outside combat. To restore everything in one step, open **/eko** and choose **Undo** before another settings edit, a reload or logout.
 
-The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells or moves items. Both selling options turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
+The reset leaves AddOns choices, Blizzard settings, keybindings and bag assignments alone. It never sells, buys or moves items. Both selling options and restocking turn off. Update notifications and **Sort on opening** return to On. If EkoBags is active, it records your current balance again immediately and can sort items on the next safe bag opening. Other characters’ balances return as you log in with EkoBags enabled.
 
 ### Update notifications
 
@@ -173,6 +173,28 @@ Both selling options start off. **Show review button at merchants** adds **Revie
 Leave the shop open while the button shows progress. EkoMerchants offers one stack at a time with a short pause between requests. Closing the shop, entering combat or changing a rule stops the remaining requests. New items and late prices need a click or another visit. Turning the switch off restores your saved limit. **Sell shown** always requires a click and covers only the displayed page.
 
 Both paths respect Keep, quest flags, bag exclusions and item checks. They skip unknown prices and items needing refund confirmation, then recheck inventory and merchant state before selling. Blizzard may reject requests. Other addons and Blizzard’s sell-all button cannot see these rules. Disable other automatic sellers before testing.
+
+### Restock reagents, food and ammunition
+
+**Restock at merchants** starts **Off**. Turn it on under **/eko → EkoMerchants → Restock** for your account or character. It works with selling, repairs and EkoBags off. Every character has its own list, so a mage’s runes are never bought on a warrior.
+
+1. Visit a merchant and click **Restock list** beside the shop. With an empty list, the window opens on **Sold here**.
+2. Click **Add** next to an item. It starts with one full stack, rounded down to whole bundles.
+3. Under **Restock list**, type how many you want to carry and press Enter. Leaving the field saves the amount too. Escape restores the old one. **Remove** takes the item off the list.
+
+You can also open the list with **Edit list** in settings, anywhere outside combat. It holds up to 40 items with amounts from 1 to 9999. Editing it never buys anything.
+
+At a merchant, the silver button shows the number of items and the exact total, such as **Restock 3 items · 1g 20s**. Hover over it for each quantity and cost. **One left-click buys exactly that.** If a price, your bags or your list changes before you release the button, nothing is bought and the button shows the new total.
+
+- The amount means “carry up to this many” in your bags. The bank doesn’t count. Only the missing part is bought, in whole bundles and never above your amount. If you want 20, carry 17 and the shop sells bundles of 5, nothing is bought and the list says why.
+- If the total exceeds your money or the items don’t fit in your bags, the button is disabled and says so. It never buys a part. Quivers, reagent bags and other special bags count only for items they accept.
+- If a shop sells an item twice, the lower price per item counts. Limited stock may take several clicks.
+- Only stackable items sold for money alone qualify. Offers that need tokens or currencies, spells, quest items and bundles for 150 gold or more stay out. Blizzard asks for confirmation at that price.
+- Items that count as junk are never bought, because Quick sell would sell them again. Choose **Keep** for a gray item you want to restock.
+
+Large amounts are split into several requests with a short pause between them. Leave the shop open while the button shows progress. Closing the shop, entering combat, picking up an item or changing the list stops the remaining requests. Restocking and selling never run at the same time.
+
+A request isn’t a receipt. **Check your bags and money afterward.** Everything requested counts as carried until you close the shop, so a second click never buys it twice. If something is missing, close the shop and open it again. Undo restores the list only. It cannot refund money. If WoW blocks a purchase, restocking stops for the session.
 
 ### Free one slot when your bags are full
 

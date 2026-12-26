@@ -129,7 +129,7 @@ end
 -- actions from other addons and may provide a formatted argument list.
 local actions = {
     OpenBag = true, SortBags = true, PickupContainerItem = true, UseContainerItem = true,
-    ClearCursor = true, DeleteItem = true, RepairAllItems = true, SetBagSlotFlag = true, SendAddonMessage = true, SendChatMessage = true,
+    ClearCursor = true, DeleteItem = true, RepairAllItems = true, BuyMerchantItem = true, SetBagSlotFlag = true, SendAddonMessage = true, SendChatMessage = true,
     SetMapID = true, SetAlpha = true, SetScale = true, SetPoint = true, SetColorTexture = true, CreateTexture = true,
     PerformEmote = true, InChatMessagingLockdown = true, CanSendChat = true, IsGUIDInGroup = true,
     SetTempCVar = true, RemoveTempCVar = true,
