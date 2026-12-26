@@ -117,7 +117,14 @@ local function layout(art, grid)
     last = grid or art
 end
 
-local function borders(art, known, grid)
+-- The client can already show artwork at a place that still needs a visit.
+-- That happens at achievement objectives and where it crosses two images.
+local function buried(data, area)
+    return data.known[area] == false and (area.criterion or data.textures[area[5]])
+end
+
+local function borders(data, grid)
+    local art, known = data.art, data.known
     local scale = art.width/1002
     local function place(x, y, layer)
         local index = layer.visibleDots+1
@@ -131,7 +138,7 @@ local function borders(art, known, grid)
         for _, point in ipairs(grid.dots) do
             local a, b = art[point[1]], art[point[2]]
             if known[a] == false or known[b] == false then
-                local above = a.criterion and known[a] == false or b and b.criterion and known[b] == false
+                local above = buried(data, a) or b and buried(data, b)
                 if not place(point[3], point[4], above and overlay or background) then return false end
             end
         end
@@ -231,7 +238,7 @@ local function objectives(data)
     if art.legacy and complete then return progress end
 end
 
-local function draw(region, shade, optional)
+local function draw(region, shade, optional, natural)
     local width, height, index = region[3], region[4], 5
     for y = 0, height-1, 256 do
         for x = 0, width-1, 256 do
@@ -239,7 +246,7 @@ local function draw(region, shade, optional)
             used = used+1
             tiles[used] = tile
             if M.stopped("Terrain") or not W.SetMapTile(tile, region[index], region[1]+x, region[2]+y,
-                math.min(256, width-x), math.min(256, height-y), shade, optional) then return false end
+                math.min(256, width-x), math.min(256, height-y), shade, optional, natural) then return false end
             if shade then blinking[#blinking+1] = tile end
             index = index + 1
         end
@@ -273,7 +280,7 @@ local function snapshot(map)
     for _, region in ipairs(art) do
         -- An account achievement can precede this character's discovery.
         -- A shared image needs both checks, except for unrelated preview art.
-        if not region.criterion then data.known[region] = textures[region[5]] == true
+        if not region.criterion then data.known[region] = textures[region.reveal or region[5]] == true
         elseif region[5] and not region.previewOnly and not textures[region[5]] then
             data.known[region] = false
         end
@@ -306,14 +313,10 @@ end
 
 -- The native hover name can describe the already discovered surface over
 -- an outstanding objective. Prefer the actual target only within its cells.
-local noObjectives = {}
-function M.objectiveAt(p, data)
-    if p.id ~= data.id then return end
-    local index = data.grid and M.cellAt(data.grid, p)
-    -- A required entrance can sit on optional surface terrain, as with
-    -- Undercity over the Ruins of Lordaeron. The foreground target wins.
-    for _, area in ipairs(data.art.objectives or noObjectives) do
-        if data.known[area] == false then
+local none = {}
+local function buriedAt(p, data, list, index)
+    for _, area in ipairs(list or none) do
+        if buried(data, area) then
             if data.grid and data.grid.covered[area.index] then
                 if index == area.index then return description(data, area) end
             else
@@ -323,6 +326,15 @@ function M.objectiveAt(p, data)
             end
         end
     end
+end
+
+function M.objectiveAt(p, data)
+    if p.id ~= data.id then return end
+    local index = data.grid and M.cellAt(data.grid, p)
+    -- A required entrance can sit on optional surface terrain, as with
+    -- Undercity over the Ruins of Lordaeron. The foreground target wins.
+    local name = buriedAt(p, data, data.art.objectives, index) or buriedAt(p, data, data.art.crossed, index)
+    if name then return name end
     if index and data.optional[data.art[index]] then return description(data, data.art[index]) end
 end
 
@@ -388,36 +400,46 @@ local function render(map, highlight, checkOnly)
     if owner ~= pin then owner, tiles, background, overlay, clock = pin, {}, pool(false), pool(true), nil end
     local preview = M.terrain or not highlight
     highlight = data.highlight
-    local grid = highlight and M.cellMap(data.id, art)
+    -- Without the highlight, only an area the client colored by mistake needs
+    -- cells. They turn its artwork gray in place of the usual preview.
+    local function marked(region)
+        return known[region] == false and (highlight or region.reveal and data.textures[region[5]])
+    end
+    local cells = highlight
+    for _, region in ipairs(art.crossed or none) do cells = cells or marked(region) end
+    local grid = cells and M.cellMap(data.id, art)
     data.grid = grid
     if highlight then layout(art, grid) end
     local function fill(rect, i)
-        local layer = art[i].criterion and overlay or background
+        local layer = buried(data, art[i]) and overlay or background
         local index = layer.visibleCells+1
         local cell = layer.cells[index] or W.MapCell(owner, layer.foreground)
         if not cell or M.stopped("Terrain") then return false end
         layer.visibleCells, layer.cells[index] = index, cell
+        if not highlight then return W.SetMapCell(cell, rect, nil, nil, art[i]) end
         W.SetMapCell(cell, rect, shades[i], data.optional[art[i]] ~= nil)
         blinking[#blinking+1] = cell
         return true
     end
     for i, region in ipairs(art) do
-        local fallback = highlight and known[region] == false and not (grid and grid.covered[i])
+        local fallback = marked(region) and not (grid and grid.covered[i])
         if fallback and (not region[5] or region.previewOnly or data.textures[region[5]]) then
             if not fill(region.fallback, i) then return end
             fallback = false
         end
         if region[5] and not data.textures[region[5]] and (preview or fallback) then
-            if not draw(region, fallback and shades[i], data.optional[region] ~= nil) then return end
+            -- A visited area without its image gets it back in normal colors.
+            if not draw(region, fallback and shades[i], data.optional[region] ~= nil,
+                region.reveal and known[region]) then return end
+        end
+    end
+    if grid then
+        for _, rect in ipairs(grid.rects) do
+            if marked(art[rect.i]) and not fill(rect, rect.i) then return end
         end
     end
     if highlight then
-        if grid then
-            for _, rect in ipairs(grid.rects) do
-                if known[art[rect.i]] == false and not fill(rect, rect.i) then return end
-            end
-        end
-        if not borders(art, known, grid) then return end
+        if not borders(data, grid) then return end
         if not clock then
             clock = CreateFrame("Frame", nil, owner)
             clock:EnableMouse(false)

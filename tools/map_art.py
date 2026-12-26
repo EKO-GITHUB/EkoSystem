@@ -44,6 +44,12 @@ OBJECTIVES = {
 }
 
 
+# Reviewed Forever error in Eastern Plaguelands. The client shows each of
+# these two areas with the image of the other. For each overlay: its area and
+# a position inside that area's terrain cells in percent.
+CROSSED_ART = 2134
+CROSSED = {5066: (2623, 46.0, 57.2), 5069: (2622, 65.4, 52.5)}
+
 # Forever still points many criteria at the old overlay set. Pair those
 # layouts with the reviewed current art for the same zone, never by name.
 FOREVER_ART = {
@@ -194,6 +200,12 @@ def index(folder, build):
             if art != 2168 or region["AreaID_0"] != 1769:
                 raise ValueError("Review the Forever Azshara overlay")
             region["AreaID_0"] = 1216
+        if build == FOREVER and region["ID"] in CROSSED:
+            # Keep each image with the area it depicts. A corrected export
+            # must fail here, so that the exception gets removed.
+            if art != CROSSED_ART or region["AreaID_0"] != CROSSED[region["ID"]][0]:
+                raise ValueError("Review the crossed Forever images in Eastern Plaguelands")
+            region["AreaID_0"], = (area for key, (area, _, _) in CROSSED.items() if key != region["ID"])
         for i in range(4):
             area = region[f"AreaID_{i}"]
             if area > 0 and area not in names:
@@ -223,20 +235,34 @@ def generate(folder):
         "-- ids are area IDs for localized names, with the primary area first.",
         "local _, M = ...",
         "",
+        "-- A small square marks a place whose terrain cells are unavailable.",
+        "local function square(art, x, y)",
+        "    local size = 10*art.width/1002",
+        "    return { x=x*art.width/100-size/2, y=y*art.height/100-size/2, w=size, h=size }",
+        "end",
+        "",
         "-- An objective can share a preview image or have only discovery cells.",
         "local function objective(art, index, achievement, criterion, asset, ids, x, y)",
-        "    local size = 10*art.width/1002",
-        "    local left, top = x*art.width/100-size/2, y*art.height/100-size/2",
+        "    local box = square(art, x, y)",
         "    if not index then",
         "        index = #art+1",
-        "        art[index] = { left, top, size, size, cx=left+size/2, cy=top+size/2 }",
+        "        art[index] = { box.x, box.y, box.w, box.h, cx=box.x+box.w/2, cy=box.y+box.h/2 }",
         "    end",
         "    local row = art[index]",
         "    row.ids = ids",
         "    row.index, row.achievement, row.criterion, row.asset = index, achievement, criterion, asset",
-        "    row.fallback = { x=left, y=top, w=size, h=size }",
+        "    row.fallback = box",
         "    art.objectives = art.objectives or {}",
         "    art.objectives[#art.objectives+1] = row",
+        "end",
+        "",
+        "-- The client shows each of these areas with the image of the other. The rows",
+        "-- pair every area with its own image. reveal is the file that reports it.",
+        "local function crossed(art, i, ix, iy, j, jx, jy)",
+        "    local a, b = art[i], art[j]",
+        "    a.index, a.reveal, a.fallback = i, b[5], square(art, ix, iy)",
+        "    b.index, b.reveal, b.fallback = j, a[5], square(art, jx, jy)",
+        "    art.crossed = { a, b }",
         "end",
         "",
         "-- Forever criterion and asset pairs follow the discovery rows. Zero means map only.",
@@ -299,6 +325,12 @@ def generate(folder):
                     lines.append(f"        art[{art}][{pos}].previewOnly = true")
             if build == FOREVER:
                 lines.append(legacy_keys(art, rows, legacy[art]))
+                if art == CROSSED_ART:
+                    at = {areas[art, files[0]][0]: i for i, (_, files) in enumerate(regions, 1)}
+                    if any(area not in at for area, _, _ in CROSSED.values()):
+                        raise ValueError("Review the crossed Forever images in Eastern Plaguelands")
+                    pairs = ", ".join(f"{at[area]}, {x:g}, {y:g}" for area, x, y in CROSSED.values())
+                    lines.append(f"        crossed(art[{art}], {pairs})")
             if art in empty:
                 rects = ", ".join("{ " + ", ".join(map(str, rect)) + " }" for rect in sorted(empty[art]))
                 lines.append(f"        art[{art}].emptyOverlays = {{ {rects} }}")

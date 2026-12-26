@@ -4,20 +4,34 @@
 -- ids are area IDs for localized names, with the primary area first.
 local _, M = ...
 
+-- A small square marks a place whose terrain cells are unavailable.
+local function square(art, x, y)
+    local size = 10*art.width/1002
+    return { x=x*art.width/100-size/2, y=y*art.height/100-size/2, w=size, h=size }
+end
+
 -- An objective can share a preview image or have only discovery cells.
 local function objective(art, index, achievement, criterion, asset, ids, x, y)
-    local size = 10*art.width/1002
-    local left, top = x*art.width/100-size/2, y*art.height/100-size/2
+    local box = square(art, x, y)
     if not index then
         index = #art+1
-        art[index] = { left, top, size, size, cx=left+size/2, cy=top+size/2 }
+        art[index] = { box.x, box.y, box.w, box.h, cx=box.x+box.w/2, cy=box.y+box.h/2 }
     end
     local row = art[index]
     row.ids = ids
     row.index, row.achievement, row.criterion, row.asset = index, achievement, criterion, asset
-    row.fallback = { x=left, y=top, w=size, h=size }
+    row.fallback = box
     art.objectives = art.objectives or {}
     art.objectives[#art.objectives+1] = row
+end
+
+-- The client shows each of these areas with the image of the other. The rows
+-- pair every area with its own image. reveal is the file that reports it.
+local function crossed(art, i, ix, iy, j, jx, jy)
+    local a, b = art[i], art[j]
+    a.index, a.reveal, a.fallback = i, b[5], square(art, ix, iy)
+    b.index, b.reveal, b.fallback = j, a[5], square(art, jx, jy)
+    art.crossed = { a, b }
 end
 
 -- Forever criterion and asset pairs follow the discovery rows. Zero means map only.
@@ -192,7 +206,7 @@ function M.terrainIndex()
             { 203, 186, 273, 244, 7997960, 7997961, cx = 405, cy = 347.5, ids = { 2258 } },
             { 213, 405, 231, 231, 7997925, cx = 328.5, cy = 520.5, ids = { 2262 } },
             { 218, 313, 242, 206, 7997924, cx = 339, cy = 416, ids = { 2263 } },
-            { 331, 299, 235, 323, 7997969, 7997970, cx = 448.5, cy = 460.5, ids = { 2622 } },
+            { 331, 299, 235, 323, 7997969, 7997970, cx = 448.5, cy = 460.5, ids = { 2623 } },
             { 341, 0, 256, 160, 7997955, cx = 530, cy = 110, ids = { 2276 } },
             { 352, 136, 253, 254, 7997922, cx = 520, cy = 332.5, ids = { 2624 } },
             { 386, 34, 258, 237, 7997949, 7997950, cx = 515, cy = 152.5, ids = { 2275 } },
@@ -200,14 +214,15 @@ function M.terrainIndex()
             { 417, 259, 226, 216, 7997923, cx = 530, cy = 367, ids = { 2264 } },
             { 485, 0, 309, 172, 7997979, 7997980, cx = 639.5, cy = 86, ids = { 2273 } },
             { 508, 160, 193, 200, 7997938, cx = 604.5, cy = 260, ids = { 2271 } },
-            { 534, 247, 207, 255, 7997962, cx = 637.5, cy = 374.5, ids = { 2623 } },
+            { 534, 247, 207, 255, 7997962, cx = 637.5, cy = 374.5, ids = { 2622 } },
             { 542, 366, 286, 289, 7997975, 7997976, 7997977, 7997978, cx = 685, cy = 510.5, ids = { 2266 } },
             { 544, 62, 227, 234, 7997948, cx = 707.5, cy = 212.5, ids = { 2272 } },
             { 609, 0, 393, 349, 7997965, 7997966, 7997967, 7997968, cx = 845, cy = 277.5, ids = { 2270 } },
             { 644, 256, 180, 217, 7997943, cx = 734, cy = 364.5, ids = { 2268 } },
             { 678, 202, 324, 466, 7997944, 7997945, 7997946, 7997947, cx = 840, cy = 435, ids = { 16335 } },
         }
-        legacy(art[2134], 771, { 1081, 894, 1100, 875, 1102, 873, 1082, 893, 1083, 892, 1101, 874, 1085, 890, 1086, 889, 1084, 891, 1087, 888, 1099, 876, 1095, 880, 1098, 877, 1089, 886, 1088, 887, 1097, 878, 1094, 881, 1092, 883, 1090, 885, 1096, 879, 1093, 882, 1091, 884, 0, 0 })
+        legacy(art[2134], 771, { 1081, 894, 1100, 875, 1102, 873, 1082, 893, 1083, 892, 1101, 874, 1085, 890, 1086, 889, 1084, 891, 1092, 883, 1099, 876, 1095, 880, 1098, 877, 1089, 886, 1088, 887, 1097, 878, 1094, 881, 1087, 888, 1090, 885, 1096, 879, 1093, 882, 1091, 884, 0, 0 })
+        crossed(art[2134], 10, 46, 57.2, 18, 65.4, 52.5)
         art[2147] = { width = 1002, height = 668,
             { 87, 138, 256, 256, 8039760, cx = 177.5, cy = 252.5, ids = { 1857 } },
             { 108, 287, 256, 256, 8039758, cx = 227.5, cy = 415, ids = { 324 } },

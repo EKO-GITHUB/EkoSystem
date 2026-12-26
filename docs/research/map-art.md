@@ -101,6 +101,21 @@ Across 21 zones, 34 ordinary map images have a narrower set of area IDs than the
 | Westfall | Moonbrook (Stendel's Pond) |
 | Wetlands | Thelgen Rock (Dun Algaz), Grim Batol (Dragonmaw Gates) |
 
+### Crossed images in Eastern Plaguelands
+
+Forever draws Pestilent Scar with the image of The Infectis Scar and the other way round. After a visit to Pestilent Scar alone, the game colors the scar west of Corin's Crossing and leaves the one near Light's Hope Chapel blank.
+
+| Area (ID) | Overlay | Image in the export, x and width | Terrain cells, center x | Correct first file |
+| --- | ---: | --- | ---: | ---: |
+| Pestilent Scar (2622) | 5069 | 331, 235 | 655 | 7997962 |
+| The Infectis Scar (2623) | 5066 | 534, 207 | 461 | 7997969 |
+
+None of the 76 and 80 terrain cells of these areas lie inside their exported image. All of them lie inside the other one. The two textures confirm it: 7997969 includes the label Corin's Crossing. The older art 1213 has both images in the right place. For every other Forever image, more than half of the area's cells lie inside it. Retail has no crossed pair. Overlay rows 5066 and 5069 are the same in builds 1.60.1.71542 and 1.60.1.71619.
+
+[map_art.py](../../tools/map_art.py) assigns each image to the area it depicts. The client still reports a discovery with the wrong image, so both rows keep that file as `reveal`. While one area is visited and the other is missing, EkoMaps shades the missing one above the artwork, as it does for achievement objectives. The gray preview turns the colored artwork gray inside the missing area's cells and draws the visited area in normal colors. The game's own textures stay as they are. The [regression test](../../tests/maps/crossed.lua) covers each combination of the two visits and compares every image in the zone with its terrain.
+
+The generator stops if a new export no longer has the crossed areas. Then remove `CROSSED` from the generator and regenerate the index. Until that release, EkoMaps would show these two areas the wrong way round.
+
 ### Audit against DB2
 
 Add [Achievement](https://wago.tools/db2/Achievement), [CriteriaTree](https://wago.tools/db2/CriteriaTree) and [Criteria](https://wago.tools/db2/Criteria) CSVs for each build to the six exports above, using the same file naming scheme. Run `py tools/check_exploration.py PATH --lua PATH_TO_LUA51`. It loads the shipped Lua index, follows the achievement tree to each type 43 criterion and resolves its asset through WorldMapOverlay. The [generator](../../tools/map_art.py) pairs Forever’s older art IDs with the current layouts. The [audit](../../tools/check_exploration.py) reports map-only discoveries and additional Legacy area IDs. Match those IDs to the enUS [AreaTable](https://wago.tools/db2/AreaTable?build=1.60.1.71542) for the tables above. The reviewed builds cover 549 Forever and 1,778 Retail criteria. Twelve additional objectives belong to the unsupported conditional map of the Maw. These checks establish data coverage. Only the game can verify individual credit.
