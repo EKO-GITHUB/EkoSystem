@@ -71,6 +71,13 @@ local function reset(filter)
     if (M.destination.id ~= id) == elsewhere then M.navigate(nil) end
 end
 
+-- The words that work on this client.
+local function words()
+    local list = {}
+    for i, target in ipairs(M.targets) do list[i] = target.word end
+    return L.nearest .. "   ·   /ekomap nearest " .. table.concat(list, " · ")
+end
+
 local aliases = { "way", "waypoint", "tomtom", "tway", "tomtomway", "wayb", "wayback" }
 local owned = {}
 
@@ -90,6 +97,7 @@ local function command(alias, input)
         message(L.usage)
         if not M.navigation then return end
         message(L.wayHelp)
+        message(words())
         local names = {}
         for _, name in ipairs(aliases) do
             if owned["EKOMAPS" .. name:upper()] then names[#names+1] = "/" .. name end
@@ -108,11 +116,19 @@ local function command(alias, input)
     end
     if action == "clear" or action == "arrow clear" or action == "arrow remove" then return M.navigate(nil) end
     if action == "reset" or action:match("^reset ") then return reset(action:sub(7)) end
+    if action == "nearest" or action:match("^nearest ") then
+        for _, target in ipairs(M.targets) do
+            if action == "nearest " .. target.word then
+                local reason = M.guideNearest(target)
+                return reason and message(reason)
+            end
+        end
+        return message(words())
+    end
     if action == "arrow" or action == "list" or action == "local" then
         local p = M.destination
         if not p or action == "local" and M.zone() ~= p.id then return message(L.noWaypoint) end
-        local where = M.mapName(p.id) .. "   ·   " .. M.pair(p)
-        return message(p.name == where and where or p.name .. "   ·   " .. where)
+        return message(M.placeText(p))
     end
     local p, err = target(input, native)
     if not p then return message(err or (native and L.usage or L.wayHelp)) end

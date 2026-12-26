@@ -45,6 +45,7 @@ local localized = {
     "tests/maps/panel.lua",
     "tests/maps/waypoint_editor.lua",
     "tests/maps/arrow.lua",
+    "tests/maps/nearest.lua",
     "tests/maps/breadcrumbs.lua",
 }
 
@@ -157,6 +158,7 @@ local perClient = {
     "tests/maps/window_guards.lua",
     "tests/maps/navigation.lua",
     "tests/maps/commands.lua",
+    "tests/maps/nearest_guards.lua",
     "tests/maps/terrain.lua",
     "tests/maps/exploration.lua",
     "tests/maps/style.lua",

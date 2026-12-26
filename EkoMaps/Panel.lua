@@ -68,8 +68,7 @@ local function activeRoute(f, w, top)
     f.active:SetShown(not not p)
     f.stop:SetShown(not not p)
     if not p then return top end
-    local where = M.mapName(p.id) .. "   ·   " .. M.pair(p)
-    local caption = p.name == where and where or p.name .. "   ·   " .. where
+    local caption = M.placeText(p)
     describe(f.active, L.guiding, caption)
     f.active.label:SetText(caption)
     move(f.active, 16, top)
@@ -77,6 +76,21 @@ local function activeRoute(f, w, top)
     f.active.label:SetSize(w-252, 26)
     action(f.stop, w-228, top+7, 212)
     return top+60
+end
+
+-- Three buttons in a row leave room for long translations at either width.
+local function finder(f, w, top)
+    local shown = M.navigation and not f.quick
+    f.finder:SetShown(shown)
+    if not shown then return top end
+    local buttons = f.finder.buttons
+    local step = (w-32+4)/3
+    for i, button in ipairs(buttons) do
+        action(button, ((i-1)%3)*step, 26 + math.floor((i-1)/3)*42, step-4)
+    end
+    local height = 22 + math.ceil(#buttons/3)*42
+    f.finder:SetSize(w-32, height)
+    return top+height+4
 end
 
 -- The quick editor does not reserve space for a hidden list or its toolbar.
@@ -104,7 +118,7 @@ local function layout(f)
     action(f.save, 16+right-saveWidth-(M.navigation and goWidth+8 or 0), 86, saveWidth)
     action(f.go, 16+right-goWidth, 86, goWidth)
 
-    local top = 204
+    local top = finder(f, w, 204)
     f.pins:SetShown(browse and M.pins)
     f.explore:SetShown(browse and M.explore)
     f.search:SetShown(browse)
@@ -333,6 +347,22 @@ local function editor(f)
     end)
 end
 
+-- Search on a click only. A failure keeps the draft and the destination.
+local function finders(f)
+    f.finder = CreateFrame("Frame", nil, f)
+    move(f.finder, 16, 196)
+    f.finder.label = W.Label(f.finder, 0, 0, 380, 26, W.font.body, W.muted)
+    f.finder.label:SetText(L.nearest)
+    f.finder.buttons = {}
+    for i, target in ipairs(M.targets) do
+        f.finder.buttons[i] = tooltip(W.Action(f.finder, 0, 0, 200, 38, target.key, target.label, function()
+            if not M.editable() or not f:IsVisible() then return end
+            local reason = M.guideNearest(target)
+            if reason then status(reason) end
+        end), target.label, L.nearestHint)
+    end
+end
+
 local function results(f)
     f.pins = W.Button(f, 0, 0, 196, 38, L.pins, function() refreshList(false) end):SetVariant("tab")
     f.explore = W.Button(f, 0, 0, 196, 38, L.guide, function() refreshList(true) end):SetVariant("tab")
@@ -383,6 +413,7 @@ local function build()
     f.place = tooltip(W.Action(f, 756, 12, 32, 32, "layout", nil, M.placeRoute, "ghost"), L.place, L.sample)
     f.gear = tooltip(W.Action(f, 794, 12, 32, 32, "general", nil, M.settings, "ghost"), E.L.title)
     editor(f)
+    finders(f)
     results(f)
     f.edge = W.Block(f, 16, 0, 3, 72, W.warning)
     f.notice = W.Glyph(f, 24, 0, 20, "info")

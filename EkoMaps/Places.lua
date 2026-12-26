@@ -24,6 +24,31 @@ function M.position(id)
     if M.id(id) then return vector(id, read(C_Map and C_Map.GetPlayerMapPosition, id, "player")) end
 end
 
+-- World X points north and world Y points west, both signed and in yards.
+-- The edges of a map run along these axes, so two corners place every point.
+local function corner(id, n)
+    local point = read(CreateVector2D, n, n)
+    if not M.table(point) then return end
+    local world, pos = read(C_Map and C_Map.GetWorldPosFromMapPos, id, point)
+    if not M.number(world) or not M.table(pos) then return end
+    local north, west = read(pos.GetXY, pos)
+    if type(north) == "number" and type(west) == "number" and math.abs(north) < 40000 and math.abs(west) < 40000 then
+        return world, north, west
+    end
+end
+
+function M.worldRect(id)
+    if not M.id(id) then return end
+    local world, north, west = corner(id, 0)
+    local other, south, east = corner(id, 1)
+    if not world or other ~= world or north <= south or west <= east then return end
+    return { world = world, north = north, west = west, south = south, east = east }
+end
+
+function M.worldPoint(rect, p)
+    return rect.north + p.y*(rect.south-rect.north), rect.west + p.x*(rect.east-rect.west)
+end
+
 function M.shownMap()
     local map = WorldMapFrame
     if M.secret(map) then return end

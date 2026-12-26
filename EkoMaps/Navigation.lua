@@ -7,24 +7,50 @@ local W = E.Widgets
 local compass = {}
 for direction in L.compass:gmatch("%S+") do compass[#compass+1] = direction end
 
+-- Yards east and north to a target on another map of the same world. Keep both
+-- projections until either map changes, so a tick only reads the position.
+local function across(target)
+    local zone = M.zone()
+    local p = M.position(zone)
+    if not p then return end
+    local link = M.link
+    if not link or link.target ~= target or link.zone ~= zone then
+        link = { target = target, zone = zone }
+        M.link = link
+        local here, there = M.worldRect(zone), M.worldRect(target.id)
+        if here and there and here.world == there.world then
+            link.here = here
+            link.north, link.west = M.worldPoint(there, target)
+        end
+    end
+    if not link.here then return end
+    local north, west = M.worldPoint(link.here, p)
+    return west-link.west, link.north-north
+end
+
 local function bearing(target, label)
     local p = M.position(target.id)
-    if not p then
-        local map = M.mapName(target.id)
-        return label == M.pair(target) and map or map .. "   ·   " .. M.pair(target)
+    local east, north
+    if p then
+        local width, height = M.read(C_Map and C_Map.GetMapWorldSize, target.id)
+        if not M.number(width) or not M.number(height) or width == 0 or height == 0 then
+            local player = L.player .. " " .. M.pair(p)
+            return label == M.pair(target) and player or player .. "   /   " .. M.pair(target)
+        end
+        east, north = width * (target.x-p.x), height * (p.y-target.y)
+    else
+        east, north = across(target)
+        if not east then
+            local map = M.mapName(target.id)
+            return label == M.pair(target) and map or map .. "   ·   " .. M.pair(target)
+        end
     end
-    local width, height = M.read(C_Map and C_Map.GetMapWorldSize, target.id)
-    if not M.number(width) or not M.number(height) or width == 0 or height == 0 then
-        local player = L.player .. " " .. M.pair(p)
-        return label == M.pair(target) and player or player .. "   /   " .. M.pair(target)
-    end
-    local east, north = width * (target.x-p.x), height * (p.y-target.y)
     local distance = math.sqrt(east*east + north*north)
     if distance < 1 then return L.arrived end
     local heading = math.atan2(east, north)
     local sector = math.floor(heading * 4/math.pi + 0.5) % 8
     local yards = math.floor(distance+0.5)
-    return L.distance:format(compass[sector+1], yards), heading, L.range:format(yards)
+    return L.distance:format(compass[sector+1], yards), heading, L.range:format(yards), not p
 end
 
 local function anchor(bar)
@@ -73,8 +99,10 @@ function M.updateRoute()
     if p and M.drawable() and not (M.sample and M.sample:IsShown()) then
         M.route = M.route or W.Waypoint()
         local bar = M.route
-        bar.name = M.destinationLabel
-        bar.fallback, bar.bearing, bar.range = bearing(p, bar.name)
+        local outside
+        bar.fallback, bar.bearing, bar.range, outside = bearing(p, M.destinationLabel)
+        -- Coordinates alone would not tell which zone the arrow points to.
+        bar.name = outside and p.name or M.destinationLabel
         turn(bar, true)
         bar:SetScript("OnUpdate", bar.bearing and not M.stopped("Facing", bar) and GetPlayerFacing and rotate or nil)
     elseif M.route then
@@ -125,6 +153,14 @@ function M.placeRoute()
         display(M.sample, L.sample, L.range:format(120), math.pi/6)
     end
     M.updateRoute()
+end
+
+-- Name, map and coordinates, without repeating a map that ends the name.
+function M.placeText(p)
+    local map, pair = M.mapName(p.id), M.pair(p)
+    local where = map .. "   ·   " .. pair
+    if p.name == where then return where end
+    return p.name .. "   ·   " .. (p.name:sub(-#map) == map and pair or where)
 end
 
 -- This is a private destination. No calls to C_SuperTrack, tracking CVars,

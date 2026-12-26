@@ -19,6 +19,8 @@ local function mapType(id)
     if M.table(info) and M.number(info.mapType) then return info.mapType end
 end
 
+M.mapType = mapType
+
 function M.zoneMap(id)
     local types = Enum and Enum.UIMapType
     return M.table(types) and M.number(types.Zone) and mapType(id) == types.Zone
@@ -52,7 +54,7 @@ local function usable(node)
     return not forever or node < 84 or node > 87
 end
 
-local function flights(id, list, faction, seen)
+local function flights(id, faction, seen, found)
     local groups = Enum and Enum.FlightPathFaction
     local nodes = read(C_TaxiMap and C_TaxiMap.GetTaxiNodesForMap, id)
     if not M.table(groups) or not M.table(nodes) then return end
@@ -65,10 +67,34 @@ local function flights(id, list, faction, seen)
                 local p = M.landmark(id, node)
                 -- Blizzard leaves retired stations on top of working ones. Translated
                 -- names keep this prefix. See docs/research/map-travel.md.
-                if p and p.name:sub(1, 5) ~= "zzOLD" then add(list, "flight", p) end
+                if p and p.name:sub(1, 5) ~= "zzOLD" then found(p) end
             end
         end
     end
+end
+
+-- A place from the fixed index, unless the client already reported it.
+local function fixed(id, entry, faction, seen)
+    local _, x, y, area, side, node = unpack(entry, 1, 6)
+    if side and side ~= faction or seen[node] then return end
+    local p, name = M.point(id, x, y), M.areaName(area)
+    if p and name then
+        p.name = name
+        return p
+    end
+end
+
+-- The flight points of the map icons with plain names, for the nearest search.
+function M.flightPoints(id)
+    local list, seen = {}, {}
+    local faction = read(UnitFactionGroup, "player")
+    local function found(p) list[#list+1] = p end
+    flights(id, faction, seen, found)
+    for _, entry in ipairs(M.travelData()[id] or {}) do
+        local p = entry[1] == "flight" and fixed(id, entry, faction, seen)
+        if p then found(p) end
+    end
+    return list
 end
 
 -- On a continent the piers in one harbor can be only a pixel apart.
@@ -268,29 +294,24 @@ function M.travelPoints(id)
     local list, seen, harbors = {}, {}, {}
     list.continent = current and M.number(types.Continent) and current == types.Continent
     local faction = M.travel.flight and read(UnitFactionGroup, "player")
-    if M.travel.flight then flights(id, list, faction, seen) end
+    if M.travel.flight then flights(id, faction, seen, function(p) add(list, "flight", p) end) end
     local zone = current and M.number(types.Zone) and current == types.Zone
     if M.travel.crossing and zone then
         links(id, list, pois, current)
     end
     if (M.travel.portal or M.travel.boat) and next(pois) then transports(id, list, pois, docks[id], harbors) end
     for _, entry in ipairs(index[id] or {}) do
-        local kind, x, y, area, side, node = unpack(entry, 1, 6)
-        if M.travel[kind] and (not side or side == faction) and not seen[node] then
-            local p, name = M.point(id, x, y), M.areaName(area)
-            if p and name then
-                p.name = name
-                if kind == "boat" then
-                    local following = M.areaName(entry.following)
-                    if following then p.name = L.boatStops:format(name, following) end
-                    boat(list, harbors, entry.harbor, p)
-                else
-                    if kind == "crossing" and zone and entry.targetMap ~= id and mapType(entry.targetMap) == current then
-                        p.targetMap = entry.targetMap
-                    end
-                    add(list, kind, p)
-                end
+        local kind = entry[1]
+        local p = M.travel[kind] and fixed(id, entry, faction, seen)
+        if p and kind == "boat" then
+            local following = M.areaName(entry.following)
+            if following then p.name = L.boatStops:format(p.name, following) end
+            boat(list, harbors, entry.harbor, p)
+        elseif p then
+            if kind == "crossing" and zone and entry.targetMap ~= id and mapType(entry.targetMap) == current then
+                p.targetMap = entry.targetMap
             end
+            add(list, kind, p)
         end
     end
     -- Place entrances and then books last so they can clear nearby markers.

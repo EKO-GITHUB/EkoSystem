@@ -71,6 +71,6 @@ Omit `--check` to regenerate. QuestieDB stores each record as base64 CBOR in its
 
 ## On the map
 
-Only the displayed map’s strings are decoded, and only for enabled categories. Stormwind has the most markers, 100 for an Alliance hunter with every category on. Drawing stops at 240. Services sit one frame level below travel markers and never move them. A service that would overlap looks for a free spot up to 36 units away, then stays where it is. Zooming repeats this placement without reading the records or names again.
+Only the displayed map’s strings are decoded, and only for enabled categories. **Find nearest** reads one category across all maps, on a click or command and with the same side, class and profession rules. It leaves out pet and demon trainers and riding. Stormwind has the most markers, 100 for an Alliance hunter with every category on. Drawing stops at 240. Services sit one frame level below travel markers and never move them. A service that would overlap looks for a free spot up to 36 units away, then stays where it is. Zooming repeats this placement without reading the records or names again.
 
 Leave Retail to its own tracking menu and city guides. The index and its options do not load there.

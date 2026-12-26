@@ -16,12 +16,12 @@ No code, graphics or databases from other addons were imported. See the [terrain
 
 ## Remaining feature differences in 0.20.0
 
-The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. [Dungeon and raid entrances](map-dungeons.md) followed in 0.36.0 and [services](map-services.md) in 0.37.0, both for Forever. [Zone levels and fishing skill](map-zones.md) followed in 0.52.0, also for Forever. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
+The [travel overlays](map-travel.md) cover flight points, portals, boats and zone crossings. [Dungeon and raid entrances](map-dungeons.md) followed in 0.36.0 and [services](map-services.md) in 0.37.0, both for Forever. [Zone levels and fishing skill](map-zones.md) followed in 0.52.0, also for Forever. Finding the [nearest service](#nearest-place-and-other-zones) followed in 0.53.0, on Retail for flight points only. Other features vary by client and addon version. These observations describe the versions reviewed and do not imply a release plan.
 
 | Reference | Features outside EkoMaps |
 | --- | --- |
 | [Leatrix Maps](https://www.curseforge.com/wow/addons/leatrix-maps) for Forever 1.60.44 | Zeppelin, tram and spirit healer layers, icon size and draw order, discovery numbers, customizable exploration colors, zone levels, fishing requirements and dungeon floors with bosses |
-| [TomTom](https://www.curseforge.com/wow/addons/tomtom) 4.5.0 | A waypoint queue, nearest destination, bulk paste, configurable modifier clicks, minimap markers and corpse guidance |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom) 4.5.0 | A waypoint queue, the nearest of several waypoints, bulk paste, configurable modifier clicks, minimap markers and corpse guidance |
 | [Mapster](https://github.com/Nevcairiel/Mapster/blob/HEAD/Config.lua) | Adjustable movement opacity, quest and [group icon sizing](https://github.com/Nevcairiel/Mapster/blob/HEAD/GroupIcons.lua) and battlefield map styling |
 | [HandyNotes](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes.lua) | [Selectable note symbols](https://github.com/Nevcairiel/HandyNotes/blob/HEAD/HandyNotes_HandyNotes.lua) and plugin layers with separate world map and minimap display settings |
 | [Routes](https://github.com/Nevcairiel/Routes/blob/HEAD/Routes.lua) | Connected paths, clustering and visit order optimization for repeated gathering runs |
@@ -117,10 +117,18 @@ The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d368666
 
 Only the visible arrow needs per-frame heading updates. They reuse the last bearing and update line endpoints only on changes. Use cardinal direction and distance without facing, coordinates without position or dimensions and a text-only arrival below one yard. A thrown facing read stops heading sampling for the session. Keep saved top-center positions in fractions of UIParent.
 
-The same installed TomTom version’s README and command handlers distinguish `/tomtom` settings and help from `/way`, `/tway` and `/tomtomway` navigation. The [player guide](../PLAYER_GUIDE.md#follow-a-waypoint) lists the supported subset and extra EkoMaps shortcuts. A single session destination means there is no queue, nearest-point selection or bulk import. No command edits saved pins.
+The same installed TomTom version’s README and command handlers distinguish `/tomtom` settings and help from `/way`, `/tway` and `/tomtomway` navigation. The [player guide](../PLAYER_GUIDE.md#follow-a-waypoint) lists the supported subset and extra EkoMaps shortcuts. A single session destination means there is no queue, no choice of the nearest saved waypoint and no bulk import. `/ekomap nearest` is EkoMaps’ own command. No command edits saved pins.
 
 Both clients’ MapUtil follows parent IDs and uses `GetFallbackWorldMapID`. ZoneLabelDataProvider reads child map IDs and localized names. The generated Map declarations allow `GetMapChildrenInfo(root, nil, true)` to return no descendants. Resolve names only on explicit input, require a unique match and check an explicit map ID with `GetMapInfo`. Never silently redirect an invalid zone to the player's current one.
 
 The [Forever](https://github.com/Gethe/wow-ui-source/blob/28a0b3411eda620d36866662e04400b8d27cdd2f/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua#L809-L834) and [Retail](https://github.com/Gethe/wow-ui-source/blob/ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua#L809-L834) chat code import pending slash entries into uppercase dispatch and completion tables. ChatFrameSetup caches imported handlers behind the registry. Check pending tags, both hashes and secure commands before registration. Recheck when another addon loads. Release only entries still owned by EkoMaps and make cached callbacks inert after release.
+
+### Nearest place and other zones
+
+Both Map declarations give `GetWorldPosFromMapPos` a world ID and a position in yards, and may return nothing. World X points north and world Y points west, both signed. The edges of a zone map run along these axes, so its corners at 0, 0 and 1, 1 place every point between them. In [UiMapAssignment](https://wago.tools/db2/UiMapAssignment?build=1.60.1.71542) all 51 Forever zone maps have one full rectangle. Zephras Isle is a world of its own (2991), so nothing on Kalimdor or the Eastern Kingdoms counts as near. On Retail 12.1.7, 4 of 350 zone maps have no rectangle and are skipped.
+
+Compared with an independent calculation from the same bounds and indexes, 400 random Forever positions gave the same distance for all six targets. A search took at most 3 ms, and 10 ms on Retail with its real map tree.
+
+Retail has no fixed flight points. Walk up `parentMapID` to the first map of type Continent and read its descendants with `GetMapChildrenInfo`. Then ask `GetTaxiNodesForMap` for each zone in the player’s world. In [TaxiNodes](https://wago.tools/db2/TaxiNodes?build=12.1.7.71586), 696 of 880 stations with a faction lie inside more than one zone map. `GetMapInfoAtPosition` on the found map names the zone at that spot, as it does for Blizzard’s own map clicks. The sources cannot show which stations the client lists on a zone map or how it answers near a border, so [check that in game](../VERIFY.md#optional-in-game-checks). Without an answer the point stays on the map that listed it.
 
 The harness exercises these contracts with both client mocks. Real frame layering, blocked actions, gamepad interactions and client-specific map data still need in-game observation. See the [verification checklist](../VERIFY.md#optional-in-game-checks).

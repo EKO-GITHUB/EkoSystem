@@ -60,6 +60,7 @@ In WoW’s **Settings → Key Bindings → EkoSystem**, choose a key to toggle s
 - On Forever, turn on **Exploration guide** and hover over a zone for its level range and the fishing skill you need, such as “Level 19–30” and “Fishing: 55 to start, 150 to catch every fish” in Duskwood. Fishing values come from the original game and may differ on Forever.
 - Middle-click the map or paste a coordinate pair into **/ekomap**. Give the point an optional name. Choose **Start guidance** to follow it or **Save pin** to keep it on your account. Search saved pins and browse the map guide for landmarks and dungeon entrances.
 - Follow a compact arrow above your character. It turns with you and shows the destination and distance where available. Try **/ekomap 42.5 61** or a TomTom-style **/way 42.5 61 Camp** if that shortcut is free. **/ekomap clear** stops guidance. Blizzard tracking stays intact.
+- With **Waypoints** on, click **Find nearest** in **/ekomap** to follow the arrow to the closest flight master, even in another zone. On Forever, you can also find the nearest innkeeper, repair, mailbox, class trainer or profession trainer. **/ekomap nearest inn** does the same from a macro. The distance is a straight line that ignores mountains, water and roads.
 
 ## EkoSocial
 
