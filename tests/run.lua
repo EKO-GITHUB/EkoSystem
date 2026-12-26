@@ -67,6 +67,8 @@ local perClient = {
     "tests/core/updates.lua",
     "tests/core/launcher_shape.lua",
     "tests/core/sidebar_capacity.lua",
+    "tests/core/settings_scroll.lua",
+    "tests/core/settings_pages.lua",
     "tests/minimaps/shape.lua",
     "tests/minimaps/zoom.lua",
     "tests/minimaps/buttons.lua",

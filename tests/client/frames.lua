@@ -69,13 +69,21 @@ return function(s)
         if self.allPoints then return self.allPoints:GetRect() end
         local w, h = self:GetWidth(), self:GetHeight()
         if self == env.UIParent then return 0, 0, w, h end
+        -- A scroll child needs no point. It hangs from the top left of its frame.
+        if self.scroller then
+            local left, bottom, _, height = self.scroller:GetRect()
+            if left then return left, bottom+height+(self.scroller.offset or 0)-h, w, h end
+            return
+        end
         local anchor, relative, edge, x, y = self:GetPoint()
         if anchor == "CENTER" and self.parent == env.UIParent then
             return (self.parent:GetWidth()/self:GetScale()-w)/2, (self.parent:GetHeight()/self:GetScale()-h)/2, w, h
         end
-        if relative ~= self.parent or (edge ~= "TOPLEFT" and edge ~= "LEFT") then return end
-        local left, bottom, _, height = relative:GetRect()
+        local corner = anchor == "TOPRIGHT" and edge == anchor
+        if relative ~= self.parent or (edge ~= "TOPLEFT" and edge ~= "LEFT" and not corner) then return end
+        local left, bottom, width, height = relative:GetRect()
         if not left then return end
+        if corner then return left+width+x-w, bottom+height+y-h, w, h end
         x, y = left+x, bottom+(edge == "LEFT" and height/2 or height)+y
         if anchor == "TOPLEFT" then return x, y-h, w, h end
         if anchor == "LEFT" then return x, y-h/2, w, h end
@@ -120,7 +128,7 @@ return function(s)
         self.selectedText = self:GetText():sub((first or 0)+1, last or -1)
     end
     function Frame:SetCursorPosition(position) self.cursor = position end
-    function Frame:SetScrollChild(child) self.scrollChild = child end
+    function Frame:SetScrollChild(child) self.scrollChild, child.scroller = child, self end
     function Frame:SetVerticalScroll(offset) self.offset = offset end
     function Frame:IsTruncated() return self.truncated == true end
     function Frame:SetWordWrap(wrap) self.wordWrap = wrap end

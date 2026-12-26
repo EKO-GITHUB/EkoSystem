@@ -27,6 +27,13 @@ return function(s)
         if frame.handlers.OnMouseDown then frame.handlers.OnMouseDown(frame, button or "LeftButton") end
     end
 
+    -- The wheel goes to the closest frame under the pointer that accepts it.
+    function s.wheel(frame, delta)
+        while frame and not frame.wheel do frame = frame:GetParent() end
+        if frame then frame.handlers.OnMouseWheel(frame, delta) end
+        return frame
+    end
+
     function s.button(label)
         for _, f in ipairs(s.frames) do
             if f.kind == "Button" and f:IsVisible() and f.label and f.label.text == label then return f end

@@ -1724,6 +1724,38 @@ function W.Scrollbar(parent, rows, rowHeight, change)
     return slider
 end
 
+-- Clip content that is taller than its view. The scrollbar keeps a 20-unit
+-- column of its own, so content ends before it. One wheel step moves the given
+-- distance and the last one stops where the content ends.
+function W.ScrollArea(parent, x, width, step, change)
+    local view = CreateFrame("Frame", nil, parent)
+    local scroll = CreateFrame("ScrollFrame", nil, view)
+    scroll:SetPoint("TOPLEFT", 0, 0)
+    view.content = CreateFrame("Frame", nil, scroll)
+    scroll:SetScrollChild(view.content)
+    local range = 0
+    local function draw()
+        local offset = math.min(range, math.floor(view.slider:GetValue()+0.5)*step)
+        scroll:SetVerticalScroll(offset)
+        change(offset)
+    end
+    view.slider = W.Scrollbar(view, 1, step, draw)
+    -- Call this for other content only. It moves the view to the given offset.
+    function view:Configure(y, height, total, offset)
+        self:ClearAllPoints()
+        self:SetPoint("TOPLEFT", x, -y)
+        self:SetSize(width, height)
+        scroll:SetSize(width-20, height)
+        self.content:SetSize(width-20, total)
+        range = math.max(0, total-height)
+        local rows = math.floor(height/step)
+        self.slider:SetRows(rows, (height-4)/rows)
+        self.slider:Configure(rows+math.ceil(range/step), math.ceil(offset/step))
+        draw()
+    end
+    return view
+end
+
 -- A single inset edge makes focus visible without shifting the field or
 -- replacing text selection, Escape or any native edit box behaviour.
 local function focusLine(parent, width, height, edit)
