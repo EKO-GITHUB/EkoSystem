@@ -53,9 +53,12 @@ return function(s)
         self.width, self.height = w, h
         if self.handlers.OnSizeChanged then self.handlers.OnSizeChanged(self, w, h) end
     end
-    function Frame:SetPoint(...) self.point = { ... } end
+    function Frame:SetPoint(...)
+        self.point, self.points = { ... }, self.points or {}
+        self.points[self.point[1]] = self.point
+    end
     function Frame:SetAllPoints(relative) self.allPoints = relative or self.parent end
-    function Frame:ClearAllPoints() self.point, self.allPoints, self.invalidRect = nil, nil, nil end
+    function Frame:ClearAllPoints() self.point, self.points, self.allPoints, self.invalidRect = nil, nil, nil, nil end
     function Frame:GetNumPoints() return self.point and 1 or 0 end
     function Frame:GetPoint()
         if not self.point then return end

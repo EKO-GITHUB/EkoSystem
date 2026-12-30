@@ -168,6 +168,10 @@ function A.bind(label, bag)
         button:SetPoint("RIGHT")
         button:HookScript("OnEnter", describe)
         button:HookScript("OnLeave", W.HideTooltip)
+        -- Combat disables the button, which still reports the press.
+        button:HookScript("OnMouseDown", function(_, key)
+            if not blocked and not secret(key) and key == "LeftButton" then B.View.locked(E.L.locked) end
+        end)
         button:HookScript("OnHide", function(self)
             W.HideTooltip(self)
             if panel and panel.owner == self then A.close() end
