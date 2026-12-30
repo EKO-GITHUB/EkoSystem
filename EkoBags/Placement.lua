@@ -68,7 +68,7 @@ local function move()
 end
 
 local function start()
-    if InCombatLockdown() or GetCursorInfo() or not B.active then return end
+    if B.View.locked(E.L.locked) or InCombatLockdown() or GetCursorInfo() or not B.active then return end
     local left, top, scale = host:GetLeft(), host:GetTop(), host:GetEffectiveScale()
     local x, y = GetCursorPosition()
     if not number(left) or not number(top) or not number(scale) or scale <= 0 or not number(x) or not number(y) then return end
@@ -95,7 +95,8 @@ function P.attach(container, cover, anchor)
     header:SetScript("OnDragStart", start)
     header:SetScript("OnDragStop", finish)
     header:SetScript("OnMouseUp", function(_, button)
-        if button == "RightButton" and not InCombatLockdown() and not GetCursorInfo() then P.reset() end
+        if button ~= "RightButton" or B.View.locked(E.L.locked) then return end
+        if not InCombatLockdown() and not GetCursorInfo() then P.reset() end
     end)
     header:SetScript("OnEnter", function()
         if not drag and not InCombatLockdown() then W.ShowTooltip(header, cover.title:GetText(), B.L.moveHint) end

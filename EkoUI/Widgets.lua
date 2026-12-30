@@ -812,6 +812,39 @@ function W.Alert()
     return f
 end
 
+-- A passing reason over the panel that refused an action. It ends on its own
+-- or with the panel. At 17 units, two lines of every translation fit the
+-- narrowest bag window and the fixed height.
+function W.Notice(parent, x, y)
+    local f = CreateFrame("Frame", nil, parent)
+    f:Hide()
+    f:EnableMouse(false)
+    f:SetPoint("TOPLEFT", x, -y)
+    f:SetPoint("BOTTOMRIGHT", parent, "TOPRIGHT", -x, -y-44)
+    W.Fill(f, W.ink)
+    f.glyph = W.Glyph(f, 0, 0, 18, "warning", W.warning)
+    f.glyph:ClearAllPoints()
+    f.glyph:SetPoint("LEFT", 8, 0)
+    f.label = W.Label(f, 32, 0, 0, 0, W.font.small, W.warning)
+    f.label:SetPoint("BOTTOMRIGHT", -4, 0)
+    f.label:SetWordWrap(true)
+    f.label:SetNonSpaceWrap(true)
+    textStyles[f.label].maxSize = 17
+    W.PreviewFont(f.label, E.db.typeface, E.db.fontSize)
+    local latest
+    function f:Display(text)
+        local token = {}
+        latest = token
+        self.label:SetText(text)
+        self:Show()
+        C_Timer.After(4, function()
+            if latest == token then self:Hide() end
+        end)
+    end
+    f:SetScript("OnHide", f.Hide)
+    return f
+end
+
 function W.InventoryHeading(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.icon = W.Icon(f, 2, 2, 24)

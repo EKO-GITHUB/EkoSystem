@@ -100,6 +100,8 @@ Clicking the backpack opens just the main bags. Shift-click it to include the re
 
 Your bags also open in combat. If WoW restricts a bag or its slots, EkoBags waits until combat ends to update the layout. It skips sorting for that opening, even after combat ends.
 
+A short message over the search field tells you when combat stops you from sorting, moving the window, resetting its position, opening the saved bank or changing bag assignments. It disappears after four seconds, when combat ends or when you close the bags.
+
 - **Combine bags** offers one continuous grid, **Regular** or **By bag**. Regular groups ordinary bags together, then shows each specialty bag in bag order, followed by the reagent bag when equipped. Soul bags, profession bags, quivers and ammo pouches each get their own section, even when two bags have the same type. By bag gives every bag its own section. Headings show the equipped bag icon when available.
 - **Bag assignments** are available only in **By bag**. Click the sliders beside an ordinary equipped bag’s name to choose one or more item types for Blizzard’s sort. Switch them all off to clear the assignment. A silver button marks an assigned bag. Hover to see its types. Changing assignments leaves items in place. Switching to **All bags** or **Regular** hides the controls and keeps WoW’s assignments. The backpack, keyring, reagent bag and specialty bags have no sliders.
 - **Slots per row** applies to the whole window. Drag the slider or scroll over it to choose 6–20 slots. The leftmost position, **Automatic**, keeps the original adaptive width. On a small screen the window can shrink to keep the chosen grid visible. Changing the width never moves items.

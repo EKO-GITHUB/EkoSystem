@@ -705,11 +705,27 @@ local function restore()
     if UpdateContainerFrameAnchors then UpdateContainerFrameAnchors() end
 end
 
+-- Say why this window refused an action. Only combat gets the notice.
+function V.locked(text)
+    local combat = InCombatLockdown()
+    if not B.active or secret(combat) or not combat then return end
+    cover.notice:Display(text)
+    return true
+end
+
+local function sortable()
+    return C.SortBags ~= nil and not I.sortBlocked
+end
+
 local function manualSort()
     if not B.active or B.settings.sort or not cover.sort:IsVisible() then return end
     if not I.sort() then
-        W.Message(B.name, I.sortBlocked and E.L.unavailable or L.busy)
-        cover.sort:SetState(false, C.SortBags ~= nil and not I.sortBlocked)
+        if I.sortBlocked then
+            W.Message(B.name, E.L.unavailable)
+        elseif not V.locked(L.sortCombat) then
+            W.Message(B.name, L.busy)
+        end
+        cover.sort:SetState(false, sortable())
     end
 end
 
@@ -748,6 +764,14 @@ local function makeCover()
     f.close:SetPoint("TOPRIGHT", -16, -6)
     f.settings = headerAction(f, f.close, "general", E.L.edit .. " " .. B.name, function() E.OpenModule(B) end)
     f.bank = headerAction(f, f.settings, "bank", L.bank, B.BankBrowser.toggle)
+    -- Combat disables this button. It gets no click then, but still the press.
+    f.bank:HookScript("OnMouseDown", function(_, key)
+        if not secret(key) and key == "LeftButton" then V.locked(L.bankCombat) end
+    end)
+    -- Cover the search row, never a slot. Blizzard can add its Add Slots
+    -- button later at level 510.
+    f.notice = W.Notice(f, 16, 42)
+    f.notice:SetFrameLevel(host:GetFrameLevel()+520)
     f:HookScript("OnHide", B.BankBrowser.close)
     P.attach(host, f, place)
     W.TrackWindow(f, function(frame)
@@ -869,8 +893,8 @@ local function draw(fromNative)
     end
     shown(cover.count, showCount)
     shown(cover.sort, not settings.sort)
-    local sortable = C.SortBags ~= nil and not I.sortBlocked
-    if cover.sort:IsEnabled() ~= sortable then cover.sort:SetState(false, sortable) end
+    local ready = sortable()
+    if cover.sort:IsEnabled() ~= ready then cover.sort:SetState(false, ready) end
     if host.AddSlotsButton then
         if original.upgrade == nil then original.upgrade = host.AddSlotsButton:IsShown() end
         shown(host.AddSlotsButton, original.upgrade and not settings.hideUpgrade)
@@ -991,7 +1015,11 @@ local function opened()
     E.Listen(observer, "ITEM_DATA_LOAD_RESULT")
     if not B.active then return end
     schedule()
-    if not B.settings.sort or gamepad() or E.InventoryBusy() or I.busy() then return end
+    if not B.settings.sort or gamepad() then return end
+    if E.InventoryBusy() or I.busy() then
+        if sortable() then V.locked(L.sortCombat) end
+        return
+    end
     local token = {}
     opening = token
     B.Keyring.arm(token)
@@ -1027,6 +1055,8 @@ end
 
 local function closed()
     clearIndicators()
+    -- A cover hidden for Blizzard's layout never ends the notice itself.
+    cover.notice:Hide()
     B.Keyring.cancel()
     observer:UnregisterEvent("BAG_UPDATE_COOLDOWN")
     observer:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
@@ -1166,6 +1196,11 @@ local function setup()
     observer:SetScript("OnHide", E.Diagnostics.Guard(B, "layout", "OnHide", closed))
     observer:SetScript("OnEvent", E.Diagnostics.Guard(B, "layout", nil, function(_, event)
         if event == "BAG_SLOT_FLAGS_UPDATED" and B.settings.mode ~= "separate" then return end
+        -- Combat drops a queued sort just before lockdown. Look at the opening
+        -- before the keyring cancels it too.
+        if event == "PLAYER_REGEN_DISABLED" and opening and not opening.cancelled and sortable() and not gamepad() then
+            cover.notice:Display(L.sortCombat)
+        end
         I.observe(event)
         if event == "PLAYER_MONEY" then B.Money.update() return end
         if event == "PLAYER_REGEN_DISABLED" then
@@ -1175,6 +1210,7 @@ local function setup()
             return
         end
         if event == "PLAYER_REGEN_ENABLED" then
+            cover.notice:Hide()
             if not host:IsShown() then finishClose() return end
             if original and original.refitAfterCombat then
                 original.refit, original.refitAfterCombat = true, nil
