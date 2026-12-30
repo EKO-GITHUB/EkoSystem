@@ -101,8 +101,6 @@ return function(newClient, eq)
         function(c) c.env.ClearCursor = function() c.env.GetCursorInfo = function() return nil end end end,
         function(c) c.onClear = function() c.item(1, 22, 2, 5) end end,
         function(c) c.onClear = function() c.slots[1].stackCount = 1 end end,
-        function(c) c.onClear = function() c.slots[1].hasNoValue = true end end,
-        function(c) c.onClear = function() c.prices["item:21"] = 0 end end,
         function(c) c.onClear = function() c.combat = true end end,
         function(c) c.onClear = function() c.env.BankFrame:Show() end end,
         function(c) c.onClear = function() c.env.ContainerFrameCombinedBags:Hide() end end,
@@ -115,6 +113,25 @@ return function(newClient, eq)
         eq(M.Rules.get(21), nil)
         eq(M.Rules.get(22), nil)
         eq(#s.messages, 0)
+        eq(#s.sold, 0)
+        eq(#s.errors, 0)
+    end
+
+    -- The price is checked on release. A known missing price is explained once.
+    for _, field in ipairs({ "hasNoValue", "price" }) do
+        s, g, E, M, item, sell = setup(newClient)
+        local db, revision, undo = g.EkoBagsDB, M.Rules.revision, E.undo
+        s.pick(0, 1)
+        s.onClear = function()
+            if field == "price" then s.prices[item.hyperlink] = 0 else item.hasNoValue = true end
+        end
+        drop()
+        eq(g.EkoBagsDB, db)
+        eq(M.Rules.get(21), nil)
+        eq(M.Rules.revision, revision)
+        eq(E.undo, undo)
+        eq(#s.messages, 1)
+        eq(s.messages[1]:find(M.L.unpricedJunk:format(item.hyperlink), 1, true) ~= nil, true)
         eq(#s.sold, 0)
         eq(#s.errors, 0)
     end

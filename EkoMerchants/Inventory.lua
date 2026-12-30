@@ -105,42 +105,51 @@ local function priced(item, price)
         and positive(price) and price % 1 == 0
 end
 
+-- Missing or restricted data cannot establish that a copy has no price.
+local function unpriced(item, price)
+    return knownFlag(item.hasNoValue) and (item.hasNoValue or (not secret(price) and price == 0))
+end
+
 function I.hasVendorPrice(id, item)
     if not C_Item or not C_Item.GetItemInfo then return false end
     if item and (secret(item.hyperlink) or type(item.hyperlink) ~= "string" or item.hyperlink == "") then return false end
     local ok, _, _, _, _, _, _, _, _, _, _, price = pcall(C_Item.GetItemInfo, item and item.hyperlink or id)
-    return ok and priced(item, price)
+    return ok and priced(item, price), item and unpriced(item, price)
 end
 
 -- Check the visible Keep rows together, or a single ID just before writing.
 -- A failed bag read cannot establish that the item is absent.
 local function checkPrices(ids)
     if not next(ids) or not I.canBrowse() then return {} end
-    local result = {}
+    local result, missing = {}, {}
     for bag = 0, E.LastBag() do
         local slots = C.GetContainerNumSlots(bag)
         if secret(slots) or type(slots) ~= "number" or slots < 0 or slots % 1 ~= 0 then return {} end
         for slot = 1, slots do
             local item = C.GetContainerItemInfo(bag, slot)
             if secret(item) or (item and not positive(item.itemID)) then return {} end
-            if item and ids[item.itemID] and result[item.itemID] ~= false then
-                result[item.itemID] = I.hasVendorPrice(item.itemID, item)
+            if item and ids[item.itemID] and not missing[item.itemID] then
+                local sellable, unsellable = I.hasVendorPrice(item.itemID, item)
+                result[item.itemID] = result[item.itemID] ~= false and sellable
+                missing[item.itemID] = unsellable
             end
         end
     end
     for id in pairs(ids) do
         if result[id] == nil then result[id] = I.hasVendorPrice(id) end
     end
-    return result
+    return result, missing
 end
 
 function I.markableIDs(ids)
-    local ok, result = pcall(checkPrices, ids)
-    return ok and result or {}
+    local ok, result, missing = pcall(checkPrices, ids)
+    return ok and result or {}, ok and missing or {}
 end
 
+-- The second value is true only if a carried copy is known to have no price.
 function I.canMark(id)
-    return I.markableIDs({ [id] = true })[id] == true
+    local result, missing = I.markableIDs({ [id] = true })
+    return result[id] == true, missing[id] == true
 end
 
 local function protected(bag, slot, item, discard)
