@@ -42,14 +42,16 @@ function bags.Edit(item, rule)
         name = type(link) == "string" and link:match("%[(.-)%]") or "#" .. id
     end
     if type(link) ~= "string" or link == "" then link = name end
+    local done, unpriced
     if rule == "reset" then
         return R.reset(id, link)
     elseif rule == "toggle" then
-        if not R.toggle(id, item.quality, name) then return end
-    elseif R.get(id) == rule or not R.set(id, name, rule) then
-        return
+        done, unpriced = R.toggle(id, item.quality, name)
+    elseif R.get(id) ~= rule then
+        done, unpriced = R.set(id, name, rule)
     end
-    local message = R.isJunk(id, item.quality) and B.L.setJunk or B.L.unsetJunk
+    if not done and not unpriced then return end
+    local message = unpriced and B.L.unpricedJunk or R.isJunk(id, item.quality) and B.L.setJunk or B.L.unsetJunk
     E.Widgets.Message(B.name, message:format(link))
 end
 

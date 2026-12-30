@@ -43,10 +43,18 @@ function R.list(rule)
     return items
 end
 
+local function writable()
+    return B.settings and not B.failed and not InCombatLockdown() and E.Profiles.supported(EkoBagsDB)
+end
+
+-- A refused mark also returns whether the item is known to have no vendor price.
 function R.set(id, name, rule)
     if not validID(id) or secret(name) or secret(rule) or (rule ~= nil and rule ~= "keep" and rule ~= "sell")
-        or not B.settings or B.failed or InCombatLockdown() or not E.Profiles.supported(EkoBagsDB) then return false end
-    if rule == "sell" and not B.Inventory.canMark(id) then return false end
+        or not writable() then return false end
+    if rule == "sell" then
+        local allowed, unpriced = B.Inventory.canMark(id)
+        if not allowed then return false, unpriced end
+    end
     local db = EkoBagsDB
     local progress = db and type(db.junkVisits) == "table" and db.junkVisits[id] or nil
     -- A pickup alone can be forgotten. It has no durable state to restore,
@@ -81,10 +89,14 @@ function R.reset(id, label)
 end
 
 function R.toggle(id, quality, name)
-    if not validID(id) or secret(quality) or type(quality) ~= "number" or quality < 0 then return false end
+    if not validID(id) or secret(quality) or type(quality) ~= "number" or quality < 0
+        or not writable() then return false end
     local rule = "sell"
     if R.isJunk(id, quality) then
-        if not R.get(id) and not B.Inventory.canMark(id) then return false end
+        if not R.get(id) then
+            local allowed, unpriced = B.Inventory.canMark(id)
+            if not allowed then return false, unpriced end
+        end
         -- Clearing Sell alone would immediately put a gray item back on the sale list.
         rule = quality == 0 and "keep" or nil
     end

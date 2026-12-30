@@ -151,7 +151,7 @@ All four Trash tabs list items alphabetically by name, ignoring capitalization. 
 
 Scroll **Bags**, **Keep list** and **Sell list** with the wheel or drag the scrollbar. Hover over an icon to see its action and the item it affects.
 
-**Mark junk** requires a positive vendor sell price. If any carried copy has no vendor value or its price is still loading, the bin is disabled and the shortcut and drop target will ignore it. For items you no longer carry, EkoMerchants checks the price by item ID. You can still protect an item, remove an old rule or reset it.
+**Mark junk** requires a positive vendor sell price. If any carried copy has no vendor value or its price is still loading, the bin is disabled and the shortcut and drop target won’t mark it. If the item has no vendor sell price, a message in local chat tells you so. For items you no longer carry, EkoMerchants checks the price by item ID. You can still protect an item, remove an old rule or reset it.
 
 - **Bags** shows each carried item ID once, even across several bags or stacks. The header counts item types. Prices are per item. A dash means there’s no single known positive vendor price.
 - **Keep list** and **Sell list** include items you no longer carry. On all three tabs, the **check mark** protects every copy and the **bin** marks an item of any quality as junk. Click a highlighted icon again to remove the rule. Rules apply to every character on this account in this client, even when you edit from the Character tab.
